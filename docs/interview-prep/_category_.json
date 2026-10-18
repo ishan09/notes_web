@@ -1,1 +1,9 @@
-{ "label": "Interview Prep", "position": 14 }
+{
+  "label": "Interview Prep",
+  "position": 14,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on Interview Prep."
+  }
+}

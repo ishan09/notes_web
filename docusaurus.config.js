@@ -14,7 +14,6 @@ const config = {
   projectName: 'notes_web',
 
   onBrokenLinks: 'warn',
-  onBrokenMarkdownLinks: 'warn',
 
   // Treat .md files as CommonMark (not MDX) to avoid parse errors
   // from angle brackets and {expressions} in java_prep content
@@ -23,7 +22,20 @@ const config = {
     mermaid: true,
   },
 
-  themes: ['@docusaurus/theme-mermaid'],
+  themes: [
+    '@docusaurus/theme-mermaid',
+    [
+      require.resolve('@easyops-cn/docusaurus-search-local'),
+      /** @type {import('@easyops-cn/docusaurus-search-local').PluginOptions} */
+      ({
+        hashed: true,
+        docsRouteBasePath: 'docs',
+        indexBlog: false,
+        highlightSearchTermsOnTargetPage: true,
+        explicitSearchResultPath: true,
+      }),
+    ],
+  ],
 
   i18n: {
     defaultLocale: 'en',
@@ -38,6 +50,9 @@ const config = {
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
           routeBasePath: 'docs',
+          editUrl: 'https://github.com/ishan09/notes_web/edit/main/',
+          showLastUpdateTime: true,
+          showLastUpdateAuthor: true,
         },
         blog: false,
         theme: {
@@ -50,6 +65,7 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 4 },
       mermaid: {
         theme: { light: 'neutral', dark: 'dark' },
         options: {

@@ -1,1 +1,9 @@
-{ "label": "AI & Claude", "position": 11 }
+{
+  "label": "AI & Claude",
+  "position": 11,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on AI & Claude."
+  }
+}

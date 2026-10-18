@@ -1,1 +1,9 @@
-{ "label": "Architecture", "position": 5 }
+{
+  "label": "Architecture",
+  "position": 5,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on Architecture."
+  }
+}

@@ -1,1 +1,9 @@
-{ "label": "DevOps", "position": 8 }
+{
+  "label": "DevOps",
+  "position": 8,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on DevOps."
+  }
+}

@@ -1,1 +1,5 @@
-{ "label": "Java", "position": 3 }
+{
+  "label": "Java",
+  "position": 3,
+  "collapsed": true
+}
