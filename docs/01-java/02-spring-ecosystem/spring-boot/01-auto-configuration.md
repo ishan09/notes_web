@@ -836,7 +836,7 @@ public DataInitializer dataInitializer() {
 **Prerequisites:**
 - [IoC & Dependency Injection](../spring-core/01-ioc-and-di.md) - Understanding of Spring beans and DI
 - [Configuration Approaches](../spring-core/03-configuration.md) - @Configuration and @Conditional annotations
-- [Maven Dependencies](../../../06-leadership/build-tools/02-maven-dependencies.md) - Dependency management
+- [Maven Dependencies](../../../06-devops/build-tools/02-maven-dependencies.md) - Dependency management
 
 **Next Topics:**
 - [Spring Boot Starters](./02-starters.md) - How Spring Boot groups dependencies and auto-configurations
@@ -853,4 +853,4 @@ public DataInitializer dataInitializer() {
 - When and how to override auto-configuration
 - What @Conditional annotations control auto-configuration
 
-**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** Learning Roadmap

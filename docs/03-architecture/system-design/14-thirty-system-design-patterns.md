@@ -606,5 +606,5 @@ A service mesh is the **sidecar pattern applied systematically across every serv
 - **See also**: [`13-distributed-patterns.md`](./13-distributed-patterns.md) — idempotency, event-driven architecture, backpressure, distributed locking, schema evolution (the patterns underlying sections 3-4 above)
 - **See also**: [`02-scalability-patterns.md`](./02-scalability-patterns.md) — full depth on section 1-2 scaling and caching patterns
 - **See also**: [`03-reliability-fault-tolerance.md`](./03-reliability-fault-tolerance.md) — full depth on section 5 resilience patterns
-- **See also**: [`../microservices/`](../microservices/) — service discovery, API gateway, resilience, and distributed transactions with implementation code
+- **See also**: [`../microservices/`](/docs/architecture/microservices/) — service discovery, API gateway, resilience, and distributed transactions with implementation code
 - **See also**: [`10-interview-cheat-sheet.md`](./10-interview-cheat-sheet.md) — numbers, framework, and quick facts for the interview itself

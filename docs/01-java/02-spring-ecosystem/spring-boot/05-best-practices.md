@@ -1086,13 +1086,13 @@ Create:
 
 **Next Topics:**
 - [Troubleshooting & Q&A](./06-troubleshooting-qa.md) - Common issues and solutions
-- [Spring Security](../../spring-security/01-authentication.md) - Securing your application
+- [Spring Security](../spring-security/01-authentication.md) - Securing your application
 - [Microservices](../../../03-architecture/microservices/01-overview.md) - Distributed systems with Spring Boot
 
 **Related:**
 - [Spring Core Best Practices](../spring-core/05-best-practices.md) - Core Spring patterns
-- [Testing Strategies](../../../05-security-quality/testing-strategies/README.md) - Comprehensive testing
-- [Code Quality](../../../05-security-quality/code-quality/README.md) - Clean code practices
+- Testing Strategies - Comprehensive testing
+- Code Quality - Clean code practices
 
 **Interview Focus:**
 - Profile management strategies (dev, test, prod)
@@ -1102,7 +1102,7 @@ Create:
 - Security best practices (@PreAuthorize, secrets management)
 - Deployment approaches (JAR vs WAR, containerization)
 
-**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** Learning Roadmap
 
 ---
 

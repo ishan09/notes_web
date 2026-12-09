@@ -24,7 +24,7 @@
 |---|-------|-------------|------|
 | 8 | [CAP Theorem & Consistency](./06-cap-theorem-consistency.md) | Distributed systems trade-offs, eventual consistency | 2-3 hrs |
 | 9 | [Rate Limiting & API Design](./07-rate-limiting-api-design.md) | Throttling algorithms, API gateway patterns | 2-3 hrs |
-| 10 | [Security in Distributed Systems](./08-security-distributed-systems.md) | Authentication, authorization, encryption at scale | 2-3 hrs |
+| 10 | Security in Distributed Systems | Authentication, authorization, encryption at scale | 2-3 hrs |
 
 ### Practice
 | # | Topic | Description | Time |
@@ -63,7 +63,7 @@
 | **Database** | [Storage Fundamentals](./01-storage-fundamentals.md) | Sharding, Replication, Indexing |
 | **Cache** | [Scalability Patterns](./02-scalability-patterns.md#caching-strategies) | Write-through, Cache-aside, Invalidation |
 | **Load Balancer** | [Networking](./04-networking-fundamentals.md) | Algorithms, L4 vs L7 |
-| **Message Queue** | [Reliability](./03-reliability-fault-tolerance.md) | Kafka patterns in [messaging/](../messaging/) |
+| **Message Queue** | [Reliability](./03-reliability-fault-tolerance.md) | Kafka patterns in [messaging/](/docs/architecture/messaging/) |
 | **CDN** | [Networking](./04-networking-fundamentals.md) | Edge caching, Invalidation |
 | **API Gateway** | [Rate Limiting](./07-rate-limiting-api-design.md) | Throttling, Authentication |
 
@@ -190,7 +190,7 @@ Propose scaling strategies
 ## Related Resources
 
 ### In This Repository
-- [Microservices Architecture](../microservices/) - Service decomposition, communication patterns
+- [Microservices Architecture](/docs/architecture/microservices/) - Service decomposition, communication patterns
 - [Kafka Deep Dive](../messaging/kafka-interview-questions.md) - Message queue patterns
 
 ### External Resources

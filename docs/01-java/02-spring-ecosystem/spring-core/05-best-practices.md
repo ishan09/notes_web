@@ -997,14 +997,14 @@ public class UserRepository { }
 - [Aspect-Oriented Programming](./04-aop.md) - Cross-cutting concerns
 
 **Next Topics:**
-- [Spring Boot Auto-Configuration](../../spring-boot/01-auto-configuration.md) - Apply these patterns with Spring Boot
-- [Spring Security Best Practices](../../spring-security/05-best-practices.md) - Security-specific patterns
+- [Spring Boot Auto-Configuration](../spring-boot/01-auto-configuration.md) - Apply these patterns with Spring Boot
+- [Spring Security Best Practices](../spring-security/05-best-practices.md) - Security-specific patterns
 - [Microservices Best Practices](../../../03-architecture/microservices/01-overview.md) - Applying Spring in distributed systems
 
 **Related:**
-- [Spring Data JPA](../../spring-data/README.md) - Database access patterns
-- [Testing Strategies](../../../05-security-quality/testing-strategies/README.md) - Testing Spring applications
-- [Code Quality](../../../05-security-quality/code-quality/README.md) - Clean code practices
+- [Spring Data JPA](../spring-data/README.md) - Database access patterns
+- Testing Strategies - Testing Spring applications
+- Code Quality - Clean code practices
 
 **Resources:**
 - [Spring Official Docs](https://docs.spring.io/spring-framework/reference/)
@@ -1015,4 +1015,4 @@ public class UserRepository { }
 
 **Congratulations!** You've completed Spring Core fundamentals. You now understand IoC, DI, bean lifecycle, configuration, AOP, and best practices.
 
-**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** Learning Roadmap

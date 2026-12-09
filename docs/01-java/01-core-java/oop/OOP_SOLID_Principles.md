@@ -3233,9 +3233,9 @@ public class SlackNotification implements NotificationSender {
 - [OOP_Advanced_Concepts.md](./OOP_Advanced_Concepts.md) - Interfaces, abstract classes, encapsulation
 
 **Related concepts** (compare/contrast):
-- [Design Patterns](../../03-architecture/design-patterns/) - SOLID principles guide pattern usage
-- [Spring Core](../../02-spring-ecosystem/spring-core/01-dependency-injection.md) - DIP in action via Spring DI
-- [Clean Code Principles](../../05-security-quality/code-quality/) - SOLID is part of clean code
+- Design Patterns - SOLID principles guide pattern usage
+- Spring Core - DIP in action via Spring DI
+- Clean Code Principles - SOLID is part of clean code
 
 **Next steps** (learn these next):
 - Design Patterns - Practical applications of SOLID principles
@@ -3244,4 +3244,4 @@ public class SlackNotification implements NotificationSender {
 
 ---
 
-**Next**: [Design Patterns Overview](../../03-architecture/design-patterns/README.md)
+**Next**: [Design Patterns Overview](../../../11-frontend/03-design-patterns/README.md)

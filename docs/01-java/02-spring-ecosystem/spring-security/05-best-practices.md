@@ -978,13 +978,13 @@ server:
 - [OAuth2 & Social Login](./04-oauth2.md) - Third-party authentication and authorization
 
 **Next Topics:**
-- [API Security](../../spring-boot/05-best-practices.md) - Applying security headers and validation
-- [Microservices Security](../../../04-microservices/04-inter-service-communication.md) - OAuth2 between services
-- [Compliance & Auditing](../../../05-devops/01-monitoring-logging.md) - Security logging and regulatory requirements
+- [API Security](../spring-boot/05-best-practices.md) - Applying security headers and validation
+- Microservices Security - OAuth2 between services
+- Compliance & Auditing - Security logging and regulatory requirements
 
 **Related:**
 - [OWASP Top 10](./README.md) - Industry security standards
-- [Secure SDLC](../../../05-devops/03-ci-cd-pipeline.md) - Security in development pipeline
+- Secure SDLC - Security in development pipeline
 - [Penetration Testing](./README.md) - Security testing techniques
 
 **Interview Focus:**
@@ -999,7 +999,7 @@ server:
 - Production security checklist and secure configuration
 - Common mistakes and anti-patterns
 
-**Module Index:** [Spring Security Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Security Guide](./README.md) | **Main Index:** Learning Roadmap
 
 ---
 

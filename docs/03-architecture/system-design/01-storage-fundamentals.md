@@ -1303,8 +1303,8 @@ Example:
 ## Next Steps
  
 - **Deep Dive**: [Scalability Patterns](./02-scalability-patterns.md) - How to scale your storage
-- **Performance**: [Performance Optimization](./04-performance-optimization.md) - Caching and query optimization
-- **Practice**: [10 Core Design Problems](./13-core-design-problems.md) - Apply storage knowledge
+- **Performance**: Performance Optimization - Caching and query optimization
+- **Practice**: 10 Core Design Problems - Apply storage knowledge
  
 ---
  
@@ -2305,9 +2305,9 @@ Alternative: Range-based by creation time
  
 ## Next Steps
  
-- **Performance**: [Performance Optimization](./04-performance-optimization.md) - Deep dive into caching
-- **Reliability**: [Reliability & Fault Tolerance](./05-reliability-fault-tolerance.md) - Handle failures
-- **Practice**: [10 Core Design Problems](./13-core-design-problems.md) - Apply scaling knowledge
+- **Performance**: Performance Optimization - Deep dive into caching
+- **Reliability**: [Reliability & Fault Tolerance](03-reliability-fault-tolerance.md) - Handle failures
+- **Practice**: 10 Core Design Problems - Apply scaling knowledge
  
 ---
  

@@ -1253,15 +1253,15 @@ What's the problem? → Race condition - singleton with mutable state
 
 **Prerequisites:**
 - [IoC & Dependency Injection](./01-ioc-and-di.md) - Understanding of bean creation and injection
-- [Singleton Pattern](../../../01-core-java/design-patterns/singleton.md) - Design pattern basis for singleton scope
+- [Singleton Pattern](../../01-core-java/design-patterns/singleton.md) - Design pattern basis for singleton scope
 
 **Next Topics:**
 - [Configuration Approaches](./03-configuration.md) - How to configure bean scopes and initialization
 - [Aspect-Oriented Programming](./04-aop.md) - How AOP works with bean proxies
 
 **Related:**
-- [Spring Security](../../spring-security/README.md) - Uses request and session scopes
-- [Spring Boot Actuator](../../spring-boot/04-actuator-monitoring.md) - Monitor bean lifecycle events
+- [Spring Security](../spring-security/README.md) - Uses request and session scopes
+- [Spring Boot Actuator](../spring-boot/04-actuator-monitoring.md) - Monitor bean lifecycle events
 - [Best Practices](./05-best-practices.md) - Scope selection and lifecycle management patterns
 
-**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** Learning Roadmap

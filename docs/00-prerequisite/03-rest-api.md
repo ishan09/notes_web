@@ -3272,7 +3272,7 @@ Updating one setting shouldn't require sending entire user profile.
   - JWT authentication
   - OAuth 2.0
   - API keys and rate limiting
-  - [Spring Security](../01-java/02-spring-ecosystem/spring-security/)
+  - [Spring Security](/docs/java/spring-ecosystem/spring-security/)
 
 - **Performance Optimization**
   - Caching strategies
@@ -3342,12 +3342,12 @@ Updating one setting shouldn't require sending entire user profile.
 
 **Next Topics:**
 - [Spring Boot REST API Development](../01-java/02-spring-ecosystem/spring-boot/03-rest-api.md) - Build REST APIs with Spring Boot
-- [Spring Security](../01-java/02-spring-ecosystem/spring-security/) - Secure your APIs
+- [Spring Security](/docs/java/spring-ecosystem/spring-security/) - Secure your APIs
 - [Microservices Communication](../03-architecture/microservices/04-communication.md) - REST in microservices
 
 **Related:**
 - [Spring Boot Auto-Configuration](../01-java/02-spring-ecosystem/spring-boot/01-auto-configuration.md)
-- [Spring Data JPA](../01-java/02-spring-ecosystem/spring-data/) - Database integration
+- [Spring Data JPA](/docs/java/spring-ecosystem/spring-data/) - Database integration
 
 **External Resources:**
 - [Roy Fielding's Dissertation](https://www.ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm) - Original REST definition
@@ -3357,4 +3357,4 @@ Updating one setting shouldn't require sending entire user profile.
 
 ---
 
-**Module Index:** [Prerequisites](./README.md) | **Main Index:** [Learning Roadmap](../README.md)
+**Module Index:** [Prerequisites](/docs/prerequisite/) | **Main Index:** Learning Roadmap

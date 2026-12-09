@@ -13,7 +13,7 @@ const config = {
   organizationName: 'ishan09',
   projectName: 'notes_web',
 
-  onBrokenLinks: 'warn',
+  onBrokenLinks: 'throw',
 
   // Treat .md files as CommonMark (not MDX) to avoid parse errors
   // from angle brackets and {expressions} in java_prep content

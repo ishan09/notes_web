@@ -259,7 +259,7 @@ Apply your Python skills by building:
 - **Data Pipeline**: ETL with pandas and generators
 - **Simple Agent**: Q&A bot with OpenAI SDK
 - **Multi-Agent System**: Collaborative agents with memory
-- **ML Inference API**: FastAPI service serving a PyTorch model with auth, DB logging, and Docker — see [Phase 8](./08-fastapi/)
+- **ML Inference API**: FastAPI service serving a PyTorch model with auth, DB logging, and Docker — see [Phase 8](/docs/python/fastapi/)
 
 ---
 
@@ -308,9 +308,9 @@ import asyncio
 
 This Python curriculum is part of a larger learning roadmap:
 
-- **[Java Learning Path](../01-java/)** - Core Java, Spring ecosystem
-- **[Architecture](../03-architecture/)** - Microservices, system design
-- **[Main README](../README.md)** - Complete learning roadmap
+- **[Java Learning Path](/docs/java/)** - Core Java, Spring ecosystem
+- **[Architecture](/docs/architecture/)** - Microservices, system design
+- **Main README** - Complete learning roadmap
 
 ---
 

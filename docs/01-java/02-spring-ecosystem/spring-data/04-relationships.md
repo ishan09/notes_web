@@ -1892,15 +1892,15 @@ public class OrderItem {
 ## Navigation
 
 **Previous:**
-- [Query Methods](./03-queries.md) - Custom queries and specifications
+- Query Methods - Custom queries and specifications
 
 **Next:**
 - [Best Practices](./05-best-practices.md) - Performance, transactions, testing
 
 **Related:**
 - [JPA Basics](./01-jpa-basics.md) - Entity fundamentals
-- [Repository Pattern](./02-repositories.md) - Data access layer
+- Repository Pattern - Data access layer
 
 ---
 
-**Module Index:** [Spring Data JPA Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Data JPA Guide](./README.md) | **Main Index:** Learning Roadmap

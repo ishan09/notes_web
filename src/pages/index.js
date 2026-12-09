@@ -13,7 +13,6 @@ const sections = [
   { label: '🔗 Data & Integration', path: '/notes_web/docs/data-integration', description: 'Database design, SQL, NoSQL, messaging comparisons' },
   { label: '☁️ AWS', path: '/notes_web/docs/aws', description: 'IAM, VPC networking, S3, Glacier storage' },
   { label: '⚙️ DevOps', path: '/notes_web/docs/devops', description: 'Maven, Gradle, Docker, Kubernetes' },
-  { label: '👥 Leadership', path: '/notes_web/docs/leadership', description: 'Technical leadership, team management' },
   { label: '🧮 DSA Patterns', path: '/notes_web/docs/dsa', description: 'Sliding window, two pointers, trees, DP, and 13 more patterns' },
   { label: '🤖 AI & Claude', path: '/notes_web/docs/AI', description: 'Agentic architecture, Claude Code workflows, prompt engineering' },
   { label: '💧 Elixir', path: '/notes_web/docs/elixir', description: 'BEAM/OTP, Phoenix, Ecto, GenServer, supervision trees' },

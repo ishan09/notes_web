@@ -614,4 +614,4 @@ Why it fails:
 - [Messaging Comparison](../messaging/01-messaging-comparison.md) — SQS vs Kafka vs RabbitMQ
 - [Microservices — Database Patterns](../../03-architecture/microservices/07-migration-and-database.md) — Database per service
 
-**Module Index:** [Learning Roadmap](../../README.md)
+**Module Index:** Learning Roadmap

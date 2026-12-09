@@ -992,11 +992,11 @@ class OAuth2LoginTest {
 
 **Next Topics:**
 - [Security Best Practices](./05-best-practices.md) - OWASP Top 10 and security hardening
-- [Microservices Authentication](../../../04-microservices/04-inter-service-communication.md) - OAuth2 for service-to-service
+- Microservices Authentication - OAuth2 for service-to-service
 
 **Related:**
-- [REST API Security](../../spring-boot/05-best-practices.md) - Securing API endpoints
-- [CORS Configuration](../../spring-boot/03-rest-api.md) - Cross-origin requests for OAuth2 flows
+- [REST API Security](../spring-boot/05-best-practices.md) - Securing API endpoints
+- [CORS Configuration](../spring-boot/03-rest-api.md) - Cross-origin requests for OAuth2 flows
 - [Single Sign-On (SSO)](./README.md) - Enterprise authentication patterns
 
 **Interview Focus:**
@@ -1009,4 +1009,4 @@ class OAuth2LoginTest {
 - Custom OAuth2 user service and account linking
 - Common security mistakes (client secret exposure, insecure redirect URIs)
 
-**Module Index:** [Spring Security Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Security Guide](./README.md) | **Main Index:** Learning Roadmap

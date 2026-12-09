@@ -982,8 +982,8 @@ Load permissions from database at runtime:
 
 **Prerequisites:**
 - [Spring Security Authentication](./01-authentication.md) - User login and password hashing
-- [Spring AOP Basics](../../spring-core/04-aop-proxies.md) - Method security uses AOP
-- [SpEL (Spring Expression Language)](../../spring-core/03-configuration.md) - Security expressions
+- Spring AOP Basics - Method security uses AOP
+- [SpEL (Spring Expression Language)](../spring-core/03-configuration.md) - Security expressions
 
 **Next Topics:**
 - [JWT Implementation](./03-jwt.md) - Stateless token-based authorization
@@ -991,8 +991,8 @@ Load permissions from database at runtime:
 
 **Related:**
 - [Spring Security Best Practices](./05-best-practices.md) - Security hardening and OWASP Top 10
-- [Spring Boot Security](../../spring-boot/05-best-practices.md) - Production security setup
-- [Microservices Security](../../../04-microservices/04-inter-service-communication.md) - Distributed authorization
+- [Spring Boot Security](../spring-boot/05-best-practices.md) - Production security setup
+- Microservices Security - Distributed authorization
 
 **Interview Focus:**
 - Role-based access control (RBAC) vs permission-based access control (PBAC)
@@ -1001,4 +1001,4 @@ Load permissions from database at runtime:
 - Hierarchical roles and permission inheritance
 - URL-based vs method-level security layering
 
-**Module Index:** [Spring Security Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Security Guide](./README.md) | **Main Index:** Learning Roadmap

@@ -535,4 +535,4 @@ AWS Organization
 - [Microservices — Security & Testing](../../03-architecture/microservices/09-testing-and-security.md) — Service security patterns
 - [Spring Security — OAuth2](../../01-java/02-spring-ecosystem/spring-security/04-oauth2.md) — Application-level auth
 
-**Module Index:** [Learning Roadmap](../../README.md)
+**Module Index:** Learning Roadmap

@@ -506,8 +506,8 @@ list.stream().forEach(x -> count++); // Won't work!
 
 ## How This Connects
 
-**Builds on**: [Lambdas](./lambdas.md) - Streams use lambdas extensively
-**Next**: [Collectors](./collectors.md) - Terminal operations in depth
+**Builds on**: Lambdas - Streams use lambdas extensively
+**Next**: Collectors - Terminal operations in depth
 ```
 
 ---

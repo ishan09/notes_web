@@ -80,4 +80,4 @@ This Java-specific content is part of a broader learning roadmap:
 
 ## Back to Main Navigation
 
-Return to [Main README](../README.md) for the complete learning roadmap.
+Return to Main README for the complete learning roadmap.

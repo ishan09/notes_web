@@ -2536,6 +2536,6 @@ RECORD = Immutable data carrier
 Continue to other Java topics:
 - [← Back to Class & Object Fundamentals](./OOP_Class_Object_Fundamentals.md)
 - [← Back to Main OOP Questions](./OOP_Interview_Questions.md)
-- [→ Next: Java 8-21 Features](../java8-21-features/)
+- [→ Next: Java 8-21 Features](/docs/java/core-java/java8-21-features/)
 
 ---

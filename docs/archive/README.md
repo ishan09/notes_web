@@ -8,31 +8,31 @@ This folder contains legacy consolidated files that have been refactored into sm
 
 1. **spring-framework.md** (Legacy)
    - **Replaced by:**
-     - [01-ioc-and-di.md](../02-spring-ecosystem/spring-core/01-ioc-and-di.md)
-     - [02-bean-lifecycle-scopes.md](../02-spring-ecosystem/spring-core/02-bean-lifecycle-scopes.md)
-     - [03-configuration.md](../02-spring-ecosystem/spring-core/03-configuration.md)
-     - [04-aop.md](../02-spring-ecosystem/spring-core/04-aop.md)
-     - [05-best-practices.md](../02-spring-ecosystem/spring-core/05-best-practices.md)
+     - [01-ioc-and-di.md](../01-java/02-spring-ecosystem/spring-core/01-ioc-and-di.md)
+     - [02-bean-lifecycle-scopes.md](../01-java/02-spring-ecosystem/spring-core/02-bean-lifecycle-scopes.md)
+     - [03-configuration.md](../01-java/02-spring-ecosystem/spring-core/03-configuration.md)
+     - [04-aop.md](../01-java/02-spring-ecosystem/spring-core/04-aop.md)
+     - [05-best-practices.md](../01-java/02-spring-ecosystem/spring-core/05-best-practices.md)
 
 2. **spring-framework-ENHANCED.md** (Legacy Enhanced Version)
    - Same content as above, distributed across the 5 modular files
 
 3. **spring-boot.md** (Legacy)
    - **Replaced by:**
-     - [01-auto-configuration.md](../02-spring-ecosystem/spring-boot/01-auto-configuration.md)
-     - [02-starters.md](../02-spring-ecosystem/spring-boot/02-starters.md)
-     - [03-rest-api.md](../02-spring-ecosystem/spring-boot/03-rest-api.md)
-     - [04-actuator-monitoring.md](../02-spring-ecosystem/spring-boot/04-actuator-monitoring.md)
-     - [05-best-practices.md](../02-spring-ecosystem/spring-boot/05-best-practices.md)
-     - [06-troubleshooting-qa.md](../02-spring-ecosystem/spring-boot/06-troubleshooting-qa.md)
+     - [01-auto-configuration.md](../01-java/02-spring-ecosystem/spring-boot/01-auto-configuration.md)
+     - [02-starters.md](../01-java/02-spring-ecosystem/spring-boot/02-starters.md)
+     - [03-rest-api.md](../01-java/02-spring-ecosystem/spring-boot/03-rest-api.md)
+     - [04-actuator-monitoring.md](../01-java/02-spring-ecosystem/spring-boot/04-actuator-monitoring.md)
+     - [05-best-practices.md](../01-java/02-spring-ecosystem/spring-boot/05-best-practices.md)
+     - [06-troubleshooting-qa.md](../01-java/02-spring-ecosystem/spring-boot/06-troubleshooting-qa.md)
 
 4. **spring-security.md** (Legacy)
    - **Replaced by:**
-     - [01-authentication.md](../02-spring-ecosystem/spring-security/01-authentication.md)
-     - [02-authorization.md](../02-spring-ecosystem/spring-security/02-authorization.md)
-     - [03-jwt.md](../02-spring-ecosystem/spring-security/03-jwt.md)
-     - [04-oauth2.md](../02-spring-ecosystem/spring-security/04-oauth2.md)
-     - [05-best-practices.md](../02-spring-ecosystem/spring-security/05-best-practices.md)
+     - [01-authentication.md](../01-java/02-spring-ecosystem/spring-security/01-authentication.md)
+     - [02-authorization.md](../01-java/02-spring-ecosystem/spring-security/02-authorization.md)
+     - [03-jwt.md](../01-java/02-spring-ecosystem/spring-security/03-jwt.md)
+     - [04-oauth2.md](../01-java/02-spring-ecosystem/spring-security/04-oauth2.md)
+     - [05-best-practices.md](../01-java/02-spring-ecosystem/spring-security/05-best-practices.md)
 
 ### Architecture
 
@@ -52,15 +52,15 @@ This folder contains legacy consolidated files that have been refactored into sm
 
 6. **maven.md** (Legacy)
    - **Replaced by:**
-     - [01-maven-core.md](../06-leadership/build-tools/01-maven-core.md)
-     - [02-maven-dependencies.md](../06-leadership/build-tools/02-maven-dependencies.md)
-     - [03-maven-plugins-profiles.md](../06-leadership/build-tools/03-maven-plugins-profiles.md)
-     - [04-maven-multi-module.md](../06-leadership/build-tools/04-maven-multi-module.md)
+     - [01-maven-core.md](../06-devops/build-tools/01-maven-core.md)
+     - [02-maven-dependencies.md](../06-devops/build-tools/02-maven-dependencies.md)
+     - [03-maven-plugins-profiles.md](../06-devops/build-tools/03-maven-plugins-profiles.md)
+     - [04-maven-multi-module.md](../06-devops/build-tools/04-maven-multi-module.md)
 
 ### Java Features
 
 7. **java8-features.md** (Alternative Technical Reference)
-   - **Current Version:** [java8.md](../01-core-java/java8-21-features/java8.md)
+   - **Current Version:** [java8.md](../01-java/01-core-java/java8-21-features/java8.md)
    - **Reason:** The active file uses teaching-style with analogies and "try it yourself" prompts
    - **This archived version:** Technical reference with comprehensive code examples
    - **Use:** Reference for detailed code examples when needed

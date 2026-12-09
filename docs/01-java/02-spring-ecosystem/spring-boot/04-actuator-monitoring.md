@@ -1017,7 +1017,7 @@ Create Prometheus alerts for:
 
 **Related:**
 - [Microservices Observability](../../../03-architecture/microservices/08-observability-and-ops.md) - Distributed tracing, metrics
-- [Spring Security](../../spring-security/05-best-practices.md) - Securing actuator endpoints
+- [Spring Security](../spring-security/05-best-practices.md) - Securing actuator endpoints
 - [AOP](../spring-core/04-aop.md) - Creating custom metrics with aspects
 
 **Interview Focus:**
@@ -1027,4 +1027,4 @@ Create Prometheus alerts for:
 - Why Prometheus format is used for metrics
 - Security considerations for /actuator endpoints
 
-**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** Learning Roadmap
