@@ -1,6 +1,6 @@
 # AWS Databases — RDS, Aurora and DynamoDB
 
-> **Before You Start**: Know the difference between relational and key-value stores and basic ideas like indexes and transactions. See [storage fundamentals](../../03-architecture/system-design/01-storage-fundamentals) and [CAP and consistency](../../03-architecture/system-design/06-cap-theorem-consistency).
+> **Before You Start**: Know the difference between relational and key-value stores and basic ideas like indexes and transactions. See [storage fundamentals](../../03-architecture/system-design/01-storage-fundamentals.md) and [CAP and consistency](../../03-architecture/system-design/06-cap-theorem-consistency.md).
 
 **In 3 sentences**:
 - **RDS/Aurora** give you managed relational databases (SQL, joins, transactions); **DynamoDB** gives you a managed key-value/document store that scales horizontally if you model data around known access patterns.
@@ -95,13 +95,13 @@ Ad hoc reporting, many unknown query shapes, heavy relational integrity, or team
 | DynamoDB PITR | Restore to a new table | Plan the cutover |
 | DynamoDB Global Tables | Multi-region active-active | Design for conflicts |
 
-Define RPO/RTO first, then pick the mechanism: see [disaster recovery](../../03-architecture/system-design/17-disaster-recovery).
+Define RPO/RTO first, then pick the mechanism: see [disaster recovery](../../03-architecture/system-design/17-disaster-recovery.md).
 
 ---
 
 ## Security
 
-- Place databases in **private subnets**; allow access only from application security groups (see [VPC networking](../networking/01-vpc-networking)).
+- Place databases in **private subnets**; allow access only from application security groups (see [VPC networking](../networking/01-vpc-networking.md)).
 - **Encryption at rest** (KMS) and **in transit** (TLS).
 - Use IAM database authentication or **Secrets Manager** with rotation instead of hardcoded passwords.
 - For DynamoDB, scope IAM to specific tables and, where useful, to items via condition keys.

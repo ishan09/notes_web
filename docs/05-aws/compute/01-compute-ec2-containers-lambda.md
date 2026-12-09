@@ -1,6 +1,6 @@
 # AWS Compute — EC2, ECS, EKS, Fargate and Lambda
 
-> **Before You Start**: Know what a VM, a container and a function are. Read [IAM](../iam/01-iam-policies) and [VPC networking](../networking/01-vpc-networking) first; every compute choice below runs inside a VPC and uses IAM roles.
+> **Before You Start**: Know what a VM, a container and a function are. Read [IAM](../iam/01-iam-policies.md) and [VPC networking](../networking/01-vpc-networking.md) first; every compute choice below runs inside a VPC and uses IAM roles.
 
 **In 3 sentences**:
 - AWS offers a spectrum from **EC2** (you manage the OS) to **containers** (ECS/EKS, you manage the image) to **Lambda** (you manage only the function); each step trades control for less operational work.
@@ -69,7 +69,7 @@ Both orchestrate containers. The difference is the control plane.
 
 Both can run on **EC2 nodes** (you manage capacity, cheaper at scale and allows GPUs/daemons) or on **Fargate**.
 
-Related notes: [Kubernetes fundamentals](../../06-devops/orchestration/01-kubernetes-fundamentals) and [Docker fundamentals](../../06-devops/containers/01-docker-fundamentals).
+Related notes: [Kubernetes fundamentals](../../06-devops/orchestration/01-kubernetes-fundamentals.md) and [Docker fundamentals](../../06-devops/containers/01-docker-fundamentals.md).
 
 ### IAM for containers
 
@@ -104,7 +104,7 @@ Patterns:
 - Glue code: EventBridge rule → Lambda for automation.
 
 Watch for:
-- **Retries and idempotency**: asynchronous invokes and queue triggers can deliver more than once. Make handlers idempotent (see [distributed patterns](../../03-architecture/system-design/13-distributed-patterns)).
+- **Retries and idempotency**: asynchronous invokes and queue triggers can deliver more than once. Make handlers idempotent (see [distributed patterns](../../03-architecture/system-design/13-distributed-patterns.md)).
 - **Downstream limits**: a Lambda burst can overwhelm a relational database; use RDS Proxy or limit concurrency.
 - **Cost inversion**: at constant high throughput, containers or EC2 are usually cheaper.
 
@@ -129,7 +129,7 @@ Ask in order: runtime limits → traffic shape → state and latency needs → t
 
 - **ALB** (layer 7: HTTP routing by path/host, supports Lambda and containers as targets) vs **NLB** (layer 4: very high throughput, static IPs, TCP/TLS).
 - Scale on a metric that reflects load (request count per target, queue depth, CPU), not just CPU.
-- Spread across **at least two AZs** and use health checks so failed targets are removed. See [reliability and fault tolerance](../../03-architecture/system-design/03-reliability-fault-tolerance).
+- Spread across **at least two AZs** and use health checks so failed targets are removed. See [reliability and fault tolerance](../../03-architecture/system-design/03-reliability-fault-tolerance.md).
 - For queue-driven work, scale consumers on **queue depth or age of oldest message**.
 
 ---

@@ -1,6 +1,6 @@
 # AWS Multi-Account Strategy — Organizations, SCPs and Landing Zones
 
-> **Before You Start**: Read [IAM](../iam/01-iam-policies) so roles, policies and policy evaluation are familiar.
+> **Before You Start**: Read [IAM](../iam/01-iam-policies.md) so roles, policies and policy evaluation are familiar.
 
 **In 3 sentences**:
 - An **AWS account is the strongest isolation boundary** (security, quota, billing, blast radius), so serious environments use many accounts grouped under **AWS Organizations**.
@@ -108,7 +108,7 @@ A **landing zone** is the pre-configured multi-account baseline: accounts, OUs, 
 
 - **AWS Control Tower** builds and governs one: creates the log archive and audit accounts, applies preventive (SCP-based) and detective (Config-based) controls, and offers **Account Factory** to vend new accounts.
 - **Account vending** should be automated and self-service: a new team gets a baselined account in minutes, not a ticket queue.
-- Manage the baseline as code (for example Terraform or Control Tower customizations); see [Terraform](../../06-devops/iac/01-terraform).
+- Manage the baseline as code (for example Terraform or Control Tower customizations); see [Terraform](../../06-devops/iac/01-terraform.md).
 
 ---
 
@@ -116,7 +116,7 @@ A **landing zone** is the pre-configured multi-account baseline: accounts, OUs, 
 
 - Central **network account** with **Transit Gateway** connecting VPCs and on-premises.
 - Share subnets with **AWS RAM** where a shared VPC model fits, or give each account its own VPC and connect via Transit Gateway/PrivateLink.
-- Plan non-overlapping CIDR ranges up front; fixing overlap later is painful. See [VPC networking](../networking/01-vpc-networking).
+- Plan non-overlapping CIDR ranges up front; fixing overlap later is painful. See [VPC networking](../networking/01-vpc-networking.md).
 
 ---
 
