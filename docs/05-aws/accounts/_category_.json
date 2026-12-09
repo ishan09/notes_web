@@ -1,0 +1,9 @@
+{
+  "label": "Multi-Account",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Organizations, SCPs and landing zones.",
+    "slug": "/aws/accounts"
+  }
+}
