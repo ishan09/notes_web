@@ -3265,3 +3265,8 @@ with temp_manager.create_temp_space("training_run", "./final_models") as temp_di
 - Create context managers using classes with `__enter__`/`__exit__` methods for complex logic, or use `@contextmanager` decorator with `yield` for simpler cases; async versions handle I/O-bound operations without blocking
 
 **Key takeaway**: Context managers are the Python way to guarantee resource cleanup - essential for production ML systems managing models, GPU memory, connections, and temporary files. Always use them for resources that need cleanup, and remember cleanup happens even if exceptions occur!
+
+## Further reading
+
+- [contextlib (Python docs)](https://docs.python.org/3/library/contextlib.html) (official docs)
+- [Python data model](https://docs.python.org/3/reference/datamodel.html) (language reference)

@@ -4417,3 +4417,8 @@ Production state management: (1) **Training pipelines** - clear GPU caches betwe
 - ML frameworks use OOP heavily: PyTorch models are classes (inherit `nn.Module`), sklearn models follow a consistent class interface, making OOP essential for ML work
 
 **Key takeaway**: Python's OOP is more flexible and "pythonic" than Java's - focus on duck typing ("if it has a `predict()` method, it's a model") rather than rigid type hierarchies. Master classes and you can build custom models, transformers, and ML pipelines!
+
+## Further reading
+
+- [Classes (Python docs)](https://docs.python.org/3/tutorial/classes.html) (official docs)
+- [Python data model](https://docs.python.org/3/reference/datamodel.html) (language reference)

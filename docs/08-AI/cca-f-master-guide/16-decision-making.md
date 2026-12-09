@@ -517,3 +517,8 @@ Also: (b) is testable (golden inputs → expected sections), cacheable (the stab
 cheap, and reliably finishes inside the window. Deliver the message as *"intelligence in the analysis, not in
 the plumbing"* — customers usually want consistent insight, not a system that surprises them at 3am.
 </details>
+
+## Further reading
+
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)

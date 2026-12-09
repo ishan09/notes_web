@@ -432,3 +432,10 @@ KEY METRICS:
 - **Next**: `06-practice-scenarios.md`
 - **Related**: `01-agentic-architecture.md` (escalation patterns), `03-prompt-engineering.md` (caching, token efficiency)
 - **Decision guide**: `07-decision-frameworks.md`
+
+## Further reading
+
+- [Effective context engineering for AI agents (Anthropic)](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (article)
+- [Context windows (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/context-windows) (official docs)
+- [Prompt caching (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-caching) (official docs)
+- [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172) (paper)

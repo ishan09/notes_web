@@ -1150,3 +1150,9 @@ CLOSED ────────────────────────�
 - **See also**: `02-scalability-patterns.md` — hot shard mitigation, sharding strategies
 - **See also**: `05-performance-latency.md` — tail latency, P99 metrics, latency budgets
 - **See also**: `07-rate-limiting-api-design.md` — retry storm prevention, token bucket, load shedding
+
+## Further reading
+
+- [Addressing Cascading Failures (SRE book)](https://sre.google/sre-book/addressing-cascading-failures/) (book chapter)
+- [Handling Overload (SRE book)](https://sre.google/sre-book/handling-overload/) (book chapter)
+- [Cloud design patterns (Azure Architecture Center)](https://learn.microsoft.com/en-us/azure/architecture/patterns/) (pattern catalog)

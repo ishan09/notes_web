@@ -107,3 +107,8 @@ my-project/
 
 ---
 **Next**: [Dependency Management](./02-maven-dependencies.md)
+
+## Further reading
+
+- [Maven: Getting started guide](https://maven.apache.org/guides/getting-started/index.html) (official docs)
+- [Maven: Introduction to the build lifecycle](https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html) (official docs)

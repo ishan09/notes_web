@@ -475,3 +475,10 @@ KEY METRICS:
 - **Next**: `03-prompt-engineering.md`
 - **Related**: `07-decision-frameworks.md` (when to use which approach)
 - **Deep dive**: `09-hooks-and-plugins.md` (hooks lifecycle, all 5 handler types, plugin creation step-by-step)
+
+## Further reading
+
+- [Claude Code overview](https://docs.claude.com/en/docs/claude-code/overview) (official docs)
+- [Claude Code memory (CLAUDE.md)](https://docs.claude.com/en/docs/claude-code/memory) (official docs)
+- [Claude Code subagents](https://docs.claude.com/en/docs/claude-code/sub-agents) (official docs)
+- [Claude Code best practices (Anthropic)](https://www.anthropic.com/engineering/claude-code-best-practices) (article)

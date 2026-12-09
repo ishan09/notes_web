@@ -295,3 +295,9 @@ If your design is 90% agent, you have mis-decomposed the problem.
 5. What is each option's FAILURE MODE, and is it DETECTABLE?
    → an undetectable failure mode disqualifies the option
 ```
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

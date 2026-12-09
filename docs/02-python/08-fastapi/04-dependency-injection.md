@@ -561,3 +561,7 @@ def collect_ids(id: int) -> list[int]:
 - FastAPI's `Depends()` system is a first-class DI framework that automatically resolves dependency chains, caches results per request, and supports cleanup via `yield` — replacing global state, repeated boilerplate, and brittle middleware
 - Authentication, database sessions, settings, pagination, and rate limiting are all natural dependencies — write each once, compose them freely, and test by overriding with `app.dependency_overrides`
 - Generator dependencies (`yield`) are the idiomatic way to manage resources that need setup and teardown, providing the same guarantees as a context manager but wired automatically into the request lifecycle
+
+## Further reading
+
+- [FastAPI: Dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/) (official docs)

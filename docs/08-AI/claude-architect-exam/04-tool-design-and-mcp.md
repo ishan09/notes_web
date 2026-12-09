@@ -469,3 +469,9 @@ KEY METRICS:
 - **Next**: `05-context-management.md`
 - **Related**: `01-agentic-architecture.md` (tools in agent loops)
 - **Decision guide**: `07-decision-frameworks.md`
+
+## Further reading
+
+- [Tool use overview (Claude docs)](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview) (official docs)
+- [Writing effective tools for agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents) (article)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

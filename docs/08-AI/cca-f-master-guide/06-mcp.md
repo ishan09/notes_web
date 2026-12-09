@@ -785,3 +785,8 @@ Fix:
 
 General principle: **never derive an authorisation decision from a value the model controls.**
 </details>
+
+## Further reading
+
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)
+- [MCP specification](https://modelcontextprotocol.io/specification) (specification)

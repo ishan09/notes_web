@@ -79,3 +79,9 @@ Use a simple model such as SBI: **Situation, Behavior, Impact.**
 - A time feedback landed badly and what you changed.
 - How you raise the technical bar of a team without becoming a bottleneck.
 - How you handle an underperforming engineer.
+
+## Further reading
+
+- [Radical Candor](https://www.radicalcandor.com/) (framework)
+- [re:Work with Google](https://rework.withgoogle.com/) (guides)
+- [Google Engineering Practices: code review](https://google.github.io/eng-practices/review/) (guide)

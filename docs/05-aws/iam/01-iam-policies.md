@@ -536,3 +536,9 @@ AWS Organization
 - [Spring Security — OAuth2](../../01-java/02-spring-ecosystem/spring-security/04-oauth2.md) — Application-level auth
 
 **Module Index:** Learning Roadmap
+
+## Further reading
+
+- [What is IAM? (AWS docs)](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) (official docs)
+- [Security best practices in IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) (official docs)
+- [Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html) (official docs)

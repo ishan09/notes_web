@@ -90,3 +90,9 @@ HTTP Response
 ## Expert Questions
 
 See [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md) for advanced FastAPI questions covering Starlette internals, Pydantic v2 migration, async DB patterns, and production architecture.
+
+## Further reading
+
+- [FastAPI documentation](https://fastapi.tiangolo.com/) (official docs)
+- [FastAPI tutorial - user guide](https://fastapi.tiangolo.com/tutorial/) (official docs)
+- [Pydantic documentation](https://docs.pydantic.dev/latest/) (official docs)

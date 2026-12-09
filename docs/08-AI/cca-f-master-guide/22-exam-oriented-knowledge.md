@@ -319,3 +319,9 @@
 5. **Structured output guarantees shape, not truth.**
 6. **Compaction summarises; context editing prunes; memory persists.**
 7. **You cannot make the model safe; you can make the consequences bounded.**
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

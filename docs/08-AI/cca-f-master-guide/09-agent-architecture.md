@@ -748,3 +748,10 @@ Variance comes from unbounded steps, unbounded context growth, and unbounded ret
    result, and an "extended" tier for hard tasks. Predictability comes from a *cap plus a graceful incomplete
    path*, not from hoping the variance disappears.
 </details>
+
+## Further reading
+
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) (paper)
+- [Claude Agent SDK overview](https://docs.claude.com/en/docs/agent-sdk/overview) (official docs)

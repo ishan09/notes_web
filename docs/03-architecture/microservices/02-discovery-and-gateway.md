@@ -97,3 +97,9 @@ public class ApiGatewayApplication { ... }
 
 ---
 **Next**: [Resilience Patterns](./03-resilience.md)
+
+## Further reading
+
+- [Spring Cloud Gateway](https://spring.io/projects/spring-cloud-gateway) (official docs)
+- [Spring Cloud](https://spring.io/projects/spring-cloud) (official docs)
+- [Microservices patterns catalog (microservices.io)](https://microservices.io/patterns/index.html) (pattern catalog)

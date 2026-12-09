@@ -2472,3 +2472,8 @@ ENTRYPOINT ["ml-train"]
 You now have the foundation to write Python code and understand ML libraries!
 
 **Next Phase**: [Phase 2 - Intermediate Python](../02-intermediate/01-oop-basics.md) where you'll learn OOP, dataclasses, error handling, and file I/O.
+
+## Further reading
+
+- [Modules (Python docs)](https://docs.python.org/3/tutorial/modules.html) (official docs)
+- [Packaging Python Projects (PyPA)](https://packaging.python.org/en/latest/tutorials/packaging-projects/) (official guide)

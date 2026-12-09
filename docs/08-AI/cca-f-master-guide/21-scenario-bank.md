@@ -883,3 +883,9 @@ acceptance. Graduate individual remediation types to autonomy only where measure
 4. The recurring correct-answer shapes: **reduce capability**, **add a deterministic gate**, **verify rather
    than trust**, **use the simplest tier that meets the constraint**, and **do not use an LLM where a rule
    works.**
+
+## Further reading
+
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)
+- [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)

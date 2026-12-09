@@ -398,3 +398,9 @@ Move on — don't over-analyze.
 07-decision-frameworks.md   ← when to use what (highest ROI)
 08-cheat-sheet.md           ← this file
 ```
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

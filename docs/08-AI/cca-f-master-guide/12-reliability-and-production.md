@@ -495,3 +495,9 @@ Then remediate: restore the cacheable prefix, cap context and output, bound retr
 interactive traffic, and add a **spend-rate alert** so the next occurrence pages in minutes rather than
 appearing on a monthly invoice.
 </details>
+
+## Further reading
+
+- [Errors (Claude API)](https://docs.claude.com/en/api/errors) (official docs)
+- [Rate limits (Claude docs)](https://docs.claude.com/en/api/rate-limits) (official docs)
+- [Site Reliability Engineering (Google SRE book)](https://sre.google/sre-book/table-of-contents/) (book, free online)

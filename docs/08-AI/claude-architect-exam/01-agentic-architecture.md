@@ -390,3 +390,10 @@ The bottleneck is **not code generation** — agents are great at reading, analy
 - **Next**: `02-claude-code-workflows.md`
 - **Related**: `04-tool-design-and-mcp.md` (tool calling depth), `05-context-management.md` (long sessions)
 - **Decision guide**: `07-decision-frameworks.md`
+
+## Further reading
+
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) (paper)
+- [Claude Agent SDK overview](https://docs.claude.com/en/docs/agent-sdk/overview) (official docs)

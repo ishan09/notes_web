@@ -650,3 +650,8 @@ Remediation:
 
 The generalisable lesson: an eval you can overfit is worse than no eval, because it produces false confidence.
 </details>
+
+## Further reading
+
+- [Prompt engineering overview (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview) (official docs)
+- [Chain-of-Thought Prompting Elicits Reasoning in LLMs](https://arxiv.org/abs/2201.11903) (paper)

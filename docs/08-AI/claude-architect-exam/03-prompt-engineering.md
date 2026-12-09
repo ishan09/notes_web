@@ -482,3 +482,8 @@ TOKEN EFFICIENCY:
 - **Next**: `04-tool-design-and-mcp.md`
 - **Related**: `05-context-management.md` (token efficiency, caching)
 - **Decision guide**: `07-decision-frameworks.md`
+
+## Further reading
+
+- [Prompt engineering overview (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview) (official docs)
+- [Chain-of-Thought Prompting Elicits Reasoning in LLMs](https://arxiv.org/abs/2201.11903) (paper)

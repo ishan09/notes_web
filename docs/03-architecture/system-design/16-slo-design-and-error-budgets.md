@@ -87,3 +87,10 @@ Alert on how fast you consume the budget, not on every blip.
 - How you would define SLOs for a new payments service.
 - How error budgets changed behavior of a team you led.
 - Why you alert on burn rate rather than raw error counts.
+
+## Further reading
+
+- [Implementing SLOs (SRE Workbook)](https://sre.google/workbook/implementing-slos/) (book chapter)
+- [Alerting on SLOs (SRE Workbook)](https://sre.google/workbook/alerting-on-slos/) (book chapter)
+- [Site Reliability Engineering (Google SRE book)](https://sre.google/sre-book/table-of-contents/) (book, free online)
+- [DORA research (Accelerate metrics)](https://dora.dev/research/) (research)

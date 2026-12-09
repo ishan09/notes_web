@@ -181,3 +181,9 @@ Options that add autonomy, agents, or model calls without a stated need are usua
 - The six `stop_reason` values (§02.4).
 - The "is an agent required?" test (§16.2).
 - The five-step answering loop in §0.8.
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

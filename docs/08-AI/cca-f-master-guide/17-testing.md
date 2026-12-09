@@ -305,3 +305,8 @@ Tests to add:
 4. A **`stop_reason` matrix test** covering `tool_use`, `end_turn`, `max_tokens`, `pause_turn` and `refusal`.
 5. A live smoke test per route so parameter-shape changes surface before production.
 </details>
+
+## Further reading
+
+- [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)
+- [Writing effective tools for agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents) (article)

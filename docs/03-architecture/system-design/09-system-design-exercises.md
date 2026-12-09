@@ -1853,3 +1853,8 @@ Q: "How would you prevent double assignment?"
 6. Consider failure modes
 7. Think about monitoring and operations
 ```
+
+## Further reading
+
+- [System Design Primer](https://github.com/donnemartin/system-design-primer) (repository)
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)

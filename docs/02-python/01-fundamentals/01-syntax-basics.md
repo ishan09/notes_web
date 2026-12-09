@@ -960,3 +960,8 @@ For legacy projects with custom formatting, use autopep8 first (minimal changes)
 - F-strings (`f"Value: {x}"`) are the modern, preferred way to format output in Python
 
 **Key takeaway**: Python's syntax prioritizes readability - "code is read more often than it's written." Once you master indentation and understand dynamic typing, Python feels natural and intuitive compared to Java or C++!
+
+## Further reading
+
+- [The Python Tutorial](https://docs.python.org/3/tutorial/) (official docs)
+- [PEP 8: Style Guide for Python Code](https://peps.python.org/pep-0008/) (PEP)

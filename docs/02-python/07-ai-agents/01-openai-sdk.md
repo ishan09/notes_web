@@ -79,3 +79,8 @@
 - [Summary point 3]
 
 **Key takeaway**: [One memorable insight]
+
+## Further reading
+
+- [openai-python (official SDK repository)](https://github.com/openai/openai-python) (repository)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)

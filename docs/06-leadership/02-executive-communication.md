@@ -72,3 +72,9 @@ Plot stakeholders by **influence** and **interest**:
 - A time you delivered bad news and how you framed it.
 - How you secured budget or headcount for a platform investment.
 - How you handle stakeholders who want conflicting things.
+
+## Further reading
+
+- [Irrational Exuberance (Will Larson)](https://lethain.com/) (blog)
+- [The Pragmatic Engineer](https://blog.pragmaticengineer.com/) (blog)
+- [Amazon Leadership Principles](https://www.amazon.jobs/en/principles) (reference)

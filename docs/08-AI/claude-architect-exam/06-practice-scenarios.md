@@ -335,3 +335,9 @@ These patterns appear across multiple scenarios — learn them well:
 - **Next**: `07-decision-frameworks.md`
 - **All domain notes**: `01` through `05`
 - **Last-day review**: `08-cheat-sheet.md`
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

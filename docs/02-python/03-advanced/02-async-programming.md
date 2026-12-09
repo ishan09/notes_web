@@ -2391,3 +2391,9 @@ async def test_rate_limit():
 - Use `asyncio.gather()` to run multiple coroutines concurrently, semaphores for rate/concurrency limiting, and async context managers for proper resource cleanup in async code
 
 **Key takeaway**: Async programming is essential for modern AI/ML applications making concurrent LLM API calls, building agents with parallel tool execution, and handling real-time data streams - it provides concurrency (not parallelism) that's perfect for I/O-bound workloads like API calls, databases, and file operations!
+
+## Further reading
+
+- [asyncio (Python docs)](https://docs.python.org/3/library/asyncio.html) (official docs)
+- [Async IO in Python: a complete walkthrough (Real Python)](https://realpython.com/async-io-python/) (article)
+- [FastAPI: Concurrency and async/await](https://fastapi.tiangolo.com/async/) (official docs)

@@ -2533,3 +2533,7 @@ Production ML optimization workflow: (1) Profile training loop with cProfile to 
 - Control flow is essential in ML for training loops, data preprocessing, and conditional logic throughout pipelines
 
 **Key takeaway**: Python's control flow is cleaner than Java's - `for item in collection` beats `for(int i=0; i<n; i++)`, and comprehensions replace verbose loops. Master these patterns and your ML code will be concise and readable!
+
+## Further reading
+
+- [More Control Flow Tools (Python docs)](https://docs.python.org/3/tutorial/controlflow.html) (official docs)

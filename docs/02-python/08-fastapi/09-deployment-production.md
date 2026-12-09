@@ -574,3 +574,9 @@ DATABASE_URL = os.environ["DATABASE_URL"]
 - Production FastAPI runs on Gunicorn managing multiple Uvicorn worker processes, configured entirely via environment variables (never hardcoded secrets), with health endpoints, structured logging, and graceful shutdown via the lifespan context manager
 - Docker best practices: multi-stage builds, non-root user, no `--reload`, run migrations in entrypoint before starting the server, and disable the OpenAPI docs UI
 - Observability (structured logging, Sentry, Prometheus metrics, request ID tracing) and a Kubernetes readiness probe that checks real dependencies (DB, cache) are what separate a demo from a production-grade service
+
+## Further reading
+
+- [FastAPI: Deployment](https://fastapi.tiangolo.com/deployment/) (official docs)
+- [The Twelve-Factor App](https://12factor.net/) (methodology)
+- [Docker: Get started](https://docs.docker.com/get-started/) (official docs)

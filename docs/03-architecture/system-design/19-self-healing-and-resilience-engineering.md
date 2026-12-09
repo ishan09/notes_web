@@ -92,3 +92,10 @@ A planned exercise where teams respond to a simulated failure.
 - Design a self-healing deployment for a stateless service and a stateful database.
 - How you prevent retry storms and cascading failures.
 - A chaos experiment or game day you ran and what changed afterward.
+
+## Further reading
+
+- [Principles of Chaos Engineering](https://principlesofchaos.org/) (manifesto)
+- [Postmortem Culture (SRE book)](https://sre.google/sre-book/postmortem-culture/) (book chapter)
+- [AWS Well-Architected: Reliability Pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html) (official docs)
+- [Addressing Cascading Failures (SRE book)](https://sre.google/sre-book/addressing-cascading-failures/) (book chapter)

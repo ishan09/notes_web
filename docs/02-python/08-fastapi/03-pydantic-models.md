@@ -594,3 +594,8 @@ class User(BaseModel):
 - Pydantic `BaseModel` extends type hints with runtime validation, type coercion, and serialization, making it the ideal tool for request/response schemas in FastAPI — you define the shape once and get validation, documentation, and serialization for free
 - Use `Field()` for per-field constraints and metadata, `@field_validator` for single-field logic, and `@model_validator` for cross-field validation — all errors surface as structured 422 responses automatically
 - Separate your schemas by purpose: `Create` for input, `Update` for partial updates, `InDB` for storage, and `Public` for what clients see — this keeps sensitive fields from leaking and makes your API contract explicit
+
+## Further reading
+
+- [Pydantic documentation](https://docs.pydantic.dev/latest/) (official docs)
+- [FastAPI tutorial - user guide](https://fastapi.tiangolo.com/tutorial/) (official docs)

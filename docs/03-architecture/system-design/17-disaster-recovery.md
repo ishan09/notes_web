@@ -83,3 +83,9 @@ flowchart LR
 - Trade-offs of active-active vs warm standby.
 - How you tested DR and what you learned.
 - How you prevent split-brain during failover.
+
+## Further reading
+
+- [Disaster Recovery of Workloads on AWS (whitepaper)](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html) (whitepaper)
+- [AWS Well-Architected: Reliability Pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html) (official docs)
+- [Postmortem Culture (SRE book)](https://sre.google/sre-book/postmortem-culture/) (book chapter)

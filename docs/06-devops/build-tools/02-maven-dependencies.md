@@ -86,3 +86,7 @@ Your best friend. It draws the ASCII tree of truth.
 
 ---
 **Next**: [Plugins & Profiles](./03-maven-plugins-profiles.md)
+
+## Further reading
+
+- [Maven: Introduction to the dependency mechanism](https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html) (official docs)

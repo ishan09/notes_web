@@ -97,3 +97,9 @@ Include total cost of ownership: integration, on-call, upgrades, and exit cost.
 - How you decided to build vs buy.
 - A bet you stopped, and how you decided.
 - How you balance feature delivery with platform investment.
+
+## Further reading
+
+- [Learn Wardley Mapping](https://learnwardleymapping.com/) (guide)
+- [Team Topologies](https://teamtopologies.com/) (book / framework)
+- [Irrational Exuberance (Will Larson)](https://lethain.com/) (blog)

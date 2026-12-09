@@ -870,3 +870,10 @@ invoked by the main agent before finishing → **Stop hook** enforcing "tests pa
 **CI job** as the non-bypassable gate on the PR. Fast feedback where it is cheap; hard enforcement where it
 matters.
 </details>
+
+## Further reading
+
+- [Claude Code overview](https://docs.claude.com/en/docs/claude-code/overview) (official docs)
+- [Claude Code memory (CLAUDE.md)](https://docs.claude.com/en/docs/claude-code/memory) (official docs)
+- [Claude Code subagents](https://docs.claude.com/en/docs/claude-code/sub-agents) (official docs)
+- [Claude Code best practices (Anthropic)](https://www.anthropic.com/engineering/claude-code-best-practices) (article)

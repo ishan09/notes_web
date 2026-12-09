@@ -2313,3 +2313,7 @@ Alternative: Range-based by creation time
  
 **Remember**: Premature optimization is the root of all evil. Scale based on metrics, not assumptions.
 
+## Further reading
+
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)
+- [System Design Primer](https://github.com/donnemartin/system-design-primer) (repository)

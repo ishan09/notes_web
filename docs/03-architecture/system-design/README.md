@@ -226,3 +226,10 @@ Propose scaling strategies
 - Practice explaining designs out loud
 - Time yourself (45 min per problem)
 - Review and iterate on weak areas
+
+## Further reading
+
+- [System Design Primer](https://github.com/donnemartin/system-design-primer) (repository)
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) (official docs)
+- [Site Reliability Engineering (Google SRE book)](https://sre.google/sre-book/table-of-contents/) (book, free online)

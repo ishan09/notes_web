@@ -75,3 +75,9 @@ Prefer **reversible decisions made fast** and **irreversible ones made carefully
 - How you balance being hands-on with leading multiple teams.
 - How you handled a technical disagreement with another senior engineer.
 - An example of a standard or platform you built that teams adopted voluntarily.
+
+## Further reading
+
+- [The Staff Engineer's Path / StaffEng](https://staffeng.com/book) (book)
+- [Staff engineer archetypes (StaffEng)](https://staffeng.com/guides/staff-archetypes/) (guide)
+- [Irrational Exuberance (Will Larson)](https://lethain.com/) (blog)

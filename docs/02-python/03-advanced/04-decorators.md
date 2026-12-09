@@ -2854,3 +2854,8 @@ For production ML services, avoid capturing models in decorator closures - pass 
 - [Summary point 3]
 
 **Key takeaway**: [One memorable insight]
+
+## Further reading
+
+- [functools (Python docs)](https://docs.python.org/3/library/functools.html) (official docs)
+- [Primer on Python decorators (Real Python)](https://realpython.com/primer-on-python-decorators/) (article)

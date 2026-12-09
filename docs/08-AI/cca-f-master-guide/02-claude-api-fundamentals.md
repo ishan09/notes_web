@@ -650,3 +650,10 @@ Strength order: **(c) > (b) > (a)**.
 The production answer combines all three, but if forced to choose one, choose the one enforced outside the
 model. This is the general exam heuristic: **prefer the control that a deterministic component enforces.**
 </details>
+
+## Further reading
+
+- [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)
+- [Streaming messages (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/streaming) (official docs)
+- [Rate limits (Claude docs)](https://docs.claude.com/en/api/rate-limits) (official docs)
+- [Errors (Claude API)](https://docs.claude.com/en/api/errors) (official docs)

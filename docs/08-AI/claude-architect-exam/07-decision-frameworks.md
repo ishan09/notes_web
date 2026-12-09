@@ -346,3 +346,9 @@ ESCALATE:     Max iter | low confidence | sensitive action | repeated failures.
 - **All domain notes**: `01` through `05`
 - **Practice application**: `06-practice-scenarios.md`
 - **Last-day review**: `08-cheat-sheet.md`
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

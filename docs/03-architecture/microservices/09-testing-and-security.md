@@ -64,3 +64,9 @@ if (jwtUtil.validate(token)) {
 
 ---
 **Next**: [Return to Index](./README.md)
+
+## Further reading
+
+- [Pact contract testing docs](https://docs.pact.io/) (official docs)
+- [Testcontainers](https://testcontainers.com/) (official docs)
+- [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x00-header/) (reference)

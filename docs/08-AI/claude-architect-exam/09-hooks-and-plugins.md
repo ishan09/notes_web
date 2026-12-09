@@ -643,3 +643,9 @@ PLUGINS:
 - **Related**: `02-claude-code-workflows.md` (seven-layer harness overview)
 - **Related**: `04-tool-design-and-mcp.md` (MCP servers used inside plugins)
 - **Related**: `01-agentic-architecture.md` (subagents as hook handlers)
+
+## Further reading
+
+- [Claude Code hooks](https://docs.claude.com/en/docs/claude-code/hooks) (official docs)
+- [Claude Code plugins](https://docs.claude.com/en/docs/claude-code/plugins) (official docs)
+- [Claude Code subagents](https://docs.claude.com/en/docs/claude-code/sub-agents) (official docs)

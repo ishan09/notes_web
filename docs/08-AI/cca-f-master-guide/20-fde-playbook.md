@@ -259,3 +259,9 @@ Set expectations in the language of the customer's own domain:
 - Presenting one option with no trade-off.
 - Promising accuracy without an interval or a failure-mode list.
 - Launching a generic "ask anything" assistant instead of 2–3 measurable capabilities.
+
+## Further reading
+
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)
+- [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)

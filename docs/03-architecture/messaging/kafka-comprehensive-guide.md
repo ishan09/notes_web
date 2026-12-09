@@ -1044,3 +1044,10 @@ KRaft:            Zookeeper replacement (production-ready 3.3+)
 Zero-copy:        sendfile() → skip user-space copy → fast reads
 Page cache:       OS RAM used for hot reads — keep JVM heap small!
 ```
+
+## Further reading
+
+- [Apache Kafka documentation](https://kafka.apache.org/documentation/) (official docs)
+- [Exactly-once Semantics in Apache Kafka (Confluent)](https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/) (article)
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)
+- [Debezium documentation (CDC)](https://debezium.io/documentation/) (official docs)

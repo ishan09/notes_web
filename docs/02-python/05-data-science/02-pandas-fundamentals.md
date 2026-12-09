@@ -79,3 +79,7 @@
 - [Summary point 3]
 
 **Key takeaway**: [One memorable insight]
+
+## Further reading
+
+- [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) (official docs)

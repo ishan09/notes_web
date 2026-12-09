@@ -554,3 +554,8 @@ def test_get_item_invalid_id():
 - FastAPI's `TestClient` provides a synchronous HTTP interface to your app — no server needed, background tasks run inline, and the full request/response cycle executes, including middleware and dependency resolution
 - `dependency_overrides` is the correct way to mock in FastAPI tests — replace the real DB, auth, or external service with a fake without touching source code, and always clear overrides in fixture teardown
 - Test the HTTP contract (status codes, response JSON) not internal state, cover both success and error paths, and use parametrize for systematic validation testing across many input combinations
+
+## Further reading
+
+- [FastAPI: Testing](https://fastapi.tiangolo.com/tutorial/testing/) (official docs)
+- [pytest documentation](https://docs.pytest.org/en/stable/) (official docs)

@@ -359,3 +359,9 @@ Better first: **prompt caching** (no correctness risk, typically a larger saving
 for genuinely repeated questions. These capture most of the benefit with none of the risk. Reach for semantic
 caching only after those, and only with the guards above.
 </details>
+
+## Further reading
+
+- [Prompt caching (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-caching) (official docs)
+- [Batch processing (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/batch-processing) (official docs)
+- [Streaming messages (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/streaming) (official docs)

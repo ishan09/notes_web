@@ -144,3 +144,10 @@ An architectural approach where applications are built as a collection of small,
 
 ---
 **Next**: [Service Discovery & Gateway](./02-discovery-and-gateway.md)
+
+## Further reading
+
+- [Microservices (Fowler & Lewis)](https://martinfowler.com/articles/microservices.html) (article)
+- [Microservices patterns catalog (microservices.io)](https://microservices.io/patterns/index.html) (pattern catalog)
+- [The Twelve-Factor App](https://12factor.net/) (methodology)
+- [Spring Cloud](https://spring.io/projects/spring-cloud) (official docs)

@@ -107,3 +107,8 @@ public class GreetingMojo extends AbstractMojo {
 
 ---
 **Next**: [Multi-Module Projects](./04-maven-multi-module.md)
+
+## Further reading
+
+- [Maven: Introduction to build profiles](https://maven.apache.org/guides/introduction/introduction-to-profiles.html) (official docs)
+- [Maven plugins index](https://maven.apache.org/plugins/) (official docs)

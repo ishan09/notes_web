@@ -94,3 +94,9 @@ Add: prompt injection (including indirect via retrieved content), excessive agen
 - How you would secure service-to-service communication in a Kubernetes cluster.
 - Walk through a STRIDE analysis of a system you built.
 - How you embed security into the delivery process without slowing teams down.
+
+## Further reading
+
+- [NIST SP 800-207: Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final) (standard)
+- [Threat Modeling (OWASP)](https://owasp.org/www-community/Threat_Modeling) (guide)
+- [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x00-header/) (reference)

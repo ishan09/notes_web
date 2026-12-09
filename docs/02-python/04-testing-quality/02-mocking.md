@@ -79,3 +79,8 @@
 - [Summary point 3]
 
 **Key takeaway**: [One memorable insight]
+
+## Further reading
+
+- [unittest.mock (Python docs)](https://docs.python.org/3/library/unittest.mock.html) (official docs)
+- [pytest documentation](https://docs.pytest.org/en/stable/) (official docs)

@@ -1715,3 +1715,8 @@ data_dir = project_root / "data"
 - Process large files line-by-line or in chunks using generators to avoid loading everything into memory, and use memory-mapped files (mmap) or HDF5 for efficient access to huge datasets
 
 **Key takeaway**: Always use `with open()` to prevent resource leaks, prefer JSON over pickle for security (pickle can execute arbitrary code when loading), and use pathlib.Path for all file operations—it's object-oriented, cross-platform, and much cleaner than os.path string manipulation!
+
+## Further reading
+
+- [Input and Output (Python docs)](https://docs.python.org/3/tutorial/inputoutput.html) (official docs)
+- [pathlib (Python docs)](https://docs.python.org/3/library/pathlib.html) (official docs)

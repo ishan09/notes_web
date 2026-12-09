@@ -554,3 +554,9 @@ async def heavy_compute(data: list[float]):
 - FastAPI runs on an asyncio event loop — `async def` routes yield control during I/O (non-blocking), while `def` routes automatically run in a thread pool, but neither should perform blocking I/O inside `async def`
 - `BackgroundTasks` defers work until after the response is sent, ideal for notifications and audit logging, while the lifespan context manager handles startup/shutdown of shared resources like DB pools and HTTP clients
 - For streaming responses and LLM output, `StreamingResponse` with async generators enables true real-time data delivery without buffering the entire response in memory
+
+## Further reading
+
+- [FastAPI: Concurrency and async/await](https://fastapi.tiangolo.com/async/) (official docs)
+- [FastAPI: Background tasks](https://fastapi.tiangolo.com/tutorial/background-tasks/) (official docs)
+- [asyncio (Python docs)](https://docs.python.org/3/library/asyncio.html) (official docs)

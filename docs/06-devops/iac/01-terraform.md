@@ -107,3 +107,10 @@ Workflow: `terraform fmt`, `terraform validate`, `terraform plan -out=tfplan`, r
 - How you protect and recover state.
 - How IaC supports disaster recovery and compliance.
 - How you roll out infrastructure changes safely.
+
+## Further reading
+
+- [Terraform documentation](https://developer.hashicorp.com/terraform/docs) (official docs)
+- [Terraform: State](https://developer.hashicorp.com/terraform/language/state) (official docs)
+- [Terraform: Modules](https://developer.hashicorp.com/terraform/language/modules) (official docs)
+- [Terraform Registry](https://registry.terraform.io/) (registry)

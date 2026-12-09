@@ -1134,3 +1134,9 @@ retrieving less, and a shared cached prefix cannot be access-controlled per user
 2. **Re-read only the sections your misses point to** — every explanation cites one.
 3. **Redo the scenario bank (§21)** for the weakest domain.
 4. **Then re-read §22 and §23**, which compress the reasoning into recall-speed form.
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

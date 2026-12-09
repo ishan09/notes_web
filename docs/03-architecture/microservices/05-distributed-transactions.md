@@ -88,3 +88,9 @@ public void handle(OrderCreatedEvent event) {
 
 ---
 **Next**: [Advanced Data Patterns](./06-advanced-data-patterns.md)
+
+## Further reading
+
+- [Saga pattern (microservices.io)](https://microservices.io/patterns/data/saga.html) (article)
+- [Transactional outbox (microservices.io)](https://microservices.io/patterns/data/transactional-outbox.html) (article)
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)

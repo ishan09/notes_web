@@ -1103,3 +1103,10 @@ Unsafe without expand-contract:
 - **See also**: `06-cap-theorem-consistency.md` — consistency models, saga pattern
 - **See also**: `11-failure-modes-and-problem-patterns.md` — retry storm, slow consumer
 - **See also**: `02-scalability-patterns.md` — event-driven for write scaling
+
+## Further reading
+
+- [Saga pattern (microservices.io)](https://microservices.io/patterns/data/saga.html) (article)
+- [Transactional outbox (microservices.io)](https://microservices.io/patterns/data/transactional-outbox.html) (article)
+- [Cloud design patterns (Azure Architecture Center)](https://learn.microsoft.com/en-us/azure/architecture/patterns/) (pattern catalog)
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)

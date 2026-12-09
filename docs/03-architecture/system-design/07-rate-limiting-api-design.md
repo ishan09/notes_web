@@ -893,3 +893,10 @@ Strategies:
    - Detailed changelogs
    - Code examples
 ```
+
+## Further reading
+
+- [Counting things, a lot of different things (Cloudflare rate limiting)](https://blog.cloudflare.com/counting-things-a-lot-of-different-things/) (article)
+- [Designing robust and predictable APIs with idempotency (Stripe)](https://stripe.com/blog/idempotency) (article)
+- [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x00-header/) (reference)
+- [Handling Overload (SRE book)](https://sre.google/sre-book/handling-overload/) (book chapter)

@@ -46,3 +46,10 @@ This directory contains a comprehensive guide to Microservices, refactored into 
 
 ---
 *Refactored from original monolithic guide for better active learning.*
+
+## Further reading
+
+- [Microservices (Fowler & Lewis)](https://martinfowler.com/articles/microservices.html) (article)
+- [Microservices patterns catalog (microservices.io)](https://microservices.io/patterns/index.html) (pattern catalog)
+- [The Twelve-Factor App](https://12factor.net/) (methodology)
+- [Spring Cloud](https://spring.io/projects/spring-cloud) (official docs)

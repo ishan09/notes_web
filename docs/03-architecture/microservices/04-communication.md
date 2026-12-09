@@ -181,3 +181,9 @@ Phoenix.PubSub.broadcast(MyApp.PubSub, "orders", {:order_created, order})
 
 ---
 **Next**: [Distributed Transactions (Saga)](./05-distributed-transactions.md)
+
+## Further reading
+
+- [gRPC documentation](https://grpc.io/docs/) (official docs)
+- [Designing robust and predictable APIs with idempotency (Stripe)](https://stripe.com/blog/idempotency) (article)
+- [Cloud design patterns (Azure Architecture Center)](https://learn.microsoft.com/en-us/azure/architecture/patterns/) (pattern catalog)

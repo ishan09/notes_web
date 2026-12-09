@@ -1584,3 +1584,8 @@ print(all_configs["learning_rate"])  # 0.01 from user_config
 - Understanding when to use each type is crucial for ML: lists for sequences, dicts for configurations, sets for deduplication, and tuples for fixed data
 
 **Key takeaway**: Python's data types are the foundation of all ML code - mastering lists, dicts, and their operations will make you productive with pandas DataFrames and numpy arrays later!
+
+## Further reading
+
+- [Built-in Types (Python docs)](https://docs.python.org/3/library/stdtypes.html) (official docs)
+- [The Python Tutorial](https://docs.python.org/3/tutorial/) (official docs)
