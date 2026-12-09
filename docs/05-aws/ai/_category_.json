@@ -1,0 +1,9 @@
+{
+  "label": "AI (Bedrock)",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Amazon Bedrock for generative AI.",
+    "slug": "/aws/ai"
+  }
+}
