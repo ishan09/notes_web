@@ -4,6 +4,19 @@ An **Architecture Decision Record (ADR)** is a short document capturing one sign
 
 ## When to write one
 
+```mermaid
+stateDiagram-v2
+    [*] --> Proposed
+    Proposed --> Accepted: review and agree
+    Proposed --> Rejected: not chosen
+    Accepted --> Superseded: new ADR replaces it
+    Accepted --> Deprecated: no longer relevant
+    Rejected --> [*]
+    Superseded --> [*]
+    Deprecated --> [*]
+```
+
+
 - The decision is hard or expensive to reverse (data store, messaging backbone, auth model).
 - It affects more than one team.
 - It sets a standard others will follow.

@@ -25,11 +25,13 @@
 
 ## The Compute Spectrum
 
-```
-More control / more ops work                       Less control / less ops work
-EC2 ───────── ECS/EKS on EC2 ───────── ECS/EKS on Fargate ───────── Lambda
-(OS, patching,   (nodes + containers)   (containers only,           (function only,
- scaling)                                 no nodes to manage)         event driven)
+```mermaid
+flowchart LR
+    A["EC2<br/>you manage OS, patching, scaling"] --> B["ECS / EKS on EC2<br/>you manage nodes + containers"]
+    B --> C["ECS / EKS on Fargate<br/>you manage containers only"]
+    C --> D["Lambda<br/>you manage only the function"]
+    A -. "more control, more ops work" .- B
+    C -. "less control, less ops work" .- D
 ```
 
 ---
@@ -89,6 +91,19 @@ Serverless compute for containers: you specify CPU and memory per task or pod, a
 
 ## Lambda
 
+```mermaid
+flowchart LR
+    T1["API Gateway / ALB"] --> F
+    T2["S3 event"] --> F
+    T3["SQS queue"] --> F
+    T4["EventBridge / schedule"] --> F
+    F["Lambda function<br/>stateless, max 15 min"] --> S1[("DynamoDB")]
+    F --> S2[("S3")]
+    F --> S3["Other AWS services"]
+    F -. "failed async / batch" .-> DLQ["Dead-letter queue"]
+```
+
+
 Event-driven functions billed per invocation and execution time (memory-scaled).
 
 How it behaves:
@@ -111,6 +126,21 @@ Watch for:
 ---
 
 ## Choosing — Decision Guide
+
+```mermaid
+flowchart TD
+    Q1{"Runs longer than<br/>15 minutes?"} -- yes --> Q2{"Fault tolerant<br/>batch job?"}
+    Q1 -- no --> Q3{"Spiky or event driven,<br/>low steady traffic?"}
+    Q2 -- yes --> SPOT["EC2 Spot / AWS Batch"]
+    Q2 -- no --> Q4
+    Q3 -- yes --> LAM["Lambda"]
+    Q3 -- no --> Q4{"Need Kubernetes API<br/>or portability?"}
+    Q4 -- yes --> EKS["EKS"]
+    Q4 -- no --> Q5{"Need host access, GPUs<br/>or lowest cost at high utilization?"}
+    Q5 -- yes --> EC2["EC2 / ECS or EKS on EC2"]
+    Q5 -- no --> FG["ECS on Fargate"]
+```
+
 
 | Situation | Likely choice |
 |---|---|

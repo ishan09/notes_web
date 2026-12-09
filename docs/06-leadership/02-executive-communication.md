@@ -12,6 +12,15 @@ Executives decide with limited time and limited technical context. Your job is t
 
 ## The standard structure
 
+```mermaid
+flowchart TD
+    A["Answer first<br/>recommendation + ask"] --> B["Why it matters<br/>business impact"]
+    B --> C["Evidence<br/>2-3 key points"]
+    C --> D["Options and risks"]
+    D --> E["Next steps and owners"]
+```
+
+
 | Part | Content |
 |---|---|
 | Situation | One sentence of context they already agree with |
@@ -45,6 +54,23 @@ Executives decide with limited time and limited technical context. Your job is t
 - Never surprise a stakeholder in a public forum. Pre-wire concerns one-on-one.
 
 ## Stakeholder mapping
+
+```mermaid
+quadrantChart
+    title Stakeholder engagement
+    x-axis Low interest --> High interest
+    y-axis Low influence --> High influence
+    quadrant-1 Manage closely
+    quadrant-2 Keep satisfied
+    quadrant-3 Monitor
+    quadrant-4 Keep informed
+    Executive sponsor: [0.85, 0.9]
+    Finance: [0.3, 0.75]
+    Partner teams: [0.8, 0.5]
+    End users: [0.7, 0.25]
+    Other orgs: [0.2, 0.2]
+```
+
 
 Plot stakeholders by **influence** and **interest**:
 

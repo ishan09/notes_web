@@ -45,18 +45,18 @@
 
 ## Typical Account Layout
 
-```
-Root
-├── Security OU
-│   ├── log-archive      (central, immutable logs)
-│   └── security-tooling (GuardDuty/Security Hub admin, audit)
-├── Infrastructure OU
-│   ├── network          (Transit Gateway, shared VPCs, DNS)
-│   └── shared-services  (CI/CD, artifact registry)
-├── Workloads OU
-│   ├── prod OU   → one account per application/team
-│   └── nonprod OU → dev / staging accounts
-└── Sandbox OU (budget-capped, auto-cleaned)
+```mermaid
+flowchart TD
+    ROOT["Organization root<br/>(management account)"] --> SEC["Security OU"]
+    ROOT --> INF["Infrastructure OU"]
+    ROOT --> WL["Workloads OU"]
+    ROOT --> SB["Sandbox OU"]
+    SEC --> LOG["log-archive"]
+    SEC --> ST["security-tooling"]
+    INF --> NET["network"]
+    INF --> SS["shared-services"]
+    WL --> PROD["Prod OU<br/>one account per app"]
+    WL --> NP["Non-prod OU<br/>dev / staging"]
 ```
 
 Common split: one account per **workload per environment**, so a team's prod and dev are different accounts.
@@ -64,6 +64,16 @@ Common split: one account per **workload per environment**, so a team's prod and
 ---
 
 ## SCPs — Guardrails
+
+```mermaid
+flowchart LR
+    R["API request in an account"] --> S{"Allowed by every SCP<br/>(root, OU, account)?"}
+    S -- no --> DENY["Denied"]
+    S -- yes --> I{"Allowed by IAM identity<br/>/ resource policy?"}
+    I -- no --> DENY
+    I -- yes --> OK["Allowed"]
+```
+
 
 Service Control Policies limit what accounts in an OU can do. They **never grant** permissions; they only set the ceiling. An action needs an allow in IAM **and** to be permitted by every SCP above it.
 
@@ -94,6 +104,20 @@ SCPs do not apply to the management account, which is another reason to keep it 
 ---
 
 ## Identity and Access
+
+```mermaid
+sequenceDiagram
+    participant U as Engineer
+    participant SSO as IAM Identity Center
+    participant STS as AWS STS
+    participant A as Target account role
+    U->>SSO: Sign in (IdP + MFA)
+    SSO->>U: Permission set for account
+    U->>STS: AssumeRole (trust policy checked)
+    STS->>U: Short-lived credentials
+    U->>A: API calls (logged to CloudTrail)
+```
+
 
 - Use **IAM Identity Center** (SSO) with your identity provider; people get short-lived credentials through **permission sets** per account.
 - Avoid IAM users and long-lived keys. Workloads use **roles**.

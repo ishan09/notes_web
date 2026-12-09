@@ -24,6 +24,17 @@
 
 ## Choosing a Database
 
+```mermaid
+flowchart TD
+    A{"Need joins, ad hoc queries,<br/>relational integrity?"} -- yes --> B{"Need higher throughput,<br/>fast failover, many replicas?"}
+    A -- no --> C{"Known key-based access<br/>patterns at large scale?"}
+    B -- yes --> AUR["Aurora"]
+    B -- no --> RDS["RDS"]
+    C -- yes --> DDB["DynamoDB"]
+    C -- no --> RDS
+```
+
+
 | Need | Pick |
 |---|---|
 | Relational model, joins, transactions, existing SQL skills | RDS (PostgreSQL/MySQL/etc.) |
@@ -37,6 +48,16 @@ Start from the questions you must answer, then choose the store.
 ---
 
 ## RDS
+
+```mermaid
+flowchart LR
+    APP["Application"] -- writes + reads --> P[("Primary<br/>AZ-a")]
+    P -- "sync replication<br/>(high availability)" --> S[("Multi-AZ standby<br/>AZ-b")]
+    P -- "async replication<br/>(read scaling, lag)" --> R[("Read replica")]
+    APP -- "read-only queries" --> R
+    S -. "automatic failover" .-> P
+```
+
 
 Managed relational engines (PostgreSQL, MySQL, MariaDB, Oracle, SQL Server). AWS handles provisioning, patching, backups and failover; you still design schema, indexes and queries.
 
@@ -67,6 +88,16 @@ A cloud-native MySQL/PostgreSQL-compatible engine with a distributed storage lay
 - **Single-table design** puts several entity types in one table, keyed so that one query returns what a screen needs. It is powerful but harder to evolve; use it when access patterns are stable and well understood.
 
 ### Design process
+
+```mermaid
+flowchart LR
+    A["1. List access patterns"] --> B["2. Choose partition + sort keys"]
+    B --> C{"Every pattern is a<br/>Query on a key?"}
+    C -- no --> D["3. Add a GSI / LSI"]
+    D --> C
+    C -- yes --> E["4. Check hot keys<br/>and item size"]
+```
+
 1. List access patterns first (queries, frequency, latency).
 2. Choose keys so each pattern is a `Query` on a key or index, never a `Scan`.
 3. Add **GSI/LSI** for alternate patterns (a GSI has its own capacity and is eventually consistent).

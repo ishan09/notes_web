@@ -11,6 +11,16 @@ Infrastructure as Code (IaC) defines infrastructure in versioned, reviewable fil
 
 ## Terraform core concepts
 
+```mermaid
+flowchart LR
+    CODE["Configuration (.tf)<br/>desired state"] --> PLAN["terraform plan<br/>diff vs state"]
+    STATE[("State<br/>remote backend + lock")] --> PLAN
+    PLAN --> APPLY["terraform apply"]
+    APPLY --> CLOUD["Cloud resources<br/>(via providers)"]
+    APPLY --> STATE
+```
+
+
 | Concept | Meaning |
 |---|---|
 | Provider | Plugin that talks to an API (aws, azurerm, google, kubernetes) |
@@ -69,6 +79,17 @@ Workflow: `terraform fmt`, `terraform validate`, `terraform plan -out=tfplan`, r
 - Prefer composition over deeply nested modules.
 
 ## CI/CD for infrastructure
+
+```mermaid
+flowchart LR
+    PR["Pull request"] --> FMT["fmt, validate, lint,<br/>security scan"]
+    FMT --> PLAN["terraform plan<br/>posted to PR"]
+    PLAN --> REV{"Human review<br/>approved?"}
+    REV -- no --> PR
+    REV -- yes --> MERGE["Merge to main"]
+    MERGE --> APPLY["terraform apply<br/>(pipeline role)"]
+```
+
 
 1. Pull request runs `fmt`, `validate`, linting (tflint), policy checks, and `plan`; the plan is posted for review.
 2. Merge triggers `apply` through a pipeline with approvals for production.

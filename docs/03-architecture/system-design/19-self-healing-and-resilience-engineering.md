@@ -4,6 +4,16 @@ A resilient system keeps working under failure and recovers without human interv
 
 ## Self-healing layers
 
+```mermaid
+flowchart LR
+    A["Detect<br/>health checks, SLO alerts"] --> B["Contain<br/>timeouts, circuit breakers,<br/>load shedding"]
+    B --> C["Recover<br/>restart, reschedule, failover"]
+    C --> D["Verify<br/>health restored?"]
+    D -- no --> E["Escalate to on-call"]
+    D -- yes --> F["Learn<br/>postmortem, fix root cause"]
+```
+
+
 | Layer | Mechanism |
 |---|---|
 | Process | Supervisors/restart policies (systemd, Kubernetes restarts, Erlang/OTP supervisors) |
@@ -38,6 +48,18 @@ A resilient system keeps working under failure and recovers without human interv
 - Automated rollback on SLO burn after a deploy (progressive delivery: canary, blue/green) catches most bad releases.
 
 ## Chaos engineering
+
+```mermaid
+flowchart LR
+    A["Define steady state<br/>(SLI baseline)"] --> B["Hypothesis:<br/>steady state holds"]
+    B --> C["Inject failure<br/>(small blast radius)"]
+    C --> D{"Steady state<br/>held?"}
+    D -- yes --> E["Increase scope"]
+    D -- no --> F["Stop, fix weakness"]
+    E --> C
+    F --> A
+```
+
 
 Test resilience by deliberately injecting failure.
 

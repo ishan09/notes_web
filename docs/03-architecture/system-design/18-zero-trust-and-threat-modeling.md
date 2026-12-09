@@ -2,6 +2,16 @@
 
 ## Zero trust in one sentence
 
+```mermaid
+flowchart LR
+    C["Client / service"] --> PEP["Policy enforcement point<br/>(proxy, gateway, mesh)"]
+    PEP -- "identity, device, context" --> PDP["Policy decision point"]
+    PDP -- "allow / deny" --> PEP
+    PEP -- "short-lived, least-privilege access" --> R["Resource"]
+    PEP -. "every request logged" .-> L["Audit and detection"]
+```
+
+
 **Never trust, always verify**: no request is trusted because of where it comes from (network location); every request is authenticated, authorized, and evaluated in context.
 
 ## Core principles
@@ -32,6 +42,16 @@
 - Treat internal APIs as hostile: validate input, enforce schemas, limit payload sizes.
 
 ## Threat modeling
+
+```mermaid
+flowchart LR
+    A["1. Model the system<br/>(data flow diagram)"] --> B["2. Identify threats<br/>(STRIDE)"]
+    B --> C["3. Rate and prioritize"]
+    C --> D["4. Mitigate or accept"]
+    D --> E["5. Verify<br/>(tests, review)"]
+    E -. "system changes" .-> A
+```
+
 
 Threat modeling finds design-level security flaws early, when they are cheap to fix.
 

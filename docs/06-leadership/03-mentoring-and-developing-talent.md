@@ -29,6 +29,15 @@ Use all three. Sponsorship is the most valuable and the most often forgotten.
 
 ## Giving feedback
 
+```mermaid
+flowchart LR
+    S["Situation<br/>when and where"] --> B["Behavior<br/>what you observed"]
+    B --> I["Impact<br/>effect on team or outcome"]
+    I --> N["Next step<br/>agree what to try"]
+    N --> F["Follow up<br/>recognize progress"]
+```
+
+
 Use a simple model such as SBI: **Situation, Behavior, Impact.**
 
 - "In yesterday's incident review (S), you posted the timeline before checking with the on-call (B). It caused confusion about root cause (I)."
