@@ -32,6 +32,11 @@
 | 11 | [System Design Exercises](./09-system-design-exercises.md) | 10 classic problems with solutions | 10-20 hrs |
 | 12 | [Interview Cheat Sheet](./10-interview-cheat-sheet.md) | Quick reference for interviews | 30 min |
 | 13 | [The 30 System Design Patterns](./14-thirty-system-design-patterns.md) | Master pattern cheatsheet — pick-it-when / trade-off table plus deep dives on gaps (materialized views, 2PC, message queues, webhooks, leader election, sidecar, service mesh) | 1-2 hrs |
+| 14 | [Architecture Decision Records](./15-architecture-decision-records.md) | ADR template, decision frameworks, evaluating emerging technology | 30 min |
+| 15 | [SLO Design and Error Budgets](./16-slo-design-and-error-budgets.md) | Choosing SLIs, setting SLOs, error budget policy, burn-rate alerting | 40 min |
+| 16 | [Disaster Recovery](./17-disaster-recovery.md) | RPO/RTO, DR strategies, multi-region design, backups, failover | 45 min |
+| 17 | [Zero Trust and Threat Modeling](./18-zero-trust-and-threat-modeling.md) | Zero-trust principles, STRIDE, securing microservices at scale | 45 min |
+| 18 | [Self-Healing and Resilience Engineering](./19-self-healing-and-resilience-engineering.md) | Health checks, graceful degradation, chaos engineering, game days | 40 min |
 
 ---
 
