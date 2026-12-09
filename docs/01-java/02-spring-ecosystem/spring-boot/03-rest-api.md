@@ -1178,9 +1178,9 @@ public List<Invoice> createBatch(@RequestBody List<InvoiceRequest> requests) {
 - [Best Practices](./05-best-practices.md) - REST API design patterns
 
 **Related:**
-- [Spring Security REST](../../spring-security/03-jwt.md) - Securing REST endpoints with JWT
+- [Spring Security REST](../spring-security/03-jwt.md) - Securing REST endpoints with JWT
 - [Microservices Communication](../../../03-architecture/microservices/04-communication.md) - REST vs gRPC
-- [API Design](../../../04-data-integration/api-design/README.md) - RESTful best practices
+- API Design - RESTful best practices
 
 **Interview Focus:**
 - RESTful API design principles (resource naming, HTTP methods)
@@ -1189,4 +1189,4 @@ public List<Invoice> createBatch(@RequestBody List<InvoiceRequest> requests) {
 - Exception handling strategies (@ControllerAdvice)
 - Request validation with Bean Validation
 
-**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** Learning Roadmap

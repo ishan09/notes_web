@@ -1,1 +1,10 @@
-{ "label": "Leadership", "position": 9 }
+{
+  "label": "Leadership",
+  "position": 9,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on Leadership.",
+    "slug": "/leadership"
+  }
+}

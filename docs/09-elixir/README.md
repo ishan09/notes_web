@@ -105,4 +105,4 @@ Move from learning to operating Elixir in production:
 
 ## Back to Main Navigation
 
-Return to the [Main README](../README.md) for the full learning roadmap.
+Return to the Main README for the full learning roadmap.

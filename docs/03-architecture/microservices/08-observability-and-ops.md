@@ -2033,4 +2033,4 @@ sum by (service) (rate(http_requests_total[5m]))
 
 ---
 
-**Navigation**: [← Previous: Migration & Database](./07-migration-and-database.md) | [Next: Testing & Security →](./09-testing-and-security.md) | [Microservices Guide](./README.md) | [Main Roadmap](../../README.md)
+**Navigation**: [← Previous: Migration & Database](./07-migration-and-database.md) | [Next: Testing & Security →](./09-testing-and-security.md) | [Microservices Guide](./README.md) | Main Roadmap

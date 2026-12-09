@@ -1343,8 +1343,8 @@ What's wrong? → Property not defined in application.yml or missing default
 - [Best Practices & Patterns](./05-best-practices.md) - Configuration patterns and anti-patterns
 
 **Related:**
-- [Spring Boot Auto-Configuration](../../spring-boot/01-auto-configuration.md) - Uses @Conditional annotations heavily
-- [Spring Boot Starters](../../spring-boot/02-starters.md) - Pre-configured bean collections
-- [Externalized Configuration](../../spring-boot/05-best-practices.md) - Profiles and properties in depth
+- [Spring Boot Auto-Configuration](../spring-boot/01-auto-configuration.md) - Uses @Conditional annotations heavily
+- [Spring Boot Starters](../spring-boot/02-starters.md) - Pre-configured bean collections
+- [Externalized Configuration](../spring-boot/05-best-practices.md) - Profiles and properties in depth
 
-**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** Learning Roadmap

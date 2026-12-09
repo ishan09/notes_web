@@ -1,1 +1,5 @@
-{ "label": "CCA-F Master Study Guide", "position": 1 }
+{
+  "label": "CCA-F Master Study Guide",
+  "position": 1,
+  "collapsed": true
+}

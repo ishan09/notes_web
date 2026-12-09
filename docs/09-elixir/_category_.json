@@ -1,1 +1,5 @@
-{ "label": "Elixir", "position": 12 }
+{
+  "label": "Elixir",
+  "position": 12,
+  "collapsed": true
+}

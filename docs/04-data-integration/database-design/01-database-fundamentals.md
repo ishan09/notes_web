@@ -2125,4 +2125,4 @@ Before moving on, can you answer these?
 - [Kafka Interview Questions](../../03-architecture/messaging/kafka-interview-questions.md) — Messaging patterns
 - [Messaging Comparison (SQS vs Kafka vs RabbitMQ)](../messaging/01-messaging-comparison.md) — When to use which queue
 
-**Module Index:** [Learning Roadmap](../../README.md)
+**Module Index:** Learning Roadmap

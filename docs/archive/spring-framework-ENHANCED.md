@@ -373,7 +373,7 @@ How would you annotate each?
 
 **Next step**: In Spring Boot topic, you'll add REST API endpoints
 
-**See full project guide**: [BUILD_ALONG_PROJECT.md](../../../BUILD_ALONG_PROJECT.md)
+**See full project guide**: BUILD_ALONG_PROJECT.md
 
 ## Common Mistakes
 
@@ -435,17 +435,17 @@ What's likely wrong? → _Hint: Is `PaymentService` annotated? Is component scan
 ## How This Connects
 
 **Builds on** (review these if shaky):
-- [Java OOP Basics](../../01-core-java/oop/OOP_Class_Object_Fundamentals.md) - Interfaces, inheritance
-- [Java Annotations](../../01-core-java/oop/OOP_Advanced_Concepts.md) - How annotations work
+- [Java OOP Basics](../01-java/01-core-java/oop/OOP_Class_Object_Fundamentals.md) - Interfaces, inheritance
+- [Java Annotations](../01-java/01-core-java/oop/OOP_Advanced_Concepts.md) - How annotations work
 
 **Related concepts** (compare/contrast):
-- [Spring Boot](../spring-boot/spring-boot.md) - Builds on Spring Core with auto-configuration
-- [Guice (Google)](link) - Alternative DI framework, more lightweight
+- Spring Boot - Builds on Spring Core with auto-configuration
+- [Guice (Google)](#) - Alternative DI framework, more lightweight
 
 **Next steps** (learn these next):
-- [Spring Boot](../spring-boot/spring-boot.md) - Auto-configuration on top of Core
-- [Spring AOP](./spring-aop.md) - Cross-cutting concerns (logging, transactions)
-- [Spring Data](../spring-data/spring-data.md) - Database access with Spring
+- Spring Boot - Auto-configuration on top of Core
+- Spring AOP - Cross-cutting concerns (logging, transactions)
+- Spring Data - Database access with Spring
 
 ## Summary
 
@@ -464,4 +464,4 @@ What's likely wrong? → _Hint: Is `PaymentService` annotated? Is component scan
 
 ---
 
-**Next**: [Spring Boot - Auto-Configuration](../spring-boot/spring-boot.md)
+**Next**: Spring Boot - Auto-Configuration

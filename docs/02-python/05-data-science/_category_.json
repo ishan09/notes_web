@@ -1,0 +1,10 @@
+{
+  "label": "Data Science",
+  "position": 5,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on Data Science.",
+    "slug": "/python/data-science"
+  }
+}

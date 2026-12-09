@@ -1034,8 +1034,8 @@ What's wrong? → Missing constructor injection or @Autowired on setter
 ## Navigation
 
 **Prerequisites:**
-- [OOP Fundamentals](../../../01-core-java/oop/OOP_Interview_Questions.md) - Interfaces, inheritance, polymorphism
-- [Design Patterns](../../../01-core-java/design-patterns/) - Factory, Strategy patterns
+- [OOP Fundamentals](../../01-core-java/oop/OOP_Interview_Questions.md) - Interfaces, inheritance, polymorphism
+- Design Patterns - Factory, Strategy patterns
 
 **Next Topics:**
 - [Bean Lifecycle & Scopes](./02-bean-lifecycle-scopes.md) - How Spring manages bean creation, destruction, singleton vs prototype
@@ -1043,7 +1043,7 @@ What's wrong? → Missing constructor injection or @Autowired on setter
 
 **Related:**
 - [Spring AOP](./04-aop.md) - Dependency injection enables aspect-oriented programming
-- [Spring Boot Auto-Configuration](../../spring-boot/01-auto-configuration.md) - How Spring Boot leverages IoC
+- [Spring Boot Auto-Configuration](../spring-boot/01-auto-configuration.md) - How Spring Boot leverages IoC
 - [Best Practices](./05-best-practices.md) - DI patterns and anti-patterns
 
-**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** Learning Roadmap

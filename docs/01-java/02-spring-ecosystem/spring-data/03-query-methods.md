@@ -925,4 +925,4 @@ Create repository methods for these requirements:
 - [Spring Data REST](https://docs.spring.io/spring-data/rest/docs/current/reference/html/) - Expose repositories as REST APIs
 - [Query DSL](http://www.querydsl.com/) - Type-safe queries alternative
 
-**Module Index:** [Spring Data Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Data Guide](./README.md) | **Main Index:** Learning Roadmap

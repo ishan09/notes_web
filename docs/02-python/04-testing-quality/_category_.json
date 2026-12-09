@@ -1,0 +1,10 @@
+{
+  "label": "Testing Quality",
+  "position": 4,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on Testing Quality.",
+    "slug": "/python/testing-quality"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "label": "Networking",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on Networking.",
+    "slug": "/aws/networking"
+  }
+}

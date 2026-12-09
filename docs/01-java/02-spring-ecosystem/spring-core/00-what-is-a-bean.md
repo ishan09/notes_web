@@ -672,4 +672,4 @@ Now that you understand **what a bean is**, you're ready to learn:
 
 ---
 
-**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** Learning Roadmap

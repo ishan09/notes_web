@@ -25,4 +25,4 @@ Understanding the JVM separates developers from engineers. These modules break d
 *   **Profiling**: How to find bottlenecks.
 
 ---
-**Looking for a plan?** Check the [STUDY_TRACKER.md](../../STUDY_TRACKER.md).
+**Looking for a plan?** Check the STUDY_TRACKER.md.

@@ -526,4 +526,4 @@ Rule of Thumb:
 - [Microservices — Observability & Ops](../../03-architecture/microservices/08-observability-and-ops.md) — Monitoring K8s workloads
 - [System Design — Scalability Patterns](../../03-architecture/system-design/02-scalability-patterns.md) — Scaling strategies
 
-**Module Index:** [Learning Roadmap](../../README.md)
+**Module Index:** Learning Roadmap

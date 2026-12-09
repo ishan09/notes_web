@@ -1,1 +1,10 @@
-{ "label": "Data & Integration", "position": 6 }
+{
+  "label": "Data & Integration",
+  "position": 6,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on Data & Integration.",
+    "slug": "/data-integration"
+  }
+}

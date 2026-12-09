@@ -456,4 +456,4 @@ Each tool used for its strength.
 - [Microservices Communication](../../03-architecture/microservices/04-communication.md) — REST vs async patterns
 - [Database Fundamentals](../database-design/01-database-fundamentals.md) — Connection pooling, ACID, indexes
 
-**Module Index:** [Learning Roadmap](../../README.md)
+**Module Index:** Learning Roadmap

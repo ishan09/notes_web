@@ -1,1 +1,10 @@
-{ "label": "Prerequisites", "position": 2 }
+{
+  "label": "Prerequisites",
+  "position": 2,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on Prerequisites.",
+    "slug": "/prerequisite"
+  }
+}

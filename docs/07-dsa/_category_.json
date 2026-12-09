@@ -1,1 +1,5 @@
-{ "label": "DSA Patterns", "position": 10 }
+{
+  "label": "DSA Patterns",
+  "position": 10,
+  "collapsed": true
+}

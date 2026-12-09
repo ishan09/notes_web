@@ -864,14 +864,14 @@ What's the minimum set of starters needed for InvoiceManager?
 
 **Prerequisites:**
 - [Auto-Configuration](./01-auto-configuration.md) - Starters trigger auto-configurations
-- [Maven Dependencies](../../../06-leadership/build-tools/02-maven-dependencies.md) - Dependency management and scopes
+- [Maven Dependencies](../../../06-devops/build-tools/02-maven-dependencies.md) - Dependency management and scopes
 
 **Next Topics:**
 - [REST API Development](./03-rest-api.md) - Using spring-boot-starter-web in practice
 - [Actuator & Monitoring](./04-actuator-monitoring.md) - Using spring-boot-starter-actuator
 
 **Related:**
-- [Maven Dependency Management](../../../06-leadership/build-tools/02-maven-dependencies.md) - How Spring Boot BOM works
+- [Maven Dependency Management](../../../06-devops/build-tools/02-maven-dependencies.md) - How Spring Boot BOM works
 - [Microservices](../../../03-architecture/microservices/01-overview.md) - Creating custom starters for shared components
 - [Best Practices](./05-best-practices.md) - Choosing and customizing starters
 
@@ -881,4 +881,4 @@ What's the minimum set of starters needed for InvoiceManager?
 - When to create a custom starter
 - How to override embedded servers (Tomcat vs Jetty)
 
-**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** Learning Roadmap

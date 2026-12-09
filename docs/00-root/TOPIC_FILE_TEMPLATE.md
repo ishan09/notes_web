@@ -155,16 +155,16 @@ Example: "Spring Boot auto-configuration is like a smart assistant at a hotel. W
 ## How This Connects
 
 **Builds on** (review these if shaky):
-- [Prerequisite topic 1](link) - [Why it's related]
-- [Prerequisite topic 2](link) - [Connection]
+- [Prerequisite topic 1](#) - [Why it's related]
+- [Prerequisite topic 2](#) - [Connection]
 
 **Related concepts** (compare/contrast):
-- [Related topic 1](link) - [Key difference]
-- [Related topic 2](link) - [When to use which]
+- [Related topic 1](#) - [Key difference]
+- [Related topic 2](#) - [When to use which]
 
 **Next steps** (learn these next):
-- [Next topic 1](link) - [Why this is the logical next step]
-- [Next topic 2](link) - [How it builds on this]
+- [Next topic 1](#) - [Why this is the logical next step]
+- [Next topic 2](#) - [How it builds on this]
 
 ## Summary
 
@@ -177,13 +177,13 @@ Example: "Spring Boot auto-configuration is like a smart assistant at a hotel. W
 
 ## Further Reading
 
-- [Official docs](link)
-- [In-depth article](link)
-- [Video explanation](link)
+- [Official docs](#)
+- [In-depth article](#)
+- [Video explanation](#)
 
 ---
 
-**Next**: [Recommended next topic](link)
+**Next**: [Recommended next topic](#)
 
 ---
 

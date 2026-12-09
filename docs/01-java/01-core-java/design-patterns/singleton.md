@@ -1007,8 +1007,8 @@ public class CacheManager {
 ---
 
 **Related Patterns**:
-- [Factory Pattern](./factory.md) - Creates objects
-- [Builder Pattern](./builder.md) - Constructs complex objects
-- [Prototype Pattern](./prototype.md) - Clones objects
+- Factory Pattern - Creates objects
+- Builder Pattern - Constructs complex objects
+- Prototype Pattern - Clones objects
 
-**Module Index:** [Design Patterns](./README.md) | **Main Index:** [Learning Roadmap](../../README.md)
+**Module Index:** [Design Patterns](../../../11-frontend/03-design-patterns/README.md) | **Main Index:** [Learning Roadmap](../../README.md)

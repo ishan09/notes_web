@@ -1,1 +1,10 @@
-{ "label": "AWS", "position": 7 }
+{
+  "label": "AWS",
+  "position": 7,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on AWS.",
+    "slug": "/aws"
+  }
+}

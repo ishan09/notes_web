@@ -1318,7 +1318,7 @@ class ProductRepositoryTest {
 - [Entity Relationships](./04-relationships.md) - @OneToMany, @ManyToOne, @ManyToMany
 
 **Related**:
-- [Spring Testing](../spring-boot/05-testing.md) - Comprehensive testing strategies
-- [Transactions](../spring-boot/04-transactions.md) - @Transactional deep dive
+- Spring Testing - Comprehensive testing strategies
+- Transactions - @Transactional deep dive
 
-**Module Index**: [Spring Data JPA Guide](./README.md) | **Main Index**: [Learning Roadmap](../../../README.md)
+**Module Index**: [Spring Data JPA Guide](./README.md) | **Main Index**: Learning Roadmap

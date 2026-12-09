@@ -4,7 +4,7 @@ This section covers foundational Java concepts, from OOP principles to advanced 
 
 ## Topics
 
-### 0. [OOP Fundamentals](./oop/)
+### 0. [OOP Fundamentals](/docs/java/core-java/oop/)
 Deep dive into Object-Oriented Programming concepts with interview questions.
 
 **Files:**
@@ -29,7 +29,7 @@ Deep dive into Object-Oriented Programming concepts with interview questions.
 
 ---
 
-### 1. [Java 8-21 Modern Features](./java8-21-features/)
+### 1. [Java 8-21 Modern Features](/docs/java/core-java/java8-21-features/)
 Modern Java features from version 8 through 21.
 
 **Topics:**
@@ -48,7 +48,7 @@ Modern Java features from version 8 through 21.
 
 ---
 
-### 2. [JVM Internals & Performance](./jvm-internals/)
+### 2. [JVM Internals & Performance](/docs/java/core-java/jvm-internals/)
 Understanding the Java Virtual Machine for performance optimization.
 
 **Topics:**
@@ -63,7 +63,7 @@ Understanding the Java Virtual Machine for performance optimization.
 
 ---
 
-### 3. [Concurrency & Multithreading](./concurrency/)
+### 3. Concurrency & Multithreading
 Thread safety, synchronization, and concurrent programming.
 
 **Topics:**
@@ -80,7 +80,7 @@ Thread safety, synchronization, and concurrent programming.
 
 ---
 
-### 4. [Design Patterns & SOLID Principles](./design-patterns/)
+### 4. [Design Patterns & SOLID Principles](/docs/java/core-java/design-patterns/)
 Software design patterns and best practices.
 
 **Topics:**
@@ -106,4 +106,4 @@ Software design patterns and best practices.
 ## Quick Navigation
 
 - [← Back to Main README](../README.md)
-- [→ Next: Spring Ecosystem](../02-spring-ecosystem/)
+- [→ Next: Spring Ecosystem](/docs/java/spring-ecosystem/)

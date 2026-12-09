@@ -1558,9 +1558,9 @@ When asked to design a system, adding a cost dimension separates senior-level an
  
 ## Next Steps
  
-- **Performance**: [Performance Optimization](./04-performance-optimization.md) - Deep dive into caching
-- **Reliability**: [Reliability & Fault Tolerance](./05-reliability-fault-tolerance.md) - Handle failures
-- **Practice**: [10 Core Design Problems](./13-core-design-problems.md) - Apply scaling knowledge
+- **Performance**: Performance Optimization - Deep dive into caching
+- **Reliability**: [Reliability & Fault Tolerance](03-reliability-fault-tolerance.md) - Handle failures
+- **Practice**: 10 Core Design Problems - Apply scaling knowledge
  
 ---
  

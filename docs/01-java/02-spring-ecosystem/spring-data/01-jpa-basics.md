@@ -1314,7 +1314,7 @@ public void mysteryMethod() {
 ## Navigation
 
 **Prerequisites**:
-- [SQL Basics](../../../02-databases/01-sql-fundamentals.md) - SELECT, INSERT, UPDATE, DELETE
+- SQL Basics - SELECT, INSERT, UPDATE, DELETE
 - [Spring Core](../spring-core/01-ioc-and-di.md) - IoC, DI, Bean Management
 
 **Next Topics**:
@@ -1323,6 +1323,6 @@ public void mysteryMethod() {
 
 **Related**:
 - [Entity Relationships](./04-relationships.md) - @OneToMany, @ManyToOne, @ManyToMany
-- [Transactions](../spring-boot/04-transactions.md) - @Transactional deep dive
+- Transactions - @Transactional deep dive
 
-**Module Index**: [Spring Data JPA Guide](./README.md) | **Main Index**: [Learning Roadmap](../../../README.md)
+**Module Index**: [Spring Data JPA Guide](./README.md) | **Main Index**: Learning Roadmap

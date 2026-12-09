@@ -534,7 +534,7 @@ asyncio.run(main())
 - [Iterators & Generators](../02-intermediate/03-iterators-generators.md) - Async generators extend this concept
 
 **Related concepts**:
-- [Decorators](../02-intermediate/01-decorators.md) - Async function decorators
+- Decorators - Async function decorators
 - [Context Managers](../02-intermediate/04-error-handling.md) - Async context managers
 - [Type Hints](./01-type-hints.md) - Typing async functions
 
@@ -546,7 +546,7 @@ asyncio.run(main())
 - **Scale**: Handle 1000s of concurrent requests efficiently
 
 **Next steps**:
-- [Concurrency Patterns](./03-concurrency-patterns.md) - Advanced async patterns
+- Concurrency Patterns - Advanced async patterns
 - Learn async libraries: aiohttp, asyncpg, motor (MongoDB)
 - Build async ML inference services with FastAPI
 

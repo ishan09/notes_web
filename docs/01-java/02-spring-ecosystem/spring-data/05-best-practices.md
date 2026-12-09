@@ -2043,8 +2043,8 @@ public CustomerDTO getCustomer(@PathVariable Long id) {
 
 **Related:**
 - [JPA Basics](./01-jpa-basics.md) - Entity fundamentals
-- [Repository Pattern](./02-repositories.md) - Data access layer
-- [Query Methods](./03-queries.md) - Custom queries
+- Repository Pattern - Data access layer
+- Query Methods - Custom queries
 
 **Resources:**
 - [Hibernate Performance Tuning](https://vladmihalcea.com/tutorials/hibernate/)
@@ -2053,7 +2053,7 @@ public CustomerDTO getCustomer(@PathVariable Long id) {
 
 ---
 
-**Module Index:** [Spring Data JPA Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Data JPA Guide](./README.md) | **Main Index:** Learning Roadmap
 
 ---
 

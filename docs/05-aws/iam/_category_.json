@@ -1,0 +1,9 @@
+{
+  "label": "IAM",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on IAM.",
+    "slug": "/aws/iam"
+  }
+}

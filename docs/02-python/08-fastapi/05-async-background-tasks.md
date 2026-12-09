@@ -543,7 +543,7 @@ async def heavy_compute(data: list[float]):
 **Related concepts**:
 - [Authentication & Security](./06-authentication-security.md) — async token validation
 - [Database Integration](./07-database-integration.md) — async SQLAlchemy sessions
-- [AI Agents](../07-ai-agents/) — streaming LLM responses via FastAPI
+- [AI Agents](/docs/python/ai-agents/) — streaming LLM responses via FastAPI
 
 **Next steps**:
 - [Authentication & Security](./06-authentication-security.md) — protect your async routes

@@ -1814,7 +1814,7 @@ public class SecurityConfig {
 
 **Related:**
 - [Spring Core](../spring-core/README.md) - Core dependency injection issues
-- [Spring Security Troubleshooting](../../spring-security/05-best-practices.md) - Authentication/authorization issues
+- [Spring Security Troubleshooting](../spring-security/05-best-practices.md) - Authentication/authorization issues
 - [Microservices Debugging](../../../03-architecture/microservices/08-observability-and-ops.md) - Distributed system issues
 
 **Common Issue Categories:**
@@ -1824,4 +1824,4 @@ public class SecurityConfig {
 - Database connection and transaction issues
 - Production deployment problems
 
-**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Boot Guide](./README.md) | **Main Index:** Learning Roadmap

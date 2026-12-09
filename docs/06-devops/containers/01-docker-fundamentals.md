@@ -459,4 +459,4 @@ Smaller images = faster pulls, faster deploys, smaller attack surface.
 - [AWS VPC & Networking](../../05-aws/networking/01-vpc-networking.md) — Network architecture for containers
 - [Microservices — Observability & Ops](../../03-architecture/microservices/08-observability-and-ops.md) — Container monitoring
 
-**Module Index:** [Learning Roadmap](../../README.md)
+**Module Index:** Learning Roadmap

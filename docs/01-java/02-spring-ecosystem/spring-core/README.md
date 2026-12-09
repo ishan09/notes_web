@@ -203,8 +203,8 @@ Before starting Spring Core, you should be comfortable with:
 
 - ✅ [Java OOP](../../01-core-java/oop/OOP_Class_Object_Fundamentals.md) - Interfaces, inheritance
 - ✅ [Java Annotations](../../01-core-java/oop/OOP_Advanced_Concepts.md) - How annotations work
-- ✅ [Collections](../../01-core-java/collections/) - List, Map, Set
-- ✅ [Design Patterns](../../01-core-java/design-patterns/) - Factory, Singleton patterns helpful
+- ✅ Collections - List, Map, Set
+- ✅ [Design Patterns](/docs/java/core-java/design-patterns/) - Factory, Singleton patterns helpful
 
 **If shaky on any**: Review those topics first. Spring builds heavily on OOP concepts.
 
@@ -214,10 +214,10 @@ Before starting Spring Core, you should be comfortable with:
 
 Once you master Spring Core, you're ready for:
 
-1. **[Spring Boot](../spring-boot/)** - Auto-configuration, starters, simplified development
-2. **[Spring MVC](../spring-mvc/)** - Build REST APIs and web applications
-3. **[Spring Data JPA](../spring-data/)** - Database access made easy
-4. **[Spring Security](../spring-security/)** - Authentication and authorization
+1. **[Spring Boot](/docs/java/spring-ecosystem/spring-boot/)** - Auto-configuration, starters, simplified development
+2. **Spring MVC** - Build REST APIs and web applications
+3. **[Spring Data JPA](/docs/java/spring-ecosystem/spring-data/)** - Database access made easy
+4. **[Spring Security](/docs/java/spring-ecosystem/spring-security/)** - Authentication and authorization
 
 **Everything builds on Spring Core**, so take your time here. Master these concepts and the rest flows naturally.
 

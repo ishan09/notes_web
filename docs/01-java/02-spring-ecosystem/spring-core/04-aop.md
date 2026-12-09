@@ -1141,9 +1141,9 @@ What's wrong? → Missing `return joinPoint.proceed()` and throws declaration
 - [Best Practices & Patterns](./05-best-practices.md) - When to use AOP and common pitfalls
 
 **Related:**
-- [Spring Security Method Security](../../spring-security/02-authorization.md) - Uses AOP for @PreAuthorize, @Secured
-- [Spring Boot Actuator](../../spring-boot/04-actuator-monitoring.md) - Custom metrics using AOP
-- [Spring Data Transactions](../../spring-data/README.md) - @Transactional uses AOP
+- [Spring Security Method Security](../spring-security/02-authorization.md) - Uses AOP for @PreAuthorize, @Secured
+- [Spring Boot Actuator](../spring-boot/04-actuator-monitoring.md) - Custom metrics using AOP
+- [Spring Data Transactions](../spring-data/README.md) - @Transactional uses AOP
 
 **Real-World Examples:**
 - `@Transactional` - Transaction management
@@ -1151,4 +1151,4 @@ What's wrong? → Missing `return joinPoint.proceed()` and throws declaration
 - `@Secured` / `@PreAuthorize` - Security
 - `@Async` - Async execution
 
-**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Core Guide](./README.md) | **Main Index:** Learning Roadmap

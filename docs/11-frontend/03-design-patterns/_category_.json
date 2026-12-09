@@ -1,1 +1,5 @@
-{ "label": "Frontend Design Patterns", "position": 3 }
+{
+  "label": "Frontend Design Patterns",
+  "position": 3,
+  "collapsed": true
+}

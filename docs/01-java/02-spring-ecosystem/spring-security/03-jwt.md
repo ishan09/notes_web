@@ -1214,16 +1214,16 @@ fetch('/api/invoices', {
 **Prerequisites:**
 - [Spring Security Authentication](./01-authentication.md) - User authentication fundamentals
 - [Authorization & Access Control](./02-authorization.md) - Role and permission validation
-- [REST API Principles](../../spring-boot/03-rest-api.md) - Stateless API design
+- [REST API Principles](../spring-boot/03-rest-api.md) - Stateless API design
 
 **Next Topics:**
 - [OAuth2 & Social Login](./04-oauth2.md) - OAuth2 tokens and federated authentication
 - [Security Best Practices](./05-best-practices.md) - OWASP vulnerabilities and hardening
 
 **Related:**
-- [CORS & API Security](../../spring-boot/05-best-practices.md) - Cross-origin and endpoint security
-- [Microservices Authentication](../../../04-microservices/04-inter-service-communication.md) - JWT for service-to-service
-- [API Gateway Security](../../../04-microservices/01-patterns.md) - Centralized token validation
+- [CORS & API Security](../spring-boot/05-best-practices.md) - Cross-origin and endpoint security
+- Microservices Authentication - JWT for service-to-service
+- API Gateway Security - Centralized token validation
 
 **Interview Focus:**
 - JWT structure (header, payload, signature) and token validation
@@ -1234,4 +1234,4 @@ fetch('/api/invoices', {
 - Token refresh strategy and handling 401 responses
 - Security vulnerabilities in JWT implementation
 
-**Module Index:** [Spring Security Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Security Guide](./README.md) | **Main Index:** Learning Roadmap

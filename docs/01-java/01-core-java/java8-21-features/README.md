@@ -29,4 +29,4 @@ Explore the evolution of Java through its most impactful version releases. These
 - Performance optimizations
 
 ---
-**Looking for a study schedule?** Check the [STUDY_TRACKER.md](../../STUDY_TRACKER.md).
+**Looking for a study schedule?** Check the STUDY_TRACKER.md.

@@ -1,1 +1,10 @@
-{ "label": "Case Studies", "position": 13 }
+{
+  "label": "Case Studies",
+  "position": 13,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on Case Studies.",
+    "slug": "/case-studies"
+  }
+}

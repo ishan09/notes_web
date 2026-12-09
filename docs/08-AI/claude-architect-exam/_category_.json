@@ -1,1 +1,10 @@
-{ "label": "CCA Exam — Condensed Domain Notes", "position": 2 }
+{
+  "label": "CCA Exam \u2014 Condensed Domain Notes",
+  "position": 2,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on CCA Exam \u2014 Condensed Domain Notes.",
+    "slug": "/AI/claude-architect-exam"
+  }
+}

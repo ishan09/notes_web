@@ -17,7 +17,7 @@ This preparation guide is designed for experienced Web Development professionals
 
 > **Start here if you're new to web development**: These foundational topics are essential before diving into Spring Boot and microservices.
 
-0. **[REST API Fundamentals](./00-prerequisite/03-rest-api.md)** ⭐ **Essential for Web Development**
+0. **[REST API Fundamentals](../00-prerequisite/03-rest-api.md)** ⭐ **Essential for Web Development**
    - HTTP Protocol basics (Request-Response, Methods, Status Codes, Headers)
    - What is REST? (REpresentational State Transfer)
    - Richardson Maturity Model (Levels 0-3 by Martin Fowler)
@@ -28,7 +28,7 @@ This preparation guide is designed for experienced Web Development professionals
    - Real-world API design examples
    - **Why study this first**: Understanding REST APIs is crucial before learning Spring Boot REST development
 
-0. **[gRPC — Zero to Hero](./00-prerequisite/05-grpc.md)** ⭐ **Essential for Microservices**
+0. **[gRPC — Zero to Hero](../00-prerequisite/05-grpc.md)** ⭐ **Essential for Microservices**
    - What is RPC? From concept to gRPC
    - Protocol Buffers (Protobuf) — binary serialization, .proto files, field numbers
    - The four communication patterns: Unary, Server Streaming, Client Streaming, Bidirectional
@@ -41,12 +41,12 @@ This preparation guide is designed for experienced Web Development professionals
 
 ### Phase 1: Advanced Core Java & JVM Mastery
 
-0. **[OOP Fundamentals](./01-java/01-core-java/oop/)**
-   - **[Part 1: Core Pillars](./01-java/01-core-java/oop/OOP_Interview_Questions.md)** - Encapsulation, Polymorphism, Inheritance, Abstraction
-   - **[Part 2: Advanced Concepts](./01-java/01-core-java/oop/OOP_Interview_Questions_Part2.md)** - Marker/Functional Interfaces, Default/Static methods
-   - **[Class & Object Fundamentals](./01-java/01-core-java/oop/OOP_Class_Object_Fundamentals.md)** - Classes, Objects, Constructors, `this` keyword
+0. **OOP Fundamentals**
+   - **[Part 1: Core Pillars](../01-java/01-core-java/oop/OOP_Interview_Questions.md)** - Encapsulation, Polymorphism, Inheritance, Abstraction
+   - **[Part 2: Advanced Concepts](../01-java/01-core-java/oop/OOP_Interview_Questions_Part2.md)** - Marker/Functional Interfaces, Default/Static methods
+   - **[Class & Object Fundamentals](../01-java/01-core-java/oop/OOP_Class_Object_Fundamentals.md)** - Classes, Objects, Constructors, `this` keyword
 
-1. **[Java 8-21 Modern Features](./01-java/01-core-java/java8-21-features/java8-features.md)**
+1. **Java 8-21 Modern Features**
    - Java 8: Lambda, Streams, Optional, CompletableFuture
    - Java 9: Modules (JPMS), JShell, Process API improvements
    - Java 10-11: Local variable type inference (var), HTTP Client
@@ -54,7 +54,7 @@ This preparation guide is designed for experienced Web Development professionals
    - Java 18-21: Virtual threads (Project Loom), Structured concurrency, Vector API
    - Performance implications and when to use each feature
 
-2. **[JVM Internals & Performance](./01-java/01-core-java/jvm-internals/java-internals.md)**
+2. **[JVM Internals & Performance](../01-java/01-core-java/jvm-internals/java-internals.md)**
    - Memory model (Heap, Stack, Metaspace, Direct Memory)
    - Garbage Collection (G1, ZGC, Shenandoah, GraalVM)
    - JIT compilation, C1/C2 compilers
@@ -62,7 +62,7 @@ This preparation guide is designed for experienced Web Development professionals
    - JVM tuning parameters and troubleshooting
    - Class loading mechanism, custom class loaders
 
-3. **[Concurrency & Multithreading](./01-java/01-core-java/concurrency/)** _(Coming soon)_
+3. **Concurrency & Multithreading** _(Coming soon)_
    - Thread lifecycle, synchronization primitives
    - java.util.concurrent package (Executors, Future, Fork/Join)
    - Lock implementations (ReentrantLock, ReadWriteLock, StampedLock)
@@ -72,7 +72,7 @@ This preparation guide is designed for experienced Web Development professionals
    - Virtual threads and structured concurrency (Java 21+)
    - Deadlock detection and prevention
 
-4. **[Design Patterns & SOLID Principles](./01-java/01-core-java/design-patterns/)** _(Coming soon)_
+4. **Design Patterns & SOLID Principles** _(Coming soon)_
    - Gang of Four patterns in real-world scenarios
    - Enterprise patterns (Repository, Unit of Work, CQRS, Event Sourcing)
    - SOLID principles and practical application
@@ -83,38 +83,38 @@ This preparation guide is designed for experienced Web Development professionals
 ### Phase 2: Spring Ecosystem Deep Dive
 
 **Quick Recall**: Before diving into Spring, test your understanding from Phase 1:
-1. What are the 4 pillars of OOP and why do they matter? → [Review OOP](./01-java/01-core-java/oop/OOP_Interview_Questions.md)
-2. How does the JVM manage memory (Heap vs Stack)? → [Review JVM Memory Model](./01-java/01-core-java/jvm-internals/01-memory-model.md)
-3. When would you use `volatile` vs `synchronized`? → [Review Concurrency](./01-java/01-core-java/concurrency/)
-4. What's the difference between `==` and `.equals()`? → [Review OOP Fundamentals](./01-java/01-core-java/oop/OOP_Class_Object_Fundamentals.md)
+1. What are the 4 pillars of OOP and why do they matter? → [Review OOP](../01-java/01-core-java/oop/OOP_Interview_Questions.md)
+2. How does the JVM manage memory (Heap vs Stack)? → [Review JVM Memory Model](../01-java/01-core-java/jvm-internals/01-memory-model.md)
+3. When would you use `volatile` vs `synchronized`? → Review Concurrency
+4. What's the difference between `==` and `.equals()`? → [Review OOP Fundamentals](../01-java/01-core-java/oop/OOP_Class_Object_Fundamentals.md)
 
 Try to answer from memory first, then click links to verify.
-5. **Spring Framework Core** → [Start Here: IoC & DI](./01-java/02-spring-ecosystem/spring-core/01-ioc-and-di.md)
-   - [IoC Container & Dependency Injection](./01-java/02-spring-ecosystem/spring-core/01-ioc-and-di.md) - Core concepts, patterns, best practices
-   - [Bean Lifecycle & Scopes](./01-java/02-spring-ecosystem/spring-core/02-bean-lifecycle-scopes.md) - Creation, initialization, destruction, singleton vs prototype
-   - [Configuration Approaches](./01-java/02-spring-ecosystem/spring-core/03-configuration.md) - XML, Java, annotations comparison
-   - [Aspect-Oriented Programming (AOP)](./01-java/02-spring-ecosystem/spring-core/04-aop.md) - AspectJ, Spring AOP, proxying mechanisms
-   - [Best Practices & Patterns](./01-java/02-spring-ecosystem/spring-core/05-best-practices.md) - Clean architecture with Spring
-   - [Complete Reference](./01-java/02-spring-ecosystem/spring-core/README.md) - Full Spring Core guide
+5. **Spring Framework Core** → [Start Here: IoC & DI](../01-java/02-spring-ecosystem/spring-core/01-ioc-and-di.md)
+   - [IoC Container & Dependency Injection](../01-java/02-spring-ecosystem/spring-core/01-ioc-and-di.md) - Core concepts, patterns, best practices
+   - [Bean Lifecycle & Scopes](../01-java/02-spring-ecosystem/spring-core/02-bean-lifecycle-scopes.md) - Creation, initialization, destruction, singleton vs prototype
+   - [Configuration Approaches](../01-java/02-spring-ecosystem/spring-core/03-configuration.md) - XML, Java, annotations comparison
+   - [Aspect-Oriented Programming (AOP)](../01-java/02-spring-ecosystem/spring-core/04-aop.md) - AspectJ, Spring AOP, proxying mechanisms
+   - [Best Practices & Patterns](../01-java/02-spring-ecosystem/spring-core/05-best-practices.md) - Clean architecture with Spring
+   - [Complete Reference](../01-java/02-spring-ecosystem/spring-core/README.md) - Full Spring Core guide
 
-6. **Spring Boot Advanced** → [Start Here: Auto-Configuration](./01-java/02-spring-ecosystem/spring-boot/01-auto-configuration.md)
-   - [Auto-Configuration Deep Dive](./01-java/02-spring-ecosystem/spring-boot/01-auto-configuration.md) - @Conditional annotations, customization
-   - [Starters & Dependencies](./01-java/02-spring-ecosystem/spring-boot/02-starters.md) - Custom starter creation, dependency management
-   - [REST API Development](./01-java/02-spring-ecosystem/spring-boot/03-rest-api.md) - Controllers, validation, exception handling
-   - [Actuator & Monitoring](./01-java/02-spring-ecosystem/spring-boot/04-actuator-monitoring.md) - Custom metrics, health checks, production monitoring
-   - [Best Practices](./01-java/02-spring-ecosystem/spring-boot/05-best-practices.md) - Configuration, testing, performance optimization
-   - [Troubleshooting & Q&A](./01-java/02-spring-ecosystem/spring-boot/06-troubleshooting-qa.md) - Common issues and solutions
-   - [Complete Reference](./01-java/02-spring-ecosystem/spring-boot/README.md) - Full Spring Boot guide
+6. **Spring Boot Advanced** → [Start Here: Auto-Configuration](../01-java/02-spring-ecosystem/spring-boot/01-auto-configuration.md)
+   - [Auto-Configuration Deep Dive](../01-java/02-spring-ecosystem/spring-boot/01-auto-configuration.md) - @Conditional annotations, customization
+   - [Starters & Dependencies](../01-java/02-spring-ecosystem/spring-boot/02-starters.md) - Custom starter creation, dependency management
+   - [REST API Development](../01-java/02-spring-ecosystem/spring-boot/03-rest-api.md) - Controllers, validation, exception handling
+   - [Actuator & Monitoring](../01-java/02-spring-ecosystem/spring-boot/04-actuator-monitoring.md) - Custom metrics, health checks, production monitoring
+   - [Best Practices](../01-java/02-spring-ecosystem/spring-boot/05-best-practices.md) - Configuration, testing, performance optimization
+   - [Troubleshooting & Q&A](../01-java/02-spring-ecosystem/spring-boot/06-troubleshooting-qa.md) - Common issues and solutions
+   - [Complete Reference](../01-java/02-spring-ecosystem/spring-boot/README.md) - Full Spring Boot guide
 
-7. **Spring Security** → [Start Here: Authentication](./01-java/02-spring-ecosystem/spring-security/01-authentication.md)
-   - [Authentication Mechanisms](./01-java/02-spring-ecosystem/spring-security/01-authentication.md) - Form, OAuth2, SAML, LDAP, custom providers
-   - [Authorization & Access Control](./01-java/02-spring-ecosystem/spring-security/02-authorization.md) - Method-level, URL-based, ACL, role hierarchies
-   - [JWT Implementation](./01-java/02-spring-ecosystem/spring-security/03-jwt.md) - Token generation, validation, refresh tokens
-   - [OAuth2 & OpenID Connect](./01-java/02-spring-ecosystem/spring-security/04-oauth2.md) - Authorization flows, social login, SSO
-   - [Security Best Practices](./01-java/02-spring-ecosystem/spring-security/05-best-practices.md) - CSRF, CORS, secret management, OWASP Top 10
-   - [Complete Reference](./01-java/02-spring-ecosystem/spring-security/README.md) - Full Spring Security guide
+7. **Spring Security** → [Start Here: Authentication](../01-java/02-spring-ecosystem/spring-security/01-authentication.md)
+   - [Authentication Mechanisms](../01-java/02-spring-ecosystem/spring-security/01-authentication.md) - Form, OAuth2, SAML, LDAP, custom providers
+   - [Authorization & Access Control](../01-java/02-spring-ecosystem/spring-security/02-authorization.md) - Method-level, URL-based, ACL, role hierarchies
+   - [JWT Implementation](../01-java/02-spring-ecosystem/spring-security/03-jwt.md) - Token generation, validation, refresh tokens
+   - [OAuth2 & OpenID Connect](../01-java/02-spring-ecosystem/spring-security/04-oauth2.md) - Authorization flows, social login, SSO
+   - [Security Best Practices](../01-java/02-spring-ecosystem/spring-security/05-best-practices.md) - CSRF, CORS, secret management, OWASP Top 10
+   - [Complete Reference](../01-java/02-spring-ecosystem/spring-security/README.md) - Full Spring Security guide
 
-8. **[Spring Data & Persistence](./01-java/02-spring-ecosystem/spring-data/)** _(Coming soon)_
+8. **Spring Data & Persistence** _(Coming soon)_
    - JPA/Hibernate internals (EntityManager, Session)
    - N+1 query problem, lazy loading strategies
    - Query optimization and indexing strategies
@@ -127,60 +127,60 @@ Try to answer from memory first, then click links to verify.
 ### Phase 3: Architecture & Distributed Systems
 
 **Quick Recall**: Before studying architecture, review your Spring knowledge:
-1. How does Spring Boot auto-configuration work? → [Review Auto-Configuration](./01-java/02-spring-ecosystem/spring-boot/01-auto-configuration.md)
-2. What's the difference between `@Component`, `@Service`, and `@Repository`? → [Review IoC & DI](./01-java/02-spring-ecosystem/spring-core/01-ioc-and-di.md)
-3. How does Spring Security's filter chain work? → [Review Authentication](./01-java/02-spring-ecosystem/spring-security/01-authentication.md)
-4. What are the different transaction propagation levels? → [Review Spring Data](./01-java/02-spring-ecosystem/spring-data/)
+1. How does Spring Boot auto-configuration work? → [Review Auto-Configuration](../01-java/02-spring-ecosystem/spring-boot/01-auto-configuration.md)
+2. What's the difference between `@Component`, `@Service`, and `@Repository`? → [Review IoC & DI](../01-java/02-spring-ecosystem/spring-core/01-ioc-and-di.md)
+3. How does Spring Security's filter chain work? → [Review Authentication](../01-java/02-spring-ecosystem/spring-security/01-authentication.md)
+4. What are the different transaction propagation levels? → Review Spring Data
 
 Try to answer from memory first, then click links to verify.
-9. **Microservices Architecture** → [Start Here: Overview](./03-architecture/microservices/01-overview.md)
-   - [Microservices Overview](./03-architecture/microservices/01-overview.md) - vs Monolith, decomposition strategies, when to use
-   - [Service Discovery & Gateway](./03-architecture/microservices/02-discovery-and-gateway.md) - Eureka, Consul, API Gateway patterns
-   - [Resilience Patterns](./03-architecture/microservices/03-resilience.md) - Circuit breaker, retry, bulkhead, rate limiting
-   - [Service Communication](./03-architecture/microservices/04-communication.md) - REST, gRPC, messaging, sync vs async
-   - [Distributed Transactions](./03-architecture/microservices/05-distributed-transactions.md) - Saga pattern, 2PC, compensation
-   - [Advanced Data Patterns](./03-architecture/microservices/06-advanced-data-patterns.md) - CQRS, Event Sourcing, data consistency
-   - [Migration & Database](./03-architecture/microservices/07-migration-and-database.md) - Strangler pattern, database per service
-   - [Observability & Operations](./03-architecture/microservices/08-observability-and-ops.md) - Tracing, metrics, logging, debugging
-   - [Testing & Security](./03-architecture/microservices/09-testing-and-security.md) - Testing strategies, security patterns
-   - [Complete Reference](./03-architecture/microservices/README.md) - Full Microservices guide
+9. **Microservices Architecture** → [Start Here: Overview](../03-architecture/microservices/01-overview.md)
+   - [Microservices Overview](../03-architecture/microservices/01-overview.md) - vs Monolith, decomposition strategies, when to use
+   - [Service Discovery & Gateway](../03-architecture/microservices/02-discovery-and-gateway.md) - Eureka, Consul, API Gateway patterns
+   - [Resilience Patterns](../03-architecture/microservices/03-resilience.md) - Circuit breaker, retry, bulkhead, rate limiting
+   - [Service Communication](../03-architecture/microservices/04-communication.md) - REST, gRPC, messaging, sync vs async
+   - [Distributed Transactions](../03-architecture/microservices/05-distributed-transactions.md) - Saga pattern, 2PC, compensation
+   - [Advanced Data Patterns](../03-architecture/microservices/06-advanced-data-patterns.md) - CQRS, Event Sourcing, data consistency
+   - [Migration & Database](../03-architecture/microservices/07-migration-and-database.md) - Strangler pattern, database per service
+   - [Observability & Operations](../03-architecture/microservices/08-observability-and-ops.md) - Tracing, metrics, logging, debugging
+   - [Testing & Security](../03-architecture/microservices/09-testing-and-security.md) - Testing strategies, security patterns
+   - [Complete Reference](../03-architecture/microservices/README.md) - Full Microservices guide
 
-10. **[System Design & Scalability](./03-architecture/system-design/)** → [Start Here: Mindset](./03-architecture/system-design/00-system-design-mindset.md)
+10. **System Design & Scalability** → [Start Here: Mindset](../03-architecture/system-design/00-system-design-mindset.md)
 
     > **Critical**: System design rounds have heavy weightage and test your ability to frame ambiguous problems, demonstrate strong fundamentals, go deep on critical pieces, and communicate clearly under pressure while making trade-offs explicit.
 
     **Foundation (Start Here)**:
-    - [System Design Mindset](./03-architecture/system-design/00-system-design-mindset.md) - How architects think, interview framework
-    - [Core Terminology](./03-architecture/system-design/01-core-terminology.md) - Essential terms every architect must know
-    - [Storage Fundamentals](./03-architecture/system-design/01-storage-fundamentals.md) - SQL vs NoSQL, ACID vs BASE
+    - [System Design Mindset](../03-architecture/system-design/00-system-design-mindset.md) - How architects think, interview framework
+    - [Core Terminology](../03-architecture/system-design/01-core-terminology.md) - Essential terms every architect must know
+    - [Storage Fundamentals](../03-architecture/system-design/01-storage-fundamentals.md) - SQL vs NoSQL, ACID vs BASE
 
     **Core Patterns**:
-    - [Scalability Patterns](./03-architecture/system-design/02-scalability-patterns.md) - Horizontal/vertical scaling, sharding, caching
-    - [Reliability & Fault Tolerance](./03-architecture/system-design/03-reliability-fault-tolerance.md) - HA, failover, chaos engineering
-    - [Networking Fundamentals](./03-architecture/system-design/04-networking-fundamentals.md) - DNS, CDN, load balancers, protocols
-    - [Performance & Latency](./03-architecture/system-design/05-performance-latency.md) - Optimization, caching, profiling
+    - [Scalability Patterns](../03-architecture/system-design/02-scalability-patterns.md) - Horizontal/vertical scaling, sharding, caching
+    - [Reliability & Fault Tolerance](../03-architecture/system-design/03-reliability-fault-tolerance.md) - HA, failover, chaos engineering
+    - [Networking Fundamentals](../03-architecture/system-design/04-networking-fundamentals.md) - DNS, CDN, load balancers, protocols
+    - [Performance & Latency](../03-architecture/system-design/05-performance-latency.md) - Optimization, caching, profiling
 
     **Advanced Topics**:
-    - [CAP Theorem & Consistency](./03-architecture/system-design/06-cap-theorem-consistency.md) - Distributed systems trade-offs
-    - [Rate Limiting & API Design](./03-architecture/system-design/07-rate-limiting-api-design.md) - Throttling, API patterns
+    - [CAP Theorem & Consistency](../03-architecture/system-design/06-cap-theorem-consistency.md) - Distributed systems trade-offs
+    - [Rate Limiting & API Design](../03-architecture/system-design/07-rate-limiting-api-design.md) - Throttling, API patterns
 
     **Practice**:
-    - [System Design Exercises](./03-architecture/system-design/09-system-design-exercises.md) - 10 classic problems with solutions
-    - [Interview Cheat Sheet](./03-architecture/system-design/10-interview-cheat-sheet.md) - Quick reference for interviews
-    - [Complete Reference](./03-architecture/system-design/README.md) - Full System Design guide
+    - [System Design Exercises](../03-architecture/system-design/09-system-design-exercises.md) - 10 classic problems with solutions
+    - [Interview Cheat Sheet](../03-architecture/system-design/10-interview-cheat-sheet.md) - Quick reference for interviews
+    - [Complete Reference](../03-architecture/system-design/README.md) - Full System Design guide
 
     **Quick Check**: Test your understanding
-    1. When would you choose NoSQL over SQL? → [Review Storage Fundamentals](./03-architecture/system-design/01-storage-fundamentals.md)
-    2. What are the 3 main caching strategies and their trade-offs? → [Review Scalability](./03-architecture/system-design/02-scalability-patterns.md)
-    3. Explain the 5-step interview framework → [Review Mindset](./03-architecture/system-design/00-system-design-mindset.md)
-    4. What's the difference between CP and AP systems? → [Review CAP Theorem](./03-architecture/system-design/06-cap-theorem-consistency.md)
-    5. Name 3 rate limiting algorithms → [Review Rate Limiting](./03-architecture/system-design/07-rate-limiting-api-design.md)
+    1. When would you choose NoSQL over SQL? → [Review Storage Fundamentals](../03-architecture/system-design/01-storage-fundamentals.md)
+    2. What are the 3 main caching strategies and their trade-offs? → [Review Scalability](../03-architecture/system-design/02-scalability-patterns.md)
+    3. Explain the 5-step interview framework → [Review Mindset](../03-architecture/system-design/00-system-design-mindset.md)
+    4. What's the difference between CP and AP systems? → [Review CAP Theorem](../03-architecture/system-design/06-cap-theorem-consistency.md)
+    5. Name 3 rate limiting algorithms → [Review Rate Limiting](../03-architecture/system-design/07-rate-limiting-api-design.md)
 
 11. **Cloud Native & DevOps**
-    - **[AWS VPC & Networking](./05-aws/networking/01-vpc-networking.md)** — VPC, subnets, NAT, security groups, production architecture
-    - **[AWS IAM & Policies](./05-aws/iam/01-iam-policies.md)** — Users, roles, policies, least privilege, anti-patterns
-    - **[Docker & Containers](./06-devops/containers/01-docker-fundamentals.md)** — Docker vs Podman, overhead, best practices, when NOT to use
-    - **[Kubernetes Fundamentals](./06-devops/orchestration/01-kubernetes-fundamentals.md)** — When to use K8s vs Docker Compose, EKS, core concepts
+    - **[AWS VPC & Networking](../05-aws/networking/01-vpc-networking.md)** — VPC, subnets, NAT, security groups, production architecture
+    - **[AWS IAM & Policies](../05-aws/iam/01-iam-policies.md)** — Users, roles, policies, least privilege, anti-patterns
+    - **[Docker & Containers](../06-devops/containers/01-docker-fundamentals.md)** — Docker vs Podman, overhead, best practices, when NOT to use
+    - **[Kubernetes Fundamentals](../06-devops/orchestration/01-kubernetes-fundamentals.md)** — When to use K8s vs Docker Compose, EKS, core concepts
     - CI/CD pipelines (Jenkins, GitLab, GitHub Actions) _(Coming soon)_
     - Infrastructure as Code (Terraform, CloudFormation) _(Coming soon)_
     - 12-factor app principles _(Coming soon)_
@@ -189,44 +189,44 @@ Try to answer from memory first, then click links to verify.
 ### Phase 4: Data & Integration
 
 **Quick Recall**: Before studying data and integration, review architecture concepts:
-1. What's the difference between microservices and monolith? → [Review Microservices Overview](./03-architecture/microservices/01-overview.md)
-2. Explain the CAP theorem with an example → [Review System Design](./03-architecture/system-design/)
-3. When would you use REST vs gRPC vs messaging? → [Review Service Communication](./03-architecture/microservices/04-communication.md)
-4. What are the 6 standard components in system design? → [Review System Design](./03-architecture/system-design/)
+1. What's the difference between microservices and monolith? → [Review Microservices Overview](../03-architecture/microservices/01-overview.md)
+2. Explain the CAP theorem with an example → Review System Design
+3. When would you use REST vs gRPC vs messaging? → [Review Service Communication](../03-architecture/microservices/04-communication.md)
+4. What are the 6 standard components in system design? → Review System Design
 
 Try to answer from memory first, then click links to verify.
-12. **[Database Design & Optimization](./04-data-integration/database-design/)** → [Start Here: Fundamentals](./04-data-integration/database-design/01-database-fundamentals.md)
-    - **[Database Fundamentals](./04-data-integration/database-design/01-database-fundamentals.md)** — RDBMS, OLTP/OLAP, ACID, ETL, connection pooling, indexes, SQL execution order, window functions, FK cascading, normalization (1NF-BCNF), WAL, PostgreSQL schemas
-    - **[MongoDB & NoSQL Deep Dive](./04-data-integration/database-design/02-mongodb-nosql.md)** — Document model, CRUD, aggregation pipeline, $lookup, indexes, when to use
+12. **Database Design & Optimization** → [Start Here: Fundamentals](../04-data-integration/database-design/01-database-fundamentals.md)
+    - **[Database Fundamentals](../04-data-integration/database-design/01-database-fundamentals.md)** — RDBMS, OLTP/OLAP, ACID, ETL, connection pooling, indexes, SQL execution order, window functions, FK cascading, normalization (1NF-BCNF), WAL, PostgreSQL schemas
+    - **[MongoDB & NoSQL Deep Dive](../04-data-integration/database-design/02-mongodb-nosql.md)** — Document model, CRUD, aggregation pipeline, $lookup, indexes, when to use
     - Query optimization and explain plans _(Coming soon)_
     - Read replicas and write scaling _(Coming soon)_
 
-13. **[Messaging & Event Streaming](./04-data-integration/messaging/)** → [Start Here: Comparison](./04-data-integration/messaging/01-messaging-comparison.md)
-    - **[SQS vs Kafka vs RabbitMQ](./04-data-integration/messaging/01-messaging-comparison.md)** — Architecture, when to use each, antipatterns, decision framework
-    - **[Kafka Interview Questions (Deep Dive)](./03-architecture/messaging/kafka-interview-questions.md)** — ISR, EOS, KRaft, production monitoring
+13. **Messaging & Event Streaming** → [Start Here: Comparison](../04-data-integration/messaging/01-messaging-comparison.md)
+    - **[SQS vs Kafka vs RabbitMQ](../04-data-integration/messaging/01-messaging-comparison.md)** — Architecture, when to use each, antipatterns, decision framework
+    - **[Kafka Interview Questions (Deep Dive)](../03-architecture/messaging/kafka-interview-questions.md)** — ISR, EOS, KRaft, production monitoring
     - Event-driven patterns and choreography _(Coming soon)_
 
-14. **[API Design & Integration](./04-data-integration/api-design/)**
-    - **[REST API Fundamentals](./00-prerequisite/03-rest-api.md)** — HTTP, REST principles, security basics
-    - **[gRPC Zero to Hero](./00-prerequisite/05-grpc.md)** — Protobuf, HTTP/2, all 4 patterns, Spring Boot impl
+14. **API Design & Integration**
+    - **[REST API Fundamentals](../00-prerequisite/03-rest-api.md)** — HTTP, REST principles, security basics
+    - **[gRPC Zero to Hero](../00-prerequisite/05-grpc.md)** — Protobuf, HTTP/2, all 4 patterns, Spring Boot impl
     - GraphQL vs REST trade-offs _(Coming soon)_
     - API versioning strategies _(Coming soon)_
     - Rate limiting and pagination
     - API documentation (OpenAPI/Swagger)
-    - **[gRPC and Protocol Buffers](./00-prerequisite/05-grpc.md)** ✅
+    - **[gRPC and Protocol Buffers](../00-prerequisite/05-grpc.md)** ✅
     - Webhook implementation
     - Third-party integrations and resilience
 
 ### Phase 5: Security & Quality
 
 **Quick Recall**: Before studying security, review data concepts:
-1. What's the difference between ACID and BASE? → [Review Database Design](./04-data-integration/database-design/)
-2. When would you use Kafka vs RabbitMQ? → [Review Messaging](./04-data-integration/messaging/)
-3. What are the trade-offs of at-least-once vs exactly-once semantics? → [Review Messaging](./04-data-integration/messaging/)
-4. How do you design a RESTful API with proper versioning? → [Review API Design](./04-data-integration/api-design/)
+1. What's the difference between ACID and BASE? → Review Database Design
+2. When would you use Kafka vs RabbitMQ? → Review Messaging
+3. What are the trade-offs of at-least-once vs exactly-once semantics? → Review Messaging
+4. How do you design a RESTful API with proper versioning? → Review API Design
 
 Try to answer from memory first, then click links to verify.
-15. **[Application Security](./05-security-quality/application-security/)** _(Coming soon)_
+15. **Application Security** _(Coming soon)_
     - OWASP Top 10 vulnerabilities and mitigation
     - Secure coding practices
     - Authentication vs Authorization
@@ -236,7 +236,7 @@ Try to answer from memory first, then click links to verify.
     - Security scanning tools (SonarQube, Snyk, Checkmarx)
     - Penetration testing and security audits
 
-16. **[Testing Strategies](./05-security-quality/testing-strategies/)** _(Coming soon)_
+16. **Testing Strategies** _(Coming soon)_
     - Test pyramid (Unit, Integration, E2E)
     - TDD and BDD approaches
     - Mocking frameworks (Mockito, PowerMock, WireMock)
@@ -246,7 +246,7 @@ Try to answer from memory first, then click links to verify.
     - Mutation testing
     - Testing in production (feature flags, canary releases)
 
-17. **[Code Quality & Maintainability](./05-security-quality/code-quality/)** _(Coming soon)_
+17. **Code Quality & Maintainability** _(Coming soon)_
     - Clean code principles
     - Code review best practices
     - Static analysis tools (SonarQube, PMD, Checkstyle)
@@ -257,13 +257,13 @@ Try to answer from memory first, then click links to verify.
 ### Phase 6: Leadership & Soft Skills
 
 **Quick Recall**: Before studying leadership, review security and quality:
-1. Name 3 vulnerabilities from OWASP Top 10 and how to prevent them → [Review Application Security](./05-security-quality/application-security/)
-2. What's the difference between authentication and authorization? → [Review Application Security](./05-security-quality/application-security/)
-3. Explain the test pyramid → [Review Testing Strategies](./05-security-quality/testing-strategies/)
-4. What metrics indicate good code quality? → [Review Code Quality](./05-security-quality/code-quality/)
+1. Name 3 vulnerabilities from OWASP Top 10 and how to prevent them → Review Application Security
+2. What's the difference between authentication and authorization? → Review Application Security
+3. Explain the test pyramid → Review Testing Strategies
+4. What metrics indicate good code quality? → Review Code Quality
 
 Try to answer from memory first, then click links to verify.
-18. **[Technical Leadership](./06-leadership/technical-leadership/)** _(Coming soon)_
+18. **Technical Leadership** _(Coming soon)_
     - Mentoring and coaching developers
     - Code review culture and standards
     - Technical decision-making frameworks
@@ -272,7 +272,7 @@ Try to answer from memory first, then click links to verify.
     - Influencing without authority
     - Leading technical discussions and design reviews
 
-19. **[Team & Project Management](./06-leadership/team-management/)** _(Coming soon)_
+19. **Team & Project Management** _(Coming soon)_
     - Agile methodologies (Scrum, Kanban, SAFe)
     - Sprint planning and estimation
     - Handling production incidents and post-mortems
@@ -281,13 +281,13 @@ Try to answer from memory first, then click links to verify.
     - Hiring and building teams
     - Performance management
 
-20. **Build Tools & Development Workflow** → [Start Here: Maven Core](./06-leadership/build-tools/01-maven-core.md)
-    - [Maven Core Concepts](./06-leadership/build-tools/01-maven-core.md) - Project structure, lifecycle, goals, phases
-    - [Dependency Management](./06-leadership/build-tools/02-maven-dependencies.md) - Scopes, conflict resolution, BOM
-    - [Plugins & Profiles](./06-leadership/build-tools/03-maven-plugins-profiles.md) - Custom plugins, profile strategies
-    - [Multi-Module Projects](./06-leadership/build-tools/04-maven-multi-module.md) - Parent POM, inheritance, aggregation
-    - [Gradle Basics](./06-leadership/build-tools/05-gradle-basics.md) - Groovy/Kotlin DSL, tasks, build optimization
-    - [Complete Reference](./06-leadership/build-tools/README.md) - Full Build Tools guide
+20. **Build Tools & Development Workflow** → [Start Here: Maven Core](../06-devops/build-tools/01-maven-core.md)
+    - [Maven Core Concepts](../06-devops/build-tools/01-maven-core.md) - Project structure, lifecycle, goals, phases
+    - [Dependency Management](../06-devops/build-tools/02-maven-dependencies.md) - Scopes, conflict resolution, BOM
+    - [Plugins & Profiles](../06-devops/build-tools/03-maven-plugins-profiles.md) - Custom plugins, profile strategies
+    - [Multi-Module Projects](../06-devops/build-tools/04-maven-multi-module.md) - Parent POM, inheritance, aggregation
+    - [Gradle Basics](../06-devops/build-tools/05-gradle-basics.md) - Groovy/Kotlin DSL, tasks, build optimization
+    - [Complete Reference](../06-devops/build-tools/README.md) - Full Build Tools guide
 
 ## Interview Focus Areas for Java Lead Roles
 
@@ -525,11 +525,11 @@ Round 4 (45 min): Technical Deep Dive - Random topic from any phase
 10. Your Docker containers keep getting OOM killed. How do you investigate?
 
 **Quick Check**: Can you answer these without looking?
-1. Explain ConcurrentHashMap's internal structure → [Review Concurrency](./01-java/01-core-java/concurrency/)
-2. When would you choose G1GC over ZGC? → [Review JVM Internals](./01-java/01-core-java/jvm-internals/java-internals.md)
-3. How does @EnableAutoConfiguration work? → [Review Spring Boot](./01-java/02-spring-ecosystem/spring-boot/spring-boot.md)
-4. Design a rate limiter in 5 minutes → [Review System Design](./03-architecture/system-design/)
-5. Explain a time you made a difficult technical decision → [Review Leadership](./06-leadership/technical-leadership/)
+1. Explain ConcurrentHashMap's internal structure → Review Concurrency
+2. When would you choose G1GC over ZGC? → [Review JVM Internals](../01-java/01-core-java/jvm-internals/java-internals.md)
+3. How does @EnableAutoConfiguration work? → Review Spring Boot
+4. Design a rate limiter in 5 minutes → Review System Design
+5. Explain a time you made a difficult technical decision → Review Leadership
 
 ## Key Topics to Master
 

@@ -5,29 +5,29 @@
 ## Week 1: Core Java Foundations
 
 ### Day 1 - Monday
-**Topic**: [OOP Core Pillars](./01-java/01-core-java/oop/OOP_Interview_Questions.md)
+**Topic**: [OOP Core Pillars](../01-java/01-core-java/oop/OOP_Interview_Questions.md)
 - [ ] Study: Encapsulation, Polymorphism, Inheritance, Abstraction
 - [ ] **Try explaining**: What is polymorphism? (in your own words, no notes)
-- [ ] **DSA Practice**: [Sliding Window](./07-dsa/01-sliding-window.md) (2 problems)
+- [ ] **DSA Practice**: [Sliding Window](../07-dsa/01-sliding-window.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 2 - Tuesday
 **Review**: OOP (10 min) - Recall from memory: What are the 4 pillars?
-**Topic**: [Java Features Roadmap](./01-java/01-core-java/java8-21-features/README.md)
-- [ ] [Java 8 Features](./01-java/01-core-java/java8-21-features/java8.md): Lambdas, Streams, Optional
-- [ ] [Java 9-11 Features](./01-java/01-core-java/java8-21-features/java9-11.md): var, Modules, HTTP Client
+**Topic**: [Java Features Roadmap](../01-java/01-core-java/java8-21-features/README.md)
+- [ ] [Java 8 Features](../01-java/01-core-java/java8-21-features/java8.md): Lambdas, Streams, Optional
+- [ ] [Java 9-11 Features](../01-java/01-core-java/java8-21-features/java9-11.md): var, Modules, HTTP Client
 - [ ] **Connect**: How does Stream API relate to OOP encapsulation?
-- [ ] **DSA Practice**: [Two Pointers](./07-dsa/02-two-pointers.md) (2 problems)
+- [ ] **DSA Practice**: [Two Pointers](../07-dsa/02-two-pointers.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 3 - Wednesday
 **Review**: OOP (5 min) - Write down what you remember without looking
-**Topic**: [JVM Internals](./01-java/01-core-java/jvm-internals/README.md)
-- [ ] [Memory Model](./01-java/01-core-java/jvm-internals/01-memory-model.md): Heap, Stack, Metaspace
-- [ ] [GC](./01-java/01-core-java/jvm-internals/02-garbage-collection.md): Algorithms, Tuning
-- [ ] [Architecture](./01-java/01-core-java/jvm-internals/03-jvm-architecture.md): JIT, ClassLoaders
+**Topic**: [JVM Internals](../01-java/01-core-java/jvm-internals/README.md)
+- [ ] [Memory Model](../01-java/01-core-java/jvm-internals/01-memory-model.md): Heap, Stack, Metaspace
+- [ ] [GC](../01-java/01-core-java/jvm-internals/02-garbage-collection.md): Algorithms, Tuning
+- [ ] [Architecture](../01-java/01-core-java/jvm-internals/03-jvm-architecture.md): JIT, ClassLoaders
 - [ ] **Teach it**: Explain heap vs stack as if to a friend (Feynman technique)
-- [ ] **DSA Practice**: [Fast & Slow Pointers](./07-dsa/03-fast-slow-pointers.md) (2 problems)
+- [ ] **DSA Practice**: [Fast & Slow Pointers](../07-dsa/03-fast-slow-pointers.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 4 - Thursday
@@ -43,7 +43,7 @@
 **Review**: JVM Internals (10 min)
 **Topic**: Concurrency & Multithreading _(Coming soon)_
 - [ ] Study: Thread lifecycle, synchronization
-- [ ] **DSA Practice**: [Merge Intervals](./07-dsa/04-merge-intervals.md) (2 problems)
+- [ ] **DSA Practice**: [Merge Intervals](../07-dsa/04-merge-intervals.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 6 - Saturday
@@ -66,23 +66,23 @@
 
 ### Day 8 - Monday
 **Review**: OOP (from Day 1 - spaced 7 days)
-**Topic**: [Spring Framework Core](./01-java/02-spring-ecosystem/spring-core/spring-framework.md)
+**Topic**: Spring Framework Core
 - [ ] Study: IoC container, Bean lifecycle, Dependency Injection
-- [ ] **DSA Practice**: [Cyclic Sort](./07-dsa/05-cyclic-sort.md) (2 problems)
+- [ ] **DSA Practice**: [Cyclic Sort](../07-dsa/05-cyclic-sort.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 9 - Tuesday
 **Review**: Java 8 Features (from Day 2 - spaced 7 days)
-**Topic**: [Spring Boot Advanced](./01-java/02-spring-ecosystem/spring-boot/spring-boot.md)
+**Topic**: Spring Boot Advanced
 - [ ] Study: Auto-configuration, @Conditional annotations
-- [ ] **DSA Practice**: [LinkedList Reversal](./07-dsa/06-linkedlist-reversal.md) (2 problems)
+- [ ] **DSA Practice**: [LinkedList Reversal](../07-dsa/06-linkedlist-reversal.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 10 - Wednesday
 **Review**: JVM Internals (from Day 3 - spaced 7 days)
-**Topic**: [Spring Security](./01-java/02-spring-ecosystem/spring-security/spring-security.md)
+**Topic**: Spring Security
 - [ ] Study: Authentication, Authorization, JWT
-- [ ] **DSA Practice**: [Tree BFS](./07-dsa/07-tree-bfs.md) (2 problems)
+- [ ] **DSA Practice**: [Tree BFS](../07-dsa/07-tree-bfs.md) (2 problems)
 - [ ] Explain: Spring Boot auto-configuration simply
 - [ ] Notes: _______________________________________
 
@@ -97,7 +97,7 @@
 ### Day 12 - Friday
 **Topic**: Spring Data & Persistence _(Coming soon)_
 - [ ] Study: JPA/Hibernate, N+1 problem
-- [ ] **DSA Practice**: [Tree DFS](./07-dsa/08-tree-dfs.md) (2 problems)
+- [ ] **DSA Practice**: [Tree DFS](../07-dsa/08-tree-dfs.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 13 - Saturday
@@ -119,23 +119,23 @@
 
 ### Day 15 - Monday
 **Review**: Spring Core (from Day 8 - spaced 7 days)
-**Topic**: [Microservices Roadmap](./03-architecture/microservices/README.md)
-- [ ] Study: [Overview](./03-architecture/microservices/01-overview.md), [Discovery](./03-architecture/microservices/02-discovery-and-gateway.md), [Resilience](./03-architecture/microservices/03-resilience.md)
-- [ ] **DSA Practice**: [Two Heaps](./07-dsa/09-two-heaps.md) (2 problems)
+**Topic**: [Microservices Roadmap](../03-architecture/microservices/README.md)
+- [ ] Study: [Overview](../03-architecture/microservices/01-overview.md), [Discovery](../03-architecture/microservices/02-discovery-and-gateway.md), [Resilience](../03-architecture/microservices/03-resilience.md)
+- [ ] **DSA Practice**: [Two Heaps](../07-dsa/09-two-heaps.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 16 - Tuesday
 **Review**: Spring Boot (from Day 9 - spaced 7 days)
 **Topic**: System Design Fundamentals _(Coming soon)_
 - [ ] Study: Storage, Scalability, Networking (3 of 6 fundamentals)
-- [ ] **DSA Practice**: [Subsets](./07-dsa/10-subsets.md) (2 problems)
+- [ ] **DSA Practice**: [Subsets](../07-dsa/10-subsets.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 17 - Wednesday
 **Review**: Spring Security (from Day 10 - spaced 7 days)
 **Topic**: System Design Components _(Coming soon)_
 - [ ] Study: Database, Cache, Message Queue (3 of 6 components)
-- [ ] **DSA Practice**: [Modified Binary Search](./07-dsa/11-modified-binary-search.md) (2 problems)
+- [ ] **DSA Practice**: [Modified Binary Search](../07-dsa/11-modified-binary-search.md) (2 problems)
 - [ ] Explain: Microservices trade-offs simply
 - [ ] Notes: _______________________________________
 
@@ -150,7 +150,7 @@
 ### Day 19 - Friday
 **Topic**: System Design - 10 Core Patterns _(Coming soon)_
 - [ ] Study: Content feed, Messaging, Search autocomplete
-- [ ] **DSA Practice**: [Bitwise XOR](./07-dsa/12-bitwise-xor.md) (2 problems)
+- [ ] **DSA Practice**: [Bitwise XOR](../07-dsa/12-bitwise-xor.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 20 - Saturday
@@ -174,21 +174,21 @@
 **Review**: Microservices (from Day 15 - spaced 7 days)
 **Topic**: Database Design & Optimization _(Coming soon)_
 - [ ] Study: Normalization, Indexing, ACID vs BASE
-- [ ] **DSA Practice**: [Top 'K' Elements](./07-dsa/13-top-k-elements.md) (2 problems)
+- [ ] **DSA Practice**: [Top 'K' Elements](../07-dsa/13-top-k-elements.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 23 - Tuesday
 **Review**: System Design Fundamentals (from Day 16 - spaced 7 days)
 **Topic**: Messaging & Event Streaming _(Coming soon)_
 - [ ] Study: Kafka vs RabbitMQ, Message ordering
-- [ ] **DSA Practice**: [K-way Merge](./07-dsa/14-k-way-merge.md) (2 problems)
+- [ ] **DSA Practice**: [K-way Merge](../07-dsa/14-k-way-merge.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 24 - Wednesday
 **Review**: System Design Components (from Day 17 - spaced 7 days)
 **Topic**: Application Security _(Coming soon)_
 - [ ] Study: OWASP Top 10, Authentication vs Authorization
-- [ ] **DSA Practice**: [0/1 Knapsack](./07-dsa/15-knapsack-dp.md) (2 problems)
+- [ ] **DSA Practice**: [0/1 Knapsack](../07-dsa/15-knapsack-dp.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 25 - Thursday
@@ -202,7 +202,7 @@
 **Review Weak Areas**
 - [ ] Topic 1: _______________________________________
 - [ ] Topic 2: _______________________________________
-- [ ] **DSA Practice**: [Topological Sort](./07-dsa/16-topological-sort.md) (2 problems)
+- [ ] **DSA Practice**: [Topological Sort](../07-dsa/16-topological-sort.md) (2 problems)
 - [ ] Notes: _______________________________________
 
 ### Day 27 - Saturday

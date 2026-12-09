@@ -931,9 +931,9 @@ Add "Remember Me" functionality:
 ## Navigation
 
 **Prerequisites:**
-- [Spring Boot REST API](../../spring-boot/03-rest-api.md) - Understanding REST endpoints
-- [Spring Core Configuration](../../spring-core/03-configuration.md) - Bean configuration
-- [Bean Lifecycle](../../spring-core/02-bean-lifecycle-scopes.md) - Filter chain and proxies
+- [Spring Boot REST API](../spring-boot/03-rest-api.md) - Understanding REST endpoints
+- [Spring Core Configuration](../spring-core/03-configuration.md) - Bean configuration
+- [Bean Lifecycle](../spring-core/02-bean-lifecycle-scopes.md) - Filter chain and proxies
 
 **Next Topics:**
 - [Authorization & Access Control](./02-authorization.md) - Role-based and method-level security
@@ -942,7 +942,7 @@ Add "Remember Me" functionality:
 **Related:**
 - [OAuth2 & OpenID Connect](./04-oauth2.md) - Third-party authentication (Google, GitHub)
 - [Security Best Practices](./05-best-practices.md) - OWASP Top 10, secrets management
-- [Spring Boot Security](../../spring-boot/05-best-practices.md) - Securing Spring Boot applications
+- [Spring Boot Security](../spring-boot/05-best-practices.md) - Securing Spring Boot applications
 
 **Interview Focus:**
 - Authentication flow in Spring Security (filter chain)
@@ -951,4 +951,4 @@ Add "Remember Me" functionality:
 - UserDetailsService and PasswordEncoder roles
 - Common vulnerabilities (brute force, credential stuffing, session fixation)
 
-**Module Index:** [Spring Security Guide](./README.md) | **Main Index:** [Learning Roadmap](../../../README.md)
+**Module Index:** [Spring Security Guide](./README.md) | **Main Index:** Learning Roadmap

@@ -1,0 +1,9 @@
+{
+  "label": "Infrastructure as Code",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Notes on Infrastructure as Code.",
+    "slug": "/devops/iac"
+  }
+}
