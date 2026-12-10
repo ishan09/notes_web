@@ -1,0 +1,9 @@
+{
+  "label": "Databases",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "RDS, Aurora and DynamoDB.",
+    "slug": "/aws/databases"
+  }
+}

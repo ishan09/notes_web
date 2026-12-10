@@ -79,3 +79,9 @@
 - [Summary point 3]
 
 **Key takeaway**: [One memorable insight]
+
+## Further reading
+
+- [Writing effective tools for agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents) (article)
+- [Effective context engineering for AI agents (Anthropic)](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (article)
+- [LangGraph documentation](https://langchain-ai.github.io/langgraph/) (official docs)

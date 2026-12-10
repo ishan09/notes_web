@@ -2961,3 +2961,8 @@ In production ML: (1) **Training reproducibility** - load config from 6 months a
 - The `@dataclass` decorator with `frozen=True`, `field()`, and `__post_init__` gives you fine-grained control while keeping code concise
 
 **Key takeaway**: Dataclasses let you write 70% less code for data storage classes, allowing you to focus on ML logic instead of repetitive boilerplate—but remember to use `field(default_factory=dict)` for mutable defaults!
+
+## Further reading
+
+- [dataclasses (Python docs)](https://docs.python.org/3/library/dataclasses.html) (official docs)
+- [Pydantic documentation](https://docs.pydantic.dev/latest/) (official docs)

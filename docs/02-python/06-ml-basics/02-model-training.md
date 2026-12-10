@@ -79,3 +79,8 @@
 - [Summary point 3]
 
 **Key takeaway**: [One memorable insight]
+
+## Further reading
+
+- [scikit-learn user guide](https://scikit-learn.org/stable/user_guide.html) (official docs)
+- [Cross-validation (scikit-learn)](https://scikit-learn.org/stable/modules/cross_validation.html) (official docs)

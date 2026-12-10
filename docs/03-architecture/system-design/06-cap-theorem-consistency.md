@@ -718,3 +718,9 @@ For each data type in your system, decide:
 
 Document these decisions explicitly!
 ```
+
+## Further reading
+
+- [CAP Twelve Years Later (Eric Brewer)](https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/) (article)
+- [The Raft Consensus Algorithm](https://raft.github.io/) (reference)
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)

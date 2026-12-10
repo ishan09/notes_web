@@ -9,6 +9,16 @@ Introducing AI coding tools and agentic workflows is a change-management problem
 
 ## Adoption roadmap
 
+```mermaid
+flowchart LR
+    A["Pilot<br/>small team, clear metrics"] --> B["Guardrails<br/>policy, security, review rules"]
+    B --> C["Standardize<br/>shared prompts, tooling, training"]
+    C --> D["Scale<br/>org-wide rollout"]
+    D --> E["Measure and adjust<br/>quality, cycle time, risk"]
+    E -. "feedback" .-> B
+```
+
+
 | Phase | Actions | Exit criteria |
 |---|---|---|
 | 1. Pilot | Small volunteer group, defined tasks, baseline metrics | Clear signal on value and risks |
@@ -76,3 +86,10 @@ Compare against a baseline, and watch for quality regressions and increased revi
 - How you measure whether it is working and avoid vanity metrics.
 - How you keep security and quality high with AI-generated code.
 - How you handle engineers who are skeptical or over-reliant.
+
+## Further reading
+
+- [DORA: State of AI-assisted Software Development](https://dora.dev/research/ai/) (research)
+- [Claude Code best practices (Anthropic)](https://www.anthropic.com/engineering/claude-code-best-practices) (article)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [Google Engineering Practices: code review](https://google.github.io/eng-practices/review/) (guide)

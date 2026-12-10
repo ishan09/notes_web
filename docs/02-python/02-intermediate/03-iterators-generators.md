@@ -1178,3 +1178,8 @@ def my_generator(n):
 - Generator expressions `(x for x in data)` are like list comprehensions but memory-efficient, perfect for chaining transformations without materializing intermediate results
 
 **Key takeaway**: Generators are your secret weapon for handling datasets larger than RAM—they trade a bit of iteration speed for massive memory savings, letting you process TBs of data with GBs of memory by yielding one item at a time instead of loading everything at once!
+
+## Further reading
+
+- [Iterators and generators (Python docs)](https://docs.python.org/3/howto/functional.html) (HOWTO)
+- [Python data model](https://docs.python.org/3/reference/datamodel.html) (language reference)

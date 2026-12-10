@@ -84,3 +84,7 @@ In the Parent POM, use `<dependencyManagement>`.
 
 ---
 **Next**: [Gradle Basics](./05-gradle-basics.md)
+
+## Further reading
+
+- [Maven: Guide to working with multiple modules](https://maven.apache.org/guides/mini/guide-multiple-modules.html) (official docs)

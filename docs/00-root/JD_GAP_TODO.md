@@ -37,6 +37,6 @@ This list maps each requirement to the notes that cover it and tracks what is st
 
 ## Still open
 
-- [ ] AWS breadth: compute (EC2/ECS/EKS/Lambda), databases (RDS/DynamoDB), multi-account setup
-- [ ] Secure-coding frameworks at scale: reusable standards, SAST/DAST pipeline, supply-chain security
+- [x] AWS breadth: compute (EC2/ECS/EKS/Lambda), databases (RDS/Aurora/DynamoDB), multi-account setup (`05-aws/compute`, `databases`, `accounts`)
+- [x] Secure-coding frameworks at scale: reusable standards, SAST/DAST pipeline, supply-chain security (`12-security`)
 - [ ] Worked leadership case studies from your own experience (replace the placeholders in the STAR bank)

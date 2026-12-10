@@ -301,3 +301,9 @@ python3 --version
 - Always use `python3` on macOS/Linux to avoid accidentally using Python 2
 
 **Key takeaway**: Think of Python installation like installing the JDK for Java - it's the foundation that everything else builds on. No Python interpreter = no AI/ML code!
+
+## Further reading
+
+- [Download Python](https://www.python.org/downloads/) (official)
+- [The Python Tutorial](https://docs.python.org/3/tutorial/) (official docs)
+- [Python in Visual Studio Code](https://code.visualstudio.com/docs/python/python-tutorial) (official docs)

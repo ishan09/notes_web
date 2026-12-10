@@ -79,3 +79,8 @@
 - [Summary point 3]
 
 **Key takeaway**: [One memorable insight]
+
+## Further reading
+
+- [LangChain documentation](https://python.langchain.com/docs/introduction/) (official docs)
+- [LangGraph documentation](https://langchain-ai.github.io/langgraph/) (official docs)

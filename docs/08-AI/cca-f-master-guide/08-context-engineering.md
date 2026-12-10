@@ -578,3 +578,10 @@ Fixes:
 5. **Calibrate.** Self-reported confidence is not probability until you have measured it against outcomes
    (§11.3). Validate that "0.9" is actually right ~90% of the time before you build thresholds on it.
 </details>
+
+## Further reading
+
+- [Effective context engineering for AI agents (Anthropic)](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (article)
+- [Context windows (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/context-windows) (official docs)
+- [Prompt caching (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-caching) (official docs)
+- [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172) (paper)

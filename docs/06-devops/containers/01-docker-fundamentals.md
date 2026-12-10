@@ -460,3 +460,10 @@ Smaller images = faster pulls, faster deploys, smaller attack surface.
 - [Microservices — Observability & Ops](../../03-architecture/microservices/08-observability-and-ops.md) — Container monitoring
 
 **Module Index:** Learning Roadmap
+
+## Further reading
+
+- [Docker: Get started](https://docs.docker.com/get-started/) (official docs)
+- [Docker: Building best practices](https://docs.docker.com/build/building/best-practices/) (official docs)
+- [Docker: Multi-stage builds](https://docs.docker.com/build/building/multi-stage/) (official docs)
+- [The Twelve-Factor App](https://12factor.net/) (methodology)

@@ -353,3 +353,9 @@ python script.py  # Uses venv's Python
 - Always activate venv BEFORE installing packages, and don't commit venv folder to git
 
 **Key takeaway**: Think of venvs like separate JDK installations for different Java projects - each project gets its own clean environment with exactly the packages it needs!
+
+## Further reading
+
+- [Virtual Environments and Packages (Python docs)](https://docs.python.org/3/tutorial/venv.html) (official docs)
+- [pip documentation](https://pip.pypa.io/en/stable/) (official docs)
+- [uv documentation](https://docs.astral.sh/uv/) (official docs)

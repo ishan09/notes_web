@@ -1,0 +1,9 @@
+{
+  "label": "Messaging",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "SQS, SNS and EventBridge.",
+    "slug": "/aws/messaging"
+  }
+}

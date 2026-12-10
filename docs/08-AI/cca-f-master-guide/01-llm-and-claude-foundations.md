@@ -524,3 +524,9 @@ Opus 5 with `effort: "max"` and no streaming, and p95 is 14s end-to-end. What do
 The ordering matters: streaming and caching are free quality-wise; model and effort changes trade quality and
 must be evaluated.
 </details>
+
+## Further reading
+
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (paper)
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Context windows (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/context-windows) (official docs)

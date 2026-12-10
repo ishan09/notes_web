@@ -1356,3 +1356,11 @@ consumer.subscribe(
 ---
 
 *(Continued in next response due to length constraints...)*
+
+## Further reading
+
+- [Apache Kafka documentation](https://kafka.apache.org/documentation/) (official docs)
+- [Exactly-once Semantics in Apache Kafka (Confluent)](https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/) (article)
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)
+- [Debezium documentation (CDC)](https://debezium.io/documentation/) (official docs)
+- [Transactional outbox (microservices.io)](https://microservices.io/patterns/data/transactional-outbox.html) (article)

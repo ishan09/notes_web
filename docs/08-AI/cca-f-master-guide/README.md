@@ -74,3 +74,9 @@ knowledge is the *shape* of the API and the *reasoning* behind a design — not 
 has changed across versions (extended thinking budgets, `output_format` → `output_config.format`, MCP's SSE →
 Streamable HTTP transport), the guide explains the current approach and flags the historical difference only
 where it still bites real systems.
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

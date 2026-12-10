@@ -47,6 +47,18 @@ flowchart LR
 
 ## Failover mechanics
 
+```mermaid
+flowchart TD
+    D["Detect failure<br/>(health checks, alarms)"] --> E{"Meets declared<br/>disaster criteria?"}
+    E -- no --> F["Handle in-region:<br/>restart, scale, roll back"]
+    E -- yes --> G["Decide and declare<br/>(named decision maker)"]
+    G --> H["Promote DR data store<br/>and start DR compute"]
+    H --> I["Shift traffic<br/>(DNS / global load balancer)"]
+    I --> J["Verify health and data integrity"]
+    J --> K["Communicate status, then plan failback"]
+```
+
+
 1. Detect: health checks and monitoring decide a region is unhealthy (avoid flapping).
 2. Decide: automatic for clear failures; human-in-the-loop for ambiguous ones where split-brain is a risk.
 3. Promote: replica becomes primary; fence the old primary to prevent split-brain.
@@ -83,3 +95,9 @@ flowchart LR
 - Trade-offs of active-active vs warm standby.
 - How you tested DR and what you learned.
 - How you prevent split-brain during failover.
+
+## Further reading
+
+- [Disaster Recovery of Workloads on AWS (whitepaper)](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html) (whitepaper)
+- [AWS Well-Architected: Reliability Pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html) (official docs)
+- [Postmortem Culture (SRE book)](https://sre.google/sre-book/postmortem-culture/) (book chapter)

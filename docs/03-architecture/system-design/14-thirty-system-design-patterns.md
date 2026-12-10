@@ -608,3 +608,9 @@ A service mesh is the **sidecar pattern applied systematically across every serv
 - **See also**: [`03-reliability-fault-tolerance.md`](./03-reliability-fault-tolerance.md) — full depth on section 5 resilience patterns
 - **See also**: [`../microservices/`](/docs/architecture/microservices/) — service discovery, API gateway, resilience, and distributed transactions with implementation code
 - **See also**: [`10-interview-cheat-sheet.md`](./10-interview-cheat-sheet.md) — numbers, framework, and quick facts for the interview itself
+
+## Further reading
+
+- [Cloud design patterns (Azure Architecture Center)](https://learn.microsoft.com/en-us/azure/architecture/patterns/) (pattern catalog)
+- [Microservices patterns catalog (microservices.io)](https://microservices.io/patterns/index.html) (pattern catalog)
+- [System Design Primer](https://github.com/donnemartin/system-design-primer) (repository)

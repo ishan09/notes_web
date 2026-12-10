@@ -867,3 +867,10 @@ Key metrics to measure:
 "Design for failure, not for success."
 "If you haven't tested it, it doesn't work."
 ```
+
+## Further reading
+
+- [AWS Well-Architected: Reliability Pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html) (official docs)
+- [Addressing Cascading Failures (SRE book)](https://sre.google/sre-book/addressing-cascading-failures/) (book chapter)
+- [Cloud design patterns (Azure Architecture Center)](https://learn.microsoft.com/en-us/azure/architecture/patterns/) (pattern catalog)
+- [Site Reliability Engineering (Google SRE book)](https://sre.google/sre-book/table-of-contents/) (book, free online)

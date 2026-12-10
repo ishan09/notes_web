@@ -79,3 +79,9 @@
 - [Summary point 3]
 
 **Key takeaway**: [One memorable insight]
+
+## Further reading
+
+- [Packaging Python Projects (PyPA)](https://packaging.python.org/en/latest/tutorials/packaging-projects/) (official guide)
+- [PEP 8: Style Guide for Python Code](https://peps.python.org/pep-0008/) (PEP)
+- [Ruff documentation](https://docs.astral.sh/ruff/) (official docs)

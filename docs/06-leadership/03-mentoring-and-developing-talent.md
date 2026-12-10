@@ -29,6 +29,15 @@ Use all three. Sponsorship is the most valuable and the most often forgotten.
 
 ## Giving feedback
 
+```mermaid
+flowchart LR
+    S["Situation<br/>when and where"] --> B["Behavior<br/>what you observed"]
+    B --> I["Impact<br/>effect on team or outcome"]
+    I --> N["Next step<br/>agree what to try"]
+    N --> F["Follow up<br/>recognize progress"]
+```
+
+
 Use a simple model such as SBI: **Situation, Behavior, Impact.**
 
 - "In yesterday's incident review (S), you posted the timeline before checking with the on-call (B). It caused confusion about root cause (I)."
@@ -79,3 +88,9 @@ Use a simple model such as SBI: **Situation, Behavior, Impact.**
 - A time feedback landed badly and what you changed.
 - How you raise the technical bar of a team without becoming a bottleneck.
 - How you handle an underperforming engineer.
+
+## Further reading
+
+- [Radical Candor](https://www.radicalcandor.com/) (framework)
+- [re:Work with Google](https://rework.withgoogle.com/) (guides)
+- [Google Engineering Practices: code review](https://google.github.io/eng-practices/review/) (guide)

@@ -235,3 +235,9 @@ memory; rank injection defences.
    coin-flip between two.
 
 Good luck.
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

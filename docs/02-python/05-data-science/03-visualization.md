@@ -1230,3 +1230,8 @@ ax.set_aspect('equal')           # Equal aspect ratio
 fig, axes = plt.subplots(2, 2, figsize=(12, 10))
 axes[0, 0].plot(x, y)            # Access individual subplot
 ```
+
+## Further reading
+
+- [Matplotlib tutorials](https://matplotlib.org/stable/tutorials/index.html) (official docs)
+- [seaborn tutorial](https://seaborn.pydata.org/tutorial.html) (official docs)

@@ -428,3 +428,9 @@ Start from blast radius: this is a **critical** capability, so most of the desig
 The summary sentence: **the agent proposes, deterministic code disposes, a human approves the dangerous subset,
 and everything is reversible and audited.**
 </details>
+
+## Further reading
+
+- [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) (reference)
+- [Mitigate jailbreaks and prompt injections (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks) (official docs)
+- [Constitutional AI: Harmlessness from AI Feedback](https://arxiv.org/abs/2212.08073) (paper)

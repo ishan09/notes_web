@@ -471,3 +471,7 @@ State the honest conclusion: you are measuring **residual risk and blast radius*
 Injection cannot be eliminated at the prompt layer, so the metric that matters most is "what could a successful
 injection actually *do*?" — and that is reduced by architecture, not by testing.
 </details>
+
+## Further reading
+
+- [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)

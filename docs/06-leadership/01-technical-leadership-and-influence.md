@@ -40,6 +40,18 @@ Influence is built from trust, evidence, and relationships, in that order.
 
 ## Driving technical decisions
 
+```mermaid
+flowchart LR
+    A["Frame the problem<br/>and constraints"] --> B["Write options<br/>and trade-offs (ADR)"]
+    B --> C["Gather input from<br/>affected teams"]
+    C --> D{"Consensus?"}
+    D -- yes --> E["Decide and record"]
+    D -- no --> F["Decision owner decides<br/>(disagree and commit)"]
+    F --> E
+    E --> G["Revisit on new evidence"]
+```
+
+
 A repeatable loop:
 
 1. Frame the problem and constraints (scale, team size, deadlines, compliance).
@@ -75,3 +87,9 @@ Prefer **reversible decisions made fast** and **irreversible ones made carefully
 - How you balance being hands-on with leading multiple teams.
 - How you handled a technical disagreement with another senior engineer.
 - An example of a standard or platform you built that teams adopted voluntarily.
+
+## Further reading
+
+- [The Staff Engineer's Path / StaffEng](https://staffeng.com/book) (book)
+- [Staff engineer archetypes (StaffEng)](https://staffeng.com/guides/staff-archetypes/) (guide)
+- [Irrational Exuberance (Will Larson)](https://lethain.com/) (blog)

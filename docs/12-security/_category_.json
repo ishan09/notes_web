@@ -1,0 +1,10 @@
+{
+  "label": "Security",
+  "position": 12,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Secure coding standards, AppSec pipelines (SAST/DAST/SCA), supply-chain security and vulnerability management.",
+    "slug": "/security"
+  }
+}

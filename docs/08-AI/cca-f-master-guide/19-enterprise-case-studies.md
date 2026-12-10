@@ -492,3 +492,9 @@ near-full autonomy faster than launching autonomous and being switched off after
 
 **The single most repeated idea across all eight:** *the model supplies judgement; deterministic code supplies
 guarantees; humans supply approval where the action is irreversible.*
+
+## Further reading
+
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)
+- [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)

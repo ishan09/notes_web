@@ -564,3 +564,9 @@ def get_user(id: int) -> User:
 - It is the standard choice for serving ML models and building microservices in Python because of its async-first design, Pydantic integration, and exceptional developer experience
 
 **Key takeaway**: FastAPI's core insight is that type hints are a complete API contract — your function signature already contains everything needed for routing, validation, serialization, and documentation.
+
+## Further reading
+
+- [FastAPI documentation](https://fastapi.tiangolo.com/) (official docs)
+- [FastAPI tutorial - user guide](https://fastapi.tiangolo.com/tutorial/) (official docs)
+- [Pydantic documentation](https://docs.pydantic.dev/latest/) (official docs)

@@ -1674,3 +1674,7 @@ except APIError as e:
 - Create custom exception classes for domain-specific errors, always catch specific exception types (not broad Exception), and use exception chaining to preserve error context
 
 **Key takeaway**: Exceptions are expensive to raise (~50x slower than normal returns), so use them for truly exceptional cases like API failures or missing files—not for control flow in hot loops—and always log exceptions with full context (traceback, request ID, input data) for debugging production issues!
+
+## Further reading
+
+- [Errors and Exceptions (Python docs)](https://docs.python.org/3/tutorial/errors.html) (official docs)

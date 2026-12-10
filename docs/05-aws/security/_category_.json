@@ -1,0 +1,9 @@
+{
+  "label": "Security (KMS and Secrets)",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "KMS and Secrets Manager.",
+    "slug": "/aws/security"
+  }
+}

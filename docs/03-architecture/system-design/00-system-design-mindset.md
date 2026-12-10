@@ -417,3 +417,10 @@ Before your interview, review:
 - **There's no single right answer**, only trade-offs
 - **Show your thinking process**, not just conclusions
 - **Stay calm**, take a breath, structure your thoughts
+
+## Further reading
+
+- [System Design Primer](https://github.com/donnemartin/system-design-primer) (repository)
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) (official docs)
+- [Site Reliability Engineering (Google SRE book)](https://sre.google/sre-book/table-of-contents/) (book, free online)

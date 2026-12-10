@@ -4,6 +4,16 @@ A resilient system keeps working under failure and recovers without human interv
 
 ## Self-healing layers
 
+```mermaid
+flowchart LR
+    A["Detect<br/>health checks, SLO alerts"] --> B["Contain<br/>timeouts, circuit breakers,<br/>load shedding"]
+    B --> C["Recover<br/>restart, reschedule, failover"]
+    C --> D["Verify<br/>health restored?"]
+    D -- no --> E["Escalate to on-call"]
+    D -- yes --> F["Learn<br/>postmortem, fix root cause"]
+```
+
+
 | Layer | Mechanism |
 |---|---|
 | Process | Supervisors/restart policies (systemd, Kubernetes restarts, Erlang/OTP supervisors) |
@@ -38,6 +48,18 @@ A resilient system keeps working under failure and recovers without human interv
 - Automated rollback on SLO burn after a deploy (progressive delivery: canary, blue/green) catches most bad releases.
 
 ## Chaos engineering
+
+```mermaid
+flowchart LR
+    A["Define steady state<br/>(SLI baseline)"] --> B["Hypothesis:<br/>steady state holds"]
+    B --> C["Inject failure<br/>(small blast radius)"]
+    C --> D{"Steady state<br/>held?"}
+    D -- yes --> E["Increase scope"]
+    D -- no --> F["Stop, fix weakness"]
+    E --> C
+    F --> A
+```
+
 
 Test resilience by deliberately injecting failure.
 
@@ -92,3 +114,10 @@ A planned exercise where teams respond to a simulated failure.
 - Design a self-healing deployment for a stateless service and a stateful database.
 - How you prevent retry storms and cascading failures.
 - A chaos experiment or game day you ran and what changed afterward.
+
+## Further reading
+
+- [Principles of Chaos Engineering](https://principlesofchaos.org/) (manifesto)
+- [Postmortem Culture (SRE book)](https://sre.google/sre-book/postmortem-culture/) (book chapter)
+- [AWS Well-Architected: Reliability Pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html) (official docs)
+- [Addressing Cascading Failures (SRE book)](https://sre.google/sre-book/addressing-cascading-failures/) (book chapter)

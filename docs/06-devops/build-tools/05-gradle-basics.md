@@ -101,3 +101,8 @@ test {
 
 ---
 **Next**: [Return to Index](./README.md)
+
+## Further reading
+
+- [Gradle user manual](https://docs.gradle.org/current/userguide/userguide.html) (official docs)
+- [Gradle: build lifecycle](https://docs.gradle.org/current/userguide/build_lifecycle.html) (official docs)

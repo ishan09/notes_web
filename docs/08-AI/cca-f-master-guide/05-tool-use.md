@@ -742,3 +742,9 @@ Ranked fixes:
 Then: cap iterations, add a per-task token budget, and consider a subagent whose separate context holds the
 verbose work while only a summary returns to the main loop (§09.6).
 </details>
+
+## Further reading
+
+- [Tool use overview (Claude docs)](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview) (official docs)
+- [Writing effective tools for agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents) (article)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

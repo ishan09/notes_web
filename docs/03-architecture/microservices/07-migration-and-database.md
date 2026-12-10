@@ -112,3 +112,9 @@ eventPublisher.publish(new OrderCreatedEvent(order)); // Decoupled
 
 ---
 **Next**: [Observability & Operations](./08-observability-and-ops.md)
+
+## Further reading
+
+- [Strangler Fig Application (Martin Fowler)](https://martinfowler.com/bliki/StranglerFigApplication.html) (article)
+- [Microservices patterns catalog (microservices.io)](https://microservices.io/patterns/index.html) (pattern catalog)
+- [Cloud design patterns (Azure Architecture Center)](https://learn.microsoft.com/en-us/azure/architecture/patterns/) (pattern catalog)

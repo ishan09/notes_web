@@ -35,3 +35,8 @@ As a Tech Lead, your job isn't just writing code; it's ensuring the **supply cha
 *   [ ] **Use Wrappers**: Always commit `mvnw` or `gradlew` to ensure consistent build tool versions.
 *   [ ] **Fail Fast**: Run unit tests *before* integration tests.
 *   [ ] **Minimize Scope**: Use `test` and `provided` scopes aggressively to keep artifacts small.
+
+## Further reading
+
+- [Maven: Getting started guide](https://maven.apache.org/guides/getting-started/index.html) (official docs)
+- [Gradle user manual](https://docs.gradle.org/current/userguide/userguide.html) (official docs)

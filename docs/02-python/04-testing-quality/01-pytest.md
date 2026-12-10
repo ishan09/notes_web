@@ -79,3 +79,7 @@
 - [Summary point 3]
 
 **Key takeaway**: [One memorable insight]
+
+## Further reading
+
+- [pytest documentation](https://docs.pytest.org/en/stable/) (official docs)

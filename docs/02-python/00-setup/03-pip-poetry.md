@@ -524,3 +524,10 @@ Or use `pip-tools` or Poetry which handle this better.
 - Pin specific versions in requirements.txt for reproducibility (e.g., `numpy==1.24.3` not just `numpy`)
 
 **Key takeaway**: pip + requirements.txt is like Maven's pom.xml or Gradle's build.gradle - it manages your project's dependencies so everyone has the same setup!
+
+## Further reading
+
+- [pip documentation](https://pip.pypa.io/en/stable/) (official docs)
+- [Poetry documentation](https://python-poetry.org/docs/) (official docs)
+- [uv documentation](https://docs.astral.sh/uv/) (official docs)
+- [Packaging Python Projects (PyPA)](https://packaging.python.org/en/latest/tutorials/packaging-projects/) (official guide)

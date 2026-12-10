@@ -527,3 +527,9 @@ Rule of Thumb:
 - [System Design — Scalability Patterns](../../03-architecture/system-design/02-scalability-patterns.md) — Scaling strategies
 
 **Module Index:** Learning Roadmap
+
+## Further reading
+
+- [Kubernetes documentation](https://kubernetes.io/docs/home/) (official docs)
+- [Kubernetes: Workloads](https://kubernetes.io/docs/concepts/workloads/) (official docs)
+- [Kubernetes concepts](https://kubernetes.io/docs/concepts/) (official docs)

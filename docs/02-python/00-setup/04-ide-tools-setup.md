@@ -665,3 +665,9 @@ my_ml_project/
 - Use **Jupyter Lab** for interactive ML experiments and data exploration, but refactor production code into regular .py files for better version control and testing
 
 **Key takeaway**: A good IDE setup is like having a professional workshop - the right tools make you 10x more productive. For AI/ML, the combo of VS Code + Jupyter + black/pylint is the sweet spot between power and simplicity.
+
+## Further reading
+
+- [Python in Visual Studio Code](https://code.visualstudio.com/docs/python/python-tutorial) (official docs)
+- [Ruff documentation](https://docs.astral.sh/ruff/) (official docs)
+- [PEP 8: Style Guide for Python Code](https://peps.python.org/pep-0008/) (PEP)

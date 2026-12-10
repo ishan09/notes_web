@@ -3466,3 +3466,8 @@ For ML testing: (1) **Unit tests** - mock external dependencies, test business l
 - Functions make ML code modular and testable - organize preprocessing, training, and evaluation into clear, reusable components
 
 **Key takeaway**: Functions are the building blocks of clean ML code. Master parameters, return values, and scope, and you can build maintainable data pipelines and model training workflows!
+
+## Further reading
+
+- [The Python Tutorial](https://docs.python.org/3/tutorial/) (official docs)
+- [functools (Python docs)](https://docs.python.org/3/library/functools.html) (official docs)

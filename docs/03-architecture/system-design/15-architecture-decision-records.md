@@ -4,6 +4,19 @@ An **Architecture Decision Record (ADR)** is a short document capturing one sign
 
 ## When to write one
 
+```mermaid
+stateDiagram-v2
+    [*] --> Proposed
+    Proposed --> Accepted: review and agree
+    Proposed --> Rejected: not chosen
+    Accepted --> Superseded: new ADR replaces it
+    Accepted --> Deprecated: no longer relevant
+    Rejected --> [*]
+    Superseded --> [*]
+    Deprecated --> [*]
+```
+
+
 - The decision is hard or expensive to reverse (data store, messaging backbone, auth model).
 - It affects more than one team.
 - It sets a standard others will follow.
@@ -87,3 +100,9 @@ Scores are a discussion tool, not an oracle; revisit the weights if the result f
 - Walk through an ADR you wrote and the option you rejected.
 - How you balance speed with rigor in architectural decisions.
 - How you evaluated and adopted (or rejected) a new technology.
+
+## Further reading
+
+- [Documenting Architecture Decisions (Michael Nygard)](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) (article)
+- [Architectural Decision Records (adr.github.io)](https://adr.github.io/) (reference)
+- [Microservices (Fowler & Lewis)](https://martinfowler.com/articles/microservices.html) (article)

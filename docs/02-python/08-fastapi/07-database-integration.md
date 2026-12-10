@@ -614,3 +614,8 @@ AsyncSessionLocal = async_sessionmaker(engine)
 - SQLAlchemy (async or sync) connects FastAPI to any SQL database through the `get_db` generator dependency pattern — the `yield` ensures sessions are always closed, even on exceptions
 - The CRUD layer pattern separates DB operations from route handlers, keeping routes thin and DB logic testable — Pydantic schemas bridge the gap between ORM objects and API responses via `from_attributes=True`
 - Use Alembic for database migrations in production, eager loading (`selectinload`) for async relationship access, and always create the engine once at startup via the lifespan context manager
+
+## Further reading
+
+- [FastAPI: SQL databases](https://fastapi.tiangolo.com/tutorial/sql-databases/) (official docs)
+- [SQLAlchemy 2.0 documentation](https://docs.sqlalchemy.org/en/20/) (official docs)

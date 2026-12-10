@@ -588,3 +588,10 @@ Alert:   queue depth > 10,000 (backlog building); failure rate > 1%
 - **See also**: `11-failure-modes-and-problem-patterns.md` — detecting failure modes via metrics
 - **See also**: `02-scalability-patterns.md` — knowing when your scaling decision worked
 - **See also**: `13-distributed-patterns.md` — correlation IDs in distributed systems
+
+## Further reading
+
+- [OpenTelemetry documentation](https://opentelemetry.io/docs/) (official docs)
+- [Prometheus overview](https://prometheus.io/docs/introduction/overview/) (official docs)
+- [Monitoring Distributed Systems (SRE book)](https://sre.google/sre-book/monitoring-distributed-systems/) (book chapter)
+- [Alerting on SLOs (SRE Workbook)](https://sre.google/workbook/alerting-on-slos/) (book chapter)

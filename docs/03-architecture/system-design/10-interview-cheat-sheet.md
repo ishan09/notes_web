@@ -432,3 +432,8 @@ Storage (5 years):
 ---
 
 **Good luck with your interview!**
+
+## Further reading
+
+- [System Design Primer](https://github.com/donnemartin/system-design-primer) (repository)
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)

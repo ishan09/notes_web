@@ -4,6 +4,14 @@ The observability note covers how to measure systems. This note covers how to de
 
 ## Definitions
 
+```mermaid
+flowchart LR
+    SLI["SLI<br/>what you measure<br/>(e.g. % good requests)"] --> SLO["SLO<br/>internal target<br/>(e.g. 99.9%)"]
+    SLO --> EB["Error budget<br/>100% minus SLO"]
+    SLO -. "looser than" .-> SLA["SLA<br/>contract with<br/>consequences"]
+```
+
+
 - **SLI (Service Level Indicator)**: a measurement of service behavior, e.g. proportion of successful requests.
 - **SLO (Service Level Objective)**: a target for an SLI over a window, e.g. 99.9% of requests succeed over 30 days.
 - **SLA (Service Level Agreement)**: a contractual commitment with consequences. Set SLAs looser than SLOs.
@@ -40,6 +48,18 @@ Guidelines:
 | 99.99% | ~4.3 minutes |
 
 ## Error budget policy
+
+```mermaid
+flowchart TD
+    A["Measure SLI over window"] --> B{"Error budget<br/>remaining?"}
+    B -- "plenty" --> C["Ship features, take risk"]
+    B -- "low" --> D["Slow down risky changes,<br/>prioritize reliability work"]
+    B -- "exhausted" --> E["Freeze feature releases<br/>until budget recovers"]
+    C --> A
+    D --> A
+    E --> A
+```
+
 
 An error budget turns reliability into a shared decision with product teams.
 
@@ -87,3 +107,10 @@ Alert on how fast you consume the budget, not on every blip.
 - How you would define SLOs for a new payments service.
 - How error budgets changed behavior of a team you led.
 - Why you alert on burn rate rather than raw error counts.
+
+## Further reading
+
+- [Implementing SLOs (SRE Workbook)](https://sre.google/workbook/implementing-slos/) (book chapter)
+- [Alerting on SLOs (SRE Workbook)](https://sre.google/workbook/alerting-on-slos/) (book chapter)
+- [Site Reliability Engineering (Google SRE book)](https://sre.google/sre-book/table-of-contents/) (book, free online)
+- [DORA research (Accelerate metrics)](https://dora.dev/research/) (research)

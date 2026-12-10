@@ -1,0 +1,9 @@
+{
+  "label": "Compute",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "EC2, containers (ECS/EKS/Fargate) and Lambda.",
+    "slug": "/aws/compute"
+  }
+}

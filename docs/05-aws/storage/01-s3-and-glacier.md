@@ -284,3 +284,10 @@ A: 180 days. If you store 1TB in Deep Archive and delete it after 30 days, AWS s
 3. Why is Glacier Deep Archive's ~$1/TB/month price misleading when estimating total cost?
 4. You have 500TB of user profile images. About 20% are accessed regularly, 80% haven't been touched in 6 months. Which storage class would you recommend and why?
 5. What does S3 charge for that's easy to forget beyond just storage cost?
+
+## Further reading
+
+- [What is Amazon S3?](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html) (official docs)
+- [Amazon S3 storage classes](https://aws.amazon.com/s3/storage-classes/) (official docs)
+- [Managing object lifecycle (S3)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) (official docs)
+- [Amazon S3 strong consistency](https://aws.amazon.com/s3/consistency/) (official docs)

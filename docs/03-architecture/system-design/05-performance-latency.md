@@ -920,3 +920,8 @@ Solutions:
    Connection reuse
    Compression
 ```
+
+## Further reading
+
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)
+- [System Design Primer](https://github.com/donnemartin/system-design-primer) (repository)

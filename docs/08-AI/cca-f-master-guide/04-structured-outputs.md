@@ -595,3 +595,8 @@ What to do:
 The lesson: **structured outputs eliminate a failure class; they do not measure quality.** Every structured
 pipeline still needs semantic evaluation.
 </details>
+
+## Further reading
+
+- [Tool use overview (Claude docs)](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview) (official docs)
+- [Prompt engineering overview (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview) (official docs)

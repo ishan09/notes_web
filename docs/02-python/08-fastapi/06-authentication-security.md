@@ -471,3 +471,8 @@ async def reset_password(token: str, new_password: str):
 - FastAPI provides security utilities (`APIKeyHeader`, `OAuth2PasswordBearer`, scopes) that integrate with OpenAPI documentation and work as standard dependencies, making auth logic reusable and testable
 - JWT-based auth follows a clear pattern: hash passwords with bcrypt, issue signed tokens with short expiry, validate on every protected request via a `get_current_user` dependency that raises 401/403 as needed
 - Production security requires CORS, rate limiting, security headers, secret management from env vars, short token lifetimes, and never logging or storing plaintext credentials
+
+## Further reading
+
+- [FastAPI: Security](https://fastapi.tiangolo.com/tutorial/security/) (official docs)
+- [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x00-header/) (reference)

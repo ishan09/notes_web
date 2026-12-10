@@ -543,3 +543,9 @@ Layered response:
 7. **Response plan.** Content hashes and `ingested_at` let you identify every answer influenced by the page
    between publication and removal.
 </details>
+
+## Further reading
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al.)](https://arxiv.org/abs/2005.11401) (paper)
+- [Introducing Contextual Retrieval (Anthropic)](https://www.anthropic.com/news/contextual-retrieval) (article)
+- [Embeddings (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/embeddings) (official docs)

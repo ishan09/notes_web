@@ -1569,3 +1569,9 @@ def process(items: list[int]) -> list[int]:
 - Type hints improve code quality through better IDE support, early bug detection, and self-documenting code, with virtually zero runtime performance impact when using `from __future__ import annotations`
 
 **Key takeaway**: Type hints are Python's way of getting static typing benefits without sacrificing dynamic typing flexibility—they're completely optional, have no runtime cost, but provide massive developer experience improvements through IDE autocomplete, refactoring safety, and catching bugs before your code even runs!
+
+## Further reading
+
+- [typing (Python docs)](https://docs.python.org/3/library/typing.html) (official docs)
+- [mypy documentation](https://mypy.readthedocs.io/en/stable/) (official docs)
+- [Python type checking guide (Real Python)](https://realpython.com/python-type-checking/) (article)

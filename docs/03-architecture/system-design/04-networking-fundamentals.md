@@ -819,3 +819,8 @@ When to use:
 Pull: General web content, dynamic content
 Push: Large files (video), known popular content, critical assets
 ```
+
+## Further reading
+
+- [System Design Primer](https://github.com/donnemartin/system-design-primer) (repository)
+- [gRPC documentation](https://grpc.io/docs/) (official docs)

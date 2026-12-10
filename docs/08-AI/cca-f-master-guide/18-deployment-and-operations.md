@@ -293,3 +293,9 @@ is a full corpus re-embedding, not a parameter change. An in-place re-index is a
    isolation on v2 explicitly); confirm deletion propagation works on the new index.
 8. **Decommission v1** and remove dual-writes only after a defined soak period.
 </details>
+
+## Further reading
+
+- [Rate limits (Claude docs)](https://docs.claude.com/en/api/rate-limits) (official docs)
+- [Errors (Claude API)](https://docs.claude.com/en/api/errors) (official docs)
+- [Claude Code overview](https://docs.claude.com/en/docs/claude-code/overview) (official docs)

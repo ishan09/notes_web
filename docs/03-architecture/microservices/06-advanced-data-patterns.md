@@ -78,3 +78,10 @@ public class Order {
 
 ---
 **Next**: [Migration & Database Patterns](./07-migration-and-database.md)
+
+## Further reading
+
+- [CQRS (Martin Fowler)](https://martinfowler.com/bliki/CQRS.html) (article)
+- [Event Sourcing (Martin Fowler)](https://martinfowler.com/eaaDev/EventSourcing.html) (article)
+- [Transactional outbox (microservices.io)](https://microservices.io/patterns/data/transactional-outbox.html) (article)
+- [Debezium documentation (CDC)](https://debezium.io/documentation/) (official docs)

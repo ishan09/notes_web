@@ -603,3 +603,8 @@ class Item(BaseModel):
 - FastAPI path operations combine an HTTP method decorator (`@app.get`, `@app.post`, etc.) with a Python function whose parameters are automatically classified as path params, query params, headers, cookies, or request body based on their types and names
 - `response_model` decouples the internal return type from what the API exposes, enabling field filtering, type coercion, and doc generation from a single annotation
 - `HTTPException` and custom exception handlers standardize error responses across the API, while `APIRouter` enables organizing large APIs into modular, prefix-grouped route groups
+
+## Further reading
+
+- [FastAPI tutorial - user guide](https://fastapi.tiangolo.com/tutorial/) (official docs)
+- [FastAPI: Bigger applications](https://fastapi.tiangolo.com/tutorial/bigger-applications/) (official docs)

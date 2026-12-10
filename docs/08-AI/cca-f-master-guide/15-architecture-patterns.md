@@ -593,3 +593,9 @@ Proposal:
 The sentence to deliver: *"An AI employee is a positioning statement, not an architecture. Ship three jobs it
 does measurably well, and the positioning takes care of itself."*
 </details>
+
+## Further reading
+
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)
+- [Cloud design patterns (Azure Architecture Center)](https://learn.microsoft.com/en-us/azure/architecture/patterns/) (pattern catalog)

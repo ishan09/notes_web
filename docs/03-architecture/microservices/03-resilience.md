@@ -103,3 +103,10 @@ public class OrderService {
 
 ---
 **Next**: [Inter-Service Communication](./04-communication.md)
+
+## Further reading
+
+- [Circuit Breaker (Martin Fowler)](https://martinfowler.com/bliki/CircuitBreaker.html) (article)
+- [Resilience4j documentation](https://resilience4j.readme.io/docs/getting-started) (official docs)
+- [Cloud design patterns (Azure Architecture Center)](https://learn.microsoft.com/en-us/azure/architecture/patterns/) (pattern catalog)
+- [Addressing Cascading Failures (SRE book)](https://sre.google/sre-book/addressing-cascading-failures/) (book chapter)

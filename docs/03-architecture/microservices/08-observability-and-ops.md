@@ -2034,3 +2034,9 @@ sum by (service) (rate(http_requests_total[5m]))
 ---
 
 **Navigation**: [← Previous: Migration & Database](./07-migration-and-database.md) | [Next: Testing & Security →](./09-testing-and-security.md) | [Microservices Guide](./README.md) | Main Roadmap
+
+## Further reading
+
+- [OpenTelemetry documentation](https://opentelemetry.io/docs/) (official docs)
+- [Prometheus overview](https://prometheus.io/docs/introduction/overview/) (official docs)
+- [Monitoring Distributed Systems (SRE book)](https://sre.google/sre-book/monitoring-distributed-systems/) (book chapter)

@@ -1566,3 +1566,8 @@ When asked to design a system, adding a cost dimension separates senior-level an
  
 **Remember**: Premature optimization is the root of all evil. Scale based on metrics, not assumptions.
 
+## Further reading
+
+- [System Design Primer](https://github.com/donnemartin/system-design-primer) (repository)
+- [Designing Data-Intensive Applications](https://dataintensive.net/) (book)
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) (official docs)

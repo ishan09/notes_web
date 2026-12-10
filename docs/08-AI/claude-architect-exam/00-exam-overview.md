@@ -155,3 +155,9 @@ Before moving on, answer these from memory:
 - **Prerequisite**: Claude API basics, REST APIs, async programming concepts
 - **Next**: `01-agentic-architecture.md` (heaviest domain, start here)
 - **On exam day**: Read `08-cheat-sheet.md` first thing in the morning
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)

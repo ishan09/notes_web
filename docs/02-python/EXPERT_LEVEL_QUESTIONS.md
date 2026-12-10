@@ -335,3 +335,9 @@ As you research these questions:
 ---
 
 **Remember**: These questions are designed to push your understanding beyond tutorials. Many don't have a single "correct" answer - they test your ability to reason about trade-offs, understand systems deeply, and apply knowledge to real-world scenarios.
+
+## Further reading
+
+- [The Python Tutorial](https://docs.python.org/3/tutorial/) (official docs)
+- [Python data model](https://docs.python.org/3/reference/datamodel.html) (language reference)
+- [PEP 8: Style Guide for Python Code](https://peps.python.org/pep-0008/) (PEP)

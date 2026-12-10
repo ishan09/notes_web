@@ -495,3 +495,9 @@ Stricter architecture:
 - [Microservices — Observability & Ops](../../03-architecture/microservices/08-observability-and-ops.md) — Monitoring, logging
 
 **Module Index:** Learning Roadmap
+
+## Further reading
+
+- [What is Amazon VPC?](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) (official docs)
+- [Security groups (VPC)](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html) (official docs)
+- [What are VPC endpoints? (AWS PrivateLink)](https://docs.aws.amazon.com/vpc/latest/privatelink/what-are-vpc-endpoints.html) (official docs)

@@ -344,3 +344,9 @@
 98. ACL-filter inside the retrieval query, never after.
 99. Cost per **successful task**, at p50/p95/p99 — not per call.
 100. "How would I know it broke?" is the tiebreaker between two plausible architectures.
+
+## Further reading
+
+- [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
+- [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)
