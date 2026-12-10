@@ -15,6 +15,7 @@ const sections = [
   { label: '⚙️ DevOps', path: '/notes_web/docs/devops', description: 'Maven, Gradle, Docker, Kubernetes' },
   { label: '👥 Leadership', path: '/notes_web/docs/leadership', description: 'Technical leadership, executive communication, mentoring, AI adoption' },
   { label: '🧮 DSA Patterns', path: '/notes_web/docs/dsa', description: 'Sliding window, two pointers, trees, DP, and 13 more patterns' },
+  { label: '🔒 Security', path: '/notes_web/docs/security', description: 'Secure coding standards, SAST/DAST/SCA pipelines, supply-chain security, vulnerability management' },
   { label: '🤖 AI & Claude', path: '/notes_web/docs/AI', description: 'Agentic architecture, Claude Code workflows, prompt engineering' },
   { label: '💧 Elixir', path: '/notes_web/docs/elixir', description: 'BEAM/OTP, Phoenix, Ecto, GenServer, supervision trees' },
   { label: '📚 Case Studies', path: '/notes_web/docs/case-studies', description: 'Stripe, Razorpay, Keycloak, Kong, Zerodha integrations' },
