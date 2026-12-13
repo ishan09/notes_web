@@ -1,0 +1,9 @@
+{
+  "label": "Workflows",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Step Functions workflow orchestration.",
+    "slug": "/aws/workflows"
+  }
+}

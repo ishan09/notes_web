@@ -253,6 +253,17 @@ NACL (Stateless):
   → Otherwise, the response gets blocked!
 ```
 
+
+```mermaid
+flowchart LR
+    C["Client"] -->|"request"| NACL1["NACL (subnet)<br/>inbound rule check"]
+    NACL1 --> SG["Security group (ENI)<br/>inbound rule check"]
+    SG --> I["Instance"]
+    I -->|"response"| SG2["Security group<br/>stateful: auto-allowed"]
+    SG2 --> NACL2["NACL<br/>stateless: outbound rule<br/>for ephemeral ports needed"]
+    NACL2 --> C
+```
+
 ### Typical Security Group Setup
 
 ```
@@ -327,6 +338,33 @@ Three tiers:
   3. Private Subnet (Data): RDS, ElastiCache, OpenSearch
 
 Each tier across 3 AZs for high availability.
+```
+
+The same architecture as a diagram, showing how a request flows in and how private instances get out:
+
+```mermaid
+flowchart TB
+    NET(("Internet")) <--> IGW["Internet Gateway"]
+    subgraph VPC["VPC 10.0.0.0/16 (3 AZs, one shown per tier)"]
+        subgraph PUB["Public subnets"]
+            ALB["Application Load Balancer"]
+            NAT["NAT Gateway (one per AZ)"]
+        end
+        subgraph APP["Private app subnets"]
+            SVC["ECS / EC2 / EKS"]
+        end
+        subgraph DATA["Private data subnets"]
+            RDS[("RDS / Aurora")]
+            CACHE[("ElastiCache")]
+        end
+        GWE["S3 gateway endpoint"]
+    end
+    IGW --> ALB
+    ALB -->|"SG: allow from ALB SG"| SVC
+    SVC -->|"SG: allow from app SG"| RDS
+    SVC --> CACHE
+    SVC -->|"outbound only"| NAT --> IGW
+    SVC -->|"no NAT cost"| GWE --> S3[("S3")]
 ```
 
 ### Why This Architecture Is Standard
@@ -490,6 +528,8 @@ Stricter architecture:
 
 **Related:**
 - [AWS IAM & Policies](../iam/01-iam-policies.md) — Identity, access control, best practices
+- [VPC Connectivity — Peering, Transit Gateway, PrivateLink, Hybrid](./02-vpc-connectivity-and-hybrid.md) — Connecting many VPCs and on-prem
+- [Edge — CloudFront, Route 53, WAF](../edge/01-cloudfront-route53-waf.md) — The front door
 - [System Design — Scalability Patterns](../../03-architecture/system-design/02-scalability-patterns.md) — Load balancing, CDN
 - [System Design — Networking Fundamentals](../../03-architecture/system-design/04-networking-fundamentals.md) — DNS, CDN, protocols
 - [Microservices — Observability & Ops](../../03-architecture/microservices/08-observability-and-ops.md) — Monitoring, logging

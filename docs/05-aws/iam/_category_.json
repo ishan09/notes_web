@@ -3,7 +3,7 @@
   "collapsed": true,
   "link": {
     "type": "generated-index",
-    "description": "Notes on IAM.",
+    "description": "IAM basics, cross-account access, SCPs, ABAC, federation and data perimeters.",
     "slug": "/aws/iam"
   }
 }

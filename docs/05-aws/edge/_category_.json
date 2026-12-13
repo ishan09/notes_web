@@ -1,0 +1,9 @@
+{
+  "label": "Edge & DNS",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "CloudFront, Route 53, WAF and Shield.",
+    "slug": "/aws/edge"
+  }
+}
