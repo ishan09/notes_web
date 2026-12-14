@@ -3,7 +3,7 @@
   "collapsed": true,
   "link": {
     "type": "generated-index",
-    "description": "Notes on Networking.",
+    "description": "VPC basics, peering, Transit Gateway, PrivateLink and hybrid connectivity.",
     "slug": "/aws/networking"
   }
 }

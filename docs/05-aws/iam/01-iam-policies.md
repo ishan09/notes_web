@@ -179,6 +179,25 @@ AWS evaluates permissions in this order:
 7. None of the above?                     → DENY (implicit deny)
 ```
 
+```mermaid
+flowchart TD
+    R["Request"] --> D{"Explicit Deny<br/>anywhere?"}
+    D -- yes --> X["DENY"]
+    D -- no --> S{"SCP allows?<br/>(if in an Organization)"}
+    S -- no --> X
+    S -- yes --> RB{"Resource-based<br/>policy allows?"}
+    RB -- yes --> OK["ALLOW"]
+    RB -- no --> PB{"Permission boundary<br/>allows? (if set)"}
+    PB -- no --> X
+    PB -- yes --> SP{"Session policy<br/>allows? (if set)"}
+    SP -- no --> X
+    SP -- yes --> ID{"Identity-based<br/>policy allows?"}
+    ID -- yes --> OK
+    ID -- no --> IM["Implicit DENY"]
+```
+
+For the full picture including RCPs and cross-account requests, see [IAM advanced](./02-iam-advanced-cross-account-and-perimeters.md).
+
 **The golden rule**: **Deny always wins.** If ANY policy says Deny, the action is denied regardless of any Allow.
 
 ```
@@ -221,6 +240,21 @@ Step 3: Entity assumes the role → gets temporary credentials
   EC2 Instance ──assume role──→ IAM Role ──→ Temporary Credentials
                                               (access key + secret + token)
                                               (expires in 1-12 hours)
+```
+
+```mermaid
+sequenceDiagram
+    participant EC2 as EC2 instance / Lambda / ECS task
+    participant IMDS as Credential provider<br/>(instance metadata, container endpoint)
+    participant STS as AWS STS
+    participant API as AWS API (e.g. S3)
+    EC2->>IMDS: SDK asks for credentials
+    IMDS->>STS: AssumeRole (trust policy checked)
+    STS-->>IMDS: Temporary key + secret + session token
+    IMDS-->>EC2: Credentials (auto-refreshed before expiry)
+    EC2->>API: Signed request (SigV4)
+    API->>API: Evaluate role's permission policies
+    API-->>EC2: Response
 ```
 
 ### Common Role Patterns
@@ -532,6 +566,7 @@ AWS Organization
 
 **Related:**
 - [AWS VPC & Networking](../networking/01-vpc-networking.md) — VPC, subnets, security groups
+- [IAM Advanced — Cross-Account, SCPs, ABAC, Data Perimeters](./02-iam-advanced-cross-account-and-perimeters.md) — Organization-scale access control
 - [Microservices — Security & Testing](../../03-architecture/microservices/09-testing-and-security.md) — Service security patterns
 - [Spring Security — OAuth2](../../01-java/02-spring-ecosystem/spring-security/04-oauth2.md) — Application-level auth
 
