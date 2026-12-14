@@ -1559,7 +1559,7 @@ def process(items: list[int]) -> list[int]:
    - ✅ Use type hints everywhere for better code quality
    </details>
 
-**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#type-hints) for comprehensive list
+**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#type-system) for comprehensive list
 
 ## Summary
 

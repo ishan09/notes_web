@@ -1664,7 +1664,7 @@ except APIError as e:
    - ✅ Sample high-frequency errors (don't spam logs)
    </details>
 
-**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#error-handling) for comprehensive list
+**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md) for comprehensive list
 
 ## Summary
 

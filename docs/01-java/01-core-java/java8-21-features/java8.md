@@ -50,9 +50,9 @@ A container object which may or may not contain a non-null value.
 
 > Try to answer these from memory before clicking the links
 
-1. What is the main purpose of a functional interface? → [Review Functional Interfaces](#functional-interfaces)
-2. Difference between `map()` and `flatMap()`? → [Review Streams](#3-streams-api)
-3. When should you use `orElse()` vs `orElseGet()` in Optional? → [Review Optional](#5-optional-handling)
+1. What is the main purpose of a functional interface? → [Review Functional Interfaces](#1-lambda-expressions)
+2. Difference between `map()` and `flatMap()`? → [Review Streams](#2-streams-api)
+3. When should you use `orElse()` vs `orElseGet()` in Optional? → [Review Optional](#3-optional)
 
 ## Practice Problems
 
