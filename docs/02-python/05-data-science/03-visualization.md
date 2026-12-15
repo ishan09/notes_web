@@ -1180,7 +1180,7 @@ with plt.ioff():  # Turn off interactive mode
 4. What strategies would you use to reduce figure file sizes for a report with 100+ plots?
 5. How would you profile and optimize slow matplotlib rendering?
 
-**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#03visualization) for comprehensive list
+**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#data-science) for comprehensive list
 
 ## Summary
 

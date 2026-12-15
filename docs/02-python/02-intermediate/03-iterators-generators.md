@@ -1168,7 +1168,7 @@ def my_generator(n):
    - Profile to find bottlenecks (I/O vs compute)
    </details>
 
-**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#iterators-generators) for comprehensive list
+**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#memory-management) for comprehensive list
 
 ## Summary
 

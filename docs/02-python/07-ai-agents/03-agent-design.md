@@ -69,7 +69,7 @@
 1. [Real-world scenario question]
 2. [Performance/scalability question]
 
-**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#03agentdesign) for comprehensive list
+**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#llm-agents) for comprehensive list
 
 ## Summary
 

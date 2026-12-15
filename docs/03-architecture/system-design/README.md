@@ -45,10 +45,10 @@
 ### By Interview Question Type
 
 **"Design a system that..."**
-- Social Feed → [Exercises: Twitter/Instagram](./09-system-design-exercises.md#1-design-twitter-feed)
-- Messaging → [Exercises: WhatsApp](./09-system-design-exercises.md#3-design-whatsapp)
-- File Storage → [Exercises: Dropbox](./09-system-design-exercises.md#2-design-dropbox)
-- Video Streaming → [Exercises: YouTube](./09-system-design-exercises.md#10-design-youtube)
+- Social Feed → [Exercises: Twitter/Instagram](./09-system-design-exercises.md#exercise-1-design-twitter-feed)
+- Messaging → [Exercises: WhatsApp](./09-system-design-exercises.md#exercise-3-design-whatsapp)
+- File Storage → [Exercises: Dropbox](./09-system-design-exercises.md#exercise-2-design-dropboxgoogle-drive)
+- Video Streaming → [Exercises: YouTube](./09-system-design-exercises.md#exercise-6-design-youtubenetflix)
 
 **"How would you handle..."**
 - High traffic → [Scalability Patterns](./02-scalability-patterns.md)

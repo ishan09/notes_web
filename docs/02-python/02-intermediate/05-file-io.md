@@ -1705,7 +1705,7 @@ data_dir = project_root / "data"
    - ❌ Don't store secrets in model files
    </details>
 
-**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#file-io) for comprehensive list
+**See also**: [EXPERT_LEVEL_QUESTIONS.md](../EXPERT_LEVEL_QUESTIONS.md#data-science) for comprehensive list
 
 ## Summary
 
