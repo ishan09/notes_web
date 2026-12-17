@@ -45,6 +45,12 @@ sidebar_position: 5
 
 ---
 
+### Attention / Self-attention
+
+**What**: the mechanism inside a [transformer](#transformer) that lets each token look at the other tokens and pull in information from the relevant ones. Each token makes a *query* ("what am I looking for?"), every token offers a *key* ("what do I contain?") and a *value* ("what I hand over"); query–key similarity decides how much of each value is blended in.
+**Why it matters**: its cost grows roughly with the square of the input length, and relevant text competes with irrelevant text for attention — which is why long, noisy prompts are slower and less accurate ("context quality beats quantity").
+**Example**: in *"The animal didn't cross the street because it was too tired"*, attention lets *it* link to *animal* rather than *street*. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#115-attention-and-the-transformer-in-exactly-the-depth-you-need).
+
 ## B
 
 ### Batch API
@@ -475,6 +481,12 @@ Message: My card was declined but the order still shipped. →
 **What it covers**: versioning prompts, models and retrieval settings together; running [evals](#eval--evaluation) in [CI](#ci-continuous-integration) before release; [canary](#canary-release) or [shadow](#shadow-deployment) rollouts; tracing every request (prompt, retrieved chunks, tool calls, tokens, latency, cost); monitoring quality drift in production; and fast rollback.
 **Example**: a prompt change is a pull request. CI runs the 300-case golden set; the change ships to 5% of traffic; dashboards compare faithfulness, [p95](#p50--p95--p99-percentiles) latency and cost per answer against the old version for 24 hours before full rollout.
 
+### Logits / Softmax
+
+**What**: *logits* are the raw scores a model produces for every possible next token; *softmax* turns those scores into probabilities that add up to 1. The model then samples the next token from those probabilities.
+**Why it matters**: [temperature](#temperature), [top-p and top-k](#top-p--top-k) all work by reshaping or trimming this list before the pick.
+**Example**: logits `Paris 5.0, Lyon 2.1, Rome 0.3` → softmax → roughly `0.94, 0.05, 0.01`. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#116-sampling-temperature-top-p-determinism).
+
 ### LoRA (Low-Rank Adaptation)
 
 **What**: an efficient fine-tuning method that freezes the original model and trains small add-on matrices ("adapters"). **QLoRA** does the same on a quantised (compressed) base model to save more memory.
@@ -792,6 +804,7 @@ response = client.messages.create(
 
 **What**: the instructions that set the model's role, rules and context for a whole conversation, sent separately from the user's messages. In the Claude API it is the top-level `system` parameter.
 **What to put in it**: the role, the task, tone, output format, what to do when unsure, and stable reference material. Keep it stable so it can be [prompt-cached](#prompt-caching--prefix-caching).
+**Not a hard boundary**: the system prompt is mixed into the same token stream as user text; the model obeys it because training taught it to (a *learned convention*), not because the software enforces it. Put rules that must always hold in code as well. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#why-a-system-prompt-works-at-all).
 **Example**:
 
 ```python
@@ -816,7 +829,8 @@ response = client.messages.create(
 
 **What**: a sampling setting that controls **how random** the model's word choices are. Near 0, the model almost always picks the most likely next token (more consistent output); higher values spread the choice over less likely tokens (more varied, more creative, more error-prone). `top_p` and `top_k` are related settings that limit which tokens can be sampled.
 **Example**: for invoice extraction you want the same answer every run, so older guidance was "temperature 0". For brainstorming product names, a higher temperature gives more variety between runs.
-**Note on Claude**: the newest Claude models no longer accept `temperature`, `top_p` or `top_k` (the API returns an error), and newer API versions reject them on all models; you steer consistency with clear instructions, examples, [structured output](#structured-output) and the effort setting instead. Many other providers' APIs and older Claude models still accept them, so check the docs for the model you use. Even at temperature 0, outputs are not guaranteed to be identical between runs.
+**Easy to remember**: *"the creativity dial"* — higher = more varied and creative; lower = more predictable, sticking to the most likely answer. Low temperature makes answers **consistent**, not more **true**: if the model's top answer is wrong, temperature 0 repeats the same wrong answer.
+**Note on Claude**: the newest Claude models no longer accept `temperature`, `top_p` or `top_k` (the API returns an error), and newer API versions reject them on all models; you steer consistency with clear instructions, examples, [structured output](#structured-output) and the effort setting instead. Many other providers' APIs and older Claude models still accept them, so check the docs for the model you use. Even at temperature 0, outputs are not guaranteed to be identical between runs. OpenAI's reasoning models (o-series, GPT-5.x/6.x reasoning) likewise reject non-default values and use `reasoning_effort` instead. [Full explanation, provider table and the levers you still have](./cca-f-master-guide/01-llm-and-claude-foundations.md#116-sampling-temperature-top-p-determinism).
 
 ### Token
 
@@ -858,6 +872,18 @@ if response.stop_reason == "tool_use":
 ```
 
 The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "name": "get_order_status", "input": {"order_id": "1042"}}`.
+
+### Top-p / Top-k
+
+**What**: two ways to cut unlikely tokens before sampling. **Top-p** (nucleus sampling) keeps the smallest set of top tokens whose probabilities add up to *p* (e.g. 0.9). **Top-k** keeps a fixed number *k* of the most likely tokens.
+**Easy to remember**: top-**p** = **percentage** of probability kept; top-**k** = **count** of candidates kept. "Temperature reshapes the odds; top-p and top-k shrink the menu."
+**Example**: with `Paris 0.90, Lyon 0.05, a 0.03, the 0.02`, `top_p=0.95` keeps Paris and Lyon; `top_k=1` keeps only Paris.
+**Note**: like temperature, these are rejected by the newest Claude models and by most OpenAI reasoning models — see [Temperature](#temperature).
+
+### Transformer
+
+**What**: the neural-network architecture behind modern LLMs (the "T" in GPT). Text becomes tokens, tokens become vectors ([embeddings](#embedding)), the vectors pass through dozens of layers of [attention](#attention--self-attention) plus feed-forward networks, and the last layer outputs [logits](#logits--softmax) for the next token. Generation repeats this once per output token.
+**Why it matters**: it explains why output is produced one token at a time (output is slow and expensive), why long inputs cost more, and why prefix caching is possible. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#115-attention-and-the-transformer-in-exactly-the-depth-you-need).
 
 ### TTFT (Time To First Token)
 

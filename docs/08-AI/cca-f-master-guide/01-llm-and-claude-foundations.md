@@ -53,7 +53,7 @@ LLM system lives in the boxes around it.
 | Stage | What happens | Architectural consequence |
 |---|---|---|
 | **Pretraining** | Next-token prediction over a very large corpus. Produces a base model with broad world knowledge but no notion of "being helpful". | Explains the **knowledge cutoff**. Anything after the cutoff must arrive via context ([RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation), tools, web search) — never assume the model knows it. |
-| **Instruction tuning / [SFT](../ai-glossary.md#sft-supervised-fine-tuning)** | Supervised fine-tuning on (instruction, good response) pairs. | This is why a system prompt works at all. It is a *learned convention*, not a hard-coded channel. |
+| **Instruction tuning / [SFT](../ai-glossary.md#sft-supervised-fine-tuning)** | Supervised fine-tuning on (instruction, good response) pairs. | This is why a system prompt works at all. It is a *learned convention*, not a hard-coded channel ([explained below](#why-a-system-prompt-works-at-all)). |
 | **[RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback) (Reinforcement Learning from Human Feedback) / preference optimisation** | The model is optimised against a reward signal derived from human (or AI) preference comparisons. Variants: PPO-style (Proximal Policy Optimisation) RLHF, [DPO](../ai-glossary.md#dpo-direct-preference-optimisation) (Direct Preference Optimisation), and **[Claude-specific]** Constitutional AI / RLAIF (Reinforcement Learning from AI Feedback), where a written set of principles supplies part of the preference signal. | Explains refusals, hedging, and "safety" behaviour. Also explains why the same prompt can behave differently across model versions — the preference model changed. |
 | **Inference** | Forward pass, sample a token, append, repeat. | This is what you pay for and what you wait for. Output tokens are generated **serially**; input tokens are processed in **parallel**. Hence output tokens cost ~5× input and dominate latency. |
 
@@ -61,6 +61,75 @@ LLM system lives in the boxes around it.
 > §14. A 50 000-token prompt with a 200-token answer is *cheap and fast*. A 500-token prompt with a
 > 20 000-token answer is *expensive and slow*. Prompt size mostly costs money; output size costs money **and**
 > wall-clock time.
+
+#### Why a system prompt works at all
+
+**What the sentence means:** the model has no special, protected input for the system prompt. Claude follows the
+system prompt because it was **trained** to, not because the software forces it to.
+
+**What actually happens.** When you send a request, the system prompt, the user messages and any tool results
+are all turned into **one long sequence of tokens**. Special marker tokens separate the parts, roughly like this:
+
+```text
+[system]    You are a support bot. Never give refunds over $100. [/system]
+[user]      Hi, I need a refund of $500. [/user]
+[assistant] ...
+```
+
+The model reads that whole sequence the same way it reads any text. Nothing inside it routes the system part
+through a privileged channel the way an operating system enforces permissions.
+
+```mermaid
+flowchart LR
+    S["System prompt"] --> T["One token sequence"]
+    U["User message"] --> T
+    R["Tool results and documents"] --> T
+    T --> M["Model"]
+    M --> O["Output"]
+    TR["Training: SFT and RLHF"] -.->|"taught: system text sets the rules"| M
+```
+
+**Diagram label mapping**
+
+| Diagram label | Meaning in the text |
+|---|---|
+| One token sequence | The single stream of tokens the model reads; all inputs are mixed into it |
+| Training: SFT and RLHF | Instruction tuning ([SFT](../ai-glossary.md#sft-supervised-fine-tuning), supervised fine-tuning) and [RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback) (Reinforcement Learning from Human Feedback) — where the "obey the system prompt" habit comes from |
+
+**Why it works anyway.** During training the model saw huge numbers of examples where text in the system
+position set the rules and the best answer obeyed them, even when the user pushed back. It **learned the
+pattern** "system-slot text sets the rules and outranks user text". That is the *learned convention*.
+
+A **hard-coded channel** would be enforced by code, outside the model. A database permission is one example: a
+user without access simply cannot read the table, however they phrase the request. The system prompt is not
+like that.
+
+**An analogy.**
+
+- **Hard-coded channel:** a locked door. Without the key you cannot get in, whatever you say.
+- **Learned convention:** a well-trained employee told "don't let visitors into the server room". They almost
+  always comply, but a clever enough story ("I'm from IT, it's urgent") can sometimes talk them out of it.
+
+**Why this matters for you as an engineer.**
+
+1. **System prompts are strong but not guaranteed.** The model usually follows them, but they are not a
+   security boundary.
+2. **Prompt injection is possible.** Text in a user message, a retrieved document or a tool result can
+   sometimes override instructions, because to the model it is all just tokens. See
+   [prompt injection](../ai-glossary.md#prompt-injection) and [ch. 13](./13-security.md).
+3. **Anything that must hold goes in code.** For the "$100 refund limit", the system prompt *tells* the model
+   the rule, and the refund tool itself must *also* reject amounts over $100 — only that check is guaranteed:
+
+```python
+def issue_refund(order_id: str, amount: float) -> dict:
+    # Enforced in code: holds even if the model was talked into calling it with $500.
+    if amount > 100:
+        return {"is_error": True, "content": "Refunds over $100 need human approval."}
+    return payments.refund(order_id, amount)
+```
+
+> **Rule of thumb:** use the prompt to *guide* behaviour; use code to *enforce* it. The same applies to
+> permissions, PII (personally identifiable information) filtering and spending limits.
 
 **Worked example (illustrative prices: $2 per million input tokens, $10 per million output tokens — a Sonnet-tier
 rate at the time of writing; check the current pricing page):**
@@ -146,8 +215,82 @@ hard-coding them** — this is a genuinely good production pattern and a plausib
 
 ### 1.1.5 Attention and the transformer, in exactly the depth you need
 
-Each layer computes, for every token position, a weighted sum over all other positions. The weights ("attention")
-come from query·key similarity. Two consequences you must be able to reason about:
+**What a transformer is.** The *transformer* is the neural-network design behind every modern LLM (the "T" in
+GPT). You do not need the maths, but you do need the shape of it, because it explains cost, latency, caching and
+the "lost in the middle" effect.
+
+```mermaid
+flowchart LR
+    A["Text"] --> B["Tokens"]
+    B --> C["Embeddings"]
+    C --> D["Layer 1: attention + feed-forward"]
+    D --> E["... dozens more layers ..."]
+    E --> F["Logits: one score per vocabulary token"]
+    F --> G["Sampling picks the next token"]
+    G -->|"append and repeat"| B
+```
+
+**Diagram label mapping**
+
+| Diagram label | Meaning in the text |
+|---|---|
+| Tokens | The text split into sub-word pieces ([§1.1.3](#113-tokens-and-tokenisation)) |
+| Embeddings | Each token turned into a long list of numbers (a vector) that captures its meaning; see [embedding](../ai-glossary.md#embedding) |
+| Layer: attention + feed-forward | One transformer block: attention mixes in information from other tokens, then a feed-forward network processes each position |
+| Logits | Raw, unnormalised scores for every possible next token ([§1.1.6](#116-sampling-temperature-top-p-determinism)) |
+| Sampling | Choosing one token from those scores — where temperature, top-p and top-k act |
+
+Step by step:
+
+1. **Tokens → embeddings.** Each token becomes a vector of thousands of numbers. Words with similar meanings
+   get similar vectors. Position information is added so the model knows word order.
+2. **Layers.** The vectors pass through dozens of identical *layers*. Each layer has two parts:
+   - **Attention** — every token looks at the other tokens and pulls in information from the relevant ones.
+   - **Feed-forward network** — each token's vector is then processed on its own; this is where much of the
+     model's stored knowledge lives.
+3. **Logits.** After the last layer, the model produces one score per token in its vocabulary (often 100 000+
+   entries) for "what comes next".
+4. **Sampling.** One token is picked, appended to the input, and the whole thing runs again for the next token.
+   That loop is why output is generated **one token at a time**.
+
+**What attention does — the intuition.** Take the sentence
+*"The animal didn't cross the street because **it** was too tired."* To understand **it**, the model must work
+out that *it* means *the animal*, not *the street*. Attention is the mechanism that does this.
+
+For each token, the model computes three vectors:
+
+| Vector | Plain-English role | Analogy (a library) |
+|---|---|---|
+| **Query (Q)** | "What am I looking for?" | The question you bring to the desk |
+| **Key (K)** | "What do I contain?" | The label on each book's spine |
+| **Value (V)** | "What information do I hand over if chosen?" | The book's actual content |
+
+The token *it* compares its query with every other token's key (a dot product, i.e. a similarity score). The
+scores are turned into weights that add up to 1 (a **softmax**), and *it* takes a weighted blend of the other
+tokens' values. A worked example with made-up scores:
+
+| Other token | Query·key score | Attention weight after softmax |
+|---|---|---|
+| animal | 3.0 | **0.59** |
+| tired | 2.0 | 0.22 |
+| street | 1.0 | 0.08 |
+| cross | 0.5 | 0.05 |
+| The | 0.0 | 0.03 |
+| because | 0.0 | 0.03 |
+
+So after this layer, the vector for *it* is mostly "animal" information, with some "tired" mixed in. Nobody
+programmed that rule; the model **learned** which queries should match which keys during training.
+
+Three refinements worth knowing by name:
+
+- **Multi-head attention.** Each layer runs many attention "heads" in parallel; one might track grammar, another
+  which noun a pronoun refers to, another long-range topic. Their results are combined.
+- **Causal (masked) attention.** In a generating model a token may only look at tokens **before** it, never
+  after — it cannot peek at words that have not been written yet.
+- **Context window.** Attention can only reach tokens inside the window ([§1.1.4](#114-context-window-input-tokens-output-tokens)).
+  Anything outside it does not exist for the model.
+
+**Consequences you must be able to reason about:**
 
 1. **Cost is superlinear in sequence length.** Self-attention is O(n²) in sequence length for the naive
    formulation: every token compares itself with every other token, so 10 000 tokens means ~10⁸ pairs and
@@ -164,50 +307,194 @@ requires a **byte-identical prefix** — the cached tensors correspond to exact 
 
 ### 1.1.6 Sampling: temperature, top-p, determinism
 
-Given the next-token probability distribution:
+#### Step 1 — where the choice comes from: logits and probabilities
 
-- **Temperature** rescales the logits. `0` → always take the argmax (greedy). `1.0` → sample from the raw
-  distribution. Higher → flatter, more surprising.
-- **Top-p (nucleus)** truncates to the smallest set of tokens whose cumulative probability ≥ p, then samples.
-- **Top-k** truncates to the k most likely tokens.
+At the end of each step the model does not "know" the next word. It produces a **score for every token in its
+vocabulary**. These raw scores are called **logits**. A function called **softmax** turns them into
+probabilities that add up to 1. Then the model **samples**: it picks one token at random, weighted by those
+probabilities, like spinning a weighted roulette wheel.
 
-**Worked example.** Suppose after "The capital of France is" the model's next-token probabilities are
-`Paris 0.90, Lyon 0.05, a 0.03, the 0.02`.
+Example: after *"The capital of France is"* the probabilities might be:
 
-| Setting | What happens |
+| Token | Probability |
 |---|---|
-| Temperature 0 | Always picks `Paris` (the most likely token). |
-| Temperature 1.0 | Picks `Paris` 90% of the time, `Lyon` 5%, and so on — the raw distribution. |
-| Temperature 2.0 | The distribution flattens (roughly `Paris` ~0.6 and the rest share ~0.4), so odd choices become common. |
-| Top-p 0.95 | Keeps `Paris` + `Lyon` (0.90 + 0.05 = 0.95), drops the rest, then samples from those two. |
-| Top-k 1 | Same as greedy: only `Paris` survives. |
+| Paris | 0.90 |
+| Lyon | 0.05 |
+| a | 0.03 |
+| the | 0.02 |
+
+Spin the wheel and you get `Paris` 90% of the time — but 10% of the time something else. That is the whole
+reason two runs of the same prompt can differ. **Sampling settings change the shape of this wheel before it
+is spun.**
+
+```mermaid
+flowchart LR
+    L["Logits: raw scores"] --> T["Temperature: reshape"]
+    T --> S["Softmax: probabilities"]
+    S --> K["Top-k: keep the k best"]
+    K --> P["Top-p: keep the top share p"]
+    P --> R["Random pick from what is left"]
+```
+
+**Diagram label mapping**
+
+| Diagram label | Meaning in the text |
+|---|---|
+| Logits: raw scores | One unnormalised score per vocabulary token |
+| Temperature: reshape | Divide every logit by the temperature T — sharpens or flattens the distribution |
+| Softmax: probabilities | Turn scores into probabilities that sum to 1 |
+| Top-k / Top-p | Optional cut-offs that throw away unlikely tokens |
+| Random pick | The actual sampling step |
+
+#### Step 2 — the three settings, explained
+
+**Temperature — reshapes the whole wheel.**
+Technically, every logit is divided by the temperature `T` before softmax. You do not need the formula; the
+effect is what matters:
+
+- **Low T (towards 0):** big slices get bigger, small slices shrink. The top choice wins almost every time.
+- **T = 0:** the model always takes the single most likely token (called *greedy* decoding, or *argmax* —
+  "the argument with the maximum value").
+- **T = 1:** the model's own, unmodified probabilities.
+- **High T (above 1):** slices even out, so unlikely tokens get picked more often — more surprising, more
+  varied, more mistakes.
+
+Worked numbers for the France example:
+
+| Temperature | Paris | Lyon | a | the | What it feels like |
+|---|---|---|---|---|---|
+| 0 | 1.00 | 0 | 0 | 0 | Same answer every time |
+| 0.5 | 0.995 | 0.003 | 0.001 | ~0 | Almost always the obvious answer |
+| 1.0 | 0.90 | 0.05 | 0.03 | 0.02 | The model's natural behaviour |
+| 2.0 | 0.64 | 0.15 | 0.12 | 0.10 | One answer in three is not Paris |
+
+**Top-p (nucleus sampling) — cuts off the long tail by percentage.**
+Sort tokens from most to least likely, then keep adding them until their probabilities add up to at least `p`.
+Throw the rest away and sample only from that "nucleus".
+
+- `top_p = 0.95` on the example: Paris (0.90) + Lyon (0.05) = 0.95 → keep those two; `a` and `the` can never be
+  picked.
+- Why it is useful: when the model is confident, the nucleus is tiny (1–2 tokens); when it is unsure, the
+  nucleus grows automatically. It adapts to the situation.
+
+**Top-k — cuts off the long tail by count.**
+Keep only the `k` most likely tokens and sample among them.
+
+- `top_k = 1` → only Paris survives (same as greedy).
+- `top_k = 3` → Paris, Lyon, `a`.
+- Weakness: a fixed count ignores confidence — `k = 50` is far too many when the model is sure and maybe too
+  few when it is not. That is why top-p is usually preferred.
+
+#### Easy-to-remember lines
+
+| Setting | One-liner | Turn it… |
+|---|---|---|
+| **Temperature** | *"The creativity dial."* Higher = more varied and creative; lower = more predictable, sticking to the most likely answer. | Down for extraction, classification, code, JSON. Up for brainstorming, names, stories. |
+| **Top-p** | *"Keep the best choices that make up p% of the probability — cut the weird tail."* (**p** for **percentage**.) | Lower (e.g. 0.8) to stay safer; 1.0 = no cut. |
+| **Top-k** | *"Only the top k candidates get a vote."* (**k** for **count**.) | Small k = conservative; large k = adventurous. |
+| **All three** | *"Temperature reshapes the odds; top-p and top-k shrink the menu."* | Tune **one** of temperature or top-p, not both. |
+
+> **A common misunderstanding:** low temperature does **not** make the model more *truthful*. It makes it pick
+> its *most likely* answer more consistently. If the model's most likely answer is wrong (it does not know the
+> fact), temperature 0 gives you the same wrong answer every time — a *consistent* hallucination. Grounding
+> (RAG, tools) fixes facts; temperature only fixes *variety*.
 
 **Guidance [General LLM]:** tune *one* of temperature or top-p, not both. Low temperature for extraction,
-classification, code, and anything you will parse. Higher temperature only for genuinely creative generation.
+classification, code, and anything you will parse. Higher temperature only for genuinely creative generation —
+*on models and APIs that still accept these settings* (see below).
 
-**[Claude-specific] — this is a live API-drift trap.** On current Claude models
-(**the Fable 5 family, Opus 5.5, Opus 5, Opus 4.8, Opus 4.7, Sonnet 5**) the sampling parameters `temperature`,
-`top_p` and `top_k` have been **removed and return HTTP 400**; Sonnet 5.5 and Haiku 5.5 return 400 for any
-non-default value. Depth and verbosity are controlled instead by:
+#### Step 3 — who still lets you set them? **[Claude-specific + other providers]**
+
+**Anthropic (Claude).** This is a live API-drift trap: on current Claude models the sampling parameters have
+been removed. Precisely:
+
+| Claude model | `temperature` / `top_p` / `top_k` |
+|---|---|
+| Fable 5 / 5.1 / 5.2 (and Mythos) | Removed — any value returns HTTP 400 |
+| Opus 5.5, Opus 5 | Removed — 400 |
+| Opus 4.8, Opus 4.7 | Removed — 400 |
+| Sonnet 5 | Removed — 400 |
+| Sonnet 5.5, Haiku 5.5 | Only the default is accepted; any non-default value (e.g. `temperature=0`) returns 400 |
+| Opus 4.6, Sonnet 4.6, Haiku 4.5 and older | Still accepted on older API versions |
+| **Any model on API version `2026-10-21`** | Rejected — the `anthropic-version` header that newer SDK releases send |
+
+So when this guide says **"`temperature=0` against Opus 5 or later is a bug"**, "later" means the whole Claude 5
+generation — **Opus 5 / 5.5, Sonnet 5 / 5.5, Haiku 5.5 and Fable** — plus Opus 4.7 and 4.8. (There is no
+"Haiku 5"; the 5-generation Haiku is Haiku 5.5.) On the newest API version it is a 400 on every model.
+
+**OpenAI.** The same trend, for the same reason:
+
+- **Reasoning models** (the o-series and the GPT-5.x / GPT-6.x reasoning models) generally **do not accept**
+  `temperature`, `top_p`, `presence_penalty`, `frequency_penalty` or `logit_bias`, or accept only the default
+  value of 1. Sending them returns an error such as *"Unsupported value: 'temperature' … Only the default (1)
+  value is supported."* Their levers are **`reasoning_effort`** (`none`/`minimal`/`low`/`medium`/`high`/
+  `xhigh`/`max`, depending on model) and **`verbosity`** (`low`/`medium`/`high`).
+- **Exceptions exist and change often.** Non-reasoning chat models (for example the GPT-4.1 / GPT-4o family and
+  `*-chat` variants) still accept sampling settings, and some newer models accept them only in particular
+  configurations (for example with reasoning switched off). Microsoft's Azure OpenAI reasoning-model page, for
+  instance, lists exceptions per model. **Check the model's page before relying on them.**
+
+**Open-weight models you host yourself** (Llama, Mistral, Qwen and others served with vLLM, Ollama and similar)
+still expose the full set — temperature, top-p, top-k, repetition penalties and often a random `seed`.
+
+**Why providers are removing them.** Reasoning models are trained and tuned to think and answer at one
+particular sampling setting. Changing it tends to make their reasoning *worse*, not more reliable, and it
+interacts badly with thinking. So providers replaced "how random?" knobs with "how hard should you think?"
+knobs (effort).
+
+#### Step 4 — if the knobs are gone, is the prompt my only lever?
+
+**No.** You lost one lever (randomness of word choice) but kept many others — and most of them are stronger.
+
+| What you want | Lever on current Claude models |
+|---|---|
+| More or less reasoning depth, cost and latency | `output_config.effort`: `low` · `medium` · `high` · `xhigh` · `max` |
+| Thinking on or off | `thinking` (adaptive by default; some models allow turning it off — see [§1.2.2](#122-reasoning-adaptive-thinking-and-effort)) |
+| An exact output shape (JSON) | Structured outputs — `output_config.format` with a JSON Schema ([ch. 4](./04-structured-outputs.md)) |
+| Valid tool arguments | `strict: true` on the tool definition ([ch. 5](./05-tool-use.md)) |
+| Whether tools may be used | `tool_choice`: `auto` or `none` |
+| Maximum length / where to stop | `max_tokens`, `stop_sequences` |
+| Behaviour, tone, rules | System prompt, clear instructions, few-shot examples ([ch. 3](./03-prompt-engineering.md)) |
+| Capability vs cost | Model choice (Haiku → Sonnet → Opus → Fable) |
+| Consistency you can rely on | Code around the model: validation, retries, caching answers, voting (below) |
 
 ```python
 response = client.messages.create(
     model="claude-opus-5-5",
     max_tokens=16000,
     thinking={"type": "adaptive"},              # Claude decides when/how much to think
-    output_config={"effort": "high"},           # low | medium | high | xhigh | max
+    output_config={"effort": "low"},            # low | medium | high | xhigh | max
     messages=[...],
 )
 ```
 
-Opus 4.6, Sonnet 4.6 and Haiku 4.5 still accept sampling parameters on older API versions, but from API version
-`2026-10-21` (the `anthropic-version` header that newer SDK releases send) a request carrying `temperature`,
-`top_p` or `top_k` returns 400 on **every** model. **If an exam option or a code review shows `temperature=0`
-against Opus 5 or later, that is a bug.**
+**Getting consistent output without `temperature=0`** — what teams actually do:
 
-**Determinism.** Even at temperature 0, LLM inference is **not bit-reproducible** in practice: FP (floating-point)
-non-associativity, batching effects, and hardware/kernel differences all perturb results. Treat non-determinism
-as a **system property**, and design accordingly:
+1. **Constrain the output.** A JSON Schema with enums (`"category": {"enum": ["billing", "tech", "other"]}`)
+   leaves the model far fewer ways to vary than free text does.
+2. **Be specific in the prompt and add examples.** Ambiguity is the main source of run-to-run variation;
+   2–3 examples of the exact expected answer remove most of it.
+3. **Store the answer, don't regenerate it.** If the same input must always give the same output (an audit
+   trail, a cached FAQ answer), save the first answer and return it again — the only true guarantee.
+4. **Vote when it matters.** Run 3–5 times and take the majority answer (often called *self-consistency*);
+   disagreement between runs is also a useful "low confidence — send to a human" signal.
+5. **Measure over a dataset.** Judge quality with an eval set, not by comparing two single runs ([ch. 11](./11-evaluation.md)).
+
+```python
+from collections import Counter
+
+def classify_with_vote(ticket: str, n: int = 3) -> tuple[str, bool]:
+    votes = [classify(ticket) for _ in range(n)]            # classify() calls Claude with a strict enum schema
+    label, count = Counter(votes).most_common(1)[0]
+    unanimous = count == n
+    return label, unanimous                                   # not unanimous → route to human review
+```
+
+#### Determinism
+
+Even where `temperature=0` is still allowed, LLM inference is **not bit-reproducible** in practice: FP
+(floating-point) non-associativity, batching effects, and hardware/kernel differences all perturb results.
+Treat non-determinism as a **system property**, and design accordingly:
 
 - Validate outputs, never assume a shape (§04).
 - Make tool executions **idempotent** so a retry is safe (§12.3).
