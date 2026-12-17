@@ -143,6 +143,13 @@ sidebar_position: 5
 **Trade-off**: details that the summary leaves out are gone. Keep critical facts in durable places too, such as [CLAUDE.md](#claudemd), a notes file or task tracker.
 **Example**: after three hours of debugging, 180K tokens of tool output become a 3K-token summary: "Root cause: stale cache key in `orders.py`; fix applied; remaining: add regression test."
 
+### Confidence score / Calibration
+
+**What**: a number (usually 0–1) saying how likely an answer is to be right. **Calibration** means the number can be trusted: among answers scored 0.8, about 80% really are correct.
+**Important**: the Claude API returns **no** confidence score and no logprobs (token probabilities). You build the signal yourself — a self-reported `confidence` field in the output schema, rule checks, an `unresolved_fields` list, agreement across several runs (self-consistency), a verifier call, or a trained small classifier.
+**Why calibrate**: models' self-reported confidence is usually over-confident. Measure accuracy per confidence band on an eval set, then set thresholds (for example, when to escalate to a bigger model or a human) from those measurements.
+**Example**: the model says ≥0.9 → 97% correct on the eval set; 0.7–0.9 → 81%; below 0.7 → 52%. Escalating everything below 0.7 sends the risky half-right answers to review and keeps the reliable ones. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#where-does-the-confidence-score-come-from).
+
 ### Context engineering
 
 **What**: deciding **what goes into the context window at each step** of an LLM application: the system prompt, tool definitions, retrieved documents, conversation history, memory and examples. It is the broader successor to "prompt engineering" for agents that run for many turns.
