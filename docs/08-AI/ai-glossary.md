@@ -82,6 +82,13 @@ sidebar_position: 5
 
 ---
 
+### budget_tokens
+
+**What**: the old Claude API setting that capped how many tokens the model could spend **thinking** before answering (`thinking={"type": "enabled", "budget_tokens": N}`).
+**Status**: replaced by [adaptive thinking](#extended-thinking--adaptive-thinking) plus `effort`. It returns HTTP 400 on current models (Fable 5.x, Opus 4.7 and later, Sonnet 5 / 5.5, Haiku 5.5), is deprecated on Opus 4.6 / Sonnet 4.6, and is still **required** for thinking on Haiku 4.5 and older models (minimum 1,024, less than `max_tokens`).
+**OpenAI equivalent**: none as a token count — reasoning models use `reasoning_effort` (a level) and `max_output_tokens` / `max_completion_tokens` (a hard cap on reasoning + answer together).
+**Don't confuse with**: `max_tokens` (hard stop on output the model cannot see) or `task_budget` (beta budget for a whole agent task, which the model can see). [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#budget_tokens-explained-openai-when-to-use-when-to-avoid).
+
 ## C
 
 ### Canary release
