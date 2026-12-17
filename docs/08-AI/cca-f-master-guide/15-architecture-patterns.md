@@ -34,7 +34,7 @@ Is it a company-wide assistant over many systems?             → 15.14 Enterpri
 request ─▶ [ validate ] ─▶ [ build prompt ] ─▶ [ Claude ] ─▶ [ validate output ] ─▶ response
 ```
 
-**Components:** input validation, a versioned prompt template, one Messages API call, structured output +
+**Components:** input validation, a versioned prompt template, one Messages [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) call, structured output +
 schema validation, error handling.
 
 **Data flow:** synchronous, single hop. No state, no tools, no retrieval.
@@ -42,7 +42,7 @@ schema validation, error handling.
 **When to use:** classification, extraction, summarisation, translation, rewriting, sentiment, routing — any
 pure transformation where all needed information is in the input.
 
-**When NOT to use:** the task needs private data (→ RAG), live state (→ tools), or multiple unknown steps
+**When NOT to use:** the task needs private data (→ [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation)), live state (→ tools), or multiple unknown steps
 (→ agent).
 
 | | |
@@ -104,7 +104,7 @@ request ─▶ [ Claude + tools ] ──tool_use──▶ [ guardrail wrapper ] 
                             loop while stop_reason == "tool_use"
 ```
 
-**Components:** tool registry with JSON schemas, the execution wrapper (validate → authorise → timeout →
+**Components:** tool registry with [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) schemas, the execution wrapper (validate → authorise → timeout →
 idempotency → truncate/redact → audit), the loop with `stop_reason` handling, bounded iterations.
 
 **When to use:** the model needs live data or must take actions; the *set* of possible operations is known but
@@ -118,7 +118,7 @@ the *sequence* is not; a small number of steps.
 | **Advantages** | Live data and actions; the model handles the messy mapping from intent to operation |
 | **Disadvantages** | Tool-selection and argument errors; latency per round trip; cost grows with steps |
 | **Failure modes** | Wrong tool, wrong arguments, tool timeout, partial failure, loops, injection via tool output |
-| **Cost** | Each step re-sends history — superlinear in steps. Composite tools, PTC and bounded output are the levers |
+| **Cost** | Each step re-sends history — superlinear in steps. Composite tools, [PTC](../ai-glossary.md#ptc-programmatic-tool-calling) (Programmatic Tool Calling) and bounded output are the levers |
 | **Security** | Authorise on **arguments**; least privilege; split read/write; idempotency keys; audit every call |
 | **Scalability** | Downstream APIs become the bottleneck; parallelise independent calls; rate-limit per tenant |
 
@@ -271,14 +271,14 @@ routing.
 | **Disadvantages** | Variable latency and cost; harder to evaluate; retrieved content enters an agent that has tools |
 | **Failure modes** | Repeated identical searches (needs repeat detection and clear empty-result semantics), context explosion from many results, injection via corpus into an agent with capabilities |
 | **Cost** | 0..N retrievals plus model turns; bound both |
-| **Security** | ACL filter per call using the *user's* identity; retrieved text is untrusted and this agent can act — capability separation matters more here than in classic RAG |
-| **Scalability** | Retrieval QPS multiplies by steps; cache query→chunk-IDs |
+| **Security** | [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) filter per call using the *user's* identity; retrieved text is untrusted and this agent can act — capability separation matters more here than in classic RAG |
+| **Scalability** | Retrieval [QPS](../ai-glossary.md#qps--rps-queries--requests-per-second) (Queries Per Second) multiplies by steps; cache query→chunk-IDs |
 
 ---
 
 ## 15.9 Agent + MCP
 
-**Architecture:** the agent's tools come from one or more MCP servers via the host's MCP client.
+**Architecture:** the agent's tools come from one or more [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) servers via the host's MCP client.
 
 **When to use:** capabilities are shared across multiple AI clients; teams own their own capabilities; you want
 runtime discovery and the standard permission/approval UX.
@@ -337,9 +337,9 @@ event source ─▶ queue ─▶ [ dedupe / filter ] ─▶ worker ─▶ agent 
 ```
 
 **Components:** event ingestion, idempotent dedupe (events are delivered at-least-once), a filter that decides
-whether the agent should run at all, worker pool, agent, DLQ, circuit breaker.
+whether the agent should run at all, worker pool, agent, [DLQ](../ai-glossary.md#dlq-dead-letter-queue) (Dead-Letter Queue), circuit breaker.
 
-**When to use:** automation reacting to system events — CI failures, alerts, new tickets, inbound documents.
+**When to use:** automation reacting to system events — [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) failures, alerts, new tickets, inbound documents.
 
 **When NOT to use:** high-volume events where a rule would decide correctly (filter deterministically first);
 events requiring sub-second response.
@@ -375,7 +375,7 @@ dataset ─▶ chunk into jobs ─▶ [ Batch API, custom_id per item ] ─▶ p
 | **Disadvantages** | Latency measured in minutes–hours; no interactivity |
 | **Failure modes** | Partial failures, poison records, results correlated by position instead of `custom_id`, no resumability |
 | **Cost** | ~50% of synchronous; caching still applies; model tier is the other lever |
-| **Security** | Same data controls; watch for PII in bulk exports and in the results store |
+| **Security** | Same data controls; watch for [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) in bulk exports and in the results store |
 | **Scalability** | Excellent. Checkpoint for resumability; DLQ for failures; keep it off the interactive rate-limit budget |
 
 > **Memorise:** batch results return in **any order** — key by `custom_id`, never by position. Structured
@@ -401,8 +401,8 @@ client ◀══ SSE / WebSocket ══ server ─▶ [ Claude, streaming ] ─�
 |---|---|
 | **Advantages** | Best perceived latency; natural progress indication |
 | **Disadvantages** | Streaming failure handling is genuinely harder; state must be server-side for reconnects |
-| **Failure modes** | Mid-stream failure after partial display; no resumability on the API stream; slow consumers holding upstream connections; ballooning p99 from output length |
-| **Cost** | Same per token; TTFT dominated by prefix size — cache it |
+| **Failure modes** | Mid-stream failure after partial display; no resumability on the API stream; slow consumers holding upstream connections; ballooning [p99](../ai-glossary.md#p50--p95--p99-percentiles) (99th-percentile) from output length |
+| **Cost** | Same per token; [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token) dominated by prefix size — cache it |
 | **Security** | Validate output **before** display where policy matters — streaming makes post-hoc filtering hard, so gate what can be streamed |
 | **Scalability** | Long-lived connections; bounded server-side buffers; backpressure policy for slow clients |
 
@@ -420,7 +420,7 @@ user ─▶ gateway ─▶ router ─▶ ┌ knowledge (RAG, ACL-filtered) ┐
                                                                   audit + eval
 ```
 
-**Components:** SSO and per-user authorisation propagated end to end; a router that classifies intent and
+**Components:** [SSO](../ai-glossary.md#sso-single-sign-on) (Single Sign-On) and per-user authorisation propagated end to end; a router that classifies intent and
 selects corpus/tools; ACL-filtered retrieval; MCP gateway for systems; guardrails; audit; evaluation;
 cost attribution per department.
 
@@ -543,7 +543,7 @@ stage testing at ~94%. Explain and fix.
 "broken"; the architecture multiplies error.
 
 Fixes, in order of impact:
-1. **Reduce the number of LLM stages.** Most of the six are almost certainly deterministic (validation,
+1. **Reduce the number of [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) stages.** Most of the six are almost certainly deterministic (validation,
    normalisation, routing, persistence). Every stage removed multiplies accuracy back up. Two model calls plus
    deterministic code is the target shape.
 2. **Verification between stages.** A cheap deterministic check after each model stage (schema, business rules,

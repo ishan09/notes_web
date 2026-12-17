@@ -1,9 +1,9 @@
 # CCA-F Master Study Guide
 
-> **New to the vocabulary?** Abbreviations and key terms (RAG, ANN, BM25, RRF, TTFT, PII…) are explained in the [AI Glossary](../ai-glossary.md).
+> **New to the vocabulary?** Abbreviations and key terms ([RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation), [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) (Approximate Nearest Neighbour), [BM25](../ai-glossary.md#bm25-best-matching-25) (Best Matching 25 — keyword relevance scoring), [RRF](../ai-glossary.md#rrf-reciprocal-rank-fusion) (Reciprocal Rank Fusion), [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token), [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information)…) are explained in the [AI Glossary](../ai-glossary.md).
 
-A deep, first-principles engineering guide to the **Claude Certified Architect – Foundations (CCA-F)** exam,
-written for experienced software / backend / cloud engineers who are new to advanced LLM and agent architecture.
+A deep, first-principles engineering guide to the **Claude Certified Architect – Foundations ([CCA-F](../ai-glossary.md#cca-f-claude-certified-architect--foundations))** exam,
+written for experienced software / backend / cloud engineers who are new to advanced [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) and agent architecture.
 
 > **Short on time?** The [CCA-F Quick Revision Notes](../claude-architect-exam/00-exam-overview.md) cover the same exam in condensed, cram-style form. Use this guide to learn, and those notes for final review.
 
@@ -20,9 +20,9 @@ Throughout, every claim is tagged so you always know what kind of knowledge you 
 | Tag | Meaning |
 |---|---|
 | **[General LLM]** | True of transformer LLMs broadly. Portable knowledge. |
-| **[Claude-specific]** | Specific to Anthropic's models or the Claude API surface. Do not assume it transfers. |
-| **[MCP-specific]** | Defined by the Model Context Protocol, not by Claude. Any MCP client/host behaves this way. |
-| **[Claude Code-specific]** | A property of the Claude Code product / Agent SDK harness, not the API. |
+| **[Claude-specific]** | Specific to Anthropic's models or the Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) surface. Do not assume it transfers. |
+| **[MCP-specific]** | Defined by the Model Context Protocol, not by Claude. Any [MCP](../ai-glossary.md#mcp-model-context-protocol) client/host behaves this way. |
+| **[Claude Code-specific]** | A property of the Claude Code product / Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit) harness, not the API. |
 | **[Architecture]** | A design pattern or engineering judgement — not a product feature. |
 
 A recurring box, **"Why would an architect choose A instead of B?"**, appears wherever two credible designs compete.
@@ -40,12 +40,12 @@ A recurring box, **"Why would an architect choose A instead of B?"**, appears wh
 | 04 | [Structured outputs](./04-structured-outputs.md) | Schemas, strict mode, validation loops, versioning | **D4 (20%)** |
 | 05 | [Tool use](./05-tool-use.md) | Tool schemas, selection, execution loop, safety, failure handling | **D2 (18%)** |
 | 06 | [MCP](./06-mcp.md) | Protocol, primitives, transports, security, topologies | **D2 (18%)** |
-| 07 | [Claude Code](./07-claude-code.md) | CLAUDE.md, rules, skills, hooks, permissions, subagents, CI/CD | **D3 (20%)** |
+| 07 | [Claude Code](./07-claude-code.md) | CLAUDE.md, rules, skills, hooks, permissions, subagents, [CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery) | **D3 (20%)** |
 | 08 | [Context engineering](./08-context-engineering.md) | Budgeting, caching, compaction, context editing, memory | **D5 (15%)** |
 | 09 | [Agent architecture](./09-agent-architecture.md) | Agent loop, state, planning, multi-agent, termination | **D1 (27%)** |
 | 10 | [RAG & knowledge architectures](./10-rag-and-knowledge.md) | Ingestion, chunking, retrieval, reranking, agentic RAG | D5 + D1 |
 | 11 | [Evaluation](./11-evaluation.md) | Offline/online, LLM-as-judge, RAG & agent metrics, regression gates | Cross-cutting |
-| 12 | [Reliability & production](./12-reliability-and-production.md) | Retries, fallbacks, guardrails, HITL, observability | **D5 (15%)** |
+| 12 | [Reliability & production](./12-reliability-and-production.md) | Retries, fallbacks, guardrails, [HITL](../ai-glossary.md#hitl-human-in-the-loop) (Human In The Loop), observability | **D5 (15%)** |
 | 13 | [Security](./13-security.md) | Threat model, injection, tool/agent/MCP security, enterprise controls | Cross-cutting |
 | 14 | [Performance & cost](./14-performance-and-cost.md) | Token economics, latency budgets, caching, scaling | Cross-cutting |
 | 15 | [Architecture patterns](./15-architecture-patterns.md) | 14 reference patterns with full trade-off analysis | **D1 (27%)** |
@@ -75,7 +75,7 @@ skim of the same five domains. Use them for final-week revision; use this guide 
 Model identifiers, beta headers, and pricing change frequently. Every concrete identifier in this guide is
 correct as of **August 2026** and is marked as *verify-before-use*. In production and on the exam, the durable
 knowledge is the *shape* of the API and the *reasoning* behind a design — not a version string. Where a topic
-has changed across versions (extended thinking budgets, `output_format` → `output_config.format`, MCP's SSE →
+has changed across versions (extended thinking budgets, `output_format` → `output_config.format`, MCP's [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events) →
 Streamable HTTP transport), the guide explains the current approach and flags the historical difference only
 where it still bites real systems.
 

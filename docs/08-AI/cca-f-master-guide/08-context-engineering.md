@@ -57,7 +57,7 @@ it *actively degrades* the model's ability to attend to the relevant ones (§1.1
 | Anti-pattern | Density fix |
 |---|---|
 | Dumping a whole 40-page PDF | Retrieve and rerank the 3 relevant sections |
-| Full JSON API responses | Project the 6 fields the model needs |
+| Full [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) responses | Project the 6 fields the model needs |
 | Complete file contents | The relevant functions, with line numbers |
 | Every prior turn verbatim | Compact resolved turns to decisions |
 | All 60 tools | Tool search / per-route tool sets |
@@ -74,7 +74,7 @@ it *actively degrades* the model's ability to attend to the relevant ones (§1.1
 | Constraints that change the answer | Restating general knowledge |
 | The task and its acceptance criteria | Full history when a summary suffices |
 | Evidence that will be cited | Boilerplate, licences, unchanged imports |
-| Explicit uncertainty ("we could not verify X") | Fields the model does not need — especially PII |
+| Explicit uncertainty ("we could not verify X") | Fields the model does not need — especially [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) |
 
 ### 8.2.2 Ordering — a deliberate design decision
 
@@ -106,7 +106,7 @@ lost-in-the-middle: after reranking, place rank 1 first, rank 2 last, and the re
 |---|---|---|---|
 | Field projection | 5–20× | Unused fields | API/tool responses |
 | Extractive summarisation | 3–10× | Nuance | Documents |
-| Abstractive summarisation (LLM) | 10–50× | Detail, exact quotes | Conversation history |
+| Abstractive summarisation ([LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model)) | 10–50× | Detail, exact quotes | Conversation history |
 | Structured extraction | 10–100× | Everything not in the schema | Long documents feeding a decision |
 | Reference instead of content | 100×+ | Immediate availability | Large artefacts the agent can re-fetch |
 | Deduplication | Varies | Nothing | Overlapping retrieved chunks |
@@ -143,7 +143,7 @@ Facts to memorise:
 
 - **Max 4 cache breakpoints** per request.
 - **Minimum cacheable prefix ≈ 1024 tokens** — shorter prefixes silently do not cache.
-- Default TTL **5 minutes**; `ttl: "1h"` available.
+- Default [TTL](../ai-glossary.md#ttl-time-to-live) (Time To Live) **5 minutes**; `ttl: "1h"` available.
 - **Top-level auto-caching** (`cache_control` on `messages.create()`) caches the last cacheable block — simplest
   option when you do not need fine-grained placement.
 
@@ -152,7 +152,7 @@ Facts to memorise:
 | Invalidator | Fix |
 |---|---|
 | `datetime.now()` / timestamp in the system prompt | Move it to the user turn |
-| Per-request UUID or trace ID in the prefix | Move it after the breakpoint |
+| Per-request [UUID](../ai-glossary.md#uuid-universally-unique-identifier) (Universally Unique Identifier) or trace ID in the prefix | Move it after the breakpoint |
 | Non-deterministic JSON key ordering | Serialise with sorted keys |
 | Tool list built from a `set` or per-user filter | Sort; group users into tool **profiles** |
 | Editing the system prompt mid-session | **[Claude-specific]** use a mid-conversation system message (§2.3.4) |
@@ -209,7 +209,7 @@ your handlers** — the reference implementations have no built-in access contro
 
 ### 8.3.4 Retrieval as context management
 
-Retrieval is a context mechanism, not just a RAG technique: instead of carrying knowledge in the window, carry a
+Retrieval is a context mechanism, not just a [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) technique: instead of carrying knowledge in the window, carry a
 *retrieval capability* and fetch on demand. Cost scales with what is used, not with what exists. See §10.
 
 ---
@@ -265,7 +265,7 @@ were 200K, and treat the extra as headroom for surprises rather than as space to
 | Corpus large, most of it relevant to one question | **Map-reduce**: summarise per chunk, synthesise |
 | Corpus changes constantly | **Retrieve** (context would be stale and uncacheable) |
 | Need provenance and citations | **Retrieve** (and use the citations feature) |
-| Need strict per-user access control | **Retrieve** with ACL filtering — never load a shared corpus into a shared prompt |
+| Need strict per-user access control | **Retrieve** with [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) filtering — never load a shared corpus into a shared prompt |
 | Latency-critical, high-volume, stable corpus | **Context + prompt caching** — often beats retrieval end-to-end |
 
 > **Why would an architect choose long context + caching over RAG for a 30K-token policy manual?**

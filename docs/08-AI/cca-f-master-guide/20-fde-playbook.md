@@ -1,6 +1,6 @@
 # 20 — FDE-Style Architecture and Customer Problem Solving
 
-> **Domain mapping:** not a published exam domain. CCA-F is aimed at solution architects and forward-deployed
+> **Domain mapping:** not a published exam domain. [CCA-F](../ai-glossary.md#cca-f-claude-certified-architect--foundations) (Claude Certified Architect — Foundations) is aimed at solution architects and forward-deployed
 > engineers, so this material is **role knowledge** — the reasoning behind many scenario stems, and directly
 > useful in the job the certification targets.
 >
@@ -104,7 +104,7 @@ For any workflow, sort every step into one of four buckets:
 | Bucket | Criterion | Example |
 |---|---|---|
 | **Deterministic** | Rule is expressible and stable | Validation, routing on structured fields, calculations |
-| **LLM (single call)** | Unstructured input → structured judgement, known step | Classify, extract, summarise, draft |
+| **[LLM](../ai-glossary.md#llm-large-language-model) (single call)** | Unstructured input → structured judgement, known step | Classify, extract, summarise, draft |
 | **Agent (bounded)** | Sequence genuinely unknown | Investigate an anomaly; migrate an unfamiliar module |
 | **Human** | Irreversible, regulated, or unverifiable | Approve a refund; sign off a diagnosis |
 
@@ -146,9 +146,9 @@ that must be made explicitly and recorded.**
 |---|---|
 | **Security** | Threat model written? Trust boundaries drawn? Least privilege? Injection tested? Blast radius bounded? Egress controlled? |
 | **Reliability** | Retries with jitter? Fallbacks *exercised*? Circuit breaker? Degradation ladder defined and visible to users? |
-| **Evaluation** | Golden set? Baseline? CI gate? Production sampling? Regression cases from past bugs? |
+| **Evaluation** | Golden set? Baseline? [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) gate? Production sampling? Regression cases from past bugs? |
 | **Cost** | Cost per successful task known (p50/p95/p99)? Budgets enforced pre-call? Spend-rate alerting? Attribution per tenant? |
-| **Latency** | SLO defined for TTFT *and* total? Measured at p95/p99? Streaming where a human waits? |
+| **Latency** | [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective) defined for [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token) *and* total? Measured at p95/p99? Streaming where a human waits? |
 | **Scalability** | Rate limits handled client-side? Queue with backpressure? Batch separated from interactive? Per-tenant quotas? |
 | **Compliance** | Data residency? Retention? Deletion propagation (store, index, cache, logs)? Audit trail? Human decision where mandated? |
 | **Observability** | Traces with `prompt_version` + `model` + `schema_version`? Alerts on quality, not just errors? Replay capability? |
@@ -185,7 +185,7 @@ Keep them to one screen. A diagram that needs zooming is a document.
 
 Never present one option. Present two or three with the *decision criterion* made explicit:
 
-> **Option A — RAG.** $8K/month, 3s p95, citations, per-user permissions, 4 weeks to build.
+> **Option A — [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation).** $8K/month, 3s [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile), citations, per-user permissions, 4 weeks to build.
 > **Option B — cached long context.** $22K/month, 5s p95, no per-user permissions, 1 week to build.
 >
 > **Deciding factor: per-user permissions are a compliance requirement, so B is disqualified regardless of
@@ -230,10 +230,10 @@ Set expectations in the language of the customer's own domain:
 - **Name the failure modes.** "It will occasionally answer from a superseded policy; here is how we detect
   that."
 - **Distinguish "wrong" from "unhelpful".** They have different costs and different mitigations.
-- **Show the residual risk and the plan.** "5% will need review; here is the queue and the SLA."
+- **Show the residual risk and the plan.** "5% will need review; here is the queue and the [SLA](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Agreement)."
 - **Never promise determinism.** Promise *bounded* behaviour: caps, gates, approvals, reversibility.
 
-> The most valuable sentence an FDE can say: *"Here's what it will get wrong, here's how you'll know, and here's
+> The most valuable sentence an [FDE](../ai-glossary.md#fde-forward-deployed-engineer) (Forward Deployed Engineer) can say: *"Here's what it will get wrong, here's how you'll know, and here's
 > what happens when it does."* Customers forgive errors they were warned about; they do not forgive surprises.
 
 ---

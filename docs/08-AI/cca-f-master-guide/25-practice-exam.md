@@ -2,7 +2,7 @@
 
 > **Format.** 100 multiple-choice questions, weighted like the real blueprint:
 > D1 Agentic Architecture 27 · D3 Claude Code 20 · D4 Prompt & Structured Output 20 ·
-> D2 Tool Design & MCP 18 · D5 Context & Reliability 15.
+> D2 Tool Design & [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) 18 · D5 Context & Reliability 15.
 >
 > **Timing.** The real exam gives 120 minutes for 60 questions (2 min each). For a realistic drill, do
 > **60 randomly chosen questions in 120 minutes**, or all 100 in 200 minutes.
@@ -80,7 +80,7 @@ D. Add extended thinking
 A. Replay the full transcript so the agent has complete context
 B. Reconstruct from externalised task state plus a bounded tail of recent messages
 C. Resume by re-sending only the last assistant message
-D. Sessions cannot be resumed because the API is stateless
+D. Sessions cannot be resumed because the [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) is stateless
 
 **Q10.** A customer wants an agent to "extract the invoice total from a PDF". Best architecture?
 
@@ -161,7 +161,7 @@ B. In deterministic code, with a stated rule such as `min()` for conjunctive cla
 C. In each spoke's prompt
 D. It should not be aggregated
 
-**Q21.** Which pattern best fits "react to CI failures and propose fixes, 300 events/day"?
+**Q21.** Which pattern best fits "react to [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) failures and propose fixes, 300 events/day"?
 
 A. Real-time streaming chat
 B. Event-driven with dedupe, aggressive pre-filtering, and a circuit breaker
@@ -379,7 +379,7 @@ D. The schema was cached
 
 **Q51.** An extraction call returns `stop_reason: "max_tokens"`. What should the code do?
 
-A. Parse the JSON and repair it
+A. Parse the [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) and repair it
 B. Treat it as a hard failure: raise `max_tokens`, stream, or split the input — never parse it as complete
 C. Retry with the same parameters
 D. Lower `effort`
@@ -524,14 +524,14 @@ D. Server-initiated inference requests
 
 **Q71.** An MCP tool fails to execute. How is that signalled?
 
-A. A JSON-RPC error object
+A. A [JSON-RPC](../ai-glossary.md#json-rpc-json-remote-procedure-call) (JSON Remote Procedure Call) error object
 B. A successful JSON-RPC result whose payload carries `isError: true`
 C. An HTTP 500
 D. A connection close
 
 **Q72.** Which MCP transport is recommended for remote servers?
 
-A. SSE   B. Streamable HTTP   C. stdio   D. WebSocket
+A. [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events)   B. Streamable HTTP   C. [stdio](../ai-glossary.md#stdio-standard-inputoutput) (standard input/output)   D. WebSocket
 
 **Q73.** The Claude API MCP connector requires:
 
@@ -540,7 +540,7 @@ B. `mcp_servers` **and** a matching `mcp_toolset` entry in `tools`
 C. Only a `mcp_toolset` entry
 D. A local stdio process
 
-**Q74.** A tool named `api_call(method, path, body)` exposing your whole REST API is problematic mainly because:
+**Q74.** A tool named `api_call(method, path, body)` exposing your whole [REST](../ai-glossary.md#rest-representational-state-transfer) (Representational State Transfer) API is problematic mainly because:
 
 A. It uses too many tokens
 B. Authorisation cannot be expressed meaningfully, argument accuracy is poor, and every action looks identical
@@ -567,7 +567,7 @@ D. Tools load normally
 A. Extra tokens
 B. Tenant isolation depends on a model-supplied value that untrusted content can influence
 C. It breaks caching
-D. It requires OAuth
+D. It requires [OAuth](../ai-glossary.md#oauth-open-authorization)
 
 **Q78.** `_meta["anthropic/requiresUserInteraction"]` on a tool means:
 
@@ -620,7 +620,7 @@ B. That the user may call `get_order` **and** may read *that specific order*
 C. That the model chose the tool correctly
 D. That the order exists
 
-**Q85.** Which MCP primitive lets a server ask the host to perform an LLM completion?
+**Q85.** Which MCP primitive lets a server ask the host to perform an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) completion?
 
 A. Resources   B. Prompts   C. Sampling   D. Roots
 
@@ -711,7 +711,7 @@ B. Cache hit rate
 C. Number of tools
 D. Average response length
 
-**Q98.** Which is the correct approach to ACL filtering in RAG?
+**Q98.** Which is the correct approach to [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) filtering in [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation)?
 
 A. Retrieve top-k, then remove documents the user cannot see
 B. Filter by ACL inside the retrieval query, and re-check cited documents at answer time
@@ -933,7 +933,7 @@ start of the file — which is why the most important instructions go at the top
 PreToolUse hook validates the query deterministically, and a read-only database role means even a bypass cannot
 write. A is not enforcement; C and D are partial. **§7.9.2, §6.7.3**
 
-**Q47 — B.** Non-interactive contexts (`claude -p`, Agent SDK, cloud sessions) cannot show the approval prompt,
+**Q47 — B.** Non-interactive contexts (`claude -p`, Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit), cloud sessions) cannot show the approval prompt,
 so project-scoped servers load without asking. Control them with `disabledMcpjsonServers` or `--setting-sources`.
 This is a genuine CI supply-chain consideration. **§6.6.2, §7.7**
 
@@ -977,7 +977,7 @@ position, immediately before generation. **§8.2.2**
 `messages`. Move volatile values into the user turn. Verify with `cache_read_input_tokens`. **§8.3.1**
 
 **Q60 — B.** Adaptive thinking plus `effort`. `budget_tokens` is deprecated on 4.6 and returns a 400 on the
-5-series and Opus 4.7/4.8. Prompted CoT is a fallback when you specifically need the reasoning text as output.
+5-series and Opus 4.7/4.8. Prompted [CoT](../ai-glossary.md#cot-chain-of-thought) (Chain of Thought) is a fallback when you specifically need the reasoning text as output.
 **§3.4.2**
 
 **Q61 — B.** Adding an enum value breaks consumers that switch exhaustively. Version the schema, update
@@ -996,7 +996,7 @@ in code. **§3.5.2, §3.7 Q5**
 why semantic evaluation and business-rule validation remain necessary. **§4.3.1, §4.5, Q6**
 
 **Q65 — B.** Repair once with the specific error, then re-ask at a higher tier, then escalate to a human or a
-DLQ. Three model attempts is almost always the right ceiling — beyond that the failure is systematic. **§4.3.3**
+[DLQ](../ai-glossary.md#dlq-dead-letter-queue) (Dead-Letter Queue). Three model attempts is almost always the right ceiling — beyond that the failure is systematic. **§4.3.3**
 
 **Q66 — B.** New schemas incur a one-time compilation cost and are then cached for 24 hours. A dynamically
 generated schema never hits that cache, so you pay the latency every request. Keep schemas static and versioned.
@@ -1063,7 +1063,7 @@ explicitly so the model does not assert completeness. Claude Code warns above 10
 default. **§5.2.3, §6.3.3**
 
 **Q84 — B.** Authorising the tool is not enough. Checking that *this user* may read *that order* is what
-prevents IDOR driven by a model that untrusted content can influence. **§5.5.2, §13.4**
+prevents [IDOR](../ai-glossary.md#idor-insecure-direct-object-reference) (Insecure Direct Object Reference) driven by a model that untrusted content can influence. **§5.5.2, §13.4**
 
 **Q85 — C.** Sampling inverts the usual direction: the server asks the host to run an LLM completion. It is
 powerful and a trust decision — hosts should require approval, and many do not implement it. **§6.2**

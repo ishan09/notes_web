@@ -50,7 +50,7 @@
 | "More agents = better" | 2–10× cost; name the limitation the extra agent removes |
 | Specialised "personas" with identical tools | Not specialisation; combine into one agent |
 | Only checking `stop_reason == "tool_use"` | Missing `max_tokens` / `pause_turn` handling is the classic defect |
-| Sending "Continue." after `pause_turn` | The API detects the trailing `server_tool_use` block |
+| Sending "Continue." after `pause_turn` | The [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) detects the trailing `server_tool_use` block |
 | Trusting "task complete" | Verify against the world |
 | One termination condition | Needs several, independent |
 | Peer-to-peer agent chat | O(n²), unbounded, undebuggable |
@@ -89,7 +89,7 @@
 - **Subagents** exist primarily for **context isolation**; they inherit **no conversation history** (forks do);
   frontmatter: `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`,
   `hooks`, `memory`, `effort`, `isolation`.
-- **CI**: `dontAsk` + explicit allows; never `bypassPermissions` with real credentials; PR content is untrusted;
+- **[CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration)**: `dontAsk` + explicit allows; never `bypassPermissions` with real credentials; PR content is untrusted;
   the agent commits to a branch, a non-agentic step opens the PR.
 
 ### SHOULD KNOW
@@ -141,7 +141,7 @@
   `messages.parse()` is the recommended client path.
 - **`strict: true` goes on the tool definition** (not `tool_choice`) and requires `additionalProperties: false`
   and `required`.
-- **Unsupported JSON Schema**: recursion, `minimum`/`maximum`/`multipleOf`, `minLength`/`maxLength`/`pattern`,
+- **Unsupported [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) Schema**: recursion, `minimum`/`maximum`/`multipleOf`, `minLength`/`maxLength`/`pattern`,
   complex array constraints, `additionalProperties` other than `false`.
 - **Check `stop_reason` before parsing** — truncation and refusal are not schema errors.
 - **Validation retry loops** must be bounded, feed back the **specific** error, keep the failed attempt in
@@ -150,7 +150,7 @@
 - **Citations are incompatible with `output_config.format`** (400).
 
 ### SHOULD KNOW
-- Extended thinking (`adaptive` + `effort`) over prompted CoT; thinking billed as output;
+- Extended thinking (`adaptive` + `effort`) over prompted [CoT](../ai-glossary.md#cot-chain-of-thought) (Chain of Thought); thinking billed as output;
   `display: "omitted"` is the default on the 5-series.
 - Cache-aware prompt ordering: stable content first, volatile after the breakpoint.
 - Schema versioning and backward compatibility; **adding an enum value breaks exhaustive consumers**.
@@ -159,7 +159,7 @@
 - Structured outputs work with Batches, streaming, token counting and thinking.
 
 ### NICE TO KNOW
-- HyDE, multi-query, self-consistency; tool-use examples on tool definitions.
+- [HyDE](../ai-glossary.md#hyde-hypothetical-document-embeddings) (Hypothetical Document Embeddings), multi-query, self-consistency; tool-use examples on tool definitions.
 
 ### COMMON TRAPS
 | Trap | Reality |
@@ -191,12 +191,12 @@
   informative recovery message.
 - All parallel `tool_result` blocks in **one** user message; matching `tool_use_id`s.
 - `tool_choice`: `auto` | `any` | `tool` | `none`, plus `disable_parallel_tool_use`.
-- **MCP is an open protocol** (JSON-RPC 2.0, stateful, capability-negotiated) — not a Claude feature.
+- **[MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) is an open protocol** ([JSON-RPC](../ai-glossary.md#json-rpc-json-remote-procedure-call) (JSON Remote Procedure Call) 2.0, stateful, capability-negotiated) — not a Claude feature.
 - **Host / client / server**; one client per server; the host owns permissions.
 - Primitives by controller: **tools = model, resources = application, prompts = user**; client-side
   **sampling, roots, elicitation**.
 - **Protocol errors are JSON-RPC errors; tool failures return a successful result with `isError: true`.**
-- Transports: **stdio** (local subprocess), **Streamable HTTP** (recommended remote); SSE deprecated.
+- Transports: **[stdio](../ai-glossary.md#stdio-standard-inputoutput) (standard input/output)** (local subprocess), **Streamable HTTP** (recommended remote); [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events) deprecated.
 - **[Claude Code] scopes**: local (default, `~/.claude.json`), project (`.mcp.json`, committed), user.
   Precedence local → project → user → plugin → connector; the **whole entry** wins, no field merging.
 - **`${VAR}` / `${VAR:-default}` expansion** in `command`, `args`, `env`, `url`, `headers` — commit config, not

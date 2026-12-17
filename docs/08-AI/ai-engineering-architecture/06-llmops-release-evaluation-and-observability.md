@@ -1,7 +1,7 @@
 
 # LLMOps — Release, Evaluation and Observability
 
-> **Before You Start**: Read [model topology and inference economics](./01-model-topology-and-inference-economics.md) and the [CCA-F evaluation notes](../cca-f-master-guide/11-evaluation.md). This page covers what happens **after** the design is chosen: how you ship changes to an LLM system safely, how you prove it still works, and how you find out quickly when it doesn't.
+> **Before You Start**: Read [model topology and inference economics](./01-model-topology-and-inference-economics.md) and the [CCA-F evaluation notes](../cca-f-master-guide/11-evaluation.md). This page covers what happens **after** the design is chosen: how you ship changes to an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) system safely, how you prove it still works, and how you find out quickly when it doesn't.
 
 **Why this page exists**: about a third of AI Engineer and AI Architect assessment questions are LLMOps scenarios. Examples: "the provider is upgrading the model in 30 days", "dashboards are green but users say the answers are wrong", "copilot-written tests all pass". The correct answer is almost always one of a small set of patterns, and this page teaches them.
 
@@ -32,7 +32,7 @@
 
 | Moving part | Who changes it | Typical failure if unmanaged |
 |---|---|---|
-| Model version | You, **or the provider silently** | Subtle output drift, broken JSON, new refusals |
+| Model version | You, **or the provider silently** | Subtle output drift, broken [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation), new refusals |
 | Prompt / system message | Engineers, often "not a code change" | Dropped disclaimers, format drift |
 | Retrieval index and embedding model | Ingestion pipeline | Stale or missing context |
 | Tool schemas and APIs | Other teams | Malformed tool calls, wrong arguments |
@@ -102,12 +102,12 @@ eval_report:      evals/2026.12.3/report.json   # must exist and pass before pro
 | Task accuracy | Is the answer right? | Exact match, rubric pass rate |
 | **Groundedness / faithfulness** | Is every claim supported by the retrieved text? | % claims supported by cited spans |
 | Citation precision | Does the cited source contain the claim? | Verbatim span check, citation-alignment score |
-| Retrieval quality | Did the right chunks come back? | Recall@k, MRR on labelled queries |
+| Retrieval quality | Did the right chunks come back? | Recall@k, [MRR](../ai-glossary.md#mrr-mean-reciprocal-rank) (Mean Reciprocal Rank) on labelled queries |
 | Tool-call correctness | Right tool, right arguments? | Schema validity, argument match |
 | **Trajectory quality** (agents) | Did the agent take a sensible path, with no unsafe side effects? | Step count, forbidden-action rate, task completion |
-| Safety | Refusals, PII leaks, injection resistance | Red-team pass rate |
+| Safety | Refusals, [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) leaks, injection resistance | Red-team pass rate |
 | Fairness | Does error rate differ across groups? | Error rate by segment |
-| Latency and cost | Does it fit the SLO and budget? | p95 latency, cost per task |
+| Latency and cost | Does it fit the [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective) and budget? | [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) latency, cost per task |
 
 **Why several dimensions**: "94% accuracy" can coexist with "15% of answers cite a document that doesn't say that". Accuracy and factuality metrics **do not measure faithfulness**. Regulated clients care most about faithfulness.
 
@@ -158,7 +158,7 @@ flowchart LR
 
 | Stage | Catches | Doesn't catch |
 |---|---|---|
-| CI eval gate | Known regressions on curated cases | Unknown query types, live distribution |
+| [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) eval gate | Known regressions on curated cases | Unknown query types, live distribution |
 | Shadow | Behaviour on real traffic, with zero user impact | User reaction, downstream effects |
 | Canary with **quality gates** (not just error rate) | Real-world regressions on a small blast radius | Rare long-tail issues (watch after promotion) |
 | Per-tenant promotion | Tenant-specific regressions hidden by averages | — |
@@ -209,7 +209,7 @@ flowchart TB
 
 ## Diagnosing "Wrong Answers"
 
-The most common SJR scenario is: *users report wrong answers; infrastructure metrics are fine.* Here is the decision path:
+The most common [SJR](../ai-glossary.md#sjr-situational-judgement-response) (Situational Judgement Response) scenario is: *users report wrong answers; infrastructure metrics are fine.* Here is the decision path:
 
 ```mermaid
 flowchart TB
@@ -287,8 +287,8 @@ sequenceDiagram
 |---|---|---|
 | **Provider prompt or prefix cache** | Processing of a stable prompt prefix | Put **stable content first** (system prompt, tool definitions, policies) and variable content (user question, timestamp) **last** |
 | **Semantic cache** at the gateway | Whole responses for similar questions | **Normalise the key**: strip whitespace, timestamps, user IDs and request IDs before hashing or embedding; scope it per tenant and permission set |
-| **Exact cache** for deterministic tools | Tool results | Key on normalised arguments; set a TTL that matches data freshness |
-| **KV or prefix cache** in self-hosted serving (e.g., vLLM) | Attention state for shared prefixes | Route requests with the same prefix to the same replica |
+| **Exact cache** for deterministic tools | Tool results | Key on normalised arguments; set a [TTL](../ai-glossary.md#ttl-time-to-live) (Time To Live) that matches data freshness |
+| **KV or prefix cache** in self-hosted serving (e.g., [vLLM](../ai-glossary.md#vllm)) | Attention state for shared prefixes | Route requests with the same prefix to the same replica |
 
 **Classic question**: the semantic cache hit rate is 12% despite heavy repetition. First check the **cache key**: volatile tokens such as timestamps or user IDs injected into the prompt make every request unique. Only then look at the similarity model or eviction.
 
@@ -337,7 +337,7 @@ sequenceDiagram
 2. A provider will auto-upgrade the model in 30 days and six teams use your shared prompt. What do you do first?
 3. Offline evals improved, but A/B results got worse after promotion. Name two possible causes.
 4. Why does a 98% pass rate on the golden set not rule out a production regression?
-5. What should a per-request trace contain for a RAG agent, and what privacy controls does the trace store need?
+5. What should a per-request trace contain for a [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) agent, and what privacy controls does the trace store need?
 6. Streaming tool calls are intermittently truncated, but only for large payloads. Where do you look?
 7. Your semantic cache hit rate is low despite repetitive traffic. What's the first suspect?
 8. How do you review a pull request whose code and tests were both written by a copilot?

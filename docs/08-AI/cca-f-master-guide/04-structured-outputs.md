@@ -1,7 +1,7 @@
 # 04 — Structured Outputs
 
 > **Domain mapping:** Domain 4 — *Prompt Engineering & Structured Output* — **20%**. The blueprint explicitly
-> names **JSON schema enforcement**, **data extraction patterns**, and **validation retry loops**.
+> names **[JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) schema enforcement**, **data extraction patterns**, and **validation retry loops**.
 > Expect at least one question that hinges on *structured output vs tool call*.
 
 ---
@@ -10,7 +10,7 @@
 
 ### 4.1.1 The problem structured output solves
 
-An LLM emits text. Your system needs a typed object. Everything between those two facts is a source of
+An [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) emits text. Your system needs a typed object. Everything between those two facts is a source of
 production incidents:
 
 ```
@@ -37,7 +37,7 @@ generation time so it *cannot* emit tokens that violate the schema.
 
 ### 4.1.3 **[Claude-specific]** The two features
 
-Structured outputs are not a separate API. They are two parameters on the Messages API:
+Structured outputs are not a separate [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface). They are two parameters on the Messages API:
 
 ```python
 # (a) JSON outputs — constrain the RESPONSE
@@ -483,7 +483,7 @@ JSON Schema. Explain.
 
 <details><summary>Answer</summary>
 
-`minimum` is **not in the supported subset**. Depending on the SDK, it is either stripped before the request and
+`minimum` is **not in the supported subset**. Depending on the [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit), it is either stripped before the request and
 validated client-side, or ignored — either way it is *not* enforced by constrained decoding, so the model can
 generate a negative integer. If your code validates with the raw schema you would see a validation error; if it
 trusts the API guarantee, the negative value flows straight through.
@@ -526,9 +526,9 @@ The unbounded loop is the proximate cause; the deeper defects are:
 2. **No failure classification.** A 400-page scan is a *capability/size* failure, not a formatting failure —
    repairing the same prompt cannot succeed. Classify the error and pick a strategy: truncation → split;
    refusal → escalate; validation → repair once.
-3. **No input pre-checks.** Page count, file size and OCR confidence should gate entry. A 400-page scan should
+3. **No input pre-checks.** Page count, file size and [OCR](../ai-glossary.md#ocr-optical-character-recognition) (Optical Character Recognition) confidence should gate entry. A 400-page scan should
    have been chunked before the first call.
-4. **No dead letter queue.** After N attempts the record should land in DLQ with the raw output, not loop.
+4. **No dead letter queue.** After N attempts the record should land in [DLQ](../ai-glossary.md#dlq-dead-letter-queue) (Dead-Letter Queue) with the raw output, not loop.
 5. **No alerting on retry rate.** A retry-rate alert would have paged in minutes, not the next morning.
 
 Right design: pre-validate → chunk by page range → bounded 3-attempt ladder (repair → re-ask at higher tier →
@@ -586,7 +586,7 @@ this, which is exactly why it is a poor proxy for quality.
 
 What to do:
 1. Treat the human-override rate as the real quality signal and alert on it.
-2. Diff old vs new model outputs on a **golden set** with semantic assertions (field-level accuracy, F1 per
+2. Diff old vs new model outputs on a **golden set** with semantic assertions (field-level accuracy, [F1](../ai-glossary.md#f1-score) per
    field), not shape assertions — this is what the model-change eval gate exists for (§11.7, §18.3).
 3. Investigate whether the prompt is over-prescriptive for the new model (a common migration issue) and re-tune
    `effort`.

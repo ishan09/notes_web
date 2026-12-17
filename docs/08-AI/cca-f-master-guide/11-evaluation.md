@@ -18,7 +18,7 @@
 | Fixed model and prompt | Both change under you |
 | You interpret the output | Downstream code consumes it |
 
-An LLM system's behaviour is a **distribution**, not a function. "It worked when I tried it" is a sample size of
+An [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) system's behaviour is a **distribution**, not a function. "It worked when I tried it" is a sample size of
 one from a distribution you have not characterised.
 
 ### 11.1.2 The four things evaluation buys you
@@ -38,7 +38,7 @@ one from a distribution you have not characterised.
 
 | Type | What | Cost | Use for |
 |---|---|---|---|
-| **Offline / golden set** | Fixed labelled dataset, run in CI | Low | Regression gating, comparisons |
+| **Offline / golden set** | Fixed labelled dataset, run in [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) | Low | Regression gating, comparisons |
 | **Online / production** | Metrics on live traffic | Low marginal | Drift detection, real quality |
 | **Human evaluation** | Experts score outputs | High | Ground truth, subjective quality |
 | **Automated / programmatic** | Assertions, exact match, schema checks | Very low | Anything mechanically checkable |
@@ -102,7 +102,7 @@ JUDGE_SCHEMA = {
 | **Accuracy** | correct / total | Balanced classes |
 | **Precision** | TP / (TP+FP) | False positives are expensive (flagging a good customer as fraud) |
 | **Recall** | TP / (TP+FN) | False negatives are expensive (missing actual fraud) |
-| **F1** | Harmonic mean | Balanced view; report per class |
+| **[F1](../ai-glossary.md#f1-score)** | Harmonic mean | Balanced view; report per class |
 | **Field-level accuracy** | Per field, not per record | Extraction — tells you *which* field regressed |
 | **Exact match** | String equality | IDs, enums, dates |
 
@@ -123,7 +123,7 @@ false positive and a false negative before you pick.
 | **Abstention rate** | Share where the system correctly says "I don't know" |
 | **Citation validity** | Every citation resolves and the quoted span exists |
 
-**Abstention rate is the most under-used metric in RAG systems.** A system that never abstains on a corpus with
+**Abstention rate is the most under-used metric in [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) systems.** A system that never abstains on a corpus with
 real gaps is hallucinating, and no other metric will show it.
 
 ### 11.3.3 Calibration **[named in D5 as "confidence calibration"]**
@@ -160,8 +160,8 @@ Evaluate the retriever and the generator **separately**, or you cannot tell whic
 |---|---|
 | **recall@k** | Is the relevant chunk in the top k? *The ceiling on everything downstream.* |
 | **precision@k** | How much of the top k is relevant? |
-| **MRR** | Reciprocal rank of the first relevant result |
-| **nDCG** | Rank-weighted relevance |
+| **[MRR](../ai-glossary.md#mrr-mean-reciprocal-rank) (Mean Reciprocal Rank)** | Reciprocal rank of the first relevant result |
+| **[nDCG](../ai-glossary.md#ndcg-normalised-discounted-cumulative-gain) (normalised Discounted Cumulative Gain)** | Rank-weighted relevance |
 | **Context sufficiency** | Do the retrieved chunks *contain enough* to answer? |
 
 ### Generation, given the retrieved context
@@ -195,7 +195,7 @@ Agents need **trajectory** evaluation, not just outcome evaluation. Two agents c
 | **Task success rate** | Goal achieved, **verified** | The headline number |
 | **Tool-selection accuracy** | Right tool chosen at each decision point | Localises failures |
 | **Tool-argument accuracy** | Arguments correct given the tool | Distinguishes schema problems from selection problems |
-| **Steps to completion** | Median and p95 | Efficiency; a rising p95 predicts loops |
+| **Steps to completion** | Median and [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) | Efficiency; a rising p95 predicts loops |
 | **Loop rate** | Runs hitting repeat/no-progress detection | Direct reliability signal |
 | **Termination-reason distribution** | goal / step limit / budget / error / escalation | The single most informative agent dashboard |
 | **Cost and latency per successful task** | Per *success*, not per run | Failed runs still cost money |
@@ -275,7 +275,7 @@ Three tiers of gate:
 
 | Tier | Behaviour |
 |---|---|
-| **Hard gate** | Safety, PII, injection resistance, schema validity — any failure blocks the merge |
+| **Hard gate** | Safety, [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information), injection resistance, schema validity — any failure blocks the merge |
 | **Threshold gate** | Aggregate quality must not drop more than X | 
 | **Report only** | Cost, latency, distribution shifts — surfaced in the PR, not blocking |
 

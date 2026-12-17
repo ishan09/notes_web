@@ -1,6 +1,6 @@
 # Tool Design & MCP Integration (Domain 4 — 18%)
 
-> **Before you start**: Do you know what happens when Claude misuses a tool? This domain is about designing tools so Claude uses them correctly every time — and connecting them via MCP for standardized integration.
+> **Before you start**: Do you know what happens when Claude misuses a tool? This domain is about designing tools so Claude uses them correctly every time — and connecting them via [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) for standardized integration.
 
 ---
 
@@ -8,7 +8,7 @@
 
 Tools extend what Claude can do beyond generating text. A tool is a function that Claude can call, with a defined schema for inputs and outputs.
 
-**Analogy**: Tools are like the APIs you give to a junior developer. If the API docs are vague, they'll use the API wrong. If they're precise, they'll use it correctly every time. Claude is that junior developer at massive scale.
+**Analogy**: Tools are like the APIs you give to a junior developer. If the [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) docs are vague, they'll use the API wrong. If they're precise, they'll use it correctly every time. Claude is that junior developer at massive scale.
 
 ---
 
@@ -164,7 +164,7 @@ External Service (Database, API, File System)
 
 - **MCP Client** (Claude): Discovers and calls tools
 - **MCP Server**: Hosts tools, resources, and prompts
-- **Transport**: stdio (local) or HTTP+SSE (remote)
+- **Transport**: [stdio](../ai-glossary.md#stdio-standard-inputoutput) (local) or HTTP+[SSE](../ai-glossary.md#sse-server-sent-events) (remote)
 
 ---
 
@@ -222,7 +222,7 @@ async def handle_list_prompts():
 
 | Transport | Use Case | Pros | Cons |
 |---|---|---|---|
-| stdio | Local development, CLI tools | Simple, no network | Single client |
+| stdio | Local development, [CLI](../ai-glossary.md#cli-command-line-interface) (Command-Line Interface) tools | Simple, no network | Single client |
 | HTTP + SSE | Remote/cloud services | Multi-client, scalable | More complex setup |
 | WebSocket | Real-time bidirectional | Low latency | Complex lifecycle |
 

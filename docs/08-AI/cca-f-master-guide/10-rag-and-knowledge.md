@@ -1,6 +1,6 @@
 # 10 — RAG and Knowledge Architectures
 
-> **Domain mapping:** RAG appears in the blueprint under **Domain 5 — Context Management & Reliability (15%)**
+> **Domain mapping:** [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) appears in the blueprint under **Domain 5 — Context Management & Reliability (15%)**
 > and inside agentic scenarios (Domain 1). The *internals* below — embedding models, ANN index types, reranker
 > architectures — are **[Engineering knowledge]**, not published exam objectives. Learn the decisions and
 > failure modes deeply; learn the index internals only enough to reason about trade-offs.
@@ -89,7 +89,7 @@ flowchart TB
 
 **Query (online).** This runs for every user question, and every step adds latency.
 
-6. **Rewrite (optional; the brackets in the original diagram mean optional).** *What*: turn a follow-up such as "what about contractors?" into a complete standalone question. *Why*: incomplete questions retrieve nothing useful. *How*: one small LLM call using the conversation history ([§10.6](#106-retrieval)).
+6. **Rewrite (optional; the brackets in the original diagram mean optional).** *What*: turn a follow-up such as "what about contractors?" into a complete standalone question. *Why*: incomplete questions retrieve nothing useful. *How*: one small [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) call using the conversation history ([§10.6](#106-retrieval)).
 7. **Embed the query.** *What*: turn the (rewritten) question into a vector **with the same embedding model** used for the chunks. *Why*: vectors from different models aren't comparable.
 8. **ANN search (dense retrieval).** *What*: find the chunk vectors closest to the query vector. [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) is Approximate Nearest Neighbour: fast search that may occasionally miss a true neighbour. *Why*: it finds passages that *mean* the same thing even with different words. *How*: [§10.5.1](#1051-how-ann-search-works-at-query-time).
 9. **Keyword search (sparse retrieval).** *What*: classic search-engine matching on the actual words, scored with [BM25](../ai-glossary.md#bm25-best-matching-25). *Why*: it catches exact identifiers that vectors blur, such as error codes, SKUs and clause numbers. *How*: [§10.5.2](#1052-the-keyword-index-and-bm25).
@@ -221,7 +221,7 @@ Three operational facts that bite:
    contractors" and "The policy applies to contractors" embed almost identically. This is why negation, dates
    and numeric conditions are systematically weak in pure vector retrieval — and why hybrid search matters.
 4. **Some models embed queries and documents slightly differently.** Several embedding models expect a marker
-   saying which is which: a text prefix such as `query:` / `passage:`, or an API parameter such as
+   saying which is which: a text prefix such as `query:` / `passage:`, or an [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) parameter such as
    `input_type="query"` / `"document"`. Use them exactly as the model's documentation says. Getting this wrong
    quietly lowers retrieval quality without any error.
 
@@ -351,7 +351,7 @@ Every online step adds time. Typical, illustrative numbers for an interactive as
 | 7 Embed query | 10–50 ms | Self-host the embedder near the index; cache repeated queries |
 | 8 + 9 ANN and BM25 search (in parallel) | 10–100 ms | Tune `ef_search`; partition by tenant; pre-filter efficiently |
 | 10 Fusion | < 5 ms | — |
-| 11 Rerank 50 candidates | 50–300 ms | Fewer candidates; smaller reranker; GPU batching |
+| 11 Rerank 50 candidates | 50–300 ms | Fewer candidates; smaller reranker; [GPU](../ai-glossary.md#gpu-graphics-processing-unit) (Graphics Processing Unit) batching |
 | 13–14 Generate (time to first token + output) | 0.5–3 s | [Prompt caching](../ai-glossary.md#prompt-caching--prefix-caching), shorter context, streaming, smaller model |
 | 15 Grounding check | 0–1 s | Run string-match checks inline; run the LLM judge async or on a sample |
 
@@ -411,7 +411,7 @@ location (`char_location`, `page_location`, `content_block_location`). This is v
 self-reported — the model cannot invent a span that is not there.
 
 **Remember the constraint:** citations are **incompatible with `output_config.format`** (400). If you need both
-grounded citations and a strict JSON envelope, split across two calls (§4.4.3).
+grounded citations and a strict [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) envelope, split across two calls (§4.4.3).
 
 ### 10.8.3 Grounding verification
 
@@ -466,7 +466,7 @@ questions need no retrieval at all (an agentic system can skip it; a classic pip
 | **Wrong chunks** | Confident, off-topic answer | Inspect retrieved chunks | **Reranking**, similarity threshold, metadata filters |
 | **Chunk lacks context** | Answer misses a qualifier | Read the chunk alone — is it self-contained? | Contextual chunking, parent–child, larger chunks |
 | **Conflicting documents** | Inconsistent answers | Multiple versions in the corpus | `effective_date`/`superseded_by` metadata + an explicit precedence rule in the prompt |
-| **Stale data** | Correct per an old policy | Check `ingested_at` vs source | Incremental re-index, TTL (time-to-live expiry), freshness filter, deletion propagation |
+| **Stale data** | Correct per an old policy | Check `ingested_at` vs source | Incremental re-index, [TTL](../ai-glossary.md#ttl-time-to-live) (time-to-live expiry), freshness filter, deletion propagation |
 | **Poor extraction** | Nonsense chunks from PDFs | Read raw extracted text | Better parser, OCR quality gate, table-aware extraction |
 | **Hallucination despite context** | Claims not in the documents | Grounding check | Citations, explicit "answer only from documents", verification pass |
 | **Lost in the middle** | Ignores a chunk that *was* retrieved | Position analysis | Fewer chunks, best evidence at the extremes |
@@ -509,7 +509,7 @@ never from a model-supplied argument.
 - **Do not index what you should not retrieve.** Redact PII/secrets at ingestion where feasible.
 - **Embeddings can leak.** Embedding inversion is a real research area; treat vectors as sensitive data.
 - **Logs are a leak path.** Retrieved chunks appear in traces. Redact or restrict trace access.
-- **Deletion must propagate.** GDPR erasure means removing the source, the chunks, the vectors, the caches and
+- **Deletion must propagate.** [GDPR](../ai-glossary.md#gdpr-general-data-protection-regulation) (General Data Protection Regulation) erasure means removing the source, the chunks, the vectors, the caches and
   the logs. Design for it before you need it — retrofitting deletion into a vector index is painful.
 
 ### 10.11.4 Injection through documents
@@ -627,7 +627,7 @@ Fix:
   operational cost buys you a failure mode that is "tenant sees nothing" rather than "tenant sees everything".
 - **Defence in depth**: re-check every cited document's tenant at answer time.
 - **Encrypt per tenant** where the threat model warrants.
-- **Test it**: an automated cross-tenant retrieval test in CI (continuous integration) that asserts tenant A's query never returns
+- **Test it**: an automated cross-tenant retrieval test in [CI](../ai-glossary.md#ci-continuous-integration) (continuous integration) that asserts tenant A's query never returns
   tenant B's document — run on every deploy.
 - **Audit and alert** on any cross-tenant access attempt.
 - Extend the same reasoning to caches, logs and traces, which also hold retrieved content.

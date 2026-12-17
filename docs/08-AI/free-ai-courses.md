@@ -8,9 +8,9 @@ title: Free AI Learning Resources
 > **Before You Start**: This page is a curated list of courses outside this site. For exam-focused notes on Claude, see the [CCA-F master guide](./cca-f-master-guide/README.md).
 
 **In 3 sentences**:
-- NVIDIA's Deep Learning Institute (DLI) offers self-paced courses on agents, RAG, LLMs and robotics, but **not all of them are free**: when this list was checked (December 2026), most robotics and Omniverse courses were free while most LLM/agent courses cost $30–$90.
+- NVIDIA's Deep Learning Institute (DLI) offers self-paced courses on agents, [RAG](./ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation), LLMs and robotics, but **not all of them are free**: when this list was checked (December 2026), most robotics and Omniverse courses were free while most LLM/agent courses cost $30–$90.
 - For agents and LLMs, the best free options are Hugging Face's courses, Anthropic's courses, DeepLearning.AI short courses and Microsoft's open GitHub curricula.
-- Use the learning path below: foundations first, then LLM application building, then agents, then production concerns (evaluation, security, deployment).
+- Use the learning path below: foundations first, then [LLM](./ai-glossary.md#llm-large-language-model) (Large Language Model) application building, then agents, then production concerns (evaluation, security, deployment).
 
 > Prices and availability change. Prices below were read from NVIDIA's US course catalog; check the course page before enrolling.
 
@@ -104,7 +104,7 @@ Paid NVIDIA courses include a GPU-backed lab environment and a certificate, whic
 | [Hugging Face Agents Course](https://huggingface.co/learn/agents-course) | Agent fundamentals, frameworks (smolagents, LangGraph, LlamaIndex), hands-on units, certificate | First structured agents course |
 | [Hugging Face MCP Course](https://huggingface.co/learn/mcp-course) | Model Context Protocol from concepts to building servers and clients | Tool integration |
 | [Hugging Face LLM Course](https://huggingface.co/learn/llm-course) | Transformers, fine-tuning, datasets, the Hugging Face ecosystem | Understanding models, not just APIs |
-| [Anthropic Academy](https://anthropic.skilljar.com/) | Courses on the Claude API, MCP, Claude Code and AI fluency | Building with Claude |
+| [Anthropic Academy](https://anthropic.skilljar.com/) | Courses on the Claude [API](./ai-glossary.md#api-application-programming-interface) (Application Programming Interface), [MCP](./ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol), Claude Code and AI fluency | Building with Claude |
 | [Anthropic courses on GitHub](https://github.com/anthropics/courses) | Notebooks: API fundamentals, prompt engineering, tool use, evaluations | Hands-on prompting and tool use |
 | [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) | Article on workflow vs agent patterns (prompt chaining, routing, orchestrator-workers...) | Design thinking, interviews |
 | [Microsoft AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) | Lessons with code on agent patterns, tool use, multi-agent, planning | Structured free curriculum |
@@ -118,7 +118,7 @@ Paid NVIDIA courses include a GPU-backed lab environment and a certificate, whic
 
 | Resource | What you get |
 |---|---|
-| [Google Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course) | Practical intro to ML concepts with exercises |
+| [Google Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course) | Practical intro to [ML](./ai-glossary.md#ml-machine-learning) concepts with exercises |
 | [fast.ai Practical Deep Learning](https://course.fast.ai/) | Top-down, code-first deep learning |
 | [MIT 6.S191 Introduction to Deep Learning](http://introtodeeplearning.com/) | Lecture series with labs |
 | [Andrej Karpathy — Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html) | Build backprop, language models and a GPT from scratch |

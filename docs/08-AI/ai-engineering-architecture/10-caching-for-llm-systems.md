@@ -1,6 +1,6 @@
 # Caching for LLM Systems — Levels, Limits and Control
 
-> **Before You Start**: [CCA-F context engineering](../cca-f-master-guide/08-context-engineering.md) covers the mechanics of Claude's prompt caching: breakpoints, TTL, the minimum prefix size, and what silently invalidates the cache. [CCA-F performance and cost](../cca-f-master-guide/14-performance-and-cost.md) covers the cost maths. This page is the **architect's map** of caching:
+> **Before You Start**: [CCA-F context engineering](../cca-f-master-guide/08-context-engineering.md) covers the mechanics of Claude's prompt caching: breakpoints, [TTL](../ai-glossary.md#ttl-time-to-live) (Time To Live), the minimum prefix size, and what silently invalidates the cache. [CCA-F performance and cost](../cca-f-master-guide/14-performance-and-cost.md) covers the cost maths. This page is the **architect's map** of caching:
 > - every **level** caching can happen at
 > - **what** can and can't be cached at each level
 > - **how much control** you have at each level
@@ -45,9 +45,9 @@ flowchart TB
 | Level | What is cached | Where it lives | Saves | Main risk |
 |---|---|---|---|---|
 | **1. Provider prompt cache** | The model's processed state for a **prompt prefix** (not the answer) | Provider infrastructure | Input cost and time-to-first-token | Almost none to correctness; wasted write cost if not reused |
-| **2. Self-hosted KV / prefix cache** | Attention key/value blocks for shared prefixes | GPU memory (and optionally CPU or disk) of your serving engine | GPU compute, TTFT, throughput | Memory pressure; routing complexity |
+| **2. Self-hosted KV / prefix cache** | Attention key/value blocks for shared prefixes | [GPU](../ai-glossary.md#gpu-graphics-processing-unit) (Graphics Processing Unit) memory (and optionally CPU or disk) of your serving engine | GPU compute, [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token), throughput | Memory pressure; routing complexity |
 | **3. Response cache** | The **final answer** for a request | Your app or AI gateway (Redis, etc.) | The whole model call | **Wrong, stale or leaked answers** |
-| **4. Retrieval / embedding / tool caches** | Query embeddings, document embeddings, search results, tool outputs | Your app, vector DB, Redis | Embedding cost, search latency, API calls | Staleness after re-index or data change |
+| **4. Retrieval / embedding / tool caches** | Query embeddings, document embeddings, search results, tool outputs | Your app, vector DB, Redis | Embedding cost, search latency, [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) calls | Staleness after re-index or data change |
 | **5. Precompute / batch** | Answers generated ahead of time | Database or CDN | Everything at request time | Staleness; only works for predictable questions |
 
 **Key distinction**: Levels 1 and 2 cache **computation**, not the answer. The model still generates a fresh response, so correctness is unchanged. Level 3 caches **the answer itself**, so correctness, freshness and permissions become your responsibility.
@@ -105,7 +105,7 @@ Order content from **most stable to least stable**. Put volatile values (time, u
 | **OpenAI / Azure OpenAI** | **Automatic** for prompts above the minimum length; no code change | Prompt ordering; an optional cache-routing key hint on OpenAI; extended retention options on some models; verify with cached-token counts in usage | Whether a given request hits, exact retention, eviction |
 | **Google Gemini** | **Implicit** (automatic on supported models) **and explicit** context caching | Explicit caches: you create the cached content, **set its TTL** and pay **storage per token per hour**, then reference it by name | Implicit cache hits |
 | **Amazon Bedrock** | **Explicit** cache checkpoints on supported models (e.g., Claude, Nova) | Checkpoint placement; verify via usage metrics | Eviction; TTL beyond what the model supports |
-| **Self-hosted (vLLM, SGLang)** | Engine setting (e.g., vLLM automatic prefix caching, SGLang RadixAttention) | **Everything**: memory budget, eviction policy, CPU or disk offload, which replica gets which prefix | Nothing, beyond your hardware limits |
+| **Self-hosted ([vLLM](../ai-glossary.md#vllm), SGLang)** | Engine setting (e.g., vLLM automatic prefix caching, SGLang RadixAttention) | **Everything**: memory budget, eviction policy, CPU or disk offload, which replica gets which prefix | Nothing, beyond your hardware limits |
 
 **What this means for design**:
 - With **explicit** caching (Anthropic, Bedrock, Gemini explicit) you **decide** what is cached and can measure it precisely. Mistakes in placement silently cost money.
@@ -117,7 +117,7 @@ Order content from **most stable to least stable**. Put volatile values (time, u
 
 ## Level 2 — Self-Hosted KV and Prefix Caching
 
-**What**: while generating, every model keeps a **KV cache**, the attention keys and values for tokens processed so far. Serving engines can **keep these blocks after a request ends** and reuse them for the next request with the same prefix. vLLM calls this automatic prefix caching; SGLang uses RadixAttention.
+**What**: while generating, every model keeps a **[KV cache](../ai-glossary.md#kv-cache-keyvalue-cache)**, the attention keys and values for tokens processed so far. Serving engines can **keep these blocks after a request ends** and reuse them for the next request with the same prefix. vLLM calls this automatic prefix caching; SGLang uses RadixAttention.
 
 **Why it matters**: on self-hosted GPUs, prefix reuse raises throughput and cuts TTFT, often dramatically for chat, agents and shared system prompts.
 
@@ -168,7 +168,7 @@ Order content from **most stable to least stable**. Put volatile values (time, u
 |---|---|---|---|
 | **Document embedding cache** | Content hash + embedding model version | Vector | Embedding model changes; content changes (new hash) |
 | **Query embedding cache** | Normalised query + embedding model version | Vector | Embedding model changes |
-| **Retrieval result cache** | Query + filters (**including the user's ACL scope**) + index version | Chunk IDs and scores | Index version changes; documents updated or deleted |
+| **Retrieval result cache** | Query + filters (**including the user's [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) scope**) + index version | Chunk IDs and scores | Index version changes; documents updated or deleted |
 | **Reranker score cache** | Query + chunk ID + reranker version | Score | Reranker or chunk changes |
 | **Tool-result cache** | Tool name + normalised arguments + caller scope | Result | TTL matching the source's freshness |
 
@@ -306,7 +306,7 @@ response_key = hash(
 2. Your prompt cache hit rate is zero. What are the first three things you check?
 3. When does prompt caching cost more than it saves?
 4. Compare the control you have over caching with Anthropic, OpenAI, Gemini and self-hosted vLLM.
-5. Design a response-cache key for a multi-tenant RAG assistant.
+5. Design a response-cache key for a multi-tenant [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) assistant.
 6. Why should a semantic cache be off by default for financial or account questions?
 7. How do you make sure a new prompt release never serves answers cached from the old one?
 8. Which tool calls can be cached, and which never?

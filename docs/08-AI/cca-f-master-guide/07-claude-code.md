@@ -2,7 +2,7 @@
 
 > **Domain mapping:** Domain 3 — *Claude Code Configuration & Workflows* — **20%**, the second-heaviest domain.
 > The blueprint names: **CLAUDE.md hierarchy**, **`.claude/rules/`**, **skills**, **hooks**, **permissions**,
-> **custom slash commands**, **plan mode**, **CI/CD integration**, **persistent project context**, and
+> **custom slash commands**, **plan mode**, **[CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery) integration**, **persistent project context**, and
 > **iterative refinement**.
 >
 > Candidates under-study this because it looks like "tooling". It is not: *choosing between CLAUDE.md, rules,
@@ -21,7 +21,7 @@ Claude Code is an **agentic coding harness**: a client that runs the agent loop 
 over your filesystem, shell and git, plus a configuration system for instructions, permissions and automation.
 It runs in the terminal, in IDE extensions, in a desktop app, on the web, and headlessly in CI.
 
-The same harness is available as a library — the **Claude Agent SDK** (`claude-agent-sdk` for Python,
+The same harness is available as a library — the **Claude Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit)** (`claude-agent-sdk` for Python,
 `@anthropic-ai/claude-agent-sdk` for TypeScript): built-in tools, agent loop, context management, hooks,
 subagents, permissions, sessions, skills, commands and plugins, driven by `query(prompt, options)`.
 
@@ -29,9 +29,9 @@ subagents, permissions, sessions, skills, commands and plugins, driven by `query
 
 | Surface | You get | You host | Use when |
 |---|---|---|---|
-| **Claude Code CLI** | Interactive terminal agent | — | Daily development, one-off tasks |
+| **Claude Code [CLI](../ai-glossary.md#cli-command-line-interface) (Command-Line Interface)** | Interactive terminal agent | — | Daily development, one-off tasks |
 | **Claude Agent SDK** | Claude Code as a library (harness + built-in tools) | **Yes** | A coding/filesystem agent in your own product |
-| **Claude API + Tool Runner** | The loop over *your* tools only — no built-in tools, no sandbox | **Yes** | A custom-tool agent |
+| **Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) + Tool Runner** | The loop over *your* tools only — no built-in tools, no sandbox | **Yes** | A custom-tool agent |
 | **Claude API — manual loop** | Nothing; you write the loop | **Yes** | You need control the runner does not expose |
 | **Managed Agents** | Anthropic runs the loop **and** hosts a per-session sandbox | No | Long-running/scheduled agents without your own infra |
 
@@ -56,7 +56,7 @@ context it gathers**, which is why plan mode, CLAUDE.md and subagent delegation 
 | CLAUDE.md hierarchy | Ancestor files in full; subdirectory files on demand |
 | `.claude/rules/*.md` | Unscoped rules at launch; path-scoped rules when a matching file is read |
 | Skill **descriptions** | Bodies load only when invoked |
-| MCP tool **names** | Schemas deferred by default (tool search) |
+| [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) tool **names** | Schemas deferred by default (tool search) |
 | Output style / `--append-system-prompt` | Into the system prompt |
 
 Run `/context` in a session to see the live breakdown. This is the single best debugging command for "why is
@@ -369,7 +369,7 @@ There are many events; these are the load-bearing ones:
 
 ### 7.6.3 Contract: exit codes and JSON
 
-Input arrives as **JSON on stdin** (`session_id`, `transcript_path`, `cwd`, `permission_mode`,
+Input arrives as **[JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) on stdin** (`session_id`, `transcript_path`, `cwd`, `permission_mode`,
 `hook_event_name`, plus event-specific fields like `tool_name` / `tool_input`).
 
 **Exit codes:**
@@ -531,7 +531,7 @@ Invoke with `/security-review`. Arguments are available inside the command body.
 
 ### 7.8.4 Skills
 
-A skill is a folder with `SKILL.md` (YAML frontmatter: `name`, `description`) plus optional supporting files.
+A skill is a folder with `SKILL.md` ([YAML](../ai-glossary.md#yaml-yaml-aint-markup-language) frontmatter: `name`, `description`) plus optional supporting files.
 The **description sits in context by default**; the **body loads only when the skill is invoked or Claude judges
 it relevant**. That is the whole point: capability without permanent context cost.
 

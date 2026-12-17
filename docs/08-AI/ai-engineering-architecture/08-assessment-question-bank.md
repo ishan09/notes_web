@@ -1,6 +1,6 @@
 # Assessment Question Bank — Engineer and Architect Tracks
 
-> **Before You Start**: Do the [timed scenario drills](./05-timed-scenario-drills.md) first. This bank is larger and follows the **real assessment format**: short written answers (Conceptual and SJR) as well as multiple choice. It covers the six dimensions for the AI Software Engineer, Staff/Senior Staff Engineer and AI Software Architect tracks.
+> **Before You Start**: Do the [timed scenario drills](./05-timed-scenario-drills.md) first. This bank is larger and follows the **real assessment format**: short written answers (Conceptual and [SJR](../ai-glossary.md#sjr-situational-judgement-response) (Situational Judgement Response)) as well as multiple choice. It covers the six dimensions for the AI Software Engineer, Staff/Senior Staff Engineer and AI Software Architect tracks.
 
 **What's here**: about 80 questions in total.
 - The questions without a star are **rewritten from the themes of the Engineer and Architect assessment question sets**. Duplicates across levels were merged, and company-specific details were removed.
@@ -30,7 +30,7 @@
 |---|---|---|---|
 | **Conceptual** | 1–2 sentences | ~75–90 s | "In one or two sentences, explain why…" |
 | **SJR** (situational judgement) | 2–3 sentences: a decision **and** a reason | ~150 s | "A team proposes X. What would you advise and why?" |
-| **MCQ** | One option | ~90 s | "What should you investigate FIRST?" |
+| **[MCQ](../ai-glossary.md#mcq-multiple-choice-question) (Multiple-Choice Question)** | One option | ~90 s | "What should you investigate FIRST?" |
 
 Written answers are scored on a **0–4 rubric**:
 
@@ -57,7 +57,7 @@ flowchart LR
 
 | Theme in the assessment sets | How often it appears | Where to study it |
 |---|---|---|
-| RAG vs fine-tuning (fresh, cited knowledge) | Very common | [Prompt vs RAG vs fine-tuning](./01-model-topology-and-inference-economics.md#prompt-vs-rag-vs-fine-tuning) |
+| [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) vs fine-tuning (fresh, cited knowledge) | Very common | [Prompt vs RAG vs fine-tuning](./01-model-topology-and-inference-economics.md#prompt-vs-rag-vs-fine-tuning) |
 | Tokens, context size, latency and cost; capping context | Common | [Sizing basics](./01-model-topology-and-inference-economics.md#sizing-basics--tokens-and-context), [latency](./01-model-topology-and-inference-economics.md#latency--what-drives-it) |
 | Model routing, cascades, fallback | Very common | [Topology patterns](./01-model-topology-and-inference-economics.md#topology-patterns--routing-cascades-fallback), [agent reliability](./06-llmops-release-evaluation-and-observability.md#agent-reliability-patterns) |
 | Structured output, validate-and-repair, bounded retries | Very common | [CCA-F structured outputs](../cca-f-master-guide/04-structured-outputs.md), [agent reliability](./06-llmops-release-evaluation-and-observability.md#agent-reliability-patterns) |
@@ -70,24 +70,24 @@ flowchart LR
 | Grounding, faithfulness, citation checks | Very common | [Evaluation dimensions](./06-llmops-release-evaluation-and-observability.md#what-to-measure--evaluation-dimensions), [hallucination controls](./04-ai-governance-and-control-plane.md#hallucination-controls) |
 | Tracing and AI observability | Common | [Production observability](./06-llmops-release-evaluation-and-observability.md#production-observability) |
 | Prompt injection, tool policy layer, least privilege | Very common | [Injection defence](./04-ai-governance-and-control-plane.md#prompt-injection--defence-in-depth), [privilege separation](./07-data-rights-residency-and-agent-autonomy.md#privilege-separation-for-untrusted-content) |
-| PII, residency, access-controlled retrieval | Very common | [PII handling](./04-ai-governance-and-control-plane.md#pii-handling--engineers-how-to), [residency](./07-data-rights-residency-and-agent-autonomy.md#residency-applies-to-derived-data-too) |
+| [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information), residency, access-controlled retrieval | Very common | [PII handling](./04-ai-governance-and-control-plane.md#pii-handling--engineers-how-to), [residency](./07-data-rights-residency-and-agent-autonomy.md#residency-applies-to-derived-data-too) |
 | Audit trails | Common | [Audit logging](./04-ai-governance-and-control-plane.md#audit-logging-and-observability), [regulatory artefacts](./07-data-rights-residency-and-agent-autonomy.md#regulatory-artefacts--what-each-one-is-for) |
 | Training-data licensing and lineage | Occasional | [Lineage as code](./07-data-rights-residency-and-agent-autonomy.md#training-data-lineage-as-code) |
 | Autonomy limits and risk-calibrated settings | Occasional | [Autonomy envelopes](./07-data-rights-residency-and-agent-autonomy.md#agent-autonomy-envelopes) |
-| Serving choices (vLLM, Kubernetes, serverless, portability) | Occasional | [Self-hosting](./01-model-topology-and-inference-economics.md#self-hosting--how-it-works), [build vs buy](./03-ai-platforms-low-code-build-vs-buy.md) |
+| Serving choices ([vLLM](../ai-glossary.md#vllm), Kubernetes, serverless, portability) | Occasional | [Self-hosting](./01-model-topology-and-inference-economics.md#self-hosting--how-it-works), [build vs buy](./03-ai-platforms-low-code-build-vs-buy.md) |
 | Streaming tool-call truncation, semantic-cache keys | Occasional | [Streaming through a gateway](./06-llmops-release-evaluation-and-observability.md#streaming-and-tool-calling-through-a-gateway), [caching](./06-llmops-release-evaluation-and-observability.md#caching-that-actually-hits) |
 
 ---
 
 ## D1 — AI Skill Competence
 
-**1.1 [Conceptual · Eng]** Why does token count matter when designing an LLM feature, beyond fitting in the context window?
+**1.1 [Conceptual · Eng]** Why does token count matter when designing an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) feature, beyond fitting in the context window?
 
 **Model answer**: Input and output tokens drive both **latency** and **cost per call**, so larger prompts and responses make every request slower and more expensive. That affects user experience and unit economics, not just whether the request fits.
 
 **1.2 [Conceptual · Arch]** Why might a platform cap retrieved context well below the model's maximum window?
 
-**Model answer**: More context raises latency and cost, and past a certain point quality *drops*: relevant facts get diluted or "lost in the middle". A cap protects quality, cost and SLA predictability.
+**Model answer**: More context raises latency and cost, and past a certain point quality *drops*: relevant facts get diluted or "lost in the middle". A cap protects quality, cost and [SLA](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Agreement) predictability.
 
 **1.3 [Conceptual · Arch]** When should RAG be the enterprise default, and when does fine-tuning become the stronger choice?
 
@@ -101,7 +101,7 @@ flowchart LR
 
 **Model answer**: Split the problem in two. Freshness goes in RAG with grounding, so updates are instant and auditable. Tone comes from a few-shot style example or a small fine-tune/adapter on stable stylistic data. Monthly retraining for facts gives a lag of up to four weeks and creates rollback risk.
 
-**1.6 [SJR · Eng]** Per-conversation cost is 3× budget and p95 latency is over 8 s, although the answers are correct. What are the first two levers?
+**1.6 [SJR · Eng]** Per-conversation cost is 3× budget and [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) latency is over 8 s, although the answers are correct. What are the first two levers?
 
 **Model answer**: (1) **Context size**: oversized system prompts, oversized retrieved chunks and full chat history resent on every turn inflate tokens, which drives both cost and latency. Trim, summarise and enable prefix caching. (2) **Model tiering**: route classification and simple turns to a small model and keep the frontier model for complex reasoning. Stream responses to improve perceived latency.
 
@@ -109,12 +109,12 @@ flowchart LR
 - A. Context accumulation in the planner's message history
 - B. A slower embedding model
 - C. Degraded provider throughput
-- D. JSON parsing overhead
+- D. [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) parsing overhead
 
 **Answer: A.** Each tool result is appended to the history, so input tokens grow with every call. That compounds across the loop and is the most common cause of gradual latency creep. B and C would show up in per-span traces; D is negligible.
 
-**1.8 [MCQ · Arch]** Streaming calls with tool calling through your gateway show intermittently truncated tool arguments (15 KB payloads) and worse tail latency. Most likely cause?
-- A. Tool-call argument deltas span several SSE events, and the gateway closes or forwards before the final delta
+**1.8 [MCQ · Arch]** Streaming calls with tool calling through your gateway show intermittently truncated tool arguments (15 [KB](../ai-glossary.md#kb-knowledge-base) (Knowledge Base) payloads) and worse tail latency. Most likely cause?
+- A. Tool-call argument deltas span several [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events) events, and the gateway closes or forwards before the final delta
 - B. The provider silently downgrades the model
 - C. The payload overflows the context window
 - D. Retries overwrite completed calls
@@ -179,7 +179,7 @@ flowchart LR
 
 **2.6 [SJR · Eng/Arch]** A prompt was quietly edited over three sprints. The agent now sometimes skips a compliance disclaimer. How do you diagnose it and prevent a repeat?
 
-**Model answer**: Diff the prompt versions and run the golden suite with disclaimer scenarios to confirm the regression and find the edit that caused it. Prevent recurrence by treating **prompts as versioned artefacts in CI**, where every change must pass a golden suite before merge. Enforce the disclaimer **in code** (append or validate) rather than relying only on the prompt.
+**Model answer**: Diff the prompt versions and run the golden suite with disclaimer scenarios to confirm the regression and find the edit that caused it. Prevent recurrence by treating **prompts as versioned artefacts in [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration)**, where every change must pass a golden suite before merge. Enforce the disclaimer **in code** (append or validate) rather than relying only on the prompt.
 
 **2.7 [MCQ · Arch]** A shared "summarise-contract" prompt has six consumer teams, and the provider auto-upgrades the model in 30 days. What do you do first?
 - A. Defer the upgrade by six months
@@ -263,7 +263,7 @@ flowchart LR
 
 **3.5 [SJR · Eng]** Nightly ingestion from Confluence is green, but users increasingly get outdated procedures. What do you check first?
 
-**Model answer**: Confirm the job really ran end to end: last-run time, record counts, upserts. Then check **change detection** (updated-at filters, CDC) and whether old versions are **replaced or duplicated**. Duplicated stale chunks can outrank fresh ones. At platform level, add **freshness SLAs and alerts** (document-age distribution, update and delete counts, hit rate on recent documents) that don't depend on pipeline status.
+**Model answer**: Confirm the job really ran end to end: last-run time, record counts, upserts. Then check **change detection** (updated-at filters, [CDC](../ai-glossary.md#cdc-change-data-capture) (Change Data Capture)) and whether old versions are **replaced or duplicated**. Duplicated stale chunks can outrank fresh ones. At platform level, add **freshness SLAs and alerts** (document-age distribution, update and delete counts, hit rate on recent documents) that don't depend on pipeline status.
 
 **3.6 [SJR · Arch]** Quality has degraded over three weeks. Model, prompts and code are unchanged, and the index is refreshed nightly from a lake that many teams write to. Where do you look?
 
@@ -313,7 +313,7 @@ flowchart LR
 
 **Answer: A.** Every later control (drift, replay, eval) is built on this data. If it is unreliable or non-compliant, everything after it is too.
 
-**3.13 [Conceptual · Arch]** Why is training-serving skew worse in an agent memory layer than in classic ML?
+**3.13 [Conceptual · Arch]** Why is training-serving skew worse in an agent memory layer than in classic [ML](../ai-glossary.md#ml-machine-learning) (Machine Learning)?
 
 **Model answer**: A stale or wrongly embedded chunk passes through multi-step reasoning into **autonomous actions** with no human check. Classic skew degrades one score that can be thresholded or overridden. The agentic blast radius is open-ended and harder to audit.
 
@@ -323,13 +323,13 @@ flowchart LR
 
 **3.15 ★ [MCQ · Eng]** PDFs with scanned tables return wrong numbers even though the right document is retrieved. First fix?
 - A. Bigger chunks
-- B. A layout-aware or OCR parser that keeps table structure (rows and headers), plus routing numeric questions to structured data where possible
+- B. A layout-aware or [OCR](../ai-glossary.md#ocr-optical-character-recognition) (Optical Character Recognition) parser that keeps table structure (rows and headers), plus routing numeric questions to structured data where possible
 - C. A bigger model
 - D. More top-k
 
 **Answer: B.** It is a parsing problem. The fix belongs in the pipeline, not the model.
 
-**3.16 ★ [SJR · Arch]** A source system deletes records under GDPR erasure requests, but the vector index keeps the chunks. What do you require?
+**3.16 ★ [SJR · Arch]** A source system deletes records under [GDPR](../ai-glossary.md#gdpr-general-data-protection-regulation) (General Data Protection Regulation) erasure requests, but the vector index keeps the chunks. What do you require?
 
 **Model answer**: Propagate deletes as **tombstones** via CDC or scheduled reconciliation, with an SLA. Purge the deleted content from caches and traces as well. Prove it with a periodic check that source IDs match index IDs. Erasure applies to derived data as well as the source.
 
@@ -345,7 +345,7 @@ flowchart LR
 
 **Model answer**: It adds value with large candidate sets of near-miss or lexically similar passages, as in policy or legal text. It adds little with small corpora, unambiguous queries or already-high precision. Make it a **configurable stage** on a platform, but **mandatory for regulated use cases**, where misgrounded answers cost far more than the extra compute.
 
-**4.3 [Conceptual · Eng]** Why use hybrid search (BM25 + dense) for contracts?
+**4.3 [Conceptual · Eng]** Why use hybrid search ([BM25](../ai-glossary.md#bm25-best-matching-25) (Best Matching 25 — keyword relevance scoring) + dense) for contracts?
 
 **Model answer**: Dense vectors miss exact rare tokens such as clause numbers, contract IDs and product codes, while BM25 catches them. Combining the two gives semantic recall plus exact-match precision.
 
@@ -393,7 +393,7 @@ flowchart LR
 
 **Answer: B.** Retrieval succeeded, so the problem is the position of the chunk in the context.
 
-**4.11 [SJR · Arch]** Agents give plausible but subtly wrong answers that cite real documents, and UAT didn't catch it. What is your diagnosis and the enterprise fix?
+**4.11 [SJR · Arch]** Agents give plausible but subtly wrong answers that cite real documents, and [UAT](../ai-glossary.md#uat-user-acceptance-testing) (User Acceptance Testing) didn't catch it. What is your diagnosis and the enterprise fix?
 
 **Model answer**: This is a grounding failure. Topically adjacent chunks get stitched into unfaithful answers, and UAT tested plausibility, not faithfulness. Mandate **continuous shadow eval with faithfulness and citation-alignment scoring**, tighter chunking with provenance metadata, and a reranker plus an answer-verification step before high-risk responses.
 
@@ -411,9 +411,9 @@ flowchart LR
 
 **4.14 [SJR · Eng]** A multi-step support agent uses a GPT-4-class model for every step. It breaches latency and cost targets, and quality can't regress. What do you redesign?
 
-**Model answer**: Profile each step for cost, latency and sensitivity to quality. Route deterministic steps (classify, route, extract, format arguments) to a small model and keep the frontier model for reasoning and the final reply. Add caching and fallback-on-failure. Gate the change on an offline eval plus an online A/B on task completion and CSAT.
+**Model answer**: Profile each step for cost, latency and sensitivity to quality. Route deterministic steps (classify, route, extract, format arguments) to a small model and keep the frontier model for reasoning and the final reply. Add caching and fallback-on-failure. Gate the change on an offline eval plus an online A/B on task completion and [CSAT](../ai-glossary.md#csat-customer-satisfaction-score) (Customer Satisfaction score).
 
-**4.15 [MCQ · Arch]** Document classification needs sub-200 ms p95 under a cost cap. The frontier model costs 25× more and misses the SLO. What stance?
+**4.15 [MCQ · Arch]** Document classification needs sub-200 ms p95 under a cost cap. The frontier model costs 25× more and misses the [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective). What stance?
 - A. Frontier + caching
 - B. A small fine-tuned classifier with confidence-triggered fallback to the frontier model, codified as a reusable pattern
 - C. The small model only, mandated everywhere
@@ -425,10 +425,10 @@ flowchart LR
 
 **Model answer**: Stop tuning one global confidence threshold. Build an eval set **stratified by query type** and learn routing per intent or cluster (a lightweight classifier). Shadow-compare small-model and mid-tier outputs to measure the real quality gap, and gate threshold changes on an A/B with both cost and quality SLOs.
 
-**4.17 [MCQ · Arch]** About 70% of traffic goes to an on-prem SLM, but unit cost is 3× the forecast and trivial queries keep escalating. Investigate first:
+**4.17 [MCQ · Arch]** About 70% of traffic goes to an on-prem [SLM](../ai-glossary.md#slm-small-language-model) (Small Language Model), but unit cost is 3× the forecast and trivial queries keep escalating. Investigate first:
 - A. Router logic and escalation thresholds
-- B. API price rises
-- C. GPU batching
+- B. [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) price rises
+- C. [GPU](../ai-glossary.md#gpu-graphics-processing-unit) (Graphics Processing Unit) batching
 - D. Fine-tuning the SLM
 
 **Answer: A.** Misrouting directly drives the extra escalations.
@@ -479,7 +479,7 @@ flowchart LR
 
 **4.24 ★ [MCQ · Eng]** RAG answers are slow and retrieval is 60% of latency. The index holds 30M chunks with heavy metadata filtering. First step?
 - A. Shrink the LLM
-- B. Profile the retrieval stage: index type and parameters (HNSW ef/M), pre-filtering vs post-filtering, filter cardinality and partitioning
+- B. Profile the retrieval stage: index type and parameters ([HNSW](../ai-glossary.md#hnsw-hierarchical-navigable-small-world) (Hierarchical Navigable Small World) ef/M), pre-filtering vs post-filtering, filter cardinality and partitioning
 - C. Remove the reranker
 - D. Cache everything
 
@@ -557,7 +557,7 @@ flowchart LR
 
 **Model answer**: Pull per-stage traces (retrieval latency, prompt tokens, KV-cache hit rate, tokens per second) plus the index freshness and version and the model and prompt version at request time. The gap: they monitor infrastructure only, with **no SLOs on AI-specific signals** such as freshness, groundedness from shadow eval, and per-stage latency budgets.
 
-**5.13 [MCQ · Eng]** A 13B fine-tuned model serves about 80 RPS during business hours, with strict p95 and repeated system prompts. Which deployment?
+**5.13 [MCQ · Eng]** A 13B fine-tuned model serves about 80 [RPS](../ai-glossary.md#qps--rps-queries--requests-per-second) (Requests Per Second) during business hours, with strict p95 and repeated system prompts. Which deployment?
 - A. Lambda loading weights from S3
 - B. Dedicated vLLM on Kubernetes GPU nodes with an HPA and prefix caching
 - C. Scale-to-zero serverless
@@ -575,7 +575,7 @@ flowchart LR
 
 **5.15 [SJR · Arch]** A business unit wants to deploy a fine-tuned model for a healthcare client from a notebook straight to an endpoint, "for next week". What do you require?
 
-**Model answer**: Refuse the notebook-to-production path. The model must be a **registered, reproducibly built artefact with data lineage**, with eval and red-team results, deployed through IaC with monitoring and rollback. HIPAA and validation rules require traceable provenance, and a one-off deploy breaks accountability.
+**Model answer**: Refuse the notebook-to-production path. The model must be a **registered, reproducibly built artefact with data lineage**, with eval and red-team results, deployed through IaC with monitoring and rollback. [HIPAA](../ai-glossary.md#hipaa-health-insurance-portability-and-accountability-act) (Health Insurance Portability and Accountability Act) and validation rules require traceable provenance, and a one-off deploy breaks accountability.
 
 **5.16 [MCQ · Eng/Arch]** A new agent for a bank has low, bursty traffic and strict residency and audit needs. Managed hyperscaler service or self-managed containers?
 - A. Self-managed from day one
@@ -607,7 +607,7 @@ flowchart LR
 
 **5.20 ★ [SJR · Arch]** A low-code agent builder lets business users publish agents connected to SharePoint and email. Two months in, 140 agents exist. What platform controls do you add?
 
-**Model answer**: An **inventory** of agents with owners, a required environment and DLP policy (which connectors can combine), **least-privilege connectors** that run as the user, admin approval for external sharing and state-changing actions, a **promotion path** where agents over a risk tier must graduate to the pro-code pipeline with evals, and usage, cost and audit telemetry.
+**Model answer**: An **inventory** of agents with owners, a required environment and [DLP](../ai-glossary.md#dlp-data-loss-prevention) (Data Loss Prevention) policy (which connectors can combine), **least-privilege connectors** that run as the user, admin approval for external sharing and state-changing actions, a **promotion path** where agents over a risk tier must graduate to the pro-code pipeline with evals, and usage, cost and audit telemetry.
 
 **5.21 ★ [MCQ · Arch]** The gateway's cost dashboard shows spend but can't attribute it. What do you require of callers?
 - A. Monthly self-reported estimates
@@ -639,7 +639,7 @@ flowchart LR
 
 **6.5 [SJR · Arch]** An HR-case RAG assistant containing PII must be live in three weeks. Which controls do you require?
 
-**Model answer**: PII classification and masking at ingestion. **Vector-store access controls that mirror source entitlements**. Embeddings and inference in the correct region. Audit logging of retrievals and prompts. A **DPIA** sign-off before release.
+**Model answer**: PII classification and masking at ingestion. **Vector-store access controls that mirror source entitlements**. Embeddings and inference in the correct region. Audit logging of retrievals and prompts. A **[DPIA](../ai-glossary.md#dpia-data-protection-impact-assessment) (Data Protection Impact Assessment)** sign-off before release.
 
 **6.6 [SJR · Arch]** A bank's RM assistant sometimes returns another client's data when names are similar, and the index spans all clients. What is your decision?
 
@@ -692,7 +692,7 @@ flowchart LR
 **6.14 [MCQ · Arch]** For a high-risk clinical assistant under the EU AI Act and ISO 42001, what is the highest-priority invariant?
 - A. A monthly bias report
 - B. Model and system cards
-- C. A gateway that blocks PHI from leaving the EU
+- C. A gateway that blocks [PHI](../ai-glossary.md#phi-protected-health-information) (Protected Health Information) from leaving the EU
 - D. A tamper-evident audit trail linking each recommendation to model version, prompt, context, user and human override
 
 **Answer: D.** Per-decision traceability is what makes every other control auditable.
@@ -783,7 +783,7 @@ flowchart LR
 
 **6.28 ★ [SJR · Arch]** A vendor's model card says it was trained "on licensed and public data". Procurement asks if that is enough for a regulated client. What do you ask for?
 
-**Model answer**: A model card is documentation, not assurance. Ask for **contractual** terms: IP indemnity, data-use terms (no training on your data), residency and sub-processor lists, model version-change notices, security attestations (SOC 2 / ISO 27001), and incident-notification SLAs. Also run your own evals and red-team tests on the target use case.
+**Model answer**: A model card is documentation, not assurance. Ask for **contractual** terms: IP indemnity, data-use terms (no training on your data), residency and sub-processor lists, model version-change notices, security attestations ([SOC 2](../ai-glossary.md#soc-2-system-and-organization-controls-2) / ISO 27001), and incident-notification SLAs. Also run your own evals and red-team tests on the target use case.
 
 ---
 

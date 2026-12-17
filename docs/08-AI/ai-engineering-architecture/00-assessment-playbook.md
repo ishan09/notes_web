@@ -1,6 +1,6 @@
 # AI Engineering Assessment Playbook — AI Engineer and AI Architect Tracks
 
-> **New to the vocabulary?** Abbreviations and key terms (RAG, ANN, BM25, RRF, TTFT, PII…) are explained in the [AI Glossary](../ai-glossary.md).
+> **New to the vocabulary?** Abbreviations and key terms ([RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation), [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) (Approximate Nearest Neighbour), [BM25](../ai-glossary.md#bm25-best-matching-25) (Best Matching 25 — keyword relevance scoring), [RRF](../ai-glossary.md#rrf-reciprocal-rank-fusion) (Reciprocal Rank Fusion), [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token), [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information)…) are explained in the [AI Glossary](../ai-glossary.md).
 
 > **Before You Start**: This page turns a six-domain AI engineering assessment playbook into a study plan, with links to the right notes on this site. It focuses on two roles: **AI Software Engineer** (builds RAG pipelines and agent workflows) and **AI Architect** (designs scalable multi-agent enterprise blueprints).
 
@@ -73,7 +73,7 @@ flowchart TB
 | Domain | AI Engineer is asked... | AI Architect is asked... |
 |---|---|---|
 | 1. Gen AI Foundations | Which model size fits? How many tokens will this cost? | Hosted or self-hosted? One model or a routed tier of models? |
-| 2. Prompt Fluency | How do you get reliable JSON out? | Where do guardrails sit in the system, and who owns them? |
+| 2. Prompt Fluency | How do you get reliable [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) out? | Where do guardrails sit in the system, and who owns them? |
 | 3. Data Tooling & Automation | How do you parse, chunk and embed these documents? | How does ingestion scale, stay fresh and respect permissions? |
 | 4. Modern AI Patterns | Build RAG, tool calling and an eval set | Orchestrate multiple agents with state, failure handling and cost limits |
 | 5. AI Platform & Low-Code | Prototype quickly with a platform or low-code tool | Does it fit the enterprise stack? Build or buy? |
@@ -169,7 +169,7 @@ You are ready when you can answer these without notes:
 5. Pick RAG metrics (retrieval and generation) and set a release gate.
 6. Decide build vs buy for an internal assistant, and say what would change your mind.
 7. Draw an AI gateway / control plane and list what it enforces.
-8. Map a use case to EU AI Act risk levels and to the OWASP Top 10 for LLM applications.
+8. Map a use case to EU AI Act risk levels and to the [OWASP](../ai-glossary.md#owasp-open-worldwide-application-security-project) (Open Worldwide Application Security Project) Top 10 for [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) applications.
 
 ---
 

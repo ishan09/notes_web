@@ -6,7 +6,7 @@
 
 ## What Is Claude Code?
 
-Claude Code is Anthropic's AI coding assistant that operates as a CLI tool with deep codebase integration. For architects, it's a **platform** for automating engineering workflows, not just a coding helper.
+Claude Code is Anthropic's AI coding assistant that operates as a [CLI](../ai-glossary.md#cli-command-line-interface) (Command-Line Interface) tool with deep codebase integration. For architects, it's a **platform** for automating engineering workflows, not just a coding helper.
 
 **Analogy**: Think of Claude Code like a senior engineer you can give a GitHub repo and say "implement this feature, write tests, open a PR." The architect's job is to configure the environment so this engineer can work autonomously and safely.
 
@@ -108,7 +108,7 @@ Skills are more powerful — they can include tool use, multi-step logic, and ag
 - Refactors with high blast radius
 - Any task where unexpected scope could cause problems
 
-**Architecture pattern**: For autonomous CI/CD pipelines, run plan mode first, then require human approval before execution — this is the "human in the loop" checkpoint.
+**Architecture pattern**: For autonomous [CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery) pipelines, run plan mode first, then require human approval before execution — this is the "human in the loop" checkpoint.
 
 ```bash
 # Manual: plan then execute
@@ -191,7 +191,7 @@ while batch.processing_status != "ended":
     batch = client.beta.messages.batches.retrieve(batch.id)
 ```
 
-**Cost model**: Batch API offers 50% cost reduction vs synchronous calls. Trade-off: results in up to 24 hours, not real-time.
+**Cost model**: Batch [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) offers 50% cost reduction vs synchronous calls. Trade-off: results in up to 24 hours, not real-time.
 
 ---
 
@@ -377,8 +377,8 @@ Claude Code navigates codebases like a software engineer — traversing the file
 | **CLAUDE.md** | Auto-loaded context every session | Lean & layered (root = big picture, subdirs = local conventions) |
 | **Hooks** | Scripts at key lifecycle moments | Use for continuous improvement, not prevention |
 | **Skills** | On-demand specialized expertise | Avoid loading everything into CLAUDE.md — causes context bloat |
-| **Plugins** | Bundle skills + hooks + MCP configs | Distribute standardized setups across orgs, prevent tribal knowledge |
-| **LSP** | Symbol-level precision search | Critical for multi-language codebases; won't auto-configure |
+| **Plugins** | Bundle skills + hooks + [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) configs | Distribute standardized setups across orgs, prevent tribal knowledge |
+| **[LSP](../ai-glossary.md#lsp-language-server-protocol) (Language Server Protocol)** | Symbol-level precision search | Critical for multi-language codebases; won't auto-configure |
 | **MCP Servers** | Connect to internal tools/APIs | Build only after basics (CLAUDE.md, LSP) are working |
 | **Subagents** | Separate Claude instances per task | Split exploration from editing — don't do both in same session |
 

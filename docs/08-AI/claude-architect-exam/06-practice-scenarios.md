@@ -1,6 +1,6 @@
 # Practice Scenarios — All 6 Official Scenario Types
 
-> **How to use this file**: Read each scenario fully. Try to answer the MCQ before reading the correct answer. Study the wrong answer analysis — that's what differentiates pass from top-score.
+> **How to use this file**: Read each scenario fully. Try to answer the [MCQ](../ai-glossary.md#mcq-multiple-choice-question) (Multiple-Choice Question) before reading the correct answer. Study the wrong answer analysis — that's what differentiates pass from top-score.
 
 ---
 
@@ -188,7 +188,7 @@ An engineering team of 50 wants to use Claude Code daily. They need: consistent 
 
 A) Each engineer configures their own ~/.claude/CLAUDE.md
 B) Publish a shared project-level CLAUDE.md in the repo root, committed to version control
-C) Use a shared API key with enforced system prompt
+C) Use a shared [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) key with enforced system prompt
 D) Train a custom fine-tuned model on company code
 
 **✅ Correct: B**
@@ -259,7 +259,7 @@ D) Use extended thinking mode for security reviews
 ## Scenario 6: Data Extraction & Transformation
 
 ### Setup
-A healthcare company needs to extract structured data from unstructured clinical notes (PDFs). Output: JSON records that feed a compliance reporting database. Volume: 10,000 documents/day. Accuracy requirement: 99.5%.
+A healthcare company needs to extract structured data from unstructured clinical notes (PDFs). Output: [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) records that feed a compliance reporting database. Volume: 10,000 documents/day. Accuracy requirement: 99.5%.
 
 ### Sample Question 11
 **Q**: Which output method gives the highest reliability for structured data extraction from clinical notes?
@@ -319,14 +319,14 @@ These patterns appear across multiple scenarios — learn them well:
 
 | Pattern | Appears In |
 |---|---|
-| Parallel agents for independent tasks | Research, CI/CD, Data extraction |
+| Parallel agents for independent tasks | Research, [CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery), Data extraction |
 | Worktrees for agent isolation | Code generation, any multi-agent |
 | Batch API for high-volume, non-urgent | CI/CD advisory, Data extraction, Support |
 | External state store for long sessions | Customer support, Code generation |
 | Tool use + schema for structured output | Data extraction, Code gen, Support |
 | Multi-pass review for accuracy | Security scanning, Data extraction |
 | CLAUDE.md for team consistency | Developer productivity, any team |
-| Grounding to prevent hallucination | Research, Support KB |
+| Grounding to prevent hallucination | Research, Support [KB](../ai-glossary.md#kb-knowledge-base) (Knowledge Base) |
 
 ---
 

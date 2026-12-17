@@ -10,7 +10,7 @@
 
 ### 12.1.1 What "reliable" means for an AI system
 
-Classic definitions still apply — availability, fault tolerance, graceful degradation — but LLM systems add a
+Classic definitions still apply — availability, fault tolerance, graceful degradation — but [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) systems add a
 property most services do not have:
 
 > **A conventional service either returns a correct answer or an error. An LLM service can return a
@@ -56,7 +56,7 @@ checking inventory and answers from memory is worse than one that says it cannot
 | **Non-determinism** | Same input, different output | Validate + retry; idempotent tools; statistical evals |
 | **Model deprecation / change** | Behaviour shifts under you | Pin model IDs; eval gate on upgrade; migration runbook |
 | **Rate limits** | 429 under load | Client-side limiter, queue, tier segregation, batch |
-| **Variable latency** | p99 ≫ p50, driven by output length | Stream; cap `max_tokens`; time-box; async for long work |
+| **Variable latency** | [p99](../ai-glossary.md#p50--p95--p99-percentiles) (99th-percentile) ≫ p50, driven by output length | Stream; cap `max_tokens`; time-box; async for long work |
 | **Variable cost** | Unpredictable spend | Budgets, caps, alerts, per-task cost tracking |
 | **Provider incident** | Total outage | Fallback model/provider/region; circuit breaker; degradation ladder |
 | **Refusals** | 200 with `stop_reason: "refusal"` | Detect; handle; server-side fallbacks where available |
@@ -98,9 +98,9 @@ def with_retry(fn, attempts=4, base=1.0, cap=30.0):
 **Jitter is not optional.** Without it, every client that received a 429 at the same instant retries at the same
 instant, sustaining the overload. Honour `retry-after` when present.
 
-**Budget the total.** SDK defaults are `timeout` 10 minutes and `max_retries` 2, and **timeouts are retried**, so
+**Budget the total.** [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit) defaults are `timeout` 10 minutes and `max_retries` 2, and **timeouts are retried**, so
 worst-case wall clock is `timeout × (max_retries + 1)`. Set an explicit per-request timeout on interactive paths
-or your upstream SLO is meaningless.
+or your upstream [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective) is meaningless.
 
 ### 12.3.3 Idempotency
 
@@ -118,14 +118,14 @@ retrying, and return the true state to the model.
 | Fallback | Trigger | Consideration |
 |---|---|---|
 | **Model tier** | Rate limit, outage, cost ceiling | Quality changes — evaluate the fallback path too |
-| **Provider / region** | Provider incident | **Feature parity differs** (fast mode, MCP connector, batch availability, priority tier) — test both paths |
+| **Provider / region** | Provider incident | **Feature parity differs** (fast mode, [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) connector, batch availability, priority tier) — test both paths |
 | **Cached response** | Any failure | Only for stable answers; mark it as cached |
-| **Deterministic path** | Model unavailable | Keyword search instead of RAG; templated reply instead of generated |
+| **Deterministic path** | Model unavailable | Keyword search instead of [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation); templated reply instead of generated |
 | **Tool fallback** | Primary tool down | Secondary source, or degrade with an explicit statement |
 | **Retrieval fallback** | Vector DB down | BM25/keyword index as a warm standby |
 | **Human fallback** | Anything unrecoverable, or low confidence | The universal fallback — always have one |
 
-**[Claude-specific] server-side refusal fallback** handles *policy refusals* only, in the same API call:
+**[Claude-specific] server-side refusal fallback** handles *policy refusals* only, in the same [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) call:
 
 ```python
 client.beta.messages.create(
@@ -161,7 +161,7 @@ input ─▶│ INPUT GUARD  │─────▶│ Model │─────�
 
 | Layer | Checks |
 |---|---|
-| **Input** | Authentication/authorisation, PII detection and redaction, injection heuristics, length caps, topic and abuse filters |
+| **Input** | Authentication/authorisation, [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) detection and redaction, injection heuristics, length caps, topic and abuse filters |
 | **Tool** | Tool allowlist per route/user, argument validation and authorisation, destructive-action approval, per-session rate and value limits |
 | **Output** | Schema validation, business-rule checks, policy checks (no advice outside scope, no competitor mentions), PII scan, grounding/citation verification, confidence gate |
 
@@ -285,7 +285,7 @@ guessing. Include token counts and cache hits on every model span — that is wh
 | Alert | Threshold | Signals |
 |---|---|---|
 | Error rate | > baseline × 2 | Provider or config incident |
-| p95 latency | > SLO | Degradation |
+| [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) latency | > SLO | Degradation |
 | Cost per task | > baseline × 1.5 | Cache invalidation, loops, model change |
 | **Cache hit rate collapse** | < 50% of baseline | A prefix invalidator shipped |
 | Schema violation rate | > baseline × 2 | Prompt/model regression |

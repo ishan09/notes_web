@@ -1,6 +1,6 @@
 # 05 — Tool Use
 
-> **Domain mapping:** Domain 2 — *Tool Design & MCP Integration* — **18%**. The blueprint explicitly names
+> **Domain mapping:** Domain 2 — *Tool Design & [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) Integration* — **18%**. The blueprint explicitly names
 > **effective tool schemas** and **structural `isError` flags**. Tool use is also the mechanical basis of
 > Domain 1 (agentic architecture, 27%), so this section is worth more than 18% in practice.
 
@@ -31,7 +31,7 @@ content block — a structured *request*. Your harness decides whether to honour
 
 | Model limitation | Tool that fixes it |
 |---|---|
-| Knowledge cutoff | Web search, RAG retrieval, API lookup |
+| Knowledge cutoff | Web search, [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) retrieval, [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) lookup |
 | No access to your data | Database / CRM / ticketing tools |
 | Cannot perform side effects | `send_email`, `create_ticket`, `issue_refund` |
 | Unreliable arithmetic | Calculator, code execution |
@@ -146,7 +146,7 @@ inspect, modify results (e.g. add `cache_control`), retry a turn, or take over t
 and automatic compaction are supported.
 
 Reach for a **manual loop** only when you want to own the entire loop: a custom transport, request shapes the
-SDK cannot build, control flow that does not fit per-turn hooks, or when you would rather not take a beta
+[SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit) cannot build, control flow that does not fit per-turn hooks, or when you would rather not take a beta
 dependency.
 
 > ⚠️ **Do not confuse the Tool Runner with the Claude Agent SDK.** The Tool Runner is part of the regular
@@ -233,10 +233,10 @@ Note: `limit` has no `minimum`/`maximum` in the schema (not supported) — the b
 Rules for tool output:
 - **Self-describing keys.** Enum codes and epoch timestamps waste model effort and invite misreading.
 - **Signal truncation explicitly.** `"truncated": true` prevents the model asserting completeness.
-- **Bound the size.** A tool returning 200KB of JSON blows the context budget and buries the signal. Paginate,
+- **Bound the size.** A tool returning 200KB of [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) blows the context budget and buries the signal. Paginate,
   summarise, or return references. **[Claude Code-specific]** MCP tool output warns above 10,000 tokens and is
   limited to 25,000 by default (`MAX_MCP_OUTPUT_TOKENS`).
-- **Strip secrets and PII** the model does not need. Tool output is context, and context is logged.
+- **Strip secrets and [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information)** the model does not need. Tool output is context, and context is logged.
 
 ### 5.2.4 **[Claude-specific]** Tool-use examples
 
@@ -365,7 +365,7 @@ def execute_with_guardrails(block) -> dict:
 Seven controls, one place. This wrapper is the answer to a surprising number of scenario questions.
 
 **Step 3 deserves emphasis:** authorising the *tool* is not enough. `get_order(order_id)` must check that
-*this* user may read *that* order. Otherwise you have an IDOR vulnerability driven by a model that can be
+*this* user may read *that* order. Otherwise you have an [IDOR](../ai-glossary.md#idor-insecure-direct-object-reference) (Insecure Direct Object Reference) vulnerability driven by a model that can be
 influenced by untrusted text.
 
 ### 5.4.2 Parallel execution
@@ -541,7 +541,7 @@ argument accuracy) and `get_order_row` / `get_shipment_row` / `get_carrier_row` 
 | Auditability | ✅ Trivially | ❌ Requires tracing |
 
 **Default to deterministic.** Use model-driven tool use only where the *sequence genuinely cannot be known in
-advance*. The most common production shape is a **deterministic skeleton with LLM steps inside it** — a
+advance*. The most common production shape is a **deterministic skeleton with [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) steps inside it** — a
 workflow, not an agent (§09.11, §16.2).
 
 ### 5.7.3 Read-only vs write tools
@@ -697,7 +697,7 @@ Three separate problems with three different fixes.
 Measure tool-selection accuracy on a labelled trajectory eval set so you can prove the improvement.
 </details>
 
-**Q5.** An engineer proposes exposing your public REST API to the model as a single tool:
+**Q5.** An engineer proposes exposing your public [REST](../ai-glossary.md#rest-representational-state-transfer) (Representational State Transfer) API to the model as a single tool:
 `api_call(method, path, body)`. Evaluate.
 
 <details><summary>Answer</summary>

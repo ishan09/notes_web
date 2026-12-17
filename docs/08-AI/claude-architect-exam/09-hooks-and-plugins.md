@@ -8,12 +8,12 @@
 
 ### What Are Hooks?
 
-Hooks are shell commands, HTTP endpoints, LLM prompts, or MCP tool calls that execute **automatically at specific lifecycle points** in a Claude Code session. They let you:
+Hooks are shell commands, HTTP endpoints, [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) prompts, or [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) tool calls that execute **automatically at specific lifecycle points** in a Claude Code session. They let you:
 
 - Enforce policies (block destructive commands)
 - Inject context automatically (load branch/issue info at session start)
 - Automate post-processing (run linter after every file edit)
-- Integrate external systems (call an internal API before tool use)
+- Integrate external systems (call an internal [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) before tool use)
 
 **Mental model**: Hooks are middleware for Claude's action pipeline.
 
@@ -23,7 +23,7 @@ Hooks are shell commands, HTTP endpoints, LLM prompts, or MCP tool calls that ex
 
 | Type | What it does | Use when |
 |---|---|---|
-| `command` | Runs a shell command; receives event JSON on stdin | Most cases — flexible, scriptable |
+| `command` | Runs a shell command; receives event [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) on stdin | Most cases — flexible, scriptable |
 | `http` | POSTs event JSON to an HTTP endpoint | Calling internal APIs or services |
 | `mcp_tool` | Calls a tool on an already-connected MCP server | MCP-native integrations |
 | `prompt` | Asks Claude (a separate model call) to evaluate | Semantic validation (is this safe?) |
@@ -108,7 +108,7 @@ Hook event → Matcher group → Handler
 | `.claude/settings.local.json` | Project | No (gitignored) |
 | `~/.claude/settings.json` | All projects on machine | No |
 | Plugin `hooks/hooks.json` | When plugin is enabled | Yes |
-| Skill/agent YAML frontmatter | Skill/agent lifetime | Yes |
+| Skill/agent [YAML](../ai-glossary.md#yaml-yaml-aint-markup-language) frontmatter | Skill/agent lifetime | Yes |
 
 ---
 
@@ -386,7 +386,7 @@ Use `once: true` to run the hook only once per session then remove it.
 
 ### What Are Plugins?
 
-Plugins **bundle skills, agents, hooks, MCP configs, LSP servers, and settings** into a single shareable unit. They let teams distribute consistent Claude Code setups without manual copying.
+Plugins **bundle skills, agents, hooks, MCP configs, [LSP](../ai-glossary.md#lsp-language-server-protocol) (Language Server Protocol) servers, and settings** into a single shareable unit. They let teams distribute consistent Claude Code setups without manual copying.
 
 **Standalone vs Plugin:**
 
