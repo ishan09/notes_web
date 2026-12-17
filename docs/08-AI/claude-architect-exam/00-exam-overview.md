@@ -1,5 +1,7 @@
 # Claude Certified Architect (CCA) — Exam Overview
 
+> **Quick revision notes.** These pages condense the CCA-F exam into one page per domain for final review. For first-principles explanations, worked examples and a practice exam, use the [CCA-F Full Study Guide](../cca-f-master-guide/README.md).
+
 > **Before you start**: Do you know the difference between using Claude and architecting production systems with Claude? This exam tests the second.
 
 ---
