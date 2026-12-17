@@ -92,6 +92,17 @@ text = "".join(b.text for b in response.content if b.type == "text")
    │  ...loop until stop_reason != "tool_use"                         │
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| POST /v1/messages | The single Messages API endpoint every call goes to | [§2.1.1](./02-claude-api-fundamentals.md#211-one-endpoint), [§2.1.2](./02-claude-api-fundamentals.md#212-the-request) |
+| cache-match prefix | Prompt caching: reuse of an identical prompt prefix | [ch. 8 §8.3.1](./08-context-engineering.md#831-prompt-caching--the-highest-leverage-optimisation), [glossary](../ai-glossary.md#prompt-caching--prefix-caching) |
+| thinking | Optional reasoning before the answer (extended / adaptive thinking) | [ch. 1 §1.2.2](./01-llm-and-claude-foundations.md#122-reasoning-adaptive-thinking-and-effort) |
+| content blocks | Typed pieces of a message: text, tool_use, tool_result, image, document | [§2.2.2](./02-claude-api-fundamentals.md#222-content-block-types) |
+| stop_reason="tool_use" | Why the model stopped — here, it wants a tool run | [§2.4.2](./02-claude-api-fundamentals.md#242-the-six-stop_reason-values) |
+| execute tool_use blocks / results | Your code runs the tools and returns tool_result blocks (the agentic loop) | [ch. 5 §5.1.5](./05-tool-use.md#515-the-execution-lifecycle) |
+
 The API is **stateless**. It holds nothing between calls. Every turn resends the full history. This one fact
 drives conversation management (§2.4), context engineering (§08), and prompt caching (§08.3).
 
@@ -262,6 +273,14 @@ session_id ──▶ [store] ──▶ messages[]  ──┐
 system prompt (versioned, from repo) ─────┤
 retrieved context (per turn) ─────────────┘
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| session_id / [store] | Your conversation store; the API itself keeps no state (stateless model) | [§2.4.1](./02-claude-api-fundamentals.md#241-the-stateless-model), [§2.4.4](./02-claude-api-fundamentals.md#244-session-identifiers-persistence-and-resumption) |
+| assemble request | Rebuild the full message list for every call | [§2.4.1](./02-claude-api-fundamentals.md#241-the-stateless-model) |
+| retrieved context (per turn) | Fresh RAG results added each turn | [ch. 10 §10.8.1](./10-rag-and-knowledge.md#1081-context-assembly) |
 
 ### 2.4.2 The six `stop_reason` values
 
@@ -492,6 +511,14 @@ stateDiagram-v2
     HalfOpen --> Closed: probe succeeds
     HalfOpen --> Open: probe fails
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Closed | Normal: requests flow to the dependency | [§2.6.5](./02-claude-api-fundamentals.md#265-circuit-breakers-and-graceful-degradation) |
+| Open | Tripped after too many failures: requests fail fast or degrade instead of calling | [§2.6.5](./02-claude-api-fundamentals.md#265-circuit-breakers-and-graceful-degradation) |
+| HalfOpen | Trial state: a few probe requests test whether the dependency recovered | [§2.6.5](./02-claude-api-fundamentals.md#265-circuit-breakers-and-graceful-degradation) |
 
 When the breaker is open, do not queue unbounded work — **degrade**:
 

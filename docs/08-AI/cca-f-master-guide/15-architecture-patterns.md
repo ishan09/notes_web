@@ -69,6 +69,14 @@ QUERY  (online):  question ─▶ rewrite ─▶ hybrid retrieve (k≈50) ─▶
                             ─▶ assemble context ─▶ Claude (+citations) ─▶ grounding check ─▶ answer
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| parse → chunk → embed → index | Offline ingestion steps | [ch. 10 §10.1.2](./10-rag-and-knowledge.md#1012-the-architecture) |
+| rewrite / hybrid retrieve / rerank | Online retrieval steps (query rewriting, BM25 + vector, cross-encoder) | [ch. 10 §10.6](./10-rag-and-knowledge.md#106-retrieval), [ch. 10 §10.5.3](./10-rag-and-knowledge.md#1053-fusing-dense-and-keyword-results-rrf), [ch. 10 §10.7](./10-rag-and-knowledge.md#107-reranking) |
+| assemble context / citations / grounding check | Prompt building, cited answer, verification | [ch. 10 §10.8.1](./10-rag-and-knowledge.md#1081-context-assembly), [ch. 10 §10.8.3](./10-rag-and-knowledge.md#1083-grounding-verification) |
+
 **Components:** ingestion pipeline, chunker, embedding model, vector store (+ keyword index), reranker, prompt
 assembler, generation call, citation/grounding verification, evaluation harness.
 
@@ -103,6 +111,15 @@ request ─▶ [ Claude + tools ] ──tool_use──▶ [ guardrail wrapper ] 
               └──────────── tool_result (is_error?) ─────────────────────┘
                             loop while stop_reason == "tool_use"
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Claude + tools | The model with tool definitions | [ch. 5 §5.1.3](./05-tool-use.md#513-tool-definition-anatomy) |
+| guardrail wrapper | Your code that validates, authorises and executes each call (execution wrapper) | [ch. 5 §5.4.1](./05-tool-use.md#541-the-execution-wrapper) |
+| tool_result (is_error?) | Result or failure returned to the model | [ch. 5 §5.6.1](./05-tool-use.md#561-the-is_error-contract) |
+| loop while stop_reason == "tool_use" | The agentic loop | [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-six-stop_reason-values), [ch. 9 §9.2.1](./09-agent-architecture.md#921-the-cycle) |
 
 **Components:** tool registry with [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) schemas, the execution wrapper (validate → authorise → timeout →
 idempotency → truncate/redact → audit), the loop with `stop_reason` handling, bounded iterations.
@@ -195,6 +212,14 @@ tools/permissions/models), security compartmentalisation**.
                   (spokes never talk to each other)
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| COORDINATOR | Hub agent on a stronger model: decompose, budget, aggregate | [ch. 9 §9.6.2](./09-agent-architecture.md#962-hub-and-spoke--coordinatorsubagent--the-canonical-pattern) |
+| Spoke A / B / C | Subagents with their own context, tools, permissions | [ch. 9 §9.6.4](./09-agent-architecture.md#964-claude-code-specific-subagents-as-the-concrete-implementation) |
+| structured handoff / uniform result schema | Defined input package and output format per spoke | [ch. 8 §8.6.2](./08-context-engineering.md#862-the-structured-handoff-package-explicitly-named-in-d1d5), [ch. 8 §8.6.3](./08-context-engineering.md#863-error-propagation-across-handoffs-d5) |
+
 **Components:** coordinator (planning, budget, aggregation, synthesis), spokes (scoped tools and permissions),
 a **structured handoff package**, a **uniform result schema**, an aggregation rule (including confidence),
 partial-failure policy, global budget.
@@ -234,6 +259,15 @@ goal ─▶ [ agent: read-only tools ] ─▶ PLAN (structured)
                           │  (persists, times out)
                           └─── reject + feedback ──▶ replan (bounded)
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| read-only tools → PLAN | Gather evidence safely, then propose a structured plan | [ch. 9 §9.4.2](./09-agent-architecture.md#942-plan-then-execute-is-the-safety-pattern) |
+| deterministic policy gate | Code (not the model) decides what is allowed | [ch. 7 §7.6.4](./07-claude-code.md#764-worked-example-a-deterministic-policy-gate), [ch. 12 §12.6.2](./12-reliability-and-production.md#1262-approval-patterns) |
+| human approval queue | Persistent HITL step that can time out | [ch. 9 §9.8.3](./09-agent-architecture.md#983-human-in-the-loop-as-a-first-class-state), [glossary](../ai-glossary.md#hitl-human-in-the-loop) |
+| execute writes / verify | Apply the approved plan, then check it worked | [ch. 5 §5.7.3](./05-tool-use.md#573-read-only-vs-write-tools) |
 
 **Components:** plan generation with `reversible`/`blast_radius`/`risk` per step, a deterministic gate, an
 approval queue with persistence and timeouts, an execution engine, verification, audit.
@@ -336,6 +370,14 @@ event source ─▶ queue ─▶ [ dedupe / filter ] ─▶ worker ─▶ agent 
     cron, PR)
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| event source | Webhook, alert, cron or pull request that starts the work | [§15.11](./15-architecture-patterns.md#1511-event-driven-agent) |
+| dedupe / filter | Drop duplicate or irrelevant events before spending tokens (idempotency) | [ch. 12 §12.3.3](./12-reliability-and-production.md#1233-idempotency) |
+| DLQ | Dead-letter queue for events that keep failing | [glossary](../ai-glossary.md#dlq-dead-letter-queue) |
+
 **Components:** event ingestion, idempotent dedupe (events are delivered at-least-once), a filter that decides
 whether the agent should run at all, worker pool, agent, [DLQ](../ai-glossary.md#dlq-dead-letter-queue) (Dead-Letter Queue), circuit breaker.
 
@@ -393,6 +435,13 @@ client ◀══ SSE / WebSocket ══ server ─▶ [ Claude, streaming ] ─�
                                 └─ cached prefix, small model, bounded output
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| SSE / WebSocket | Streaming connections to push tokens to the client as they are generated | [ch. 2 §2.5.2](./02-claude-api-fundamentals.md#252-shape), [glossary](../ai-glossary.md#sse-server-sent-events) |
+| cached prefix, small model, bounded output | The three main latency levers | [ch. 14 §14.2.2](./14-performance-and-cost.md#1422-levers-ranked), [ch. 8 §8.3.1](./08-context-engineering.md#831-prompt-caching--the-highest-leverage-optimisation) |
+
 **When to use:** chat, live assistance, anything where a human waits on tokens.
 
 **When NOT to use:** the answer requires long tool chains (make it async with progress, or set expectations).
@@ -419,6 +468,17 @@ user ─▶ gateway ─▶ router ─▶ ┌ knowledge (RAG, ACL-filtered) ┐
                             └ actions (gated, HITL)          ┘        │
                                                                   audit + eval
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| identity / SSO | Company login; carries the user groups used for permissions | [glossary](../ai-glossary.md#sso-single-sign-on), [ch. 10 §10.11.1](./10-rag-and-knowledge.md#10111-access-controlled-retrieval) |
+| gateway / router | Central entry point, then choice of knowledge / systems / actions path | [ch. 14 §14.5.1](./14-performance-and-cost.md#1451-the-shape), [ch. 1 §1.3.3](./01-llm-and-claude-foundations.md#133-fallback-routing-and-cascading--three-different-things) |
+| knowledge (RAG, ACL-filtered) | Permission-trimmed retrieval | [ch. 10 §10.11.1](./10-rag-and-knowledge.md#10111-access-controlled-retrieval) |
+| systems (MCP / tools, per-user) | Live system access as the user | [ch. 6 §6.8.4](./06-mcp.md#684-remote-mcp-and-multi-tenancy) |
+| actions (gated, HITL) | Write actions behind policy and approval | [§15.7](./15-architecture-patterns.md#157-human-in-the-loop-agent) |
+| guardrails / audit + eval | Output checks, logging and continuous evaluation | [ch. 12 §12.5](./12-reliability-and-production.md#125-guardrails), [ch. 11 §11.7.2](./11-evaluation.md#1172-the-ci-gate) |
 
 **Components:** [SSO](../ai-glossary.md#sso-single-sign-on) (Single Sign-On) and per-user authorisation propagated end to end; a router that classifies intent and
 selects corpus/tools; ACL-filtered retrieval; MCP gateway for systems; guardrails; audit; evaluation;

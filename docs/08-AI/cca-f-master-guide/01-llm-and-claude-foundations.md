@@ -36,6 +36,18 @@ The LLM is the *only* box you do not control. Everything reliable in an
 LLM system lives in the boxes around it.
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| harness | All the code around the model that you write and own (orchestrator, app layer) | [§1.1.1](./01-llm-and-claude-foundations.md#111-what-an-llm-actually-is) |
+| state | What the system remembers between calls: conversation history, task progress | [ch. 2 §2.4.1](./02-claude-api-fundamentals.md#241-the-stateless-model) |
+| prompt assembly | Building the request: system prompt, history, retrieved context, task (context construction) | [ch. 8 §8.2.1](./08-context-engineering.md#821-what-to-include-what-to-exclude), [ch. 3 §3.1.2](./03-prompt-engineering.md#312-canonical-prompt-structure-claude-specific-convention) |
+| LLM | The model; the only box you do not control | [glossary](../ai-glossary.md#llm-large-language-model) |
+| parse | Turning model output into data your code can trust (structured output, validation) | [ch. 4 §4.1.1](./04-structured-outputs.md#411-the-problem-structured-output-solves) |
+| act | Executing tool calls / side effects the model requested (tool execution) | [ch. 5 §5.1.5](./05-tool-use.md#515-the-execution-lifecycle) |
+| result | Tool output fed back to the model as the next input (tool_result) | [ch. 5 §5.6.1](./05-tool-use.md#561-the-is_error-contract) |
+
 ### 1.1.2 The training pipeline
 
 | Stage | What happens | Architectural consequence |
@@ -321,6 +333,15 @@ flowchart TD
     H -.429 / 5xx.-> FB[Fallback model<br/>different tier or region]
     FB --> OUT
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Router | Picks a model per request before calling (routing); a cheap classifier or rules | [§1.3.3](./01-llm-and-claude-foundations.md#133-fallback-routing-and-cascading--three-different-things), [Small Classifiers — What, Why, When](../ai-engineering-architecture/01-model-topology-and-inference-economics.md#small-classifiers--what-why-when) |
+| Haiku / Sonnet / Opus | Claude model tiers: small-fast, balanced, most capable | [§1.2.1](./01-llm-and-claude-foundations.md#121-families-and-positioning) |
+| Quality gate | Check that escalates to a bigger model on failure (cascading) | [§1.3.3](./01-llm-and-claude-foundations.md#133-fallback-routing-and-cascading--three-different-things) |
+| Fallback model | Used when the primary errors or is rate-limited (429 / 5xx) — availability, not quality | [§1.3.3](./01-llm-and-claude-foundations.md#133-fallback-routing-and-cascading--three-different-things), [ch. 2 §2.6.5](./02-claude-api-fundamentals.md#265-circuit-breakers-and-graceful-degradation) |
 
 **Cascading is only a win if the escalation rate is low.** Do the arithmetic: if a Haiku call costs *c* and an
 Opus call costs *10c*, and you escalate 40% of the time, you pay `c + 0.4×10c = 5c` — worse than routing well

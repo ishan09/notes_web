@@ -456,6 +456,17 @@ flowchart LR
     SCH --> OUT[Response to user]
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Trusted / Semi-trusted / Untrusted | Trust boundaries: who controls each input | [§3.6.4](./03-prompt-engineering.md#364-trust-boundaries--draw-them-explicitly), [ch. 13 §13.1.3](./13-security.md#1313-trust-boundaries) |
+| PreToolUse gate | A hook that checks every tool call before it runs (policy gate, allow-list) | [ch. 7 §7.6.4](./07-claude-code.md#764-worked-example-a-deterministic-policy-gate) |
+| Output schema | Structured output contract the response must match | [ch. 4 §4.1.3](./04-structured-outputs.md#413-claude-specific-the-two-features) |
+| Retrieved documents | RAG chunks — data, never instructions (indirect prompt injection risk) | [§3.6.2](./03-prompt-engineering.md#362-taxonomy) |
+| Third-party MCP server output | Results from external tool servers | [ch. 6 §6.7.1](./06-mcp.md#671-the-threat-model) |
+| Side-effecting action | Write / send / pay — anything that changes the world | [ch. 5 §5.7.3](./05-tool-use.md#573-read-only-vs-write-tools) |
+
 **The rule:** *anything crossing into the model from the untrusted zone can influence the model; therefore every
 action leaving the model must pass a gate you control.* You cannot make the model immune. You can make the
 consequences bounded.
