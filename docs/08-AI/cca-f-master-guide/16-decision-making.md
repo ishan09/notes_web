@@ -37,6 +37,38 @@ genuinely open-ended language understanding and drowning in exceptions.
 the rules and send the 15% residue to an LLM classifier with a confidence gate. You get determinism and cost
 control on the bulk and coverage on the tail.
 
+What option (d) looks like in code — rules first, the model only for what the rules cannot decide, and code
+still enforcing the invariant (the answer must be one of the 8 departments):
+
+```python
+import json
+import anthropic
+
+client = anthropic.Anthropic()
+DEPARTMENTS = ["billing", "sales", "support", "legal", "hr", "security", "partnerships", "other"]
+RULES = {"invoice": "billing", "refund": "billing", "pricing": "sales", "password": "support"}
+
+def route(email: dict) -> str:
+    subject = email["subject"].lower()
+    for keyword, dept in RULES.items():          # (a) deterministic, free, auditable
+        if keyword in subject:
+            return dept
+    response = client.messages.create(             # (b) model for the long tail
+        model="claude-haiku-5-5",
+        max_tokens=512,
+        system=f"Route the email to exactly one department from this list: {DEPARTMENTS}.",
+        messages=[{"role": "user", "content": f"Subject: {email['subject']}\n\n{email['body']}"}],
+        output_config={"format": {"type": "json_schema", "schema": {
+            "type": "object", "additionalProperties": False,
+            "required": ["department", "confident"],
+            "properties": {"department": {"type": "string", "enum": DEPARTMENTS},
+                           "confident": {"type": "boolean"}},
+        }}},
+    )
+    result = json.loads(next(b.text for b in response.content if b.type == "text"))
+    return result["department"] if result["confident"] else "human_triage_queue"
+```
+
 ---
 
 ## 16.2 Agent vs deterministic workflow **[the single most common exam decision]**
@@ -58,6 +90,16 @@ control on the bulk and coverage on the tail.
 | Actions are irreversible | Workflow, or agent + approval gate |
 
 **Recommended default:** **(a), stepping up to (b).** Most production "AI systems" are workflows with LLM steps.
+
+```mermaid
+flowchart TD
+    A["Can you draw the flowchart<br/>for nearly every input?"] -->|Yes| W["(a) Fixed workflow<br/>with LLM steps"]
+    A -->|No| B["Is the open-ended part<br/>one bounded step?"]
+    B -->|Yes| BW["(b) Workflow with one<br/>bounded agentic step"]
+    B -->|No| C["Are any actions<br/>irreversible?"]
+    C -->|Yes| D["(d) Agent with a<br/>plan-approval gate"]
+    C -->|No| E["(c) Full agent with<br/>step and budget caps"]
+```
 
 > **The heuristic:** *if you can draw the flowchart, build the flowchart.* Agents are for problems where you
 > genuinely cannot.
@@ -120,11 +162,31 @@ subagents for reading (context isolation), a single main agent for the analysis.
 **Recommended default:** **long context + caching below ~50K tokens; RAG above.** Access control overrides
 everything: if different users see different content, retrieve.
 
+**Worked comparison** (illustrative prices: input $5 per 1M tokens, cache reads at 10% of that; output is the
+same in both designs and is left out):
+
+```text
+Corpus 40K tokens, 2,000 questions/day (cache stays warm)
+  long context : 40,000 × $0.50/1M ≈ $0.020 per question  → ~$40/day, no pipeline to run
+  RAG          :  4,000 × $5.00/1M ≈ $0.020 per question  → ~$40/day, plus index, embedder, reranker
+  → a tie on tokens, so simplicity wins: long context + caching.
+
+Corpus 2M tokens (does not fit a 1M window)
+  → RAG by necessity, whatever the price.
+
+Corpus 150K tokens, 1,000 questions/day
+  long context : 150,000 × $0.50/1M ≈ $0.075 per question → ~$75/day, slower time to first token
+  RAG          :   4,000 × $5.00/1M ≈ $0.020 per question → ~$20/day
+  → RAG starts to pay, especially if per-user access control or citations are also needed.
+```
+
 **Failure cases:** building a RAG pipeline for a 20K-token document (three services and a new failure class to
 save a few cents); loading 400K tokens per request when 3 chunks would do (cost, latency, dilution).
 
 **Scenario.** *200-page manual, 1,000 questions/day.* ~150K tokens per request even cached is substantial —
-RAG. *A 15-page policy document, 50 questions/day* — cached long context, no pipeline.
+RAG. *A 15-page policy document, 50 questions/day* — long context, no pipeline. (At 50 questions a day most
+requests will miss a 5-minute cache, but ~10K tokens per request is cheap either way; caching is a bonus here,
+not the justification.)
 
 ---
 
@@ -166,7 +228,7 @@ even with examples."* → consider fine-tuning, after trying structured outputs.
 | Another team should own and deploy it independently | MCP |
 | You want runtime discovery of new capabilities | MCP |
 | You want to ship prompts/resources alongside the tools | MCP |
-| The service is inside a VPC, unreachable from Anthropic's infrastructure | Direct tool (or self-hosted MCP client) |
+| The service is inside a VPC (Virtual Private Cloud), unreachable from Anthropic's infrastructure | Direct tool (or self-hosted MCP client) |
 
 **Recommended default:** **direct tools until there is a second consumer.** Migration is cheap because a
 well-designed tool definition ports to MCP almost mechanically — so do not pre-build the platform.
@@ -276,7 +338,7 @@ manufactures false assurance); approving nothing (an unbounded agent with write 
 **Recommended default:** **start at Sonnet; move by evidence.** In multi-agent systems, expensive coordinator +
 cheap spokes.
 
-**Failure cases:** Opus everywhere "because it's best" (5× cost, no measured benefit); Haiku on a long tool chain
+**Failure cases:** Opus everywhere "because it's best" (several times the cost of a smaller tier, no measured benefit); Haiku on a long tool chain
 (quality collapse that shows up as retries, so you pay anyway).
 
 **Before downgrading**, exhaust the free levers: caching, bounded context, bounded output, right-sized `effort`.
@@ -399,7 +461,7 @@ confidence, (d) fine-tune a small model. Which, and why?
   `confidence` and `unresolved_fields` in the schema, and a **calibrated** threshold — measure before choosing
   the cut point. Cascading is only a win if the escalation rate is low (<10–15%), so validate that first.
 - **(d)** is premature: it needs thousands of labelled examples, cannot be updated quickly, adds an MLOps
-  burden, and structured outputs already give schema conformance. Revisit only if prompting demonstrably
+  (machine-learning operations) burden, and structured outputs already give schema conformance. Revisit only if prompting demonstrably
   plateaus.
 
 Additional design points that matter more than the model choice: **Batch API** (~50% cost, key by `custom_id`),
@@ -447,7 +509,7 @@ first?
 context?"
 
 If retrieval recall@k is 85%, then ~15% of questions are unanswerable regardless of model, and the model upgrade
-can address at most a fraction of the remaining error at 5× cost. The diagnostic matrix (§11.4) tells you where
+can address at most a fraction of the remaining error, at a higher per-token price (about 2× between the current Opus and Sonnet at the time of writing; check the pricing page). The diagnostic matrix (§11.4) tells you where
 to spend:
 
 | Retrieval | Generation | Where to invest |

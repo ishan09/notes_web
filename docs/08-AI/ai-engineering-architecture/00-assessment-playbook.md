@@ -156,6 +156,18 @@ Rules of thumb that eliminate wrong answers fast:
 - **Deterministic beats probabilistic for hard rules.** Permissions, PII redaction and spend limits belong in code or a gateway, not in a prompt.
 - **Cheapest model that passes the eval** — not the biggest model.
 
+### Worked example — applying the lens to one question
+
+> *"A support chatbot built on a large model costs $40k/month and answers 92% of questions correctly. Leadership wants costs halved without losing quality. What do you do first?"*
+> A. Fine-tune a smaller model on past tickets · B. Build an eval set from real tickets, test a smaller model (and prompt caching) against it, and route the traffic that passes · C. Switch to a self-hosted open-weight model · D. Add "be concise" to the prompt
+
+1. **Hidden constraints**: cost (halve it) *and* a quality bar (keep 92%). No privacy or residency constraint is mentioned, so self-hosting has no reason to exist here.
+2. **Simplest fix**: measure first, then use cheap levers (a smaller model for easy traffic, caching of the stable prompt). That is **B**.
+3. **Governance check**: B keeps an eval gate, so quality is proven before the switch.
+4. **Why the others are wrong**: *A* jumps to fine-tuning without proving that prompting plus a smaller model fails. *C* adds GPU operations with no residency requirement and unknown savings at this volume. *D* cuts output tokens a little but does not reach 50% and is not measured.
+
+This is the pattern behind most questions: name the constraint, eliminate options that are over-engineered or unmeasured, and pick the one that proves quality before changing anything.
+
 ---
 
 ## Self-Check Before the Exam
@@ -170,6 +182,20 @@ You are ready when you can answer these without notes:
 6. Decide build vs buy for an internal assistant, and say what would change your mind.
 7. Draw an AI gateway / control plane and list what it enforces.
 8. Map a use case to EU AI Act risk levels and to the [OWASP](../ai-glossary.md#owasp-open-worldwide-application-security-project) (Open Worldwide Application Security Project) Top 10 for [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) applications.
+
+**Model answer for question 1** (illustrative prices — check the provider's pricing page for real ones):
+
+```
+Volume: 1,000,000 requests × 2,000 input = 2,000M input tokens
+        1,000,000 requests ×   300 output =   300M output tokens
+
+Large tier  ($3 in / $15 out per 1M tokens):
+  2,000 × $3  = $6,000   +   300 × $15 = $4,500   → ≈ $10,500 / month
+Small tier  ($0.25 in / $1.25 out per 1M tokens):
+  2,000 × $0.25 = $500   +   300 × $1.25 = $375   → ≈ $875 / month
+```
+
+Then say what changes the number: prompt caching (a cached prefix is billed at a fraction of the normal input price), batch processing for offline work (about half price on major providers), and routing only the hard share of traffic to the large tier. The full method is in [Cost Math — Worked Example](./01-model-topology-and-inference-economics.md#cost-math--worked-example).
 
 ---
 

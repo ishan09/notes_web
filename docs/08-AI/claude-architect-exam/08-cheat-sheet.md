@@ -85,15 +85,32 @@ Tool success rate     → target >95%
 ```
 ~/.claude/CLAUDE.md          → global (all projects)
 /project/CLAUDE.md           → project (team-wide, version controlled)
-/project/dir/CLAUDE.md       → directory (service-specific)
-More specific = higher priority
+/project/dir/CLAUDE.md       → directory (loads when Claude works there)
+/project/CLAUDE.local.md     → personal, gitignored
+All are loaded together; more specific usually wins — remove conflicts
+Must-always rules → PreToolUse hook / permission deny (CLAUDE.md is guidance)
 ```
 
 ### Key Commands
 ```
 claude -p "task"              → headless (non-interactive, for CI/CD)
 claude -p "task" --output-format json  → structured output
-git worktree add /tmp/agent-X branch-X → isolate parallel agents
+claude -p ... --allowedTools "Read,Bash(npm test *)" → pre-approve tools in CI
+claude --permission-mode plan          → plan mode (or Shift+Tab)
+claude -w feature-x                    → new git worktree .claude/worktrees/feature-x
+git worktree add -b x /tmp/agent-x     → isolate parallel agents (plain git)
+```
+
+### Where Things Live
+```
+.claude/settings.json        → permissions, hooks, env (enforced by Claude Code)
+.claude/settings.local.json  → personal overrides, gitignored
+Precedence: managed > CLI flags > local > project > user; deny beats allow
+.claude/skills/<n>/SKILL.md  → skill = on-demand instructions, /n
+.claude/commands/<n>.md      → older slash-command format, still works
+.claude/agents/<n>.md        → subagent: own context window, limited tools
+.mcp.json                    → project MCP servers
+Plugin = bundle of the above, installed as name@marketplace
 ```
 
 ### When to Use What
@@ -118,10 +135,13 @@ Pipeline time < 5 min/PR
 
 ### Structured Output Reliability (ranked)
 ```
-1. Tool use with JSON schema  ← API-enforced, most reliable
-2. XML-wrapped schema in prompt
-3. Few-shot JSON examples
-4. "Output JSON:" in text     ← least reliable
+1. Structured outputs (output_config.format) or
+   strict tool use (strict: true)  ← schema guaranteed by the API
+2. Tool use with JSON schema, not strict ← very reliable, not guaranteed
+3. XML-wrapped schema in prompt
+4. Few-shot JSON examples
+5. "Output JSON:" in text     ← least reliable
+Schema-valid ≠ correct values → still validate business rules
 ```
 
 ### XML Tags
@@ -141,6 +161,8 @@ Structure: examples → edge cases → now process input
 ```
 Use: complex reasoning, trade-off analysis, math
 Don't use: simple queries, high-volume, latency-sensitive (<2s)
+Current models: thinking={"type":"adaptive"} + output_config.effort
+  (low|medium|high|xhigh|max) — budget_tokens is the older API
 ```
 
 ### Multi-Pass Review
@@ -153,12 +175,13 @@ Skip: real-time, high-volume, cost-constrained
 ```
 When: >100 requests, non-real-time needed
 Benefit: 50% cheaper, Anthropic handles parallelism
-Trade-off: up to 24h processing window
+Trade-off: up to 24h processing window (most finish < 1h)
+Match results by custom_id — order is not guaranteed
 ```
 
 ### Token Efficiency
 ```
-Cache stable system prompts (10% of regular token cost)
+Cache stable system prompts (cache reads ≈ 10% of input price)
 Summarize old conversation turns
 Specify output length
 No filler words in prompts
@@ -198,15 +221,16 @@ Tool definition → schema (hidden from user)
 
 ### MCP Primitives
 ```
-Tools     → functions Claude calls
-Resources → read-only data (files, DB records)
-Prompts   → reusable prompt templates
+Tools     → functions Claude calls          (model-controlled)
+Resources → read-only data (files, DB records) (app-controlled)
+Prompts   → reusable prompt templates       (user-controlled)
 ```
 
 ### MCP Transport
 ```
-stdio    → local/CLI tools (simple)
-HTTP+SSE → remote/cloud (multi-client, scalable)
+stdio           → local/CLI tools (simple, one client)
+Streamable HTTP → remote/cloud (multi-client, OAuth)
+(HTTP+SSE = older remote transport, deprecated in the 2025 spec)
 ```
 
 ### MCP Patterns
@@ -260,8 +284,9 @@ Keep: first message + last 5-10 turns + summary of middle
 ```
 Cache: large stable system prompts, reference docs, few-shot examples
 Don't cache: per-request dynamic content
-Cost: ~10% of regular token price
-Duration: ~5 min of inactivity
+Cost: reads ~10% of input price; writes ~1.25× (5-min TTL) or 2× (1-hour TTL)
+Duration: 5 min default, refreshed on every hit; optional 1-hour TTL
+Prefix match: any change before the breakpoint = miss
 ```
 
 ### RAG Decision
@@ -272,8 +297,9 @@ Skip RAG:    small/stable KB, latency critical, creative tasks
 
 ### RAG Best Practices
 ```
-Hybrid search = BM25 (keyword) + semantic (embedding) — always better
-Contextual embeddings: prepend doc title/section → 49% better retrieval
+Hybrid search = BM25 (keyword) + semantic (embedding), fused with RRF
+Contextual retrieval: LLM writes a 1–2 sentence context per chunk before
+  embedding + BM25 → 49% fewer failed retrievals (67% with reranking)
 Chunks must be self-contained
 ```
 
@@ -281,8 +307,9 @@ Chunks must be self-contained
 ```
 Max 3 retries
 Exponential backoff: 1s → 2s → 4s + jitter
-Retryable: 5xx, rate limits
-Not retryable: 4xx validation errors
+Retryable: 5xx (incl. 529 overloaded), 429 rate limits (honour retry-after)
+Not retryable: 4xx validation errors (400, 401, 403, 404)
+Anthropic SDKs already retry twice with backoff by default (max_retries)
 ```
 
 ### Graceful Degradation
@@ -367,7 +394,7 @@ The correct answer usually:
 5. Tool description quality = agent behavior quality.
 6. Context is expensive. Don't waste it.
 7. Parallelism reduces latency, not cost.
-8. RAG groundng prevents hallucination. Always cite sources.
+8. RAG grounding reduces hallucination. Always cite sources.
 9. CLAUDE.md is infrastructure. Treat it like code.
 10. Single agents first. Multi-agent only when justified.
 ```
@@ -397,6 +424,7 @@ Move on — don't over-analyze.
 06-practice-scenarios.md    ← 6 scenarios + wrong answer analysis
 07-decision-frameworks.md   ← when to use what (highest ROI)
 08-cheat-sheet.md           ← this file
+09-hooks-and-plugins.md     ← Claude Code hooks + plugins deep dive
 ```
 
 ## Further reading

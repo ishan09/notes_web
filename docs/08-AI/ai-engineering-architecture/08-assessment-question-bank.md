@@ -113,13 +113,13 @@ flowchart LR
 
 **Answer: A.** Each tool result is appended to the history, so input tokens grow with every call. That compounds across the loop and is the most common cause of gradual latency creep. B and C would show up in per-span traces; D is negligible.
 
-**1.8 [MCQ · Arch]** Streaming calls with tool calling through your gateway show intermittently truncated tool arguments (15 [KB](../ai-glossary.md#kb-knowledge-base) (Knowledge Base) payloads) and worse tail latency. Most likely cause?
+**1.8 [MCQ · Arch]** Streaming calls with tool calling through your gateway show intermittently truncated tool arguments (15 KB (kilobyte) payloads) and worse tail latency. Most likely cause?
 - A. Tool-call argument deltas span several [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events) events, and the gateway closes or forwards before the final delta
 - B. The provider silently downgrades the model
 - C. The payload overflows the context window
 - D. Retries overwrite completed calls
 
-**Answer: A.** The failure is limited to streaming, tool calls and large payloads, which points to delta aggregation. The gateway must accumulate per tool-call ID until the stop signal. C would fail every time, not only when streaming.
+**Answer: A.** The failure is limited to streaming, tool calls and large payloads, which points to delta aggregation. The gateway must accumulate per tool-call ID until the stop signal. C would fail every time, not only when streaming. B would change quality on all requests, not truncate JSON; D would duplicate calls, not cut them short.
 
 **1.9 [MCQ · Arch]** You're choosing the embedding strategy for a memory layer used by agents in the EU, US and APAC. It needs sub-300 ms retrieval, 40+ languages, and per-chunk provenance. What is the binding constraint?
 - A. Portability and dimensional stability across providers
@@ -135,7 +135,7 @@ flowchart LR
 - C. 8k exceeds small models' context
 - D. A temperature of 0.2 isn't deterministic
 
-**Answer: B.** Risk-calibrated settings are the whole point. A, C and D are secondary or solvable details.
+**Answer: B.** Risk-calibrated settings are the whole point. A, C and D are secondary or solvable details. (On newer Claude models the same idea is expressed with an **effort** level instead of a thinking-token budget, and `temperature` is no longer accepted; the principle of varying settings by risk is unchanged.)
 
 **1.11 ★ [SJR · Eng]** Your feature's time-to-first-token is 3 s but total generation is fast. The prompt is a 7k-token fixed policy block followed by the user question. What would you change?
 
@@ -203,7 +203,7 @@ flowchart LR
 - C. The real traffic distribution has shifted away from the golden set
 - D. A temperature change
 
-**Answer: C.** The golden set passing means behaviour on *known* cases is fine. Resample the golden set from recent traffic.
+**Answer: C.** The golden set passing means behaviour on *known* cases is fine. Resample the golden set from recent traffic. A, B and D would also change results on the golden set, which still passes at 98%.
 
 **2.10 [SJR · Arch]** Should copilot-generated unit tests replace peer review for low-risk modules?
 
@@ -287,7 +287,7 @@ flowchart LR
 - C. A schema registry
 - D. A CDC connector
 
-**Answer: A.** Everything else depends on it.
+**Answer: A.** Everything else depends on it. B, C and D are implementation choices whose right answer changes depending on whether the two layers share one write path or are reconciled.
 
 **3.10 [MCQ · Arch]** Shadow eval replays 30 days of traffic using **cached retrieval results**. Candidates that win offline keep losing A/B tests. Root cause and fix?
 - A. Temperature drift
@@ -295,7 +295,7 @@ flowchart LR
 - C. Prompt template skew
 - D. Retrieval leakage: the cached context reflects the old system. Re-run retrieval live against current indices during replay
 
-**Answer: D.** The evaluation is scored on a context distribution that production doesn't have.
+**Answer: D.** The evaluation is scored on a context distribution that production doesn't have. A, B and C don't explain why the gap appears only between cached-context replay and live A/B tests.
 
 **3.11 [MCQ · Arch]** Offline RAG eval scores look great but production is worse. What belongs in the reference architecture?
 - A. More eval questions from the same corpus
@@ -371,7 +371,7 @@ flowchart LR
 - C. Structure-aware chunks that keep procedures whole, with parent-section metadata and prerequisite links
 - D. 128-token chunks with top-k 50
 
-**Answer: C.** The failures are structural, so the fix is structural.
+**Answer: C.** The failures are structural, so the fix is structural. A and D still cut procedures at arbitrary token boundaries; B groups by topic similarity, which can still split a numbered list or detach its prerequisites.
 
 **4.8 [MCQ · Eng]** Recall@10 is 94%, but answers cite sections that don't contain the claim. What comes first?
 - A. Strict citation grounding: quote the exact span, and reject or regenerate if the span isn't in the retrieved chunks
@@ -379,7 +379,7 @@ flowchart LR
 - C. Temperature 0 and a "don't hallucinate" instruction
 - D. A reranker over the top 50
 
-**Answer: A.** Retrieval is fine; generation is fabricating citations.
+**Answer: A.** Retrieval is fine; generation is fabricating citations. B and D fix retrieval, which already works at 94%; C is a prompt plea that doesn't verify anything.
 
 **4.9 [SJR · Arch]** Answers cite the correct documents but paraphrase them in misleading ways. Recall is 92% and factuality 88%, yet compliance blocks go-live. What is the real problem and the fix?
 
@@ -391,7 +391,7 @@ flowchart LR
 - C. Chunks too small
 - D. Temperature too high
 
-**Answer: B.** Retrieval succeeded, so the problem is the position of the chunk in the context.
+**Answer: B.** Retrieval succeeded, so the problem is the position of the chunk in the context. A and C are retrieval-side fixes for a retrieval step that already worked; D affects variety, not whether a fact in the middle of a long context is used.
 
 **4.11 [SJR · Arch]** Agents give plausible but subtly wrong answers that cite real documents, and [UAT](../ai-glossary.md#uat-user-acceptance-testing) (User Acceptance Testing) didn't catch it. What is your diagnosis and the enterprise fix?
 
@@ -403,7 +403,7 @@ flowchart LR
 - C. A new embedding model
 - D. A refusal prompt
 
-**Answer: A.** Without an eval signal that reflects production, no fix can be calibrated or regression-tested.
+**Answer: A.** Without an eval signal that reflects production, no fix can be calibrated or regression-tested. B, C and D are fixes chosen before you know which failure you are fixing.
 
 **4.13 [SJR · Arch]** Product wants the frontier model everywhere; finance wants cheap models only. What standard do you set?
 
@@ -431,7 +431,7 @@ flowchart LR
 - C. [GPU](../ai-glossary.md#gpu-graphics-processing-unit) (Graphics Processing Unit) batching
 - D. Fine-tuning the SLM
 
-**Answer: A.** Misrouting directly drives the extra escalations.
+**Answer: A.** Misrouting directly drives the extra escalations. B doesn't explain trivial queries escalating, C affects on-prem throughput rather than routing, and D tries to fix the model when the router is sending it the wrong work.
 
 **4.18 [MCQ · Eng]** An agent with 12 tools invents tool names and sends malformed arguments. What is the default fix before upgrading the model?
 - A. Raise the temperature
@@ -439,7 +439,7 @@ flowchart LR
 - C. One mega-tool
 - D. Full documentation in every prompt
 
-**Answer: B.** It deterministically contains model errors.
+**Answer: B.** It deterministically contains model errors. A makes output less predictable, C makes one tool's schema even harder to follow, and D bloats the context without enforcing anything.
 
 **4.19 [MCQ · Arch]** An agent workflow hangs or emits malformed tool calls. Retries were added on every call and cost doubled. What do you prioritise?
 - A. Temperature 0
@@ -447,7 +447,7 @@ flowchart LR
 - C. A stronger fallback on every failure
 - D. Structured-output validation, bounded retries, a circuit breaker and a typed fallback path
 
-**Answer: D.** Blind retries multiply cost without fixing anything.
+**Answer: D.** Blind retries multiply cost without fixing anything. A reduces variety but doesn't make output schema-valid, B changes tools without fixing the pattern, and C escalates every failure to a costlier path.
 
 **4.20 [MCQ · Eng]** During a provider incident 40% of traffic went to the fallback model and CSAT collapsed, while uptime stayed green. What do you fix?
 - A. A second frontier vendor
@@ -455,7 +455,7 @@ flowchart LR
 - C. Longer timeouts
 - D. More caching
 
-**Answer: B.** A fallback is only useful where its quality is acceptable.
+**Answer: B.** A fallback is only useful where its quality is acceptable. A adds a second model that is also unmeasured, C makes the outage slower, and D only helps repeated questions.
 
 **4.21 [MCQ · Arch]** What should be the primary production-readiness eval gate for the platform?
 - A. 50 human spot checks
@@ -463,7 +463,7 @@ flowchart LR
 - C. A task-specific eval set with ground truth and per-dimension metrics (accuracy, grounding, safety, latency, cost) tracked per release and per change
 - D. A two-week 5% A/B
 
-**Answer: C.** It is repeatable, multi-dimensional, and catches regressions before users see them.
+**Answer: C.** It is repeatable, multi-dimensional, and catches regressions before users see them. A is too small and not repeatable, B hides which dimension regressed, and D exposes real users before any gate.
 
 **4.22 [MCQ · Eng]** Semantic cache hit rate is about 12% despite heavy repetition. Check first:
 - A. Volatile tokens in the cache key (timestamps, user IDs)
@@ -471,7 +471,7 @@ flowchart LR
 - C. Redis eviction
 - D. Prefix routing on replicas
 
-**Answer: A.** Volatile tokens in the key make every request unique.
+**Answer: A.** Volatile tokens in the key make every request unique. B and C tune a cache that is never being matched, and D is about provider or KV (key-value) prefix caching, not a semantic response cache.
 
 **4.23 ★ [SJR · Arch]** A team wants to add an agent framework with autonomous planning to a five-step invoice flow that never varies. What do you advise?
 
@@ -483,7 +483,7 @@ flowchart LR
 - C. Remove the reranker
 - D. Cache everything
 
-**Answer: B.** Measure the stage that is actually slow.
+**Answer: B.** Measure the stage that is actually slow. A targets the 40% that isn't the bottleneck, C may cut quality for a small gain, and D risks stale and cross-permission answers.
 
 ---
 
@@ -507,7 +507,7 @@ flowchart LR
 - C. Race v1 and v2 on every request
 - D. A one-week 50/50 A/B
 
-**Answer: B.** It validates the change on the real distribution with a limited blast radius.
+**Answer: B.** It validates the change on the real distribution with a limited blast radius. A trusts a +4 that may be noise, C doubles cost with no decision rule, and D exposes half of all users first.
 
 **5.5 [MCQ · Arch]** A new provider model wins on the golden set but is mixed on tenant evals. What is the platform default?
 - A. Pin everyone to the new model with one-click rollback
@@ -515,7 +515,7 @@ flowchart LR
 - C. Opt-in forever
 - D. A global A/B with an aggregate win-rate threshold
 
-**Answer: B.** Quality is workload-specific and rollback stays instant.
+**Answer: B.** Quality is workload-specific and rollback stays instant. A ignores the mixed tenant results, C never converges, and D lets an aggregate win hide tenant regressions.
 
 **5.6 [MCQ · Arch]** Six products share a prompt library. After a model upgrade, three products regress and the net change is +2%. Next?
 - A. Proceed
@@ -523,7 +523,7 @@ flowchart LR
 - C. Keep it and patch prompts afterwards
 - D. Segment the golden suite by product and gate each product's rollout on its own suite
 
-**Answer: D.** Aggregates hide regressions.
+**Answer: D.** Aggregates hide regressions. A and C ship known regressions to three products; B punishes the three products that improved.
 
 **5.7 [MCQ · Eng]** A team wants to push a prompt-template change straight to production because "it's not code". What does the standard require?
 - A. Product owner approval
@@ -531,7 +531,7 @@ flowchart LR
 - C. Peer review and unit tests
 - D. A versioned prompt that must pass the agent eval suite in CI before promotion
 
-**Answer: D.** Prompts change behaviour as much as code does.
+**Answer: D.** Prompts change behaviour as much as code does. A is a sign-off, not a test; B watches error rate, which a prompt regression doesn't move; C's unit tests don't measure model behaviour.
 
 **5.8 [SJR · Arch]** A provider deprecates the current model in 60 days. Sequence the cutover.
 
@@ -547,7 +547,7 @@ flowchart LR
 - C. GPU metrics
 - D. Uptime probes
 
-**Answer: B.** The problem is quality, and you need request-level evidence.
+**Answer: B.** The problem is quality, and you need request-level evidence. A, C and D measure speed and availability, which are already flat.
 
 **5.11 [SJR · Eng/Arch]** A LangGraph service on Kubernetes is "sometimes wrong and slower", but dashboards are green. What do you check first?
 
@@ -559,7 +559,7 @@ flowchart LR
 
 **5.13 [MCQ · Eng]** A 13B fine-tuned model serves about 80 [RPS](../ai-glossary.md#qps--rps-queries--requests-per-second) (Requests Per Second) during business hours, with strict p95 and repeated system prompts. Which deployment?
 - A. Lambda loading weights from S3
-- B. Dedicated vLLM on Kubernetes GPU nodes with an HPA and prefix caching
+- B. Dedicated vLLM on Kubernetes GPU nodes with an HPA (Horizontal Pod Autoscaler) and prefix caching
 - C. Scale-to-zero serverless
 - D. A single VM running a Python process
 
@@ -568,10 +568,10 @@ flowchart LR
 **5.14 [MCQ · Arch]** You need one deployment mechanism across sovereign cloud, hyperscaler and edge, with vendor-exit options. What principle?
 - A. One hyperscaler's managed serving
 - B. Serverless everywhere
-- C. Containerised, orchestrated serving defined in IaC, so the same artefact deploys everywhere under the same controls
+- C. Containerised, orchestrated serving defined in IaC (Infrastructure as Code), so the same artefact deploys everywhere under the same controls
 - D. Each business unit chooses
 
-**Answer: C.** It is portable and consistently controlled.
+**Answer: C.** It is portable and consistently controlled. A locks you into one vendor, B doesn't run on sovereign or edge sites with GPUs, and D gives you no common controls.
 
 **5.15 [SJR · Arch]** A business unit wants to deploy a fine-tuned model for a healthcare client from a notebook straight to an endpoint, "for next week". What do you require?
 
@@ -599,7 +599,7 @@ flowchart LR
 - C. Executive dashboards
 - D. Latency can't be measured before production
 
-**Answer: B.**
+**Answer: B.** A and C aren't engineering reasons, and D is false: latency can be measured offline, it is quality on live traffic that can't.
 
 **5.19 [SJR · Eng]** Before go-live you can add only one observability capability to a RAG assistant. Which one, and why?
 
@@ -615,7 +615,7 @@ flowchart LR
 - C. Per-team API keys only
 - D. A cost review board
 
-**Answer: B.** Attribution must be enforced at the single choke point.
+**Answer: B.** Attribution must be enforced at the single choke point. A is unreliable, C attributes by team but not by use case, and D reviews costs it still can't attribute.
 
 ---
 
@@ -641,7 +641,7 @@ flowchart LR
 
 **Model answer**: PII classification and masking at ingestion. **Vector-store access controls that mirror source entitlements**. Embeddings and inference in the correct region. Audit logging of retrievals and prompts. A **[DPIA](../ai-glossary.md#dpia-data-protection-impact-assessment) (Data Protection Impact Assessment)** sign-off before release.
 
-**6.6 [SJR · Arch]** A bank's RM assistant sometimes returns another client's data when names are similar, and the index spans all clients. What is your decision?
+**6.6 [SJR · Arch]** A bank's RM (relationship manager) assistant sometimes returns another client's data when names are similar, and the index spans all clients. What is your decision?
 
 **Model answer**: **Block the release.** The root cause is missing per-client entitlement filtering **at retrieval time**: metadata filters tied to the caller's identity must apply before chunks reach the model. Output guardrails can't fix a leak that happens upstream.
 
@@ -659,7 +659,7 @@ flowchart LR
 - C. A stricter system prompt
 - D. An LLM judge for tool calls
 
-**Answer: B.** It is a durable control regardless of how the injection got in.
+**Answer: B.** It is a durable control regardless of how the injection got in. A and D are bypassable detectors, and C is a prompt that the injection was designed to override.
 
 **6.10 [MCQ · Eng]** A planner passes full user messages and retrieved documents to specialists that can send email or query the customer DB. What most reduces the blast radius?
 - A. An injection classifier
@@ -667,7 +667,7 @@ flowchart LR
 - C. Minimal typed input contracts per specialist, and tool calls through a policy layer with allow-lists and user permissions
 - D. A stronger "ignore instructions" prompt
 
-**Answer: C.** It limits the damage even when the model is fooled.
+**Answer: C.** It limits the damage even when the model is fooled. A and D try to stop the model being fooled and will eventually fail; B still forwards attacker text, only shorter.
 
 **6.11 [MCQ · Eng]** An agent calls SQL, email-send and file-write tools. Which control do you insist on first?
 - A. A reviewer LLM
@@ -687,7 +687,7 @@ flowchart LR
 - C. 90 days of redacted history
 - D. Thumbs feedback
 
-**Answer: A.** Reconstructing each decision is non-negotiable for regulated decision support.
+**Answer: A.** Reconstructing each decision is non-negotiable for regulated decision support. B is low-level detail that doesn't explain a decision, C keeps history without the decision inputs, and D is a signal, not a record.
 
 **6.14 [MCQ · Arch]** For a high-risk clinical assistant under the EU AI Act and ISO 42001, what is the highest-priority invariant?
 - A. A monthly bias report
@@ -695,7 +695,7 @@ flowchart LR
 - C. A gateway that blocks [PHI](../ai-glossary.md#phi-protected-health-information) (Protected Health Information) from leaving the EU
 - D. A tamper-evident audit trail linking each recommendation to model version, prompt, context, user and human override
 
-**Answer: D.** Per-decision traceability is what makes every other control auditable.
+**Answer: D.** Per-decision traceability is what makes every other control auditable. A is periodic, B is documentation, and C covers residency but can't reconstruct any single recommendation.
 
 **6.15 [MCQ · Eng]** A refund agent decides refunds without human review, up to a threshold. What is the most important artefact before go-live?
 - A. A prompt guide
@@ -711,7 +711,7 @@ flowchart LR
 - C. Partition the store by residency zone and route through a region-aware retrieval layer tied to the caller's jurisdiction
 - D. Global by default, with per-tenant indexes on request
 
-**Answer: C.** Residency applies to embeddings and chunks as well as the source.
+**Answer: C.** Residency applies to embeddings and chunks as well as the source. A and B change who can read the data, not where it lives; D makes residency an exception rather than the default.
 
 **6.17 [MCQ · Arch]** A new rule says EU personal-data embeddings must **never be co-resident** with non-EU embeddings, even transiently during fan-out. What is the response?
 - A. Row-level ACLs
@@ -719,7 +719,7 @@ flowchart LR
 - C. Physically separate per-jurisdiction indices with a federation layer that enforces policy before fan-out, accepting the loss of cross-region recall
 - D. Post-retrieval redaction
 
-**Answer: C.** Only physical isolation satisfies "never co-resident".
+**Answer: C.** Only physical isolation satisfies "never co-resident". A, B and D all keep EU and non-EU embeddings in the same store and filter afterwards.
 
 **6.18 [MCQ · Arch]** Agents surface restricted material through indirect retrieval and summaries. What is the primary fix?
 - A. An output classifier
@@ -735,11 +735,11 @@ flowchart LR
 - C. Redact PII in an EU preprocessing step, send the redacted text to an EU-region model, and keep the re-identification map in the EU with audit logs
 - D. A small self-hosted EU model
 
-**Answer: C.** It satisfies residency, minimisation and governance together.
+**Answer: C.** It satisfies residency, minimisation and governance together. A still transfers raw PII to the US (zero retention limits storage, not transfer), B skips minimisation, and D may not meet the quality bar and still sees raw PII.
 
 **6.20 [SJR · Arch]** A team wants to fine-tune on EU health claims data and serve from a US region for latency. What concerns do you raise?
 
-**Model answer**: The weights may have **memorised PHI**, so serving them from the US can breach HIPAA and EU residency. Require in-region serving, *or* proof through membership-inference and extraction testing plus differential privacy or masking that no residual PHI can be retrieved. Back it with data-processing addenda and documented residency controls.
+**Model answer**: The weights may have **memorised personal health data**, so serving them from the US can amount to an unlawful cross-border transfer of special-category data under GDPR. (HIPAA is a US law about who may handle health data and how; it is not what restricts moving EU data to the US, so don't cite it as the main constraint here.) Require in-region serving, *or* proof through membership-inference and extraction testing plus differential privacy or masking that no residual personal data can be retrieved. Back it with data-processing addenda and documented residency controls.
 
 **6.21 [SJR · Arch]** Data from a newly acquired subsidiary with an ambiguous licence lifted the coding assistant's quality by 8%. The business wants to continue. What is your decision?
 
@@ -751,7 +751,7 @@ flowchart LR
 - C. One curated dataset lake
 - D. Machine-verifiable lineage (source, licence, consent, jurisdiction) on every dataset, with the training orchestrator refusing jobs that fail policy and keeping signed attestations
 
-**Answer: D.** It is preventive, uniform and produces evidence by construction.
+**Answer: D.** It is preventive, uniform and produces evidence by construction. A is periodic and detective, B is documentation, and C blocks legitimate new sources without proving anything about the lake's contents.
 
 **6.23 [MCQ · Arch]** Training data mixes licensed data, scraped data and client logs that permit "model improvement", and legal is concerned. What is the first control?
 - A. Differential privacy
@@ -783,7 +783,7 @@ flowchart LR
 
 **6.28 ★ [SJR · Arch]** A vendor's model card says it was trained "on licensed and public data". Procurement asks if that is enough for a regulated client. What do you ask for?
 
-**Model answer**: A model card is documentation, not assurance. Ask for **contractual** terms: IP indemnity, data-use terms (no training on your data), residency and sub-processor lists, model version-change notices, security attestations ([SOC 2](../ai-glossary.md#soc-2-system-and-organization-controls-2) / ISO 27001), and incident-notification SLAs. Also run your own evals and red-team tests on the target use case.
+**Model answer**: A model card is documentation, not assurance. Ask for **contractual** terms: IP indemnity, data-use terms (no training on your data), residency and sub-processor lists, model version-change notices, security attestations ([SOC 2](../ai-glossary.md#soc-2-system-and-organization-controls-2) (System and Organization Controls 2) / ISO 27001), and incident-notification SLAs. Also run your own evals and red-team tests on the target use case.
 
 ---
 

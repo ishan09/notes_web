@@ -79,6 +79,23 @@ flowchart TD
 | Exit cost | Can you export data, prompts, configurations? |
 | Team skills | Can your team operate it? |
 
+**Worked example — weighted scoring for an internal IT-helpdesk assistant** (weights 1–5 for importance, scores 1–5 for how well each option does):
+
+| Criterion | Weight | Buy (helpdesk vendor's AI add-on) | Managed platform build |
+|---|---|---|---|
+| Strategic value | 2 | 3 → 6 | 3 → 6 |
+| Fit | 4 | 4 → 16 | 5 → 20 |
+| 3-year TCO | 4 | 4 → 16 | 2 → 8 |
+| Time to value | 3 | 5 → 15 | 2 → 6 |
+| Data and compliance | 5 | 3 → 15 | 5 → 25 |
+| Quality control (own evals) | 3 | 2 → 6 | 5 → 15 |
+| Exit cost | 2 | 2 → 4 | 4 → 8 |
+| **Total** | | **78** | **88** |
+
+How to read it: the platform wins *because* data/compliance is weighted 5 (say the tickets contain regulated employee data). If the data were low-sensitivity and that weight dropped to 2, Buy would score 69 against 73 — close enough that time to value would likely decide it. In an interview, say which weight would flip the decision; that is the "what would change your mind" answer.
+
+**TCO (Total Cost of Ownership) mini-example over 3 years** (illustrative): Buy = 1,000 seats × $20/month × 36 = **$720k**. Build = 2 engineers × 9 months to build ($300k) + 0.5 engineer to run it ongoing ($225k over the remaining time) + model usage ($60k/year → $180k) + hosting and eval tooling ($45k) = **$750k**. They are close; build only wins if the custom version delivers measurably more value or the vendor fails a hard constraint.
+
 **Build vs buy is rarely binary**: a common outcome is *buy* the commodity layer (e.g., meeting summaries in your office suite) and *build* the differentiating workflow on a platform.
 
 ---
@@ -109,6 +126,18 @@ flowchart TD
 3. **Set graduation criteria** up front: e.g., more than N users, business-critical, needs complex logic or evals → rebuild as code.
 4. **Keep prompts and configuration exportable**.
 
+**Example — graduation criteria written down before the first flow ships** (any one triggers a rebuild in code):
+
+| Trigger | Threshold (example) | Why it matters |
+|---|---|---|
+| Users | More than 200 active users, or any external customers | Failures now have real business impact |
+| Criticality | Feeds a decision about money, employment or customers | Needs tests, eval gates and audit |
+| Complexity | More than ~15 branches, loops, or state kept between runs | Flows become unreadable and untestable |
+| Volume | Per-run pricing above the cost of a small service | Low-code is now the expensive option |
+| Data | Starts to touch restricted or regulated data | Needs the gateway's redaction and logging guarantees |
+
+Agreeing these numbers up front turns "should we rewrite it?" from an argument into a check.
+
 ---
 
 ## Cloud AI Platforms Compared
@@ -117,13 +146,13 @@ flowchart TD
 
 | Capability | AWS | Microsoft Azure | Google Cloud |
 |---|---|---|---|
-| Model access | Amazon Bedrock (many model providers) | Azure AI Foundry (Azure OpenAI and other models) | Vertex AI (Gemini and Model Garden) |
+| Model access | Amazon Bedrock (many model providers) | Microsoft Foundry, formerly Azure AI Foundry (Azure OpenAI and other models) | Vertex AI (Gemini and Model Garden) |
 | Agents | Bedrock Agents, AgentCore | Foundry Agent Service | Vertex AI Agent Builder |
 | Managed [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) | Bedrock Knowledge Bases | Azure AI Search integration | Vertex AI Search / RAG Engine |
 | Guardrails / safety | Bedrock Guardrails | Azure AI Content Safety | Vertex AI safety filters |
 | Low-code | Partner and console builders | Copilot Studio, Power Platform | Agent Builder console |
 
-Product names and features change frequently; check current docs before relying on a specific feature.
+Product names and features change frequently (for example, Azure AI Studio became Azure AI Foundry, then Microsoft Foundry around the end of 2025); check current docs before relying on a specific feature. Model catalogues also overlap: Anthropic's Claude models, for instance, are offered on Amazon Bedrock, Google Cloud Vertex AI and Microsoft Foundry as well as on Anthropic's own API, but new features and model versions do not always reach every platform on the same day — check feature availability per platform before you commit.
 
 **Why pick a platform**: it inherits your cloud's identity, networking (private endpoints), logging, billing and compliance certifications — which is most of "enterprise stack fit." **Why not only a platform**: platform abstractions can lag the newest model features, and multi-cloud organizations may prefer a cloud-neutral layer (gateway + open-source frameworks).
 
@@ -135,7 +164,7 @@ Product names and features change frequently; check current docs before relying 
 
 | Area | Questions to answer |
 |---|---|
-| Identity | SSO with your IdP? Per-user permissions passed to data sources? Service identities for agents? |
+| Identity | SSO with your IdP (identity provider, e.g. Entra ID, Okta)? Per-user permissions passed to data sources? Service identities for agents? |
 | Data | Where is data processed and stored? Retention? Used for training? Residency guarantees? |
 | Network | Private connectivity (no public internet)? Egress controls? |
 | Security | Encryption with your keys? Secrets management? Pen-test reports, certifications ([SOC 2](../ai-glossary.md#soc-2-system-and-organization-controls-2), ISO 27001)? |
@@ -167,6 +196,33 @@ flowchart LR
 ```
 
 Keep these from day one even in a prototype: the evaluation set, use of the AI gateway (or at least no keys in code), synthetic or approved data only, and a named owner.
+
+**Example — the smallest useful prototype eval** (a dozen lines that turn "it feels good" into a number):
+
+```python
+import json
+import anthropic
+
+client = anthropic.Anthropic()   # key from the environment or a secrets manager, never hard-coded
+
+# eval.jsonl: one line per real question, e.g. {"q": "How many days of leave...?", "must_contain": "25"}
+cases = [json.loads(line) for line in open("eval.jsonl")]
+
+passed = 0
+for case in cases:
+    resp = client.messages.create(
+        model="claude-opus-5-5",
+        max_tokens=1024,
+        system="Answer from the HR handbook context provided. Say 'I don't know' if it is not covered.",
+        messages=[{"role": "user", "content": case["q"]}],   # in the real prototype, add retrieved context
+    )
+    answer = next((b.text for b in resp.content if b.type == "text"), "")
+    passed += case["must_contain"].lower() in answer.lower()
+
+print(f"{passed}/{len(cases)} passed")   # the "meets the bar?" box in the diagram above
+```
+
+String-matching is crude, but it is enough to compare two prompt versions on the same 30 questions. Later you can swap in an LLM-as-judge rubric or human grading.
 
 ---
 

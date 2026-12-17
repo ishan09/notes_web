@@ -19,7 +19,7 @@
 
 Claude Code is an **agentic coding harness**: a client that runs the agent loop (§09.2) with a built-in tool set
 over your filesystem, shell and git, plus a configuration system for instructions, permissions and automation.
-It runs in the terminal, in IDE extensions, in a desktop app, on the web, and headlessly in CI.
+It runs in the terminal, in IDE (Integrated Development Environment) extensions, in a desktop app, on the web, and headlessly in CI.
 
 The same harness is available as a library — the **Claude Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit)** (`claude-agent-sdk` for Python,
 `@anthropic-ai/claude-agent-sdk` for TypeScript): built-in tools, agent loop, context management, hooks,
@@ -85,7 +85,7 @@ Files load **broadest scope first**, so more specific instructions appear later 
 
 | Scope | Location | Purpose | Shared with |
 |---|---|---|---|
-| **Managed policy** | macOS `/Library/Application Support/ClaudeCode/CLAUDE.md`; Linux/WSL `/etc/claude-code/CLAUDE.md`; Windows `C:\Program Files\ClaudeCode\CLAUDE.md` | Org-wide instructions | Everyone on the machine |
+| **Managed policy** | macOS `/Library/Application Support/ClaudeCode/CLAUDE.md`; Linux/WSL (Windows Subsystem for Linux) `/etc/claude-code/CLAUDE.md`; Windows `C:\Program Files\ClaudeCode\CLAUDE.md` | Org-wide instructions | Everyone on the machine |
 | **User** | `~/.claude/CLAUDE.md` | Personal preferences, all projects | Just you |
 | **Project** | `./CLAUDE.md` or `./.claude/CLAUDE.md` | Team-shared project instructions | Team, via version control |
 | **Local** | `./CLAUDE.local.md` | Personal project preferences | Just you — **gitignore it** |
@@ -139,6 +139,36 @@ instruction-hierarchy argument as §2.3.2, and Anthropic's own documentation sta
 | Code style and quality guidance | CLAUDE.md |
 | Behavioural instructions | CLAUDE.md |
 
+**A quick way to choose the mechanism** for any new requirement (this decision is the heart of Domain 3):
+
+```mermaid
+flowchart TD
+    A["New requirement"] --> B{"Must it ALWAYS hold?"}
+    B -->|yes| C{"Simple allow or deny of a tool, path or command?"}
+    C -->|yes| D["Permission rule"]
+    C -->|no, needs logic| E["Hook"]
+    B -->|no, guidance| F{"Multi-step procedure?"}
+    F -->|yes| G["Skill"]
+    F -->|no| H{"Only for some paths?"}
+    H -->|yes| I["Path-scoped rule"]
+    H -->|no| J["CLAUDE.md"]
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Permission rule | `allow` / `ask` / `deny` entries in settings | [§7.5](./07-claude-code.md#75-permissions-explicitly-tested) |
+| Hook | Script run at a lifecycle event; can block | [§7.6](./07-claude-code.md#76-hooks--the-enforcement-layer-explicitly-tested-incl-as-d1-orchestration-layer-safeguards) |
+| Skill | Procedure loaded on demand | [§7.8.4](./07-claude-code.md#784-skills) |
+| Path-scoped rule | `.claude/rules/*.md` with `paths:` frontmatter | [§7.3.5](./07-claude-code.md#735-clauderules--modular-optionally-path-scoped) |
+| CLAUDE.md | Always-loaded project instructions | [§7.3.1](./07-claude-code.md#731-the-hierarchy-explicitly-tested) |
+
+Example: "never edit files under `infra/`" → must always hold, simple path → `deny: ["Edit(infra/**)"]`.
+"Block `git commit` unless `make lint` passes" → must hold, needs logic → PreToolUse hook. "How we cut a
+release" → procedure → skill. "Use the internal HTTP client in `src/api/`" → guidance for some paths →
+path-scoped rule.
+
 ### 7.3.4 Imports
 
 `@path/to/file` imports another file into CLAUDE.md. Relative paths resolve **relative to the importing file**.
@@ -151,8 +181,11 @@ Recursive imports allowed, **max depth 4**. Import parsing skips code spans and 
 one-time approval dialog the first time Claude Code sees them in a project — a defence against files other
 people commit to a shared repo. Imports in *user-scope* memory files load without the dialog.
 
-**`AGENTS.md`:** Claude Code reads `CLAUDE.md`, not `AGENTS.md`. If your repo uses `AGENTS.md`, create a
-`CLAUDE.md` containing `@AGENTS.md` (plus any Claude-specific additions below it), or symlink.
+**`AGENTS.md`:** recent Claude Code versions read `AGENTS.md` as the project instructions **when there is no
+`CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`** in the working directory or above it; if any of those
+exist, only the CLAUDE.md files load by default (a setting can load both). Older versions read `CLAUDE.md` only.
+The portable pattern that works everywhere: a `CLAUDE.md` containing `@AGENTS.md` plus any Claude-specific
+additions below it.
 
 ### 7.3.5 `.claude/rules/` — modular, optionally path-scoped
 
@@ -271,6 +304,25 @@ Consequences:
   **A deny rule cannot carry allowlist exceptions.**
 - A matching `ask` prompts even when a more specific `allow` also matches.
 
+**Worked evaluation.** Given these rules:
+
+```json
+{ "permissions": {
+    "allow": ["Bash(git *)", "Bash(aws s3 ls *)"],
+    "ask":   ["Bash(git push *)"],
+    "deny":  ["Bash(aws *)"] } }
+```
+
+| Command Claude wants to run | deny? | ask? | allow? | Outcome |
+|---|---|---|---|---|
+| `git status` | no | no | `Bash(git *)` | **Runs** without a prompt |
+| `git push origin main` | no | `Bash(git push *)` | also matches | **Prompts** — ask is checked before allow |
+| `aws s3 ls s3://logs` | `Bash(aws *)` | — | would match | **Blocked** — the narrower allow never gets a say |
+| `npm install` | no | no | no | Falls through to the **mode** (prompt in `default`, denied in `dontAsk`) |
+
+To let `aws s3 ls` through, the deny must be narrowed (e.g. deny `Bash(aws * delete*)`, `Bash(aws iam *)` …),
+not "excepted" by an allow.
+
 **Bare tool name vs scoped rule:** a bare `deny` of `Bash` **removes the tool from Claude's context entirely** —
 Claude never sees it. A scoped rule like `Bash(rm *)` leaves the tool available and blocks matching calls.
 
@@ -377,7 +429,7 @@ Input arrives as **[JSON](../ai-glossary.md#json-javascript-object-notation) (Ja
 | Code | Meaning |
 |---|---|
 | `0` | Success. If stdout starts with `{`, it is parsed as JSON and decision fields are honoured. For `UserPromptSubmit`, `UserPromptExpansion` and `SessionStart`, plain-text stdout is **added as context Claude can see**. For most other events stdout goes to the debug log only. |
-| `2` | **Blocking error.** The action is blocked. The message shown comes from the JSON `reason` field, otherwise stderr. |
+| `2` | **Blocking error.** The action is blocked (for PreToolUse, treated like `deny`). **stderr** is fed back to Claude as the reason, so write an actionable message there. |
 | other | Non-blocking error; valid JSON decision fields are still honoured. |
 
 **Structured output:**
@@ -388,17 +440,25 @@ Input arrives as **[JSON](../ai-glossary.md#json-javascript-object-notation) (Ja
   "systemMessage": "Shown to the user",
   "hookSpecificOutput": {
     "hookEventName": "PreToolUse",
-    "permissionDecision": "allow" | "deny" | "escalate",
+    "permissionDecision": "allow" | "deny" | "ask" | "defer",
     "permissionDecisionReason": "why",
     "additionalContext": "extra text for Claude"
   }
 }
 ```
 
+`permissionDecision` values for PreToolUse: **`allow`** skips the permission prompt (settings `deny`/`ask` rules
+are still evaluated), **`deny`** blocks the call and shows the reason to Claude, **`ask`** forces a user prompt,
+and **`defer`** ends the turn so the call can be resumed later (headless `-p` runs only). When several hooks
+disagree, `deny` > `defer` > `ask` > `allow`. (The block above shows the alternatives with `|` for reading; real
+output contains one string.)
+
 `continue: false` stops processing entirely and takes precedence over event-specific decisions.
 Timeouts: 600s for `command`/`http`/`mcp_tool`, 30s for `prompt` and for `UserPromptSubmit` hooks, 60s for
-`agent`. **A timed-out command hook does not block** — the action proceeds. Design accordingly: a policy gate
-that silently times open is a security hole, so keep gates fast and fail-closed inside the script.
+`agent`. **A timed-out command hook does not block** — the action proceeds through the normal permission flow.
+Design accordingly: a policy gate that silently times open is a security hole, so keep gates fast and
+fail-closed inside the script. Recent Claude Code versions also accept `"onFailure": "block"` on a PreToolUse
+command hook so a timeout blocks the call; check the hooks docs for your version.
 
 ### 7.6.4 Worked example: a deterministic policy gate
 
@@ -445,6 +505,35 @@ agentic system:
 - **A loop breaker** (PostToolBatch exits 2 to stop the loop before the next model call).
 - **An audit trail** independent of the model's narration.
 
+**Worked example: a Stop hook as a verification gate.** Claude says "done"; the hook runs the tests; if they
+fail, exit 2 refuses the stop and the failure text goes back to Claude, which keeps working.
+
+```json
+{ "hooks": { "Stop": [ { "hooks": [
+    { "type": "command", "command": ".claude/hooks/require-green-tests.sh", "timeout": 300 } ] } ] } }
+```
+
+```bash
+#!/usr/bin/env bash
+# .claude/hooks/require-green-tests.sh
+INPUT=$(cat)
+# Avoid an endless loop: if we already blocked once in this stop cycle, let it stop.
+if [ "$(printf '%s' "$INPUT" | jq -r '.stop_hook_active')" = "true" ]; then exit 0; fi
+
+if ! OUT=$(npm test --silent 2>&1); then
+  printf 'Tests are failing, so the task is not done. Fix them before stopping:\n%s\n' \
+    "$(printf '%s' "$OUT" | tail -40)" >&2
+  exit 2                                  # block the stop; stderr goes to Claude
+fi
+exit 0
+```
+
+The `stop_hook_active` check matters: it is `true` when Claude is already continuing because of a stop hook, and
+without it a test that Claude genuinely cannot fix would trap the session in a stop → block → stop loop. (Claude
+Code also has its own cap on consecutive stop-hook continuations, but do not rely on it as your design.) A
+variant that allows more than one retry counts attempts in a temp file and lets the stop through after, say,
+three blocks, so the session ends with a clear "tests still failing" status instead of spinning.
+
 ### 7.6.6 Hook security
 
 Hooks execute with **your** privileges. Treat `.claude/settings.json` hooks as executable code: they run before
@@ -477,6 +566,25 @@ approve before anything changes.
 **Use it when** the change is large, the codebase is unfamiliar, the blast radius is significant, or you want to
 review the approach before paying for the implementation. The economic argument is real: a wrong plan wastes an
 entire implementation run, and reviewing a plan is far cheaper than reviewing a diff.
+
+**How to use it.** Start a session with `claude --permission-mode plan` (or cycle into plan mode with
+Shift+Tab during a session), then ask for the change. Claude reads files and searches, then presents a plan and
+asks you to approve it; only after approval does it switch to a mode that can edit. A typical exchange:
+
+```
+you:    Add rate limiting to the public API.
+claude: (reads src/api/*, middleware, config, tests)
+        Plan:
+        1. Add a token-bucket limiter in src/middleware/rate_limit.ts (Redis-backed, per API key)
+        2. Register it in src/api/router.ts before auth
+        3. Config keys RATE_LIMIT_RPS / RATE_LIMIT_BURST in config/default.json
+        4. Tests: limiter unit tests + one integration test for HTTP 429
+        Open question: limit per API key or per IP for unauthenticated routes?
+you:    Per IP for unauthenticated routes. Approve.
+```
+
+The open question is the payoff: you answered it in one line instead of discovering the wrong choice in a
+400-line diff.
 
 ### 7.8.2 The canonical workflow
 
@@ -519,7 +627,12 @@ Report findings as a table: file:line | severity | issue | fix.
 If there are no findings, say so explicitly.
 ```
 
-Invoke with `/security-review`. Arguments are available inside the command body.
+Invoke with `/security-review` (the file name, e.g. `.claude/commands/security-review.md`, becomes the command
+name). Arguments are available inside the command body: `$ARGUMENTS` is everything typed after the command, and
+`$0`, `$1` … (shorthand for `$ARGUMENTS[0]`, `$ARGUMENTS[1]`; **0-based**) are positional arguments. For example, a `.claude/commands/fix-issue.md` whose body is
+`Read GitHub issue #$ARGUMENTS, reproduce it with a failing test, then fix it.` turns `/fix-issue 1234` into
+that full prompt. (Custom commands and skills have been merged in current Claude Code: a file in
+`.claude/commands/` and a skill both create a `/name` command.)
 
 **Command vs skill vs subagent — a decision that is very likely to be tested:**
 
@@ -537,6 +650,29 @@ it relevant**. That is the whole point: capability without permanent context cos
 
 Use a skill for a **multi-step procedure** ("how we cut a release", "how we write migrations") rather than
 putting it in CLAUDE.md, which pays for it every session.
+
+```
+.claude/skills/db-migration/
+├── SKILL.md
+└── template.sql          # supporting file, read only when the skill says so
+```
+
+```markdown
+---
+name: db-migration
+description: Write a new Postgres schema migration. Use when the user asks to add/alter tables, columns or indexes.
+---
+
+1. Copy template.sql to migrations/<UTC timestamp>_<slug>.sql.
+2. Every migration must be reversible: write both `-- up` and `-- down`.
+3. Never drop a column in the same release that stops writing it; add a follow-up ticket instead.
+4. Run `make migrate-test` and fix failures before reporting done.
+```
+
+Only the one-line `description` (~30 tokens) is in every session; the body and `template.sql` cost tokens only
+when Claude is actually writing a migration. For a skill with side effects that Claude should **not** start on
+its own (a deploy), add `disable-model-invocation: true`: then only you can run it with `/name`, and its
+description is not loaded into context at all.
 
 Remember the compaction behaviour: invoked skill bodies are re-injected after compaction but **truncated to
 5,000 tokens per skill / 25,000 total, keeping the start of the file** — so put the most important instructions

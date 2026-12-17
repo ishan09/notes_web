@@ -47,16 +47,56 @@ The single most important factor in tool use quality is **the description**. A p
             },
             "customer_id": {
                 "type": "string",
-                "description": "Customer ID in format CUST-XXXXX. Use this if you have it — faster than email lookup."
+                "description": "Customer ID in format CUST-XXXXX. Use this if you have it — faster than email lookup. Provide exactly one of email or customer_id."
             }
-        },
-        "oneOf": [
-            {"required": ["email"]},
-            {"required": ["customer_id"]}
-        ]
+        }
     }
 }
 ```
+
+Note: the "one of email or customer_id" rule lives in the description and is checked in your tool code, not in a top-level `oneOf`. The Claude API rejects `oneOf`/`anyOf`/`allOf` at the top level of `input_schema`, so express such rules in words and validate them when the call arrives (returning a clear error if both or neither are given).
+
+### How tool use works — one round trip
+
+Claude never runs your code. It *asks* you to run a tool, you run it, and you send the result back:
+
+```mermaid
+sequenceDiagram
+    participant App as Your app
+    participant API as Claude API
+    App->>API: messages + tools list
+    API-->>App: stop_reason tool_use, tool_use block with id and input
+    App->>App: run search_customer_records
+    App->>API: previous turns + tool_result with same id
+    API-->>App: final answer, stop_reason end_turn
+```
+
+The tool call Claude returns looks like this:
+
+```json
+{
+  "stop_reason": "tool_use",
+  "content": [
+    {"type": "text", "text": "Let me look that customer up."},
+    {"type": "tool_use", "id": "toolu_01A...", "name": "search_customer_records",
+     "input": {"email": "jane@acme.com"}}
+  ]
+}
+```
+
+and your reply, as the next **user** message:
+
+```json
+{
+  "role": "user",
+  "content": [
+    {"type": "tool_result", "tool_use_id": "toolu_01A...",
+     "content": "{\"id\": \"CUST-10422\", \"name\": \"Jane Doe\", \"plan\": \"enterprise\"}"}
+  ]
+}
+```
+
+Everything Claude knows about *when* and *how* to call the tool comes from the `name`, `description` and `input_schema` — which is why the description is the single biggest lever.
 
 ### Key description elements:
 1. **What it does** (1 sentence)
@@ -117,6 +157,26 @@ When tools fail, the error response quality determines whether Claude can self-c
 - `suggestion`: What to try next
 - `retry_safe`: Boolean — is it safe to retry with adjusted parameters?
 
+### How the error reaches Claude
+
+In the API, a failed tool call is still answered with a `tool_result`, marked `is_error: true`. Claude reads the message and usually fixes the call on its next turn — no separate "correction" API is needed:
+
+```python
+tool_results.append({
+    "type": "tool_result",
+    "tool_use_id": block.id,
+    "is_error": True,
+    "content": json.dumps({
+        "error_type": "validation_error",
+        "error_message": "customer_id format invalid. Expected CUST-XXXXX, got 'cust123'.",
+        "suggestion": "Use CUST- followed by 5 digits, e.g. CUST-00123.",
+        "retry_safe": True,
+    }),
+})
+```
+
+Never drop a failed call silently: every `tool_use` must get a matching `tool_result`, or the next request is rejected.
+
 ### Validation-Retry Loop Pattern
 
 ```python
@@ -141,13 +201,17 @@ def execute_with_validation(tool_call, max_retries=3):
     raise MaxRetriesExceeded("Tool failed after 3 attempts")
 ```
 
+(`claude.correct_tool_call` is a placeholder for "send the error back as an `is_error` tool result and let Claude issue a new call", as shown above.)
+
 ---
 
 ## Model Context Protocol (MCP) Architecture
 
 ### What is MCP?
 
-MCP (Model Context Protocol) is Anthropic's open standard for connecting AI models to tools, data sources, and services. It standardizes the interface between Claude and external systems.
+MCP (Model Context Protocol) is an open standard, introduced by Anthropic in November 2024, for connecting AI applications to tools, data sources, and services. It standardizes the interface between Claude and external systems. It is now supported by many vendors' clients (including OpenAI's), which is the point: one server works with any MCP-capable app.
+
+**Analogy**: MCP is to AI apps what USB is to peripherals. Before USB, every printer needed its own port and driver; before MCP, every AI app needed its own integration for GitHub, Postgres, Slack... With N apps and M systems that is N×M custom integrations; with a shared protocol it is N clients + M servers.
 
 **Without MCP**: Each tool integration is custom-built, hard to share, hard to maintain.
 **With MCP**: Tools follow a standard protocol — build once, use anywhere.
@@ -166,9 +230,15 @@ External Service (Database, API, File System)
 - **MCP Server**: Hosts tools, resources, and prompts
 - **Transport**: [stdio](../ai-glossary.md#stdio-standard-inputoutput) (local) or HTTP+[SSE](../ai-glossary.md#sse-server-sent-events) (remote)
 
+More precisely, the spec has three roles. The **host** is the application the user runs (Claude Code, Claude Desktop, your own agent). Inside it, one **client** per server keeps a connection open. The **server** exposes capabilities. The model itself never talks MCP: the host lists the server's tools to Claude as ordinary tool definitions, and when Claude returns a `tool_use`, the host's client sends the call to the server. Messages are [JSON-RPC](../ai-glossary.md#json-rpc-json-remote-procedure-call) (JSON Remote Procedure Call) 2.0, e.g. `{"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "search_docs", "arguments": {"query": "refund policy"}}}`.
+
+In Claude Code you add a server with one command, for example `claude mcp add --transport http my-api https://mcp.example.com/mcp` (remote) or `claude mcp add my-db -- node ./db-server.js` (local stdio); a project-level `.mcp.json` shares the configuration with the team. Its tools then appear as `mcp__<server>__<tool>`.
+
 ---
 
 ## MCP Core Primitives
+
+The three primitives differ in **who decides to use them**: tools are *model-controlled* (Claude chooses to call them), resources are *application-controlled* (the host app decides what data to attach to the context, e.g. a file the user picked), and prompts are *user-controlled* (the user picks a template, often shown as a slash command).
 
 ### 1. Tools
 Functions Claude can call. Same as standard tool use, but exposed via MCP protocol.
@@ -228,6 +298,8 @@ async def handle_list_prompts():
 
 **Production choice**: HTTP+SSE for multi-tenant cloud deployments; stdio for local developer tools.
 
+**Update on transports (check the current spec)**: the MCP specification defines two standard transports. **stdio** — the host starts the server as a child process and they exchange JSON-RPC messages over stdin/stdout. **Streamable HTTP** — the server is a web endpoint that receives JSON-RPC as HTTP POSTs and may stream responses back using SSE (Server-Sent Events); it replaced the older separate "HTTP+SSE" transport in the 2025-03-26 spec revision, which clients still support for backwards compatibility. WebSocket is **not** a standard MCP transport (only a possible custom one). For remote servers the spec's authorisation model is [OAuth](../ai-glossary.md#oauth-open-authorization) (Open Authorization) 2.1. So the modern answer is: stdio for local tools, Streamable HTTP for remote/multi-client servers.
+
 ---
 
 ## MCP Design Patterns
@@ -270,6 +342,31 @@ Use when: Complex multi-service workflows that Claude shouldn't need to understa
 ## MCP Server Development
 
 ### Minimal Python MCP server:
+
+The low-level example below is close to the official SDK's `Server` API, but the import line is not right (`Server` lives in `mcp.server`, and `Tool`/`TextContent` in `mcp.types`). Most people now start with the SDK's higher-level **FastMCP** API, which builds the schema from type hints and the description from the docstring:
+
+```python
+# pip install "mcp[cli]"
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("company-docs")
+
+@mcp.tool()
+def search_docs(query: str, limit: int = 5) -> list[dict]:
+    """Search company documentation. Returns up to `limit` documents with title, url and snippet.
+    Use for questions about internal policies; not for customer data."""
+    return search_index(query)[:limit]          # your search implementation
+
+@mcp.resource("config://app")
+def app_config() -> str:
+    """Current production configuration (read-only)."""
+    return open("/data/config.json").read()
+
+if __name__ == "__main__":
+    mcp.run()        # stdio by default; mcp.run(transport="streamable-http") for remote
+```
+
+Lower-level equivalent (for reference):
 
 ```python
 from mcp import Server, Tool
@@ -319,6 +416,13 @@ MCP servers have direct access to systems Claude operates on. This creates secur
 if not verify_anthropic_signature(request.headers, request.body):
     return {"error": "Unauthorized"}
 ```
+
+Treat the snippet as pseudo-code: there is no Anthropic request signature to verify — the caller is the *host application* (or the API's MCP connector) acting for a user. A local stdio server is protected by running as the user's own process. A remote (Streamable HTTP) server should require OAuth 2.1 access tokens as the MCP spec describes (or at minimum a bearer token over HTTPS), check the token's scopes on every call, and decide per user what data it may return.
+
+**Other MCP-specific risks** to know for the exam:
+- **Prompt injection through tool results**: text returned by a server (a web page, a ticket body) can contain instructions. Treat tool output as untrusted data.
+- **Tool poisoning / rug pulls**: a third-party server's tool *descriptions* go straight into Claude's context, and can change after you approved the server. Install servers only from sources you trust, pin versions, and review what they expose.
+- **Over-broad tokens**: a server that holds an admin database credential turns any successful injection into an admin action. Least privilege applies to the server's own credentials too.
 
 **Scope limitation**: Each MCP server should only expose what it needs to.
 ```
@@ -410,7 +514,7 @@ if not verify_anthropic_signature(request.headers, request.body):
 ## Quick Check
 
 1. What's the most common cause of tool misuse? (Vague tool descriptions)
-2. What 3 primitives does MCP expose? (Tools, Resources, Prompts)
+2. What 3 primitives does MCP expose? (Tools — model-controlled, Resources — application-controlled, Prompts — user-controlled)
 3. When is MCP overkill? (Single tool, single deployment, prototyping)
 4. What should a structured error response always include? (error_type, message, suggestion, retry_safe)
 5. Which MCP pattern aggregates multiple services into one endpoint? (Facade)
@@ -445,7 +549,8 @@ STRUCTURED ERRORS:
   {success, error_type, error_message, suggestion, retry_safe}
 
 MCP PRIMITIVES: Tools + Resources + Prompts
-MCP TRANSPORTS: stdio (local) | HTTP+SSE (remote)
+MCP TRANSPORTS: stdio (local) | Streamable HTTP (remote; replaced HTTP+SSE)
+MCP ROLES: host app → one client per server → server (JSON-RPC 2.0)
 
 MCP PATTERNS:
   Adapter  → wrap existing API

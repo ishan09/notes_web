@@ -56,8 +56,12 @@ last → generate with citations → verify every cited document is readable by 
 
 ### Security
 **ACL filtering inside the retrieval query, never after** (post-filtering leaks through counts and ranks).
-Answer-time re-check as defence in depth. Deletion propagates to index, caches, and traces. `inference_geo`
-pinned for EU users. Retrieved content is untrusted — delimited, with an explicit no-instructions rule.
+Answer-time re-check as defence in depth. Deletion propagates to index, caches, and traces. **EU residency needs
+care:** on the Claude API, `inference_geo` controls where inference runs, but at the time of writing it accepts
+only `"us"` and `"global"`, and workspace (at-rest) geo is US-only — so it cannot pin EU users to the EU. Serve EU
+users through a cloud platform where the region is chosen by the endpoint (for example an EU region on Amazon
+Bedrock or Google Cloud), keep the index and traces for EU users in EU storage, and check the data-residency docs
+for changes. Retrieved content is untrusted — delimited, with an explicit no-instructions rule.
 Read-only: no tools, so blast radius is bounded to a wrong answer.
 
 ### Evaluation
@@ -74,6 +78,14 @@ and say so.
 Prompt caching on the system prompt and instructions; ~1.5K retrieved tokens per request; Sonnet 5. Roughly
 15K × (2K in + 400 out) ≈ well within budget once caching lands. Cost attributed per department.
 
+*Worked numbers (list prices at the time of writing — Sonnet 5 at $2 / $10 per million input / output tokens;
+check the pricing page).* 15,000 questions × 2,000 input tokens = 30M input tokens ≈ $60; 15,000 × 400 output
+tokens = 6M output tokens ≈ $60; so ~$120 per day for 15K questions (~$3.6K/month, inside the $8K budget), or under 1 cent per question, before
+caching. Note
+that output is a fifth of the tokens but half the bill — capping answer length is a real cost lever. Caching only
+discounts the ~500-token stable prefix (the ~1.5K retrieved tokens differ per question), so here it trims cost
+modestly and mainly helps latency.
+
 ### Why this architecture
 [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) rather than long context because 200K documents is far past any window, permissions differ per user (which
 alone rules out a shared cached prefix), and citations are required. Sonnet rather than Opus because Q&A over
@@ -83,7 +95,7 @@ the requirement and eliminate the entire action-security surface.
 ### Alternatives and trade-offs
 *Long context per department*: fails on per-document ACLs. *Fine-tuning on the corpus*: no citations, no access
 control, stale within a week. *Agentic RAG*: unnecessary for single-hop questions; adds variable latency.
-*Opus*: 1.7× cost for no measured gain.
+*Opus*: roughly 2–2.5× the per-token price of Sonnet at current list prices, for no measured gain.
 
 ---
 
@@ -462,7 +474,7 @@ capability-set changes (`list_changed`). `requiresUserInteraction` for consent-s
 
 ### Scaling the tool surface
 **Tool search** with `defer_loading` so hundreds of tools do not enter every context, plus per-route/per-agent
-server enablement (which is also the blast-radius control). Server instructions ≤2KB and written to say *when*
+server enablement (which is also the blast-radius control). Server instructions short (Claude Code truncates server instructions and upfront-loaded tool descriptions at 4,096 characters at the time of writing) and written to say *when*
 Claude should search for these tools.
 
 ### Failure handling

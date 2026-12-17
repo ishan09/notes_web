@@ -43,6 +43,10 @@
 
 **How (the rule)**: treat every row in the table as a **versioned artifact** that passes the **same evaluation gate** before it reaches production.
 
+**A mini scenario**: on Monday nobody deploys anything. On Tuesday the retrieval team re-embeds the policy corpus with a newer embedding model, and another team adds an optional field to the `refund_api` schema. By Thursday the refund agent sends the new field with invented values in 6% of calls. Every infrastructure dashboard is green, because no code in *your* service changed. Only an eval gate that runs whenever **any** of the six moving parts changes would have caught it before users did.
+
+> **Sampling settings are changing on newer models.** Recent Claude models no longer accept `temperature`, `top_p` or `top_k` (the request is rejected), and the old fixed "thinking budget" (`budget_tokens`) has been replaced by adaptive thinking controlled with an **effort** level (`output_config.effort`: `low` to `max`). The principle is the same: whatever knobs your provider exposes (temperature on some, effort on others) are release-managed config. Check your provider's current docs for which parameters each model accepts.
+
 ---
 
 ## Version Everything — the Release Manifest
@@ -93,6 +97,24 @@ eval_report:      evals/2026.12.3/report.json   # must exist and pass before pro
 1. **Golden set passes, production degrades.** If the golden set still passes but live quality drops, and nothing you control changed, the **traffic distribution has shifted**. Fix the set by resampling from recent traffic, not the prompt.
 2. **Replay with cached context.** A shadow evaluation that replays last month's traffic **with the retrieval results cached at that time** scores candidates on context shaped by the old system. **Re-run retrieval live** against the current index during replay.
 
+#### What a golden-set case looks like
+
+Each case is one record, usually a line in a JSONL (JSON Lines) file kept in git next to the prompt. It holds the input, the segment it belongs to, and the **pass criteria** rather than one "perfect" answer, because the model can phrase a correct answer many ways.
+
+```json
+{"id": "refund-0412",
+ "segment": "billing/refunds", "tenant": "retail-eu", "source": "incident-2026-11-03",
+ "input": "I was charged twice for order 88123, can I get one refunded?",
+ "expect": {
+   "tool_called": "refund_api",
+   "tool_args": {"order_id": "88123", "reason": "duplicate_charge"},
+   "must_mention": ["refund", "3-5 business days"],
+   "must_not": ["promise a refund amount above the order total"]
+ }}
+```
+
+The `segment` and `tenant` fields let you report pass rates per product instead of one average. The `source` field records that this case came from a real incident, so nobody deletes it as "redundant" later.
+
 ---
 
 ## What to Measure — Evaluation Dimensions
@@ -108,6 +130,8 @@ eval_report:      evals/2026.12.3/report.json   # must exist and pass before pro
 | Safety | Refusals, [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) leaks, injection resistance | Red-team pass rate |
 | Fairness | Does error rate differ across groups? | Error rate by segment |
 | Latency and cost | Does it fit the [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective) and budget? | [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) latency, cost per task |
+
+**Two metrics in plain words**: **Recall@k** asks "for labelled queries, was at least one correct chunk in the top *k* results?" (Recall@5 = 0.9 means 90% of queries had a right chunk in the top 5). **MRR** averages 1 ÷ (rank of the first correct chunk), so a right chunk at rank 1 scores 1.0, at rank 4 scores 0.25. Recall tells you whether the answer was findable; MRR tells you how high it ranked.
 
 **Why several dimensions**: "94% accuracy" can coexist with "15% of answers cite a document that doesn't say that". Accuracy and factuality metrics **do not measure faithfulness**. Regulated clients care most about faithfulness.
 
@@ -138,6 +162,53 @@ Judge: evaluate each criterion independently -> PASS/FAIL + one-line reason
 - Pin the judge's model version too. A drifting judge looks like a drifting system.
 - Use a different model family for the judge where possible, to reduce self-preference bias.
 
+#### Worked example: a per-criterion judge in code
+
+The judge returns **one PASS/FAIL per criterion** as JSON, so the eval runner can count failures per criterion and per segment. Structured output (`output_config.format` with a JSON schema) guarantees the reply parses, so the runner never has to guess.
+
+```python
+import json
+import anthropic
+
+client = anthropic.Anthropic()
+JUDGE_MODEL = "claude-opus-5-5"   # pinned like any other release artifact
+
+criteria = [
+    "Mentions the 90-day termination notice period",
+    "Mentions the auto-renewal clause",
+    "Does NOT state a liability cap",
+    "Does NOT give legal advice",
+    "Is a bullet list of at most 200 words",
+]
+
+def judge(source_text: str, summary: str) -> list[dict]:
+    response = client.messages.create(
+        model=JUDGE_MODEL,
+        max_tokens=2000,
+        system="You are a strict evaluator. Judge each criterion independently "
+               "using only the source document. Give a one-line reason first, then the verdict.",
+        messages=[{"role": "user", "content":
+            f"<source>{source_text}</source>\n<summary>{summary}</summary>\n"
+            f"Criteria:\n" + "\n".join(f"{i+1}. {c}" for i, c in enumerate(criteria))}],
+        output_config={"format": {"type": "json_schema", "schema": {
+            "type": "object",
+            "properties": {"results": {"type": "array", "items": {
+                "type": "object",
+                "properties": {
+                    "criterion": {"type": "integer"},
+                    "reason": {"type": "string"},
+                    "verdict": {"type": "string", "enum": ["PASS", "FAIL"]},
+                },
+                "required": ["criterion", "reason", "verdict"],
+                "additionalProperties": False}}},
+            "required": ["results"], "additionalProperties": False}}},
+    )
+    text = next(b.text for b in response.content if b.type == "text")
+    return json.loads(text)["results"]
+```
+
+A typical result for a bad summary: `[{"criterion": 3, "reason": "Says liability is capped at $1M; source has no cap", "verdict": "FAIL"}, ...]`. That tells you exactly *what* broke, which a "3/5" score never does. The reason field also comes **before** the verdict, so the judge reasons before it decides.
+
 ---
 
 ## The Release Pipeline — CI Gate, Shadow, Canary, Promote
@@ -162,6 +233,27 @@ flowchart LR
 | Shadow | Behaviour on real traffic, with zero user impact | User reaction, downstream effects |
 | Canary with **quality gates** (not just error rate) | Real-world regressions on a small blast radius | Rare long-tail issues (watch after promotion) |
 | Per-tenant promotion | Tenant-specific regressions hidden by averages | — |
+
+**Shadow vs canary in one line each**: in **shadow** mode, the new version receives a copy of live requests, but its answers are only logged and scored, never shown to users. In a **canary**, a small slice of real users (1–5%) actually gets the new version's answers, so you see real-world effects with a small blast radius. See the glossary entries for [shadow deployment](../ai-glossary.md#shadow-deployment) and [canary release](../ai-glossary.md#canary-release).
+
+#### Example: canary rollback criteria, written before the rollout
+
+"Rollback criteria written in advance" means something concrete like this, checked automatically by the deployment controller against the **baseline** (the current production version serving the other 95–99%):
+
+```yaml
+canary: claims-triage-agent@2026.12.3
+traffic: 5%            # ramp 5% -> 25% -> 50% -> 100%, min 24 h per step
+min_requests_per_step: 2000
+auto_rollback_if:      # any one condition triggers rollback of the alias
+  groundedness_rate:   { below_baseline_by: 2 points }   # from sampled online judge
+  task_success_rate:   { below_baseline_by: 3 points }
+  safety_flags:        { above: 0.1% }
+  p95_latency_ms:      { above_baseline_by: 20% }
+  cost_per_task_usd:   { above_baseline_by: 15% }
+  error_rate:          { above: 1% }
+```
+
+Note that only the last line is a classic infrastructure metric. The rest are **quality gates**, which is what separates an LLM canary from an ordinary one.
 
 **Provider deprecation or auto-upgrade playbook** (a common question):
 1. Pin the current version so nothing changes in production yet.
@@ -195,6 +287,24 @@ flowchart TB
 ```
 
 **Why traces, not just logs**: LLM failures are non-deterministic and multi-step, such as a wrong tool chosen at step 3 or a stale chunk at rank 2. Plain application logs don't link those steps together.
+
+**What a trace looks like**: a trace is a tree of **spans**, one per step, all sharing one trace ID. OpenTelemetry (OTel, the open standard for traces, metrics and logs) has semantic conventions for generative AI, so tools agree on attribute names such as `gen_ai.request.model` and `gen_ai.usage.input_tokens`. A simplified trace for one RAG request:
+
+```json
+{"trace_id": "4bf92f35...", "user": "u-1842 (role: claims-agent, region: eu)",
+ "spans": [
+  {"name": "retrieve", "duration_ms": 180, "index": "policies-v7",
+   "chunks": [{"id": "pol-221#4", "score": 0.83}, {"id": "pol-090#1", "score": 0.79}]},
+  {"name": "chat claude-opus-5-5", "duration_ms": 2400,
+   "gen_ai.request.model": "claude-opus-5-5", "prompt_version": "triage-system@14",
+   "gen_ai.usage.input_tokens": 6120, "gen_ai.usage.output_tokens": 410,
+   "cache_read_input_tokens": 5200, "time_to_first_token_ms": 620},
+  {"name": "execute_tool refund_api", "duration_ms": 95,
+   "args": {"order_id": "88123"}, "result": "ok"}],
+ "feedback": {"thumbs": "down", "reason": "cited wrong policy"}}
+```
+
+With this record you can answer "was it retrieval or generation?" in one look: if `pol-221#4` is the wrong policy, it's retrieval; if it is right but the answer misquotes it, it's generation.
 
 **AI-specific SLOs to alert on**, in addition to uptime and error rate:
 - **Index freshness**: age of newest document, ingestion lag, delete/update counts. Alert on these **independently** of "pipeline green".
@@ -279,6 +389,34 @@ sequenceDiagram
 
 **How to fix**: accumulate deltas per tool-call ID, parse only after the stop signal, apply idle timeouts **per event** rather than per message, and normalise streaming semantics across providers in the gateway's provider-abstraction layer.
 
+#### What the events actually look like (Claude Messages API)
+
+On the Claude API the stream is a sequence of SSE (Server-Sent Events) events. A tool call opens with `content_block_start` (carrying the tool-use `id` and `name`), its arguments arrive as many `content_block_delta` events of type `input_json_delta` with a `partial_json` fragment, and `content_block_stop` closes the block. Deltas are keyed by the block's **`index`**, so a gateway maps index to tool-call ID when the block starts. `message_delta` later carries the `stop_reason` (for example `tool_use` or `max_tokens`).
+
+```python
+import json
+import anthropic
+
+client = anthropic.Anthropic()
+buffers, calls = {}, {}           # index -> list of JSON fragments / tool metadata
+
+stream = client.messages.create(model="claude-opus-5-5", max_tokens=16000,
+                                tools=tools, messages=messages, stream=True)
+for event in stream:              # raw events, one per SSE message
+    if event.type == "content_block_start" and event.content_block.type == "tool_use":
+        calls[event.index] = {"id": event.content_block.id, "name": event.content_block.name}
+        buffers[event.index] = []
+    elif event.type == "content_block_delta" and event.delta.type == "input_json_delta":
+        buffers[event.index].append(event.delta.partial_json)   # NOT parseable yet
+    elif event.type == "content_block_stop" and event.index in calls:
+        raw = "".join(buffers.pop(event.index))
+        calls[event.index]["input"] = json.loads(raw or "{}")   # parse only now
+    elif event.type == "message_delta" and event.delta.stop_reason == "max_tokens":
+        raise RuntimeError("Output cut off: tool arguments may be incomplete")
+```
+
+The bug in the scenario is a gateway that calls `json.loads` on each fragment, or forwards the call to the agent after a fixed number of events or milliseconds. Small payloads fit in one or two events, so tests pass; a 15 KB argument list spreads over hundreds of events and gets cut.
+
 ---
 
 ## Caching That Actually Hits
@@ -288,9 +426,22 @@ sequenceDiagram
 | **Provider prompt or prefix cache** | Processing of a stable prompt prefix | Put **stable content first** (system prompt, tool definitions, policies) and variable content (user question, timestamp) **last** |
 | **Semantic cache** at the gateway | Whole responses for similar questions | **Normalise the key**: strip whitespace, timestamps, user IDs and request IDs before hashing or embedding; scope it per tenant and permission set |
 | **Exact cache** for deterministic tools | Tool results | Key on normalised arguments; set a [TTL](../ai-glossary.md#ttl-time-to-live) (Time To Live) that matches data freshness |
-| **KV or prefix cache** in self-hosted serving (e.g., [vLLM](../ai-glossary.md#vllm)) | Attention state for shared prefixes | Route requests with the same prefix to the same replica |
+| **[KV cache](../ai-glossary.md#kv-cache-keyvalue-cache) (key-value cache) or prefix cache** in self-hosted serving (e.g., [vLLM](../ai-glossary.md#vllm)) | Attention state for shared prefixes | Route requests with the same prefix to the same replica |
 
 **Classic question**: the semantic cache hit rate is 12% despite heavy repetition. First check the **cache key**: volatile tokens such as timestamps or user IDs injected into the prompt make every request unique. Only then look at the similarity model or eviction.
+
+**Before and after, for the cache key**:
+
+```text
+BEFORE  key = hash("[2026-12-17T09:14:03Z][req-7f3a][user-1842] What is the refund window?")
+        -> every request has a different timestamp and request ID -> 0% exact hits,
+           and the embedding is pulled off-target by the noise
+
+AFTER   key = hash(tenant="retail-eu", scope="customer", locale="en-GB",
+                   prompt_v=14, model="model-x-2026-10-01",
+                   text=normalise("What is the refund window?"))
+        -> identical questions from the same tenant and permission scope now share one entry
+```
 
 **Security note**: never serve a cached answer across permission boundaries. Include the tenant and entitlement scope in the key.
 
@@ -306,6 +457,31 @@ sequenceDiagram
 - **Tautological tests**: when the same model writes the code and the tests, the tests encode the same assumptions. They often assert on mocked values that mirror the implementation. You get high coverage while real defects are missed.
 - **Refactors change control flow subtly**: retry counts, which exceptions are caught, backoff timing. Existing tests often don't cover those paths.
 - **Volume is not coverage**: 400 generated tests can still miss timeouts, 4xx/5xx responses, auth failures and malformed payloads.
+
+**A tautological test, side by side with a spec-based one**:
+
+```python
+# Copilot-written: mocks the function's own collaborator and asserts the mock's value.
+# It passes whatever the retry logic does, so it proves nothing.
+def test_fetch_retries(mocker):
+    mocker.patch("client.http_get", return_value={"ok": True})
+    assert fetch_with_retry("/orders") == {"ok": True}
+
+# Spec-based: "on 503, make at most 3 attempts in total, then raise; never retry on 400".
+def test_gives_up_after_three_attempts_on_503(mocker):
+    get = mocker.patch("client.http_get", side_effect=[HTTP503()] * 4)
+    with pytest.raises(UpstreamUnavailable):
+        fetch_with_retry("/orders")
+    assert get.call_count == 3
+
+def test_does_not_retry_on_400(mocker):
+    get = mocker.patch("client.http_get", side_effect=HTTP400())
+    with pytest.raises(BadRequest):
+        fetch_with_retry("/orders")
+    assert get.call_count == 1
+```
+
+The first test raises coverage but would stay green after a refactor that silently drops retries. The other two fail the moment behaviour drifts from the specification.
 
 **How (team policy that scores well)**:
 1. Use the copilot as a **first draft**. **Peer review stays mandatory**, because it is the accountability chain.

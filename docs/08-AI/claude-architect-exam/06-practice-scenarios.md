@@ -215,6 +215,8 @@ D) An always-on Claude Code instance watches for incident closures
 **❌ Why C is wrong**: Polling adds latency (up to 1 hour delay) and wastes compute checking when nothing changed.
 **❌ Why D is wrong**: Always-on instances waste resources and are harder to scale/debug.
 
+**How the trigger works in practice**: incidents usually live in a tool such as PagerDuty or Jira, not GitHub. That tool sends a webhook when a P1 is closed, which starts the workflow through GitHub's `repository_dispatch` (or `workflow_dispatch`) event; the job then runs `claude -p` with the incident ID and the right `--allowedTools`. The principle being tested is event-driven over polling.
+
 ---
 
 ## Scenario 5: CI/CD Automation
@@ -236,6 +238,8 @@ D) Cache reviews for PRs with no changes
 **❌ Why A is wrong**: A smaller model may miss security issues — unacceptable for blocking checks.
 **❌ Why C is wrong**: Partial review means missed issues.
 **❌ Why D is wrong**: Very few PRs have truly no changes — cache hit rate would be near zero.
+
+**Worth knowing**: *prompt* caching (not caching whole reviews) is a good second step: the long, identical review instructions and coding standards at the start of every request can be cached and billed at about 10% on reads. Also, most batches finish well within an hour, so "overnight" is the worst case, not the typical one.
 
 ---
 
@@ -275,6 +279,8 @@ D) Use extended thinking to let Claude reason through extraction
 **❌ Why A is wrong**: Prompt-described JSON has higher variance — Claude can deviate.
 **❌ Why B is wrong**: Few-shot improves consistency but doesn't enforce schema at API level.
 **❌ Why D is wrong**: Extended thinking helps reasoning but doesn't prevent malformed JSON.
+
+**Exam nuance**: "strict" matters. With `"strict": true` on the tool (or `output_config.format` for the whole reply), the API guarantees schema-valid output; plain tool use is very reliable but not guaranteed. And schema-valid is not the same as *correct*: reaching 99.5% accuracy on clinical notes also needs field-level validation (codes exist, dates parse, totals add up), a measured eval set, and human review of low-confidence or failed records.
 
 ---
 

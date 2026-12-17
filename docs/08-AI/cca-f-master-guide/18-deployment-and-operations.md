@@ -33,7 +33,7 @@ durable workers**, never in a serverless function with a hard timeout.
 | Config | Where | Notes |
 |---|---|---|
 | **[API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) credentials** | Secret manager; injected as env vars | Never in code, prompts, or committed config |
-| **Model ID** | Config, per environment | **Pin it.** Never a floating alias in production |
+| **Model ID** | Config, per environment | **Pin it.** Never a floating alias in production (from the Claude 4.6 generation on, dateless IDs such as `claude-opus-5-5` are themselves pinned snapshots; older models use dated IDs) |
 | **`effort` / thinking** | Config, per route | Different routes deserve different settings |
 | **Prompt version** | Config | Enables rollback without a deploy |
 | **Feature flags** | Config service | Kill switches for agent autonomy, tools, and [HITL](../ai-glossary.md#hitl-human-in-the-loop) (Human In The Loop) thresholds |
@@ -96,10 +96,19 @@ Treat a model version bump exactly like a code release. It is the change most li
 
 ```bash
 claude -p "Review this diff against .claude/rules/security.md and report findings as JSON" \
-  --output-format stream-json \
+  --output-format json \
   --permission-mode dontAsk \
-  --allowedTools "Read,Grep,Glob,Bash(git diff *)"
+  --allowedTools "Read,Grep,Glob,Bash(git diff *)" \
+  --max-turns 20 \
+  --max-budget-usd 2
 ```
+
+What each flag buys you: `-p` runs non-interactively and exits; `--output-format json` returns one JSON result
+object (use `stream-json` if you want events as they happen); `--permission-mode dontAsk` auto-denies anything
+not pre-approved, so the job can never stall on a prompt; `--allowedTools` is that pre-approved list (read-only
+tools plus one scoped Bash pattern); `--max-turns` and `--max-budget-usd` bound the run (both print-mode only;
+the budget is checked against a client-side cost estimate). If you need the findings in a fixed shape, add
+`--json-schema '<schema>'` to get validated JSON at the end of the run.
 
 Rules (from §7.8.5): never `bypassPermissions` with real credentials; `dontAsk` + explicit allows; scope tools
 to the job; treat PR content as untrusted; ephemeral least-privilege tokens; bound turns and cost; the agent
@@ -174,8 +183,15 @@ tools, force human approval on everything, disable a specific tool or MCP server
 
 **[Claude-specific] breaking-change classes to check on migration:** removed sampling parameters
 (`temperature`/`top_p`/`top_k`), removed `budget_tokens`, removed assistant prefill, changed thinking defaults
-(`display: "omitted"`, thinking on-by-default on Opus 5), new `stop_reason` values (`refusal`), and tokenizer
-changes.
+(`display: "omitted"`, thinking on-by-default on Opus 5, thinking that cannot be disabled on Opus 5.5), changed
+`effort` defaults (`medium` rather than `high` on Opus 5.5), forced `tool_choice` (`any`/`tool`) rejected on some
+newer models, new `stop_reason` values (`refusal`), and tokenizer changes.
+
+*Example of why step 4 matters.* Moving from Opus 4.6 to a model on the newer tokenizer (introduced with Opus
+4.7) can raise token counts for the same text by up to ~35%. A route that sent 40K input tokens per request may
+now send ~50K — which changes cost, cache-minimum maths and how close you sit to rate limits. Re-measure with
+`client.messages.count_tokens(model=..., messages=...)` on a sample of real requests rather than assuming the
+old numbers.
 
 ---
 

@@ -53,11 +53,13 @@ Is the task decomposable into independent subtasks?
 | "Tasks depend on each other's output" | Sequential |
 | "Tasks are independent" | Parallel |
 | "Reduce latency" + independent tasks | Parallel |
-| "Cost concern" | Parallel ≈ same cost (same tokens) |
+| "Cost concern" | Parallel calls ≈ same cost; parallel *agents* cost more (each has its own context) |
 | "Simple to debug" | Sequential |
 | "One failure shouldn't stop others" | Parallel with partial results |
 
 **Key**: Parallelization doesn't reduce cost — it reduces latency. Same tokens, faster wall clock.
+
+Precisely: firing the same N independent requests concurrently instead of one by one costs exactly the same. Splitting a task across N *agents* usually costs more, because every agent re-reads its own instructions and context and an orchestrator reads all their outputs (Anthropic reported its multi-agent research system used about 15× the tokens of a chat). Either way, parallelism never makes things cheaper.
 
 ---
 
@@ -79,9 +81,9 @@ Is the task decomposable into independent subtasks?
 
 ```
 How big is the knowledge base?
-├── < ~5K tokens → Include directly in system prompt
-├── 5K-50K tokens → Include with caching
-└── > 50K tokens → RAG
+├── Small (a few K tokens) → Include directly in system prompt
+├── Up to roughly 200K tokens (~500 pages) → Include whole, with prompt caching
+└── Larger, or too costly to send every request → RAG
 
 Does knowledge change frequently?
 ├── YES → RAG (not fine-tuning)
@@ -100,6 +102,8 @@ Do you need to teach Claude new reasoning patterns?
 └── NO → RAG or prompt (fine-tuning for facts is rarely worth it)
 ```
 
+The size thresholds are rules of thumb, not official limits. Anthropic's own guidance is that a knowledge base under about 200,000 tokens can often go straight into the prompt, made affordable by prompt caching; context windows are now larger, but cost and latency still grow with every token you send, so measure. Also note that fine-tuning is not a self-serve option on the Claude API (it has been offered only for specific models on specific cloud platforms) — on the exam, "fine-tune Claude to learn our facts" is almost always the trap answer.
+
 **When NOT to use [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation)** (this is tested!):
 - Knowledge fits easily in context window
 - Task is creative (doesn't need factual retrieval)
@@ -115,7 +119,7 @@ Do you need to teach Claude new reasoning patterns?
 What type of output do you need?
 
 JSON / structured data:
-├── Will it feed a database or parser? → Tool use with schema (most reliable)
+├── Will it feed a database or parser? → Structured outputs / strict tool use (schema guaranteed)
 ├── One-off, low-stakes → Describe JSON in prompt
 └── Complex nested structure → Tool use with schema
 
@@ -135,7 +139,7 @@ Need deep reasoning?
 | Reliability | Medium | Medium-High | Highest |
 | Token cost | Higher | Lower | Medium |
 | Flexibility | Highest | High | Lower |
-| Parse guarantee | No | No | Yes |
+| Parse guarantee | No | No | Yes, with `strict: true` or `output_config.format` |
 
 ---
 
@@ -153,9 +157,13 @@ Need deep reasoning?
 - Latency-sensitive applications (<2s requirement)
 - Routine text generation
 
+**How it is configured on current models**: instead of a fixed `budget_tokens`, you enable *adaptive* thinking (`thinking={"type": "adaptive"}`) and choose an **effort** level (`output_config={"effort": "low" | "medium" | "high" | "xhigh" | "max"}`). Low effort for high-volume or latency-sensitive routes, high or above for hard reasoning. Thinking tokens are billed as output tokens, so effort is also a cost dial.
+
 ---
 
 ## Framework 7: Sync API vs Batch API vs Message Batches
+
+("Batch API" and "Message Batches API" are the same thing — Anthropic's asynchronous, 50%-off endpoint.)
 
 ```
 Is real-time response required?
@@ -178,7 +186,7 @@ Processing window available?
 ## Framework 8: Prompt Caching Decision
 
 **Cache when**:
-- System prompt is large (>1,000 tokens) and stable
+- System prompt is large (above the model's minimum cacheable length — roughly 1,000 to 4,000 tokens depending on the model) and stable
 - Same large documents sent on every request
 - Few-shot examples are reused across many calls
 
@@ -186,8 +194,11 @@ Processing window available?
 - Content is dynamic per request
 - Very short prompts (caching overhead not worth it)
 - Content changes more than every 5 minutes
+- The same prefix is rarely reused within the cache lifetime (you pay the write premium and never read it back)
 
 **Cost model**: Cached tokens = ~10% of regular price. Cache lasts ~5 minutes of inactivity.
+
+Full picture: a cache **read** costs ~0.1× the input price, a cache **write** costs ~1.25× (5-minute TTL) or ~2× (1-hour TTL), and the 5 minutes restart on every hit. Break-even is therefore about two uses of the same prefix within the TTL. Caching is a prefix match: put stable content (tools, system prompt, reference docs) first and per-request content last.
 
 ---
 
@@ -257,6 +268,8 @@ Is this for a specific directory/service only?
 ```
 
 **Rule**: More specific overrides more general. Directory > Project > Global.
+
+Two refinements: (1) Claude Code actually loads *all* applicable CLAUDE.md files together (broadest first, so the specific one is read last); contradictions are not resolved reliably, so remove them rather than rely on order. (2) Personal preferences for one project go in `CLAUDE.local.md` (gitignored), and anything that must be **enforced** — "never touch `.env`", "never push to main" — belongs in `settings.json` permission rules or a `PreToolUse` hook, not in CLAUDE.md, which is guidance only.
 
 ---
 
@@ -332,7 +345,7 @@ PARALLELISM:  Independent tasks → parallel. Dependent tasks → sequential.
 AGENTS:       1 agent unless parallelism or specialization needed.
 STATE:        Stateless for batch/single-turn. Stateful for conversations.
 RAG:          Use for large/dynamic KB. Skip for small/stable KB or latency-critical.
-OUTPUT:       Tool use schema > prompt schema > few-shot for reliability.
+OUTPUT:       Structured outputs/strict > tool use schema > prompt schema > few-shot.
 BATCH API:    Non-urgent + high-volume = 50% savings, up to 24h.
 CACHING:      Stable large prompts → cache. Dynamic content → don't cache.
 MCP:          Multi-app reuse → MCP. Single-app → direct tools.

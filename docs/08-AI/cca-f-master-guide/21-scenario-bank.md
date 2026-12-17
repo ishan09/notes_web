@@ -126,7 +126,8 @@ and subsequent questions cheap. The model sees the whole document, so cross-clau
 contracts" changes the answer); that 80 pages is representative (a 400-page master agreement with schedules
 might not be).
 
-**Security.** Contracts are confidential: check data-residency requirements and pin `inference_geo`; ensure
+**Security.** Contracts are confidential: check data-residency requirements (on the Claude API, `inference_geo:
+"us"` keeps inference in the US; other regions are chosen via a cloud provider's regional endpoint); ensure
 traces do not persist contract text where privilege could be compromised.
 
 **Reliability.** Citations are verified against the source text before display. If the contract exceeds the
@@ -136,6 +137,14 @@ than truncating.
 **Cost/performance.** ~50K cached tokens ≈ 10% on follow-up questions; first question pays the write. With
 ~10 questions per contract session, caching cuts cost by roughly 80%. Latency is dominated by [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token), which
 caching also improves.
+
+*Worked numbers (input tokens only, in "base-price token" units).* Without caching, 10 questions × 50K = 500K.
+With caching, the first question writes the cache at ~1.25× (62.5K) and the next nine read it at ~0.1× (9 × 5K =
+45K), so ~107.5K in total — about **78% less**. Two caveats: the default cache lifetime is 5 minutes (refreshed on
+every hit), so a lawyer who pauses for 20 minutes between questions pays the write again — use the 1-hour TTL
+(`"cache_control": {"type": "ephemeral", "ttl": "1h"}`, whose writes cost ~2× base input instead of ~1.25×) for slow-paced sessions; and the
+read discount varies by model (at the time of writing some newer models price cache reads at 5% rather than 10% of
+base input), so check the pricing page.
 
 **Note the reversal.** If the question were "find the indemnity clause across our 10,000 contracts", the answer
 flips to RAG. **Corpus size and relevant fraction decide this, not fashion.**
@@ -330,7 +339,7 @@ D. Investigate the input distribution and the corpus freshness.
 
 **Why the others are worse.**
 - **A** — changing a variable before understanding the failure. If the cause is distribution shift or stale
-  content, a better model will not help and you will have spent 5×.
+  content, a better model will not help and you will be paying a higher per-token price for nothing.
 - **C** — plausible but unfounded; adding content without knowing the gap can dilute retrieval and make things
   worse.
 - **B** — the right *second* step: a passing offline eval on a stale set is exactly the symptom of distribution
@@ -456,7 +465,10 @@ D. Add a semantic cache.
 
 **Why a strict ordering matters.**
 - **C (caching)** is free quality-wise. If the system prompt and instructions are stable, this is the first
-  move — and the near-certain reason the prototype is expensive is that nothing is cached.
+  move — prototypes almost never cache. Be precise about its reach, though: caching only discounts the **stable
+  prefix** (tools, system prompt, instructions, few-shot examples). The 40 retrieved chunks change with every
+  question, so they sit after the cache breakpoint and are paid in full. How much C saves therefore depends on how
+  big the stable prefix is relative to the retrieved context — which is why B is usually the larger lever here.
 - **B (rerank to 5)** cuts input tokens ~8× **and typically improves accuracy** (dilution and lost-in-the-middle
   work against 40 chunks). This is the rare change that is both cheaper and better.
 - **A (Haiku)** trades quality and must be evaluated; do it after the free levers, and expect the answer to be
@@ -474,8 +486,9 @@ rules out any shared cached corpus.
 **Reliability.** Add a similarity threshold and measure abstention — three years of Slack contains a lot of
 irrelevant noise and a lot of superseded decisions.
 
-**Cost/performance.** Expected trajectory: $1.40 → ~$0.35 (caching) → ~$0.12 (rerank to 5) → ~$0.05 (route 70%
-of traffic to a cheaper tier). Every step measured on the eval set.
+**Cost/performance.** Illustrative trajectory (the order of the steps matters more than the exact figures, which
+depend on how the $1.40 splits between stable prefix, retrieved chunks and output): $1.40 → ~$0.35 (caching) →
+~$0.12 (rerank to 5) → ~$0.05 (route 70% of traffic to a cheaper tier). Every step measured on the eval set.
 
 ---
 
@@ -501,7 +514,8 @@ D. Play a filler phrase while generating.
   intents.
 
 **Why B + D.** Attack every term of the latency budget: **cached prefix** removes prompt processing;
-**Haiku** minimises per-token time; **speculative parallel tool calls** (start the order lookup as soon as the
+**Haiku** minimises per-token time (and set `output_config: {"effort": "low"}` — current Haiku models think
+adaptively by default, and thinking tokens arrive before the first spoken word); **speculative parallel tool calls** (start the order lookup as soon as the
 intent classifier fires, in parallel with generation setup) removes 250ms of serial time; **streaming** starts
 audio as soon as the first tokens land. **D** is a UX control that buys ~400ms of real budget honestly — humans
 accept "let me check that for you" as natural conversation.
@@ -750,6 +764,33 @@ D. Cache the server's responses.
 answer from the information already gathered or tell the user this check is unavailable"). The agent then
 **degrades gracefully** instead of failing. Add a circuit breaker so a chronically failing server is skipped
 rather than retried on every request.
+
+A minimal sketch of both halves (the `timeout` field is in milliseconds and caps the whole call for that server
+only; values here are illustrative):
+
+```json
+{
+  "mcpServers": {
+    "inventory": {
+      "type": "http",
+      "url": "https://inventory.internal.example.com/mcp",
+      "timeout": 5000
+    }
+  }
+}
+```
+
+If you run your own harness on the Messages API, the timed-out call is still answered — never dropped — with an
+error result the model can reason about:
+
+```json
+{
+  "type": "tool_result",
+  "tool_use_id": "toolu_01A...",
+  "is_error": true,
+  "content": "inventory service timed out after 5s (degraded today). Do not retry. Answer from what you already have, or tell the user stock levels cannot be checked right now."
+}
+```
 
 **Hidden assumptions.** That the capability is essential to every request (usually it is needed for a subset —
 route so only those requests pay).

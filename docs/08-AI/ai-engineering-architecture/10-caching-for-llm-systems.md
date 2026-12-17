@@ -48,7 +48,7 @@ flowchart TB
 | **2. Self-hosted KV / prefix cache** | Attention key/value blocks for shared prefixes | [GPU](../ai-glossary.md#gpu-graphics-processing-unit) (Graphics Processing Unit) memory (and optionally CPU or disk) of your serving engine | GPU compute, [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token), throughput | Memory pressure; routing complexity |
 | **3. Response cache** | The **final answer** for a request | Your app or AI gateway (Redis, etc.) | The whole model call | **Wrong, stale or leaked answers** |
 | **4. Retrieval / embedding / tool caches** | Query embeddings, document embeddings, search results, tool outputs | Your app, vector DB, Redis | Embedding cost, search latency, [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) calls | Staleness after re-index or data change |
-| **5. Precompute / batch** | Answers generated ahead of time | Database or CDN | Everything at request time | Staleness; only works for predictable questions |
+| **5. Precompute / batch** | Answers generated ahead of time | Database or CDN (Content Delivery Network) | Everything at request time | Staleness; only works for predictable questions |
 
 **Key distinction**: Levels 1 and 2 cache **computation**, not the answer. The model still generates a fresh response, so correctness is unchanged. Level 3 caches **the answer itself**, so correctness, freshness and permissions become your responsibility.
 
@@ -68,7 +68,7 @@ flowchart TB
 
 **What can't be cached**:
 - Anything **after the first changed byte**. A timestamp, request ID or user name early in the prompt breaks caching for everything after it.
-- Prefixes **below the provider's minimum size**, commonly around 1,024 tokens.
+- Prefixes **below the provider's minimum size**. The minimum varies by provider and even by model: OpenAI's automatic caching starts at 1,024 tokens, while on the Claude API it ranges from 512 to 4,096 tokens depending on the model at the time of writing. A prefix below the minimum silently doesn't cache: no error, just zero cached tokens in the usage report.
 - The **output**. Prompt caching never returns a stored answer.
 - Requests sent to a **different model**, or with settings that the provider includes in the cache key.
 
@@ -82,6 +82,50 @@ flowchart TB
 ```
 
 Order content from **most stable to least stable**. Put volatile values (time, user ID, trace ID) **at the end**, or in metadata instead of the prompt.
+
+#### Worked example: explicit caching on the Claude API
+
+A support bot sends the same 20,000-token policy manual with every question. Put a `cache_control` breakpoint on the **last stable block**; everything up to and including it (tools, then system) becomes the cached prefix, and the user's question comes after it.
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()
+POLICY_MANUAL = open("policy_manual.md").read()   # ~20k tokens, identical on every request
+
+def ask(question: str):
+    response = client.messages.create(
+        model="claude-opus-5-5",
+        max_tokens=2000,
+        system=[
+            {"type": "text", "text": "You answer questions using only the policy manual."},
+            {"type": "text", "text": POLICY_MANUAL,
+             "cache_control": {"type": "ephemeral"}},          # breakpoint: 5-minute TTL
+        ],
+        messages=[{"role": "user", "content": question}],      # varies: after the breakpoint
+    )
+    u = response.usage
+    print(u.cache_creation_input_tokens, u.cache_read_input_tokens, u.input_tokens)
+    return response
+
+ask("What is the refund window?")     # prints roughly: 20012  0      9   (cache write)
+ask("Can I return opened items?")     # prints roughly: 0      20012  10  (cache read)
+```
+
+If the second call still shows `cache_read_input_tokens == 0`, something in the prefix changed between calls: a timestamp in the system text, a tool list in a different order, or a different model. Adding `ttl: "1h"` to `cache_control` gives the 1-hour lifetime at a higher write price.
+
+**The same workload in money** (illustrative: $3 per million input tokens, write 1.25×, read 0.1×; check current pricing, and note that some newer models charge even less for reads):
+
+```text
+10,000 questions/day × 20,000-token prefix = 200M prefix tokens/day
+
+No caching:          200M × $3/M                          = $600/day
+With caching:        ~200M read × $3/M × 0.1              ≈ $60/day
+                     + a few dozen writes per day (traffic gaps > 5 min) ≈ $4/day
+                                                          ≈ $64/day  (~89% saving)
+```
+
+Steady traffic keeps the 5-minute entry warm, because every read resets its timer. Writes happen only after quiet gaps longer than the TTL.
 
 **When to use**:
 - A large stable prefix (thousands of tokens) reused **within the cache lifetime** (minutes).
@@ -110,7 +154,7 @@ Order content from **most stable to least stable**. Put volatile values (time, u
 **What this means for design**:
 - With **explicit** caching (Anthropic, Bedrock, Gemini explicit) you **decide** what is cached and can measure it precisely. Mistakes in placement silently cost money.
 - With **automatic** caching (OpenAI, Gemini implicit) you only control **prompt ordering**, so stable-first ordering is the whole game.
-- Provider caches are **scoped to your account or organisation**; other customers can't read them. You still shouldn't rely on the cache as a security boundary, and cached prefixes are processed data, so residency rules still apply to where the provider runs them.
+- Provider caches are **scoped to your account, organisation or workspace**; other customers can't read them. The scope can be narrower than you expect: on the Claude API, caches are isolated per **workspace**, so the same prompt sent from two workspaces writes two separate entries. Check this before blaming the prompt for a low hit rate. You still shouldn't rely on the cache as a security boundary, and cached prefixes are processed data, so residency rules still apply to where the provider runs them.
 - **Fallback across providers loses the cache.** If you fail over to a second provider, expect a cold cache and higher TTFT and cost during the incident.
 
 ---
@@ -121,12 +165,16 @@ Order content from **most stable to least stable**. Put volatile values (time, u
 
 **Why it matters**: on self-hosted GPUs, prefix reuse raises throughput and cuts TTFT, often dramatically for chat, agents and shared system prompts.
 
+**How it works, step by step**: the engine splits each prompt into fixed-size blocks of tokens (for example, 16 tokens) and hashes each block together with everything before it. When a new request arrives, it looks up those hashes. Every block that is already in GPU memory is reused, and prefill (the expensive pass over the input) runs only for the blocks after the first miss. A 4,000-token shared system prompt followed by a 50-token question means prefill for ~50 tokens instead of ~4,050. In vLLM this is the automatic prefix caching option (`--enable-prefix-caching`); recent versions turn it on by default, so check your version's docs.
+
+**Why routing matters**: the cache lives in **one replica's** GPU memory. If a load balancer sprays requests round-robin across 8 replicas, each replica sees the prefix only 1 time in 8 and hit rates collapse. Prefix-aware routing (hash the prefix, send it to the same replica) restores them.
+
 **Levers you control**:
 
 | Lever | What it does | Trade-off |
 |---|---|---|
 | GPU memory fraction for KV | More room for cached prefixes | Less room for concurrent requests |
-| Eviction policy (LRU-style) | Which prefixes survive | Popular prefixes should stay warm |
+| Eviction policy (LRU-style: least recently used is evicted first) | Which prefixes survive | Popular prefixes should stay warm |
 | **Prefix-aware routing** | Send requests with the same prefix to the same replica | Load imbalance if one prefix is very hot |
 | KV offload to CPU or disk (e.g., LMCache) | Larger effective cache | Slower than GPU hits |
 | Session stickiness | Keep a conversation on one replica | Harder autoscaling and failover |
@@ -143,6 +191,17 @@ Order content from **most stable to least stable**. Put volatile values (time, u
 |---|---|---|---|
 | **Exact** | Hash of the normalised request (model, prompt version, parameters, input) | Low for free text; high for repeated system calls | Low, if the key includes every input that affects the answer |
 | **Semantic** | Embedding similarity above a threshold | Medium | **High**: "refund policy for EU customers" ≈ "…for US customers" but the answers differ |
+
+**How a semantic cache decides, and how it goes wrong**:
+
+```text
+Stored:   "What is the refund window for EU customers?"  -> "14 days ..."
+Incoming: "What's the EU refund window?"                 similarity 0.96  -> HIT  (correct)
+Incoming: "What is the refund window for US customers?"  similarity 0.95  -> HIT  (WRONG: US is 30 days)
+Incoming: "How do I cancel my subscription?"             similarity 0.62  -> MISS (correct)
+```
+
+No threshold separates the first two incoming questions, because they differ by one word that changes the answer. That is why the fix is **scoping** (put `region=EU` in the key, so the US question can't match the EU entry), not a cleverer threshold.
 
 **What can be cached**:
 - Non-personalised, slowly changing answers: product FAQs, public policy text, documentation Q&A.
@@ -221,7 +280,7 @@ Provider prompt caching (Level 1) is generally **safe** for all of these, becaus
 
 ## When Caching Pays — Break-Even Maths
 
-**Provider prompt cache** with illustrative multipliers: a cache write costs 1.25× normal input and a cache read costs 0.1×.
+**Provider prompt cache** with illustrative multipliers: a cache write costs 1.25× normal input and a cache read costs 0.1×. These are the Claude API's usual multipliers for the 5-minute TTL at the time of writing; the 1-hour TTL write is 2×, and some newer models charge even less for reads, which only makes caching pay off sooner.
 
 ```text
 N uses of the same prefix (P tokens):

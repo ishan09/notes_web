@@ -29,7 +29,7 @@ feed into or support the Messages [API](../ai-glossary.md#api-application-progra
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5",          # required — pin it
+    model="claude-opus-5-5",        # required — pin it
     max_tokens=16000,               # required — a hard ceiling the model is unaware of
     system="...",                   # optional: string or list of content blocks
     messages=[...],                 # required: the conversation
@@ -44,6 +44,29 @@ response = client.messages.create(
 **Render order matters** for prompt caching: the request is assembled as **`tools` → `system` → `messages`**.
 Anything you change early invalidates the cache for everything after it (§08.3). Memorise this order.
 
+**A minimal, runnable call** (credentials come from `ANTHROPIC_API_KEY` or a signed-in `ant auth login` profile):
+
+```python
+from anthropic import Anthropic
+
+client = Anthropic()                      # reads credentials from the environment
+
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=1024,
+    system="You are a concise assistant for a travel company.",
+    messages=[{"role": "user", "content": "Give me one tip for a long-haul flight."}],
+)
+
+print(response.stop_reason)                                     # "end_turn"
+print("".join(b.text for b in response.content if b.type == "text"))
+print(response.usage.input_tokens, response.usage.output_tokens)  # what you are billed for
+```
+
+On the wire this is an HTTPS `POST https://api.anthropic.com/v1/messages` with three headers — `x-api-key` (or an
+`Authorization: Bearer` token when you sign in instead of using a key), `anthropic-version` (the API version your code was written against) and `content-type: application/json` — and the
+same fields as a JSON body. The SDK sets the headers for you.
+
 ### 2.1.3 The response
 
 ```python
@@ -51,7 +74,7 @@ Message(
     id="msg_...",
     type="message",
     role="assistant",
-    model="claude-opus-5",
+    model="claude-opus-5-5",
     content=[ ... ],            # a LIST of content blocks, never a bare string
     stop_reason="end_turn",     # why generation stopped — see §2.4
     stop_details=None,          # populated ONLY when stop_reason == "refusal"
@@ -71,6 +94,31 @@ narrow on `block.type`.
 ```python
 text = "".join(b.text for b in response.content if b.type == "text")
 ```
+
+**What a real multi-block response looks like** (raw JSON, trimmed). Here Claude thought, wrote a sentence, then
+asked for a tool — three blocks, and `content[0]` is not the text:
+
+```json
+{
+  "id": "msg_01XFDUDYJgAACzvnptvVoYEL",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {"type": "thinking", "thinking": "", "signature": "EqQBCgIYAhIM..."},
+    {"type": "text", "text": "Let me look up that order."},
+    {"type": "tool_use", "id": "toolu_01A09q90qw90lq917835lq9",
+     "name": "get_order_status", "input": {"order_id": "ORD-44718"}}
+  ],
+  "stop_reason": "tool_use",
+  "stop_details": null,
+  "usage": {"input_tokens": 1843, "output_tokens": 96,
+            "cache_creation_input_tokens": 0, "cache_read_input_tokens": 1536}
+}
+```
+
+The empty `thinking` string is normal: on current models the thinking text is omitted by default, but the block
+(and its `signature`) must still be sent back unchanged on the next turn.
 
 ### 2.1.4 Request/response lifecycle
 
@@ -226,8 +274,8 @@ Keep the *stable* parts first and the *volatile* parts last, so caching works (�
 
 ### 2.3.4 Mid-conversation system messages **[Claude-specific, model-gated]**
 
-On **Opus 5, Opus 4.8, Fable 5 and Mythos 5** (not Sonnet 5), you may append a `{"role": "system", ...}` entry
-to `messages[]`:
+On **Opus 5.5, Opus 5, Opus 4.8, Sonnet 5.5, Haiku 5.5 and the Fable 5 / Mythos 5 families** (not Sonnet 5 —
+check the docs for the current list), you may append a `{"role": "system", ...}` entry to `messages[]`:
 
 ```python
 messages = [
@@ -262,7 +310,7 @@ either the last entry or followed by an `assistant` turn, and cannot be `message
 
 The API stores nothing. "Conversation state" is **your** data structure. Consequences:
 
-- You own persistence, retention, and deletion (GDPR/CCPA implications — §13.3).
+- You own persistence, retention, and deletion ([GDPR](../ai-glossary.md#gdpr-general-data-protection-regulation) (General Data Protection Regulation) / CCPA (California Consumer Privacy Act) implications — §13.3).
 - You own token growth. History grows monotonically until you intervene.
 - You own the session identifier and its mapping to a user/tenant.
 - Multi-region or multi-instance deployments need the history in shared storage, not process memory.
@@ -308,6 +356,45 @@ def step(messages, tools):
     return final(r)                                # end_turn / stop_sequence
 ```
 
+The same dispatch as a picture:
+
+```mermaid
+flowchart TD
+    CALL["Call messages.create"] --> SR{"stop_reason?"}
+    SR -->|tool_use| RUN["Run tools, append ALL tool_results in one user message"]
+    RUN --> CALL
+    SR -->|pause_turn| APP["Append the paused assistant turn unchanged"]
+    APP --> CALL
+    SR -->|max_tokens| TR["Truncated: raise limit or stream, never parse"]
+    SR -->|refusal| RF["Read stop_details, degrade gracefully"]
+    SR -->|end_turn or stop_sequence| DONE["Return the answer"]
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Call messages.create | One request to `POST /v1/messages` | [§2.1.2](./02-claude-api-fundamentals.md#212-the-request) |
+| Run tools … one user message | The agent loop step: execute `tool_use` blocks, answer each with a `tool_result` | [§2.2.3](./02-claude-api-fundamentals.md#223-the-rules-that-break-systems-when-violated), [ch. 5 §5.1.5](./05-tool-use.md#515-the-execution-lifecycle) |
+| Append the paused assistant turn | Resume a server-side tool loop (`pause_turn`) | this section |
+| Truncated | Output stopped at `max_tokens` | this section |
+| stop_details | Refusal category and explanation | this section |
+
+**Resuming `pause_turn`, concretely.** The response is a *partial* assistant turn (for example a web search that
+ran several times and is not finished). You send it straight back and the server continues:
+
+```python
+r = client.messages.create(model=MODEL, max_tokens=16000, tools=[web_search], messages=messages)
+resumes = 0
+while r.stop_reason == "pause_turn" and resumes < 5:            # cap the resumes
+    messages.append({"role": "assistant", "content": r.content})  # unchanged; NO "Continue." user turn
+    r = client.messages.create(model=MODEL, max_tokens=16000, tools=[web_search], messages=messages)
+    resumes += 1
+```
+
+If the paused turn used code execution, also send back the `container` ID from the response, or the resumed turn
+starts in a fresh container and loses any files written before the pause.
+
 > **Exam framing:** Domain 1 says "*how `stop_reason` drives the agentic loop*". If a question shows a loop that
 > checks only `stop_reason == "tool_use"` and otherwise returns, look for the missing `max_tokens` or
 > `pause_turn` handling — that is usually the defect.
@@ -321,14 +408,14 @@ def step(messages, tools):
 | **Context editing (pruning)** | *Delete* stale tool results / thinking blocks | Structure, recent results | Old tool outputs entirely | Long tool-heavy agent runs |
 | **External state** | Write facts to a store; retrieve on demand | Everything, durably | Nothing (but adds a retrieval step) | Cross-session memory; the most scalable |
 
-**[Claude-specific] Server-side compaction** (beta `compact-2026-01-12`, on Fable 5 / Opus 5 / 4.8 / 4.7 / 4.6 /
-Sonnet 5 / Sonnet 4.6): the API summarises earlier context itself when the conversation approaches a trigger
-threshold (default ~150K tokens).
+**[Claude-specific] Server-side compaction** (beta `compact-2026-01-12`, on the Fable 5 family, Opus 5.5 / 5 /
+4.8 / 4.7 / 4.6, Sonnet 5.5 / 5 / 4.6 and Haiku 5.5): the API summarises earlier context itself when the
+conversation approaches a trigger threshold (default ~150K input tokens).
 
 ```python
 response = client.beta.messages.create(
     betas=["compact-2026-01-12"],
-    model="claude-opus-5", max_tokens=16000,
+    model="claude-opus-5-5", max_tokens=16000,
     messages=messages,
     context_management={"edits": [{"type": "compact_20260112"}]},
 )
@@ -397,7 +484,7 @@ Two independent reasons, and candidates usually only know the first:
 
 ```python
 with client.messages.stream(
-    model="claude-opus-5", max_tokens=64000, messages=messages, tools=tools,
+    model="claude-opus-5-5", max_tokens=64000, messages=messages, tools=tools,
 ) as stream:
     for event in stream:
         ...                       # message_start, content_block_start,
@@ -408,6 +495,27 @@ with client.messages.stream(
 
 Use `get_final_message()` / `finalMessage()` when you do not need per-event handling — do not hand-roll a
 Promise around `.on()` handlers.
+
+**The simplest useful pattern — print text as it arrives:**
+
+```python
+with client.messages.stream(
+    model="claude-opus-5-5", max_tokens=64000,
+    messages=[{"role": "user", "content": "Explain idempotency keys in 200 words."}],
+) as stream:
+    for text in stream.text_stream:      # only the text deltas, already decoded
+        print(text, end="", flush=True)
+    final = stream.get_final_message()   # full Message with usage and stop_reason
+
+print("\n", final.stop_reason, final.usage.output_tokens)
+```
+
+On the wire each event is an [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events) line pair, for example:
+
+```
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"An idempotency"}}
+```
 
 ### 2.5.3 Tool-call streaming
 
@@ -442,7 +550,7 @@ Tool inputs stream as partial JSON deltas. **You cannot execute a tool from a pa
 | 401 | `authentication_error` | No | Credentials. |
 | 403 | `permission_error` | No | Scope/workspace. |
 | 404 | `not_found_error` | No | Bad model ID or resource. |
-| 413 | request too large | No | Reduce context. |
+| 413 | `request_too_large` | No | Reduce the request size (too many bytes, e.g. a huge base64 file). |
 | 429 | `rate_limit_error` | **Yes** | Honour `retry-after`; back off. |
 | 500 / 529 | `api_error` / `overloaded_error` | **Yes** | Backoff + jitter; consider fallback. |
 | — | connection/timeout | **Yes** | Backoff; beware duplicate side effects. |
@@ -483,6 +591,19 @@ sleep(random.uniform(0, delay))      # full jitter — prevents synchronised ret
 
 Without jitter, every client that got a 429 at the same moment retries at the same moment. **Jitter is not
 optional in a fleet.**
+
+**Worked example** with `base = 1s`, `cap = 30s`:
+
+| Attempt | Ceiling `min(30, 1 × 2^attempt)` | Actual sleep (full jitter) |
+|---|---|---|
+| 0 | 1s | random 0–1s |
+| 1 | 2s | random 0–2s |
+| 2 | 4s | random 0–4s |
+| 3 | 8s | random 0–8s |
+| 5 | 30s (capped; 32 > 30) | random 0–30s |
+
+If the 429 response carries a `retry-after` header, wait at least that long instead. (The SDK already retries
+twice with backoff by default — add your own loop only on top of that, for example in a queue worker.)
 
 ### 2.6.4 Idempotency
 
@@ -542,13 +663,18 @@ Limits apply to requests/minute and tokens/minute (input and output tracked sepa
 
 - **Queue** at the edge; never let user traffic hit the API unshaped.
 - **Token-bucket client-side limiter** sized below your actual quota so bursts are absorbed by you, not by 429s.
+  A token bucket is a counter that refills at a fixed rate; each request spends from it and waits when it is
+  empty. Example: a quota of 400 000 input tokens/minute → refill your bucket at ~330 000/minute (≈ 80% of quota);
+  a request estimated at 20 000 tokens (use `count_tokens` or a running average) waits until 20 000 are available.
 - **Segregate tiers**: interactive traffic and batch traffic must not share a bucket, or a backfill will
   starve users.
 - **Batch API** for non-interactive work: asynchronous, **50% cost**, results returned in **any order** — key by
   `custom_id`, never by position.
-- **[Claude-specific]** Priority Tier exists for guaranteed throughput but **does not cover Opus 5 / Sonnet 5 /
-  Mythos 5**; a Priority Tier request naming one of those fails validation. Fast mode (Opus 5 / Opus 4.8,
-  research preview) has its own separate rate limit.
+- **[Claude-specific]** Priority Tier exists for guaranteed throughput but **does not cover many of the newest
+  models** (at the time of writing: Opus 5.5, Opus 5, Sonnet 5.5, Sonnet 5, Haiku 5.5, Fable 5.1 / 5.2 and the
+  Mythos models); a Priority Tier request naming one of those fails validation. **Fast mode** (`speed: "fast"`,
+  the same model generating output up to ~2.5× faster at premium pricing — on Opus 5.5 and Fable 5.2, and as a
+  research preview on Opus 5) has its own separate rate limit and is not available with the Batch API.
 
 ---
 

@@ -196,6 +196,49 @@ Effective: 2026-01-01
 This "contextual chunking" is one of the highest-return, lowest-effort improvements available: it disambiguates
 chunks that are meaningless alone ("Employees must apply at least 30 days in advance" — *for what?*).
 
+#### Going further: LLM-generated chunk context (Anthropic's "Contextual Retrieval")
+
+*What*: instead of prepending only the title and heading path, ask a small, cheap model to write one or two
+sentences that situate each chunk within its whole document, and prepend **that** before both embedding and
+BM25 indexing. *Why*: headings often are not enough ("Revenue grew 3% over the previous quarter" — which
+company, which quarter?). In Anthropic's published experiments, contextual embeddings plus contextual BM25 cut
+top-20 retrieval failures by roughly half, and adding a reranker cut them by about two-thirds (results on
+their test sets; measure on yours). *How*: one call per chunk at ingestion time. Because the whole document is
+repeated for every chunk of that document, put it first and **cache it** so each extra chunk pays mostly
+cache-read prices.
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()
+
+def situate_chunk(whole_document: str, chunk: str) -> str:
+    response = client.messages.create(
+        model="claude-haiku-5-5",            # small model: this runs once per chunk
+        max_tokens=200,
+        output_config={"effort": "low"},
+        system=[{
+            "type": "text",
+            "text": f"<document>\n{whole_document}\n</document>",
+            "cache_control": {"type": "ephemeral"},  # reused for every chunk of this document
+        }],
+        messages=[{
+            "role": "user",
+            "content": (
+                f"Here is a chunk from the document above:\n<chunk>\n{chunk}\n</chunk>\n"
+                "Write a short, succinct context that situates this chunk within the overall "
+                "document, to improve search retrieval of the chunk. Answer only with the context."
+            ),
+        }],
+    )
+    context = next(b.text for b in response.content if b.type == "text")
+    return f"{context}\n\n{chunk}"   # embed AND BM25-index this string
+```
+
+Example output for the chunk "Revenue grew 3% over the previous quarter.": *"From ACME Corp's Q2 2026 SEC filing,
+results section; previous quarter (Q1 2026) revenue was $314M."* The query "ACME Q2 2026 revenue growth" now
+matches the chunk lexically and semantically.
+
 ### 10.3.3 Overlap
 
 Overlap prevents an answer that straddles a boundary from being lost. 10–20% is typical. Costs: storage,
@@ -212,7 +255,7 @@ Selection criteria: retrieval quality **on your data** (benchmarks do not transf
 dimensionality (cost/latency vs quality), multilingual support, domain fit, and whether it is hosted or
 self-hosted (data residency).
 
-Three operational facts that bite:
+Four operational facts that bite:
 
 1. **Query and document embeddings must come from the same model.** Mixing models silently destroys retrieval.
 2. **Changing the embedding model requires re-embedding the entire corpus.** Plan for it: version your index,
@@ -226,8 +269,32 @@ Three operational facts that bite:
    quietly lowers retrieval quality without any error.
 
 > **[Claude-specific note]** Anthropic does not position an embeddings model as the centrepiece of its API
-> surface; embedding is typically supplied by a third-party or self-hosted model. Do not assume an "Anthropic
-> embeddings endpoint" in an exam answer.
+> surface; embedding is typically supplied by a third-party or self-hosted model (Anthropic's own documentation
+> points to Voyage AI as one embeddings provider). Do not assume an "Anthropic embeddings endpoint" in an exam
+> answer.
+
+#### Example: similarity in practice
+
+Cosine similarity compares the *direction* of two vectors: 1.0 means same direction (same meaning), around 0
+means unrelated. A toy illustration with 3-dimensional vectors (real models use hundreds to thousands of
+dimensions):
+
+```python
+import numpy as np
+
+def cosine(a, b):
+    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+query   = np.array([0.9, 0.1, 0.0])   # "how do I get a refund?"
+chunk_a = np.array([0.8, 0.2, 0.1])   # "Refunds are issued within 14 days..."
+chunk_b = np.array([0.1, 0.1, 0.9])   # "Our office is closed on public holidays"
+
+print(cosine(query, chunk_a))  # ~0.98 -> retrieved
+print(cosine(query, chunk_b))  # ~0.12 -> not retrieved
+```
+
+If vectors are normalised to length 1 at write time, cosine similarity equals the plain dot product, which is
+why many vector databases ask you to normalise and then use "dot product" as the metric.
 
 ---
 
@@ -371,6 +438,31 @@ cheap, high-recall retrieval (k=50)  ──▶  expensive, high-precision rerank
 **Reranking is usually the single biggest quality win in a RAG pipeline**, because it fixes the exact failure
 mode that hurts most: the right chunk was retrieved at rank 23 and never made it into the context.
 
+**Why a cross-encoder is more accurate than vector search.** A [bi-encoder](../ai-glossary.md#bi-encoder)
+(the embedding model) encodes the query and each chunk *separately*, so the chunk vector was computed without
+ever seeing the question. A cross-encoder feeds `[question + chunk]` through the model *together*, so it can
+notice that "the policy does **not** apply to contractors" contradicts the question's assumption. The price is
+that nothing can be pre-computed: 50 candidates means 50 model passes per query, which is why it runs only on
+the shortlist.
+
+```python
+from sentence_transformers import CrossEncoder
+
+reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")   # small open-source reranker
+
+question = "Do contractors get parental leave?"
+candidates = [c.text for c in first_stage_results]                 # ~50 chunks from hybrid search
+
+scores = reranker.predict([(question, text) for text in candidates])
+ranked = sorted(zip(candidates, scores), key=lambda x: x[1], reverse=True)
+
+THRESHOLD = 0.0          # tune on your eval set; this model outputs unnormalised scores (logits)
+top_n = [text for text, score in ranked[:5] if score > THRESHOLD]
+```
+
+Hosted rerank APIs (from several search and embedding vendors) do the same job without running a model
+yourself.
+
 Then **order for attention**: place rank 1 first and rank 2 last, with the rest between (§8.2.2).
 
 ---
@@ -410,6 +502,70 @@ Rather than asking for citations in prose, use the native feature: set `citation
 location (`char_location`, `page_location`, `content_block_location`). This is verifiable rather than
 self-reported — the model cannot invent a span that is not there.
 
+**Example request** (each retrieved chunk becomes its own `document` block; citations must be enabled on all of
+them or none):
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()
+
+chunks = [
+    ("HR Handbook 2026 > Parental leave",
+     "Employees with 12 months of continuous service are eligible for 16 weeks of paid parental leave."),
+    ("Policy Bulletin 2026-03",
+     "Effective 2026-03-15, the service requirement is reduced to 6 months."),
+]
+
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=1024,
+    messages=[{
+        "role": "user",
+        "content": [
+            *[
+                {
+                    "type": "document",
+                    "source": {"type": "text", "media_type": "text/plain", "data": text},
+                    "title": title,
+                    "citations": {"enabled": True},
+                }
+                for title, text in chunks
+            ],
+            {"type": "text", "text": "Am I eligible for parental leave after 8 months? "
+                                     "Answer only from the documents."},
+        ],
+    }],
+)
+
+for block in response.content:
+    if block.type == "text":
+        print(block.text)
+        for c in block.citations or []:
+            print(f"   [{c.document_title}] \"{c.cited_text}\"")
+```
+
+**Shape of the answer** (abridged): the reply is split into several `text` blocks, and the ones that make a
+claim carry their evidence:
+
+```json
+{
+  "type": "text",
+  "text": "Yes. The service requirement was reduced to 6 months from 15 March 2026.",
+  "citations": [{
+    "type": "char_location",
+    "cited_text": "Effective 2026-03-15, the service requirement is reduced to 6 months.",
+    "document_index": 1,
+    "document_title": "Policy Bulletin 2026-03",
+    "start_char_index": 0,
+    "end_char_index": 69
+  }]
+}
+```
+
+`cited_text` is copied from your document by the API, so you can show it to the user as a quote and link it to
+the source URI you kept in the chunk metadata.
+
 **Remember the constraint:** citations are **incompatible with `output_config.format`** (400). If you need both
 grounded citations and a strict [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) envelope, split across two calls (§4.4.3).
 
@@ -423,6 +579,27 @@ Do not trust groundedness; check it:
    documents?" (§11.4).
 3. **Abstention rate** — measure how often the system says "I don't know". A rate near zero on a corpus with
    real gaps means it is hallucinating rather than abstaining.
+
+A minimal version of check 1 (cheap, deterministic, run on every answer) for prompt-based citations of the form
+`[doc 2: "quoted span"]`:
+
+```python
+import re
+
+def invalid_citations(answer: str, retrieved: dict[str, str]) -> list[str]:
+    """Return citations whose doc id is unknown or whose quoted span is not in that doc."""
+    problems = []
+    for doc_id, quote in re.findall(r'\[doc (\w+): "([^"]+)"\]', answer):
+        source = retrieved.get(doc_id)
+        if source is None:
+            problems.append(f"unknown document {doc_id}")
+        elif " ".join(quote.split()).lower() not in " ".join(source.split()).lower():
+            problems.append(f"quote not found in doc {doc_id}: {quote[:40]}...")
+    return problems   # non-empty -> regenerate once, then abstain
+```
+
+Check 2 (claim coverage) needs judgement, so it uses an LLM judge — run it inline for high-stakes answers or on a
+sample in production.
 
 ---
 

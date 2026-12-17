@@ -783,9 +783,12 @@ only forks do. **§9.6.1, §7.9.3**
 
 **Q3 — B.** Re-send `[user_query, assistant_response]` and the server resumes automatically because it detects
 the trailing `server_tool_use` block. Adding "Continue." is explicitly wrong and pollutes the conversation.
-Bound resumption with a `max_continuations` limit. **§2.4.2**
+Bound resumption with a `max_continuations` limit. C and D are wrong because `pause_turn` is not an error and has
+nothing to do with `max_tokens` — the server-side loop simply hit its iteration limit and is waiting to be resumed.
+**§2.4.2**
 
-**Q4 — C.** 0.95⁵ ≈ 0.774. Sequential stages multiply. The mitigation is fewer stages or verification between
+**Q4 — C.** 0.95⁵ ≈ 0.774 (0.95 × 0.95 = 0.9025; × 0.95 = 0.857; × 0.95 = 0.815; × 0.95 = 0.774). Sequential
+stages multiply, assuming each stage's errors are independent and not caught downstream. The mitigation is fewer stages or verification between
 them. **§9.6.3, §15 Q3**
 
 **Q5 — B.** `stop_reason: "end_turn"` means the model stopped talking, not that the goal was met. The fix is a
@@ -861,7 +864,8 @@ knows about the gap. **§8.6.3, §12 Q4**
 (populated only for refusals), handle gracefully, and consider server-side fallbacks where available. **§2.4.2**
 
 **Q26 — B.** A temporary git worktree per subagent gives real filesystem isolation so parallel agents do not
-collide; results are merged afterwards. **§7.9.4**
+collide. Nothing is merged automatically (C is wrong): a worktree with no changes can be cleaned up, and one with
+changes leaves a branch for you to review and merge. A and D are not what worktrees are for. **§7.9.4**
 
 **Q27 — B.** `PostToolBatch` fires after a batch of parallel calls resolves and can exit 2 to stop the agentic
 loop before the next model call. A CLAUDE.md instruction is not enforcement. **§7.6.2**
@@ -901,7 +905,9 @@ subprocesses — a Python script the agent writes can open any file. OS-level en
 **§7.5.5**
 
 **Q37 — B.** local → project → user → plugin → connector. The **entire entry** from the winning source is used;
-fields are not merged. The three scopes match by name; plugins and connectors match by endpoint. **§6.6.2**
+fields are not merged. The three scopes match by name; plugins and connectors match by endpoint. (Fine print at the
+time of writing: in `claude -p`, Agent SDK and VS Code sessions, claude.ai connectors rank above plugin servers, and
+an organisation's managed MCP servers rank above everything.) **§6.6.2**
 
 **Q38 — B.** Environment-variable expansion exists precisely so configuration can be committed while secrets
 stay in the environment. Note that an unset variable with no default loads the literal `${VAR}` text and fails
@@ -921,7 +927,9 @@ Write `Bash(devbox run npm test)` instead. **§7.4**
 **Q42 — B.** Context isolation is the primary benefit. Subagents are a poor fit for small edits, chatty
 iteration, or latency-critical work — spawning costs a full context setup. **§7.9.4**
 
-**Q43 — B.** First 200 lines or 25KB, whichever comes first. Topic files load on demand. **§7.3.6**
+**Q43 — B.** First 200 lines or 25KB, whichever comes first; anything past the limit is dropped on load, which
+is why Claude keeps `MEMORY.md` as a short index and moves detail into topic files. Topic files load on demand.
+C invents a token figure; D is wrong because auto memory loads at session start whenever it is enabled. **§7.3.6**
 
 **Q44 — B.** `/context` shows the live breakdown, including which memory files loaded. `/memory` opens them for
 editing; an `InstructionsLoaded` hook logs load events for deeper debugging. **§7.10**
@@ -955,7 +963,8 @@ Raise `max_tokens` (streaming is required for large ceilings) or split the input
 **Q52 — B.** `output_config: {format: {...}}` is canonical; `messages.parse()` is the recommended client path.
 `output_format` is deprecated, and the forced-fake-tool trick is a legacy pattern. **§4.1.3, §4.4.2**
 
-**Q53 — C.** Citations and `output_config.format` are incompatible and return a 400. Split across two calls if
+**Q53 — C.** Citations (`citations: {enabled: true}` on a document block) and `output_config.format` are
+incompatible and return a 400. Split across two calls if
 you need both. Structured outputs do work with streaming, thinking and Batches. **§1.2.3, §4.4.3**
 
 **Q54 — B.** Feed back the *specific* error ("`total_cents` must be an integer; you returned `'1,240.50'`") and
@@ -1071,7 +1080,8 @@ powerful and a trust decision — hosts should require approval, and many do not
 ### Domain 5 — Context & Reliability (Q86–Q100)
 
 **Q86 — B.** `tools → system → messages`. Any byte change invalidates everything after it, which is why volatile
-content goes after the last breakpoint. **§2.1.2, §8.3.1**
+content goes after the last breakpoint. Practical consequence: adding one tool invalidates the cached system prompt
+*and* history, whereas changing the last user message invalidates nothing before it. **§2.1.2, §8.3.1**
 
 **Q87 — B.** Something in the prefix is changing. Run the silent-invalidator audit: timestamps, per-request IDs,
 non-deterministic JSON key ordering, per-user tool lists, mid-session system edits, mid-session model or tool
@@ -1085,8 +1095,9 @@ conversation with no compaction record. Append the full `content` list. **§2.4.
 `context-management-2025-06-27`); compaction summarises (`compact_20260112`, beta `compact-2026-01-12`); memory
 persists across sessions. **§8.3.2**
 
-**Q90 — C.** 400 is a malformed request — retrying burns quota, multiplies latency and hides the real defect.
-429 and 5xx are retryable with backoff; timeouts are retryable but require idempotency for side effects.
+**Q90 — C.** 400 (`invalid_request_error`) is a malformed request — retrying burns quota, multiplies latency and hides the real defect.
+429 (rate limited) and 5xx such as 529 (`overloaded_error`) are retryable with backoff; timeouts are retryable
+but require idempotency for side effects. The official SDKs already retry these (2 retries by default).
 **§2.6.1, §12.3.1**
 
 **Q91 — B.** Without jitter, every client that received a 429 at the same instant retries at the same instant,
@@ -1106,9 +1117,12 @@ reference, open questions, constraints, budget, next action. Never a raw transcr
 (confidence, correct?) pairs, plot the reliability curve, and choose thresholds from the observed data.
 Re-check after every model or prompt change. **§11.3.3, §12.6.3**
 
-**Q96 — B.** A mid-conversation `{"role": "system", ...}` message (Opus 5 / Opus 4.8 / Fable 5 / Mythos 5; not
-Sonnet 5) carries operator authority without touching the cached prefix. Editing the top-level `system` field
-invalidates everything after it. **§2.3.4, §8.3.1**
+**Q96 — B.** A mid-conversation `{"role": "system", ...}` message carries operator authority without touching the
+cached prefix. At the time of writing it is supported on Claude Opus 5.5, Opus 5, Opus 4.8, Sonnet 5.5, Haiku 5.5 and
+the Fable / Mythos 5.x models, but **not** on Sonnet 5 (check the docs for the current list). It must follow a user
+message and cannot be `messages[0]`. Editing the top-level `system` field (A) invalidates everything after it;
+changing `tools` (C) or the model (D) also discards the cache, because caches are prefix- and model-scoped.
+**§2.3.4, §8.3.1**
 
 **Q97 — B.** A cache-hit-rate collapse is typically the earliest signal of a cost incident — it can appear
 overnight with no deploy when a prefix invalidator ships. The invoice is the latest possible signal. **§12.7.3,

@@ -124,14 +124,100 @@ Everything that makes an agent production-grade is visible in that function: `st
 content append, single tool-result message, repeat detection, budget, externalised state, and a bounded loop
 with an explicit terminal reason.
 
+**The `stop_reason` → harness action map** (the "Things to memorise" item):
+
+| `stop_reason` | What it means | What the harness does |
+|---|---|---|
+| `tool_use` | Claude wants one or more tools run | Run every `tool_use` block, send **all** results back in **one** user message, loop |
+| `end_turn` | Claude thinks it is finished | Verify the acceptance criteria; done, or feed back what failed |
+| `max_tokens` | Output hit your `max_tokens` cap mid-answer | Treat as incomplete — do not parse; raise the cap or ask it to continue |
+| `pause_turn` | A long server-side tool turn paused | Append the assistant content and call again, **without** a new user message |
+| `stop_sequence` | A custom stop string was produced | Handle as your protocol defines |
+| `refusal` | The model declined for safety reasons | Read `stop_details`, stop or route elsewhere; do not retry blindly |
+
+**The same loop, stripped to something you can actually run.** One toy tool, the real
+`anthropic` SDK, and only the essential branches:
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()          # reads ANTHROPIC_API_KEY (or an `ant auth login` profile)
+
+TOOLS = [{
+    "name": "get_order_status",
+    "description": "Look up the shipping status of one order by its ID, e.g. ORD-4471.",
+    "input_schema": {"type": "object",
+                     "properties": {"order_id": {"type": "string"}},
+                     "required": ["order_id"]},
+}]
+
+def get_order_status(order_id: str) -> str:
+    fake_db = {"ORD-4471": "shipped 2026-12-15, arriving 2026-12-18"}
+    return fake_db.get(order_id, "no such order")
+
+def run(goal: str, max_steps: int = 10) -> str:
+    messages = [{"role": "user", "content": goal}]
+    for _ in range(max_steps):
+        r = client.messages.create(model="claude-opus-5-5", max_tokens=16000,
+                                   tools=TOOLS, messages=messages)
+        messages.append({"role": "assistant", "content": r.content})   # full content, always
+        if r.stop_reason != "tool_use":
+            return "".join(b.text for b in r.content if b.type == "text")
+        results = []
+        for block in r.content:
+            if block.type == "tool_use":
+                out = get_order_status(**block.input)
+                results.append({"type": "tool_result", "tool_use_id": block.id, "content": out,
+                                "is_error": out == "no such order"})
+        messages.append({"role": "user", "content": results})          # one message, all results
+    return "stopped: step limit"
+
+print(run("Where is my order ORD-4471?"))
+```
+
+A typical trace: step 1 returns `stop_reason: "tool_use"` with `get_order_status({"order_id": "ORD-4471"})`;
+the harness runs it and sends the result; step 2 returns `end_turn` with "Your order shipped on 15 December and
+should arrive on the 18th." Two model calls, one tool call — and the model, not your code, chose to call the tool.
+
 ### 9.2.2 Where the loop lives
 
 | Option | You write | Notes |
 |---|---|---|
-| **Manual loop** | Everything | Full control; take it only when the runner does not fit |
-| **[Claude-specific] Tool Runner** | Just the tool functions | Default choice for custom-tool agents; per-turn hooks give approval gates, error interception, result modification, retries |
+| **Manual loop** | Everything | Full control; the recommended choice when you need human-in-the-loop approval before a tool runs, custom logging, or conditional execution |
+| **[Claude-specific] Tool Runner** | Just the tool functions | Default choice for custom-tool agents you host; per-turn hooks give error interception, result modification, retries. It always runs the function Claude calls, so an approval check must live *inside* the tool function |
 | **[Claude Code-specific] Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit)** | A prompt + options | Built-in tools, subagents, hooks, permissions, sessions — you still host |
 | **[Claude-specific] Managed Agents** | Agent config | Anthropic runs the loop **and** hosts a per-session sandbox |
+
+For comparison, the order-status agent above written with the Tool Runner (a beta helper in the Python SDK): the
+schema is generated from the type hints and docstring, and the SDK runs the loop until Claude stops calling tools.
+
+```python
+import anthropic
+from anthropic import beta_tool
+
+client = anthropic.Anthropic()
+
+@beta_tool
+def get_order_status(order_id: str) -> str:
+    """Look up the shipping status of one order.
+
+    Args:
+        order_id: The order ID, e.g. ORD-4471.
+    """
+    return {"ORD-4471": "shipped 2026-12-15, arriving 2026-12-18"}.get(order_id, "no such order")
+
+runner = client.beta.messages.tool_runner(
+    model="claude-opus-5-5", max_tokens=16000,
+    tools=[get_order_status],
+    messages=[{"role": "user", "content": "Where is my order ORD-4471?"}],
+)
+for message in runner:          # one BetaMessage per model call; stops when Claude is done
+    print(message.stop_reason)
+```
+
+Same behaviour, a third of the code. You can still stop between iterations (e.g. on a budget check), but the
+runner always executes the call Claude asked for, so a human approval step between "Claude asked" and "the tool
+ran" either lives inside the tool function or needs the manual loop.
 
 ---
 
@@ -187,7 +273,7 @@ is what makes an agent resumable across process restarts and across *different* 
 
 | Strategy | How | Good | Bad |
 |---|---|---|---|
-| **Direct execution (ReAct-style)** | Decide one action at a time from current state | Adapts; simple; no wasted planning | Can wander; hard to review before acting; no cost estimate |
+| **Direct execution ([ReAct](../ai-glossary.md#react-reason--act)-style, Reason + Act)** | Decide one action at a time from current state | Adapts; simple; no wasted planning | Can wander; hard to review before acting; no cost estimate |
 | **Plan-then-execute** | Produce a full plan, then execute it | Reviewable **before** side effects; gateable; estimable | Rigid if reality differs |
 | **Dynamic planning** | Plan, execute, **replan** at checkpoints | Balances both | More model calls; needs a replan trigger |
 | **Hierarchical decomposition** | Break the goal into subgoals, recurse | Handles large scope; parallelisable | Coordination overhead; error compounding |
@@ -317,7 +403,7 @@ Properties:
 - The coordinator owns the plan, the budget, aggregation, and the final answer.
 - Each spoke gets a **structured handoff package** (§8.6.2) and returns a **uniform schema**.
 
-**Why hub-and-spoke rather than peer-to-peer:** communication is O(n) instead of O(n²); there is exactly one
+**Why hub-and-spoke rather than peer-to-peer:** communication is O(n) instead of O(n²) — with 6 agents, hub-and-spoke has 6 links (each spoke ↔ hub) while full peer-to-peer has 6 × 5 / 2 = 15; there is exactly one
 place to enforce budget, policy and termination; failures are contained (a dead spoke is one missing result, not
 a broken conversation); and the trajectory is comprehensible in a trace. Peer-to-peer looks more "agentic" and
 is dramatically harder to debug, bound, and reason about. **Hub-and-spoke is the default and the expected exam
@@ -340,6 +426,12 @@ tokens.
 **Error compounding is the number one under-appreciated multi-agent risk.** Five sequential agents at 95%
 step-accuracy give 0.95⁵ ≈ **77%** end-to-end. To ship a sequential pipeline you need either very high per-step
 accuracy or **verification between stages**.
+
+*Why verification helps, with numbers:* suppose a cheap check after each stage (schema validation, a
+deterministic rule, a test) catches 80% of that stage's errors and triggers one retry. A stage's residual error
+then drops from 5% to roughly 5% × 20% = 1% (ignoring the rare retry that also fails), so five stages give
+0.99⁵ ≈ **95%** end-to-end instead of 77%. The checks do not need to be clever; they need to exist *between*
+stages, before a bad output becomes the next agent's trusted input.
 
 ### 9.6.4 **[Claude Code-specific]** Subagents as the concrete implementation
 
@@ -538,8 +630,8 @@ Do **not** build an agent when:
 | The task is extraction | One call + structured output |
 | The task is "call these 3 APIs in order" | Ordinary code |
 | The rules are expressible | A rules engine / validation code |
-| It is a database question | SQL |
-| It is a data transformation | ETL |
+| It is a database question | SQL (Structured Query Language) query |
+| It is a data transformation | ETL (Extract, Transform, Load) pipeline |
 | Latency budget is tight | A single call, or precomputation |
 | Every action is irreversible and high-stakes | Human workflow with LLM assistance |
 | You cannot verify the result | Do not automate it |
@@ -607,12 +699,12 @@ Almost certainly wrong. Walk the checks:
 - **Error compounding**: five stages at 95% ⇒ ~77% end-to-end.
 - **Cost**: five system prompts, four handoffs, five model calls where two would do.
 - **Validator and Approver should not be LLMs at all.** Validation is deterministic (totals reconcile, vendor
-  exists, PO matches). Approval is a *policy* decision — a rules engine plus a human above a threshold.
+  exists, PO (purchase order) matches). Approval is a *policy* decision — a rules engine plus a human above a threshold.
 
 Correct architecture:
 1. **Read/extract** — one LLM call with structured output (schema with `confidence` and `unresolved_fields`).
 2. **Validate** — deterministic code: schema, business rules, vendor/PO lookups.
-3. **Categorise** — cheap model or a classifier; often deterministic from vendor + GL mapping.
+3. **Categorise** — cheap model or a classifier; often deterministic from vendor + GL (general ledger) account mapping.
 4. **Approve** — rules engine; human approval above a threshold or below a confidence floor.
 5. **Record** — deterministic, idempotent write.
 

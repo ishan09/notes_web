@@ -54,7 +54,7 @@ LLM system lives in the boxes around it.
 |---|---|---|
 | **Pretraining** | Next-token prediction over a very large corpus. Produces a base model with broad world knowledge but no notion of "being helpful". | Explains the **knowledge cutoff**. Anything after the cutoff must arrive via context ([RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation), tools, web search) — never assume the model knows it. |
 | **Instruction tuning / [SFT](../ai-glossary.md#sft-supervised-fine-tuning)** | Supervised fine-tuning on (instruction, good response) pairs. | This is why a system prompt works at all. It is a *learned convention*, not a hard-coded channel. |
-| **[RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback) (Reinforcement Learning from Human Feedback) / preference optimisation** | The model is optimised against a reward signal derived from human (or AI) preference comparisons. Variants: PPO-style RLHF, [DPO](../ai-glossary.md#dpo-direct-preference-optimisation) (Direct Preference Optimisation), and **[Claude-specific]** Constitutional AI / RLAIF, where a written set of principles supplies part of the preference signal. | Explains refusals, hedging, and "safety" behaviour. Also explains why the same prompt can behave differently across model versions — the preference model changed. |
+| **[RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback) (Reinforcement Learning from Human Feedback) / preference optimisation** | The model is optimised against a reward signal derived from human (or AI) preference comparisons. Variants: PPO-style (Proximal Policy Optimisation) RLHF, [DPO](../ai-glossary.md#dpo-direct-preference-optimisation) (Direct Preference Optimisation), and **[Claude-specific]** Constitutional AI / RLAIF (Reinforcement Learning from AI Feedback), where a written set of principles supplies part of the preference signal. | Explains refusals, hedging, and "safety" behaviour. Also explains why the same prompt can behave differently across model versions — the preference model changed. |
 | **Inference** | Forward pass, sample a token, append, repeat. | This is what you pay for and what you wait for. Output tokens are generated **serially**; input tokens are processed in **parallel**. Hence output tokens cost ~5× input and dominate latency. |
 
 > **Why an architect cares:** the input/output asymmetry is the root of almost every cost and latency decision in
@@ -62,9 +62,23 @@ LLM system lives in the boxes around it.
 > 20 000-token answer is *expensive and slow*. Prompt size mostly costs money; output size costs money **and**
 > wall-clock time.
 
+**Worked example (illustrative prices: $2 per million input tokens, $10 per million output tokens — a Sonnet-tier
+rate at the time of writing; check the current pricing page):**
+
+| Request | Input cost | Output cost | Total | Time feel |
+|---|---|---|---|---|
+| 50 000-token prompt, 200-token answer | 50 000 × $2/1M = **$0.100** | 200 × $10/1M = $0.002 | ≈ $0.10 | Fast — the prompt is read in parallel, only 200 tokens are generated one by one |
+| 500-token prompt, 20 000-token answer | 500 × $2/1M = $0.001 | 20 000 × $10/1M = **$0.200** | ≈ $0.20 | Slow — 20 000 tokens generated one after another (often tens of seconds or more) |
+
+The second request has 1% of the input but costs twice as much and takes far longer. When you need to save time,
+shorten the *output* first.
+
 ### 1.1.3 Tokens and tokenisation
 
-**Definition.** A token is a sub-word unit produced by a byte-pair-encoding-style tokenizer. Rough English
+**Definition.** A [token](../ai-glossary.md#token) is a sub-word unit produced by a BPE-style (byte-pair encoding) tokenizer: common words
+become one token, rarer words are split into pieces, and every piece maps to an integer ID the model reads.
+For example, a word like `tokenisation` may be split into something like `token` + `isation`, while `the` is a
+single token (the exact split depends on the tokenizer). Rough English
 heuristic: **1 token ≈ 4 characters ≈ 0.75 words**. Code, [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation), non-Latin scripts and UUIDs tokenise far worse
 (JSON punctuation and base64 can approach 1 token per 1–2 characters).
 
@@ -76,7 +90,7 @@ from anthropic import Anthropic
 client = Anthropic()
 
 count = client.messages.count_tokens(
-    model="claude-opus-5",
+    model="claude-opus-5-5",
     system=SYSTEM_PROMPT,
     tools=TOOLS,
     messages=messages,
@@ -85,7 +99,8 @@ print(count.input_tokens)   # exact, free, same tokenizer as the real request
 ```
 
 **[Claude-specific]** The tokenizer has changed across model generations (Opus 4.7 introduced a new tokenizer
-carried forward by Opus 4.8, Opus 5 and Fable 5). If you migrate models, **re-baseline your token budgets** —
+carried forward by Opus 4.8, Opus 5, Opus 5.5 and the Fable 5 family; Anthropic's migration notes say the Opus 4.7
+tokenizer can use roughly 1×–1.35× as many tokens for the same text as older models). If you migrate models, **re-baseline your token budgets** —
 a prompt that fit before may not fit now, and per-request cost can shift even at identical pricing.
 
 **Practical failure this causes.** Teams size their chunking, their context budget and their cost model on an
@@ -100,16 +115,25 @@ estimate, ship, and discover a 30% cost overrun. Count tokens; do not estimate.
 - **Output tokens** — everything generated, **including thinking tokens** even when the thinking text is not
   returned to you. Billed at the output rate.
 
-**[Claude-specific] Current context windows (August 2026 — verify with `GET /v1/models`):**
+**[Claude-specific] Context windows at the time of writing (December 2026 — new models ship often, so verify with
+`GET /v1/models`):**
 
 | Model | Model ID | Context | Max output |
 |---|---|---|---|
-| Claude Fable 5 | `claude-fable-5` | 1M | 128K |
+| Claude Fable 5.2 / 5.1 / 5 | `claude-fable-5-2` / `claude-fable-5-1` / `claude-fable-5` | 1M | 128K |
+| Claude Opus 5.5 | `claude-opus-5-5` | 1M | 128K |
 | Claude Opus 5 | `claude-opus-5` | 1M | 128K |
 | Claude Opus 4.8 / 4.7 / 4.6 | `claude-opus-4-8` / `-4-7` / `-4-6` | 1M | 128K |
+| Claude Sonnet 5.5 | `claude-sonnet-5-5` | 1M | 128K |
 | Claude Sonnet 5 | `claude-sonnet-5` | 1M | 128K |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6` | 1M | 128K |
-| Claude Haiku 4.5 | `claude-haiku-4-5` | 200K | — |
+| Claude Haiku 5.5 | `claude-haiku-5-5` | 1M | 128K |
+| Claude Haiku 4.5 | `claude-haiku-4-5` | 200K | 64K |
+
+**Worked example — does it fit?** A request with a 3 000-token system prompt, 2 000 tokens of tool definitions,
+a 40-turn history of 150 000 tokens and `max_tokens=16000` needs room for 3 000 + 2 000 + 150 000 + 16 000 =
+171 000 tokens. That fits a 200K window — but only just, and the *next* few turns will not. Plan your history
+trimming or compaction ([§02.4.3](./02-claude-api-fundamentals.md#243-growth-control-four-strategies)) before you hit the wall, not after.
 
 **[Claude-specific]** The Models [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) is the source of truth: `client.models.list()` /
 `client.models.retrieve(id)` return `max_input_tokens` (the context window), `max_tokens` (the output cap) and a
@@ -117,7 +141,7 @@ estimate, ship, and discover a 30% cost overrun. Count tokens; do not estimate.
 hard-coding them** — this is a genuinely good production pattern and a plausible exam answer.
 
 > **Trap.** "The context window is 1M, so I can put the whole knowledge base in the prompt." You *can*, and it
-> will work, and it will cost you ~$5 per request in input tokens at Opus rates before caching, add seconds of
+> will work, and it will cost you ~$4–5 per request in input tokens at Opus rates before caching, add seconds of
 > latency, and degrade accuracy through context dilution (§08.4). Long context is a capability, not a strategy.
 
 ### 1.1.5 Attention and the transformer, in exactly the depth you need
@@ -126,14 +150,15 @@ Each layer computes, for every token position, a weighted sum over all other pos
 come from query·key similarity. Two consequences you must be able to reason about:
 
 1. **Cost is superlinear in sequence length.** Self-attention is O(n²) in sequence length for the naive
-   formulation. Modern serving stacks mitigate this heavily, but the direction of the curve is why doubling your
-   context does not merely double your latency.
+   formulation: every token compares itself with every other token, so 10 000 tokens means ~10⁸ pairs and
+   20 000 tokens means ~4 × 10⁸ — twice the text, four times the pairwise work. Modern serving stacks mitigate this
+   heavily, but the direction of the curve is why doubling your context does not merely double your latency.
 2. **Attention is a soft, learned retrieval mechanism, and it is imperfect.** Relevant tokens compete with
    irrelevant ones. Adding noise to a prompt does not just waste money — it *actively degrades* the model's
    ability to find the signal. This is the mechanism behind **lost-in-the-middle** (§1.4) and behind the single
    most useful context-engineering rule: **context quality beats context quantity.**
 
-**[KV cache](../ai-glossary.md#kv-cache-keyvalue-cache).** During generation the keys and values for previous tokens are cached so each new token only
+**[KV cache](../ai-glossary.md#kv-cache-keyvalue-cache) (key-value cache).** During generation the keys and values for previous tokens are cached so each new token only
 attends against cached state. This is why *prefix* caching (§08.3) is possible at all, and why a cache hit
 requires a **byte-identical prefix** — the cached tensors correspond to exact token positions.
 
@@ -146,16 +171,28 @@ Given the next-token probability distribution:
 - **Top-p (nucleus)** truncates to the smallest set of tokens whose cumulative probability ≥ p, then samples.
 - **Top-k** truncates to the k most likely tokens.
 
+**Worked example.** Suppose after "The capital of France is" the model's next-token probabilities are
+`Paris 0.90, Lyon 0.05, a 0.03, the 0.02`.
+
+| Setting | What happens |
+|---|---|
+| Temperature 0 | Always picks `Paris` (the most likely token). |
+| Temperature 1.0 | Picks `Paris` 90% of the time, `Lyon` 5%, and so on — the raw distribution. |
+| Temperature 2.0 | The distribution flattens (roughly `Paris` ~0.6 and the rest share ~0.4), so odd choices become common. |
+| Top-p 0.95 | Keeps `Paris` + `Lyon` (0.90 + 0.05 = 0.95), drops the rest, then samples from those two. |
+| Top-k 1 | Same as greedy: only `Paris` survives. |
+
 **Guidance [General LLM]:** tune *one* of temperature or top-p, not both. Low temperature for extraction,
 classification, code, and anything you will parse. Higher temperature only for genuinely creative generation.
 
 **[Claude-specific] — this is a live API-drift trap.** On current Claude models
-(**Fable 5, Opus 5, Opus 4.8, Opus 4.7, Sonnet 5**) the sampling parameters `temperature`, `top_p` and `top_k`
-have been **removed and return HTTP 400**. Depth and verbosity are controlled instead by:
+(**the Fable 5 family, Opus 5.5, Opus 5, Opus 4.8, Opus 4.7, Sonnet 5**) the sampling parameters `temperature`,
+`top_p` and `top_k` have been **removed and return HTTP 400**; Sonnet 5.5 and Haiku 5.5 return 400 for any
+non-default value. Depth and verbosity are controlled instead by:
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5",
+    model="claude-opus-5-5",
     max_tokens=16000,
     thinking={"type": "adaptive"},              # Claude decides when/how much to think
     output_config={"effort": "high"},           # low | medium | high | xhigh | max
@@ -163,10 +200,12 @@ response = client.messages.create(
 )
 ```
 
-Opus 4.6 and Sonnet 4.6 still accept sampling parameters. **If an exam option or a code review shows
-`temperature=0` against Opus 5, that is a bug.**
+Opus 4.6, Sonnet 4.6 and Haiku 4.5 still accept sampling parameters on older API versions, but from API version
+`2026-10-21` (the `anthropic-version` header that newer SDK releases send) a request carrying `temperature`,
+`top_p` or `top_k` returns 400 on **every** model. **If an exam option or a code review shows `temperature=0`
+against Opus 5 or later, that is a bug.**
 
-**Determinism.** Even at temperature 0, LLM inference is **not bit-reproducible** in practice: floating-point
+**Determinism.** Even at temperature 0, LLM inference is **not bit-reproducible** in practice: FP (floating-point)
 non-associativity, batching effects, and hardware/kernel differences all perturb results. Treat non-determinism
 as a **system property**, and design accordingly:
 
@@ -204,14 +243,23 @@ Anthropic ships tiers rather than a single model, and the tier names are stable 
 | **Sonnet** | Balanced capability/cost | The default workhorse for most production traffic |
 | **Haiku** | Fast and cheap | Classification, routing, extraction, subagent workers |
 
-**Pricing (per 1M tokens, Claude API first-party, August 2026 — verify before quoting):**
+**Pricing (per 1M tokens, Claude API first-party, at the time of writing — December 2026; prices change, so check
+the official pricing page before quoting):**
 
 | Model | Input | Output |
 |---|---|---|
-| `claude-fable-5` | $10.00 | $50.00 |
-| `claude-opus-5` | $5.00 | $25.00 |
-| `claude-sonnet-5` | $3.00 | $15.00 |
+| `claude-fable-5-2` | $8.00 | $40.00 |
+| `claude-fable-5` / `claude-fable-5-1` | $10.00 | $50.00 |
+| `claude-opus-5-5` | $4.00 | $20.00 |
+| `claude-opus-5` / `claude-opus-4-8` | $5.00 | $25.00 |
+| `claude-sonnet-5-5` / `claude-sonnet-5` | $2.00 | $10.00 |
+| `claude-sonnet-4-6` | $3.00 | $15.00 |
+| `claude-haiku-5-5` | $0.10 (prompts ≤100K tokens) | $0.50 |
 | `claude-haiku-4-5` | $1.00 | $5.00 |
+
+The shape matters more than the digits: **output costs ~5× input on every tier**, newer versions are often
+*cheaper* than the ones they replace, and the gap between the cheapest and most capable tier is large (here ~80×
+on input). Cache reads are billed at a small fraction of the input rate (§08.3).
 
 Bedrock and Vertex are partner-operated with **separate pricing**; Microsoft Foundry bills at standard API rates
 through the Microsoft Marketplace. If a scenario says "we are on Bedrock", do not quote first-party prices.
@@ -230,24 +278,35 @@ output_config={"effort": "xhigh"}             # low | medium | high | xhigh | ma
 
 **Historical difference worth knowing** (it appears in old code and in distractor options): older models used a
 fixed budget, `thinking={"type": "enabled", "budget_tokens": N}`. That parameter is **deprecated on Opus 4.6 /
-Sonnet 4.6 and returns a 400 on Fable 5, Opus 5, Opus 4.8, Opus 4.7 and Sonnet 5.** Adaptive thinking plus
-`effort` replaces it. Do not write `budget_tokens` in new code.
+Sonnet 4.6 and returns a 400 on the Fable 5 family, Opus 5.5, Opus 5, Opus 4.8, Opus 4.7, Sonnet 5.5, Sonnet 5 and
+Haiku 5.5.** Adaptive thinking plus `effort` replaces it. Do not write `budget_tokens` in new code. (Haiku 4.5 is
+the exception among models still in use: it only supports the old `budget_tokens` form.)
+
+**What the two knobs mean, in plain terms.** *Adaptive thinking* lets the model decide per request whether to
+think and for how long — a trivial question gets little or no thinking, a hard one gets a lot. *Effort* is your
+dial over how thorough it is overall (thinking depth, number of tool calls, length of explanations): `low` is quick
+and cheap, `max` is slow and expensive. Example: the same "refactor this module" task might use a few thousand
+output tokens at `low` and several times that at `xhigh`; you pay for every one of them.
 
 Behavioural details that matter in production:
 
 - Thinking tokens are **billed as output tokens** whether or not you can see them.
-- `thinking.display` controls visibility only. On Fable 5 / Opus 5 / Opus 4.8 / 4.7 / Sonnet 5 the default is
-  `"omitted"` — you get `thinking` blocks with empty text. Set `display: "summarized"` if you stream reasoning
+- `thinking.display` controls visibility only. On the Fable 5 family, Opus 5.5 / 5 / 4.8 / 4.7, Sonnet 5.5 / 5 and
+  Haiku 5.5 the default is `"omitted"` — you get `thinking` blocks with empty text. Set `display: "summarized"` if you stream reasoning
   to a user, otherwise the UI shows a long silent pause.
 - The **raw chain of thought is never exposed** on any model.
 - When continuing a conversation on the **same** model, echo thinking blocks back unchanged. Other models ignore
   them silently.
 - **Effort is the main cost/quality dial.** `xhigh` is the sweet spot for coding and agentic work on the 5-series;
   `low` is right for cheap subagents; `max` when correctness dominates cost.
+- **The default effort is `high` on most models, but `medium` on Opus 5.5 and Haiku 5.5** — set it explicitly so a
+  model upgrade does not silently change your cost/quality point.
 
 > **Trap [Claude-specific].** Disabling thinking on Opus 5 (`thinking={"type":"disabled"}`) has two documented
 > failure modes: the model may write a tool call into *visible text* instead of emitting a `tool_use` block (the
-> call silently never runs), and it may leak internal [XML](../ai-glossary.md#xml-extensible-markup-language) (Extensible Markup Language) tags into the response. If you need to cut cost,
+> call silently never runs), and it may leak internal [XML](../ai-glossary.md#xml-extensible-markup-language) (Extensible Markup Language) tags into the response. On Opus 5.5 and
+> the Fable 5 family you cannot disable it at all (`{"type": "disabled"}` returns 400), and on Sonnet 5.5 it also
+> returns 400 (that model offers a separate `between_tools` mode instead). If you need to cut cost,
 > **lower `effort`, don't disable thinking.**
 
 ### 1.2.3 Multimodal and document input
@@ -263,6 +322,35 @@ document-QA system without hand-rolling span matching — and it is **incompatib
 `output_config.format`** (returns 400). That incompatibility is a real architecture decision: **structured
 output or citations, not both, in one call.**
 
+```python
+import base64
+
+pdf_b64 = base64.standard_b64encode(open("policy.pdf", "rb").read()).decode()
+
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=4000,
+    messages=[{
+        "role": "user",
+        "content": [
+            {   # the document goes BEFORE the question
+                "type": "document",
+                "source": {"type": "base64", "media_type": "application/pdf", "data": pdf_b64},
+                "title": "Travel policy 2026",
+                "citations": {"enabled": True},
+            },
+            {"type": "text", "text": "What is the hotel limit for London? Cite the policy."},
+        ],
+    }],
+)
+
+for block in response.content:
+    if block.type == "text":
+        print(block.text)
+        for c in (block.citations or []):     # only cited text blocks carry citations
+            print("   ↳", c.cited_text, "(pages", c.start_page_number, "-", c.end_page_number, ")")
+```
+
 ### 1.2.4 Tool use, structured output, streaming
 
 All three are features of the single `POST /v1/messages` endpoint, not separate APIs. Covered in depth in §05,
@@ -272,7 +360,7 @@ All three are features of the single `POST /v1/messages` endpoint, not separate 
   `tool_result`.
 - **Structured outputs** — `output_config: {format: {...}}` constrains the response to a JSON Schema; `strict:
   true` on a tool definition guarantees valid tool arguments.
-- **Streaming** — server-sent events; required in practice for `max_tokens` above ~16K to avoid HTTP timeouts.
+- **Streaming** — [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events); required in practice for `max_tokens` above ~16K to avoid HTTP timeouts.
 
 ### 1.2.5 Model versioning and lifecycle
 
@@ -348,12 +436,13 @@ Opus call costs *10c*, and you escalate 40% of the time, you pay `c + 0.4×10c =
 once, and with double the latency on escalated requests. **Cascade when escalation is rare (<10–15%) and the
 quality gate is cheap and reliable.**
 
-**[Claude-specific] server-side refusal fallback.** On Fable 5 / Opus 5 the API can re-run a refused request on
-a fallback model inside the same call:
+**[Claude-specific] server-side refusal fallback.** On the newer models whose safety classifiers can decline a
+request (for example Fable 5.x, Opus 5.5, Opus 5 and Sonnet 5.5) the API can re-run a refused request on a
+fallback model inside the same call:
 
 ```python
 response = client.beta.messages.create(
-    model="claude-opus-5",
+    model="claude-opus-5-5",
     max_tokens=16000,
     betas=["server-side-fallback-2026-07-01"],
     fallbacks="default",          # routes by refusal category; no model list to maintain
@@ -362,7 +451,8 @@ response = client.beta.messages.create(
 ```
 
 This is for **policy refusals** (`stop_reason: "refusal"`), not for 429s or 5xx — those you still handle with
-your own retry/fallback logic. Not available on the Batches API, Bedrock, Vertex or Foundry (use the SDKs'
+your own retry/fallback logic. After the call, a `stop_reason` that is still `"refusal"` means every model in the
+chain declined; otherwise `response.model` tells you which model actually answered. Not available on the Batches API, Bedrock, Vertex or Foundry (use the SDKs'
 client-side refusal-fallback middleware there).
 
 ### 1.3.4 Small model vs large model — a worked decision
@@ -372,6 +462,11 @@ client-side refusal-fallback middleware there).
 > 2M/month. Haiku at $1/$5 vs Opus at $5/$25 is a 5× cost difference on a task where evaluation shows a 1%
 > accuracy gap. The correct architecture is: Haiku + a strict enum schema + a confidence threshold that routes
 > the bottom 5% to Sonnet. You buy back the accuracy on 5% of traffic instead of paying 5× on 100%.
+> (With Haiku 5.5 at $0.10/$0.50 the gap to Opus is far larger than 5×, which makes the argument stronger.)
+>
+> *The arithmetic:* assume ~600 input + ~20 output tokens per ticket. Opus 5 ≈ 600 × $5/1M + 20 × $25/1M ≈
+> $0.0035 per ticket → ~$7 000/month at 2M tickets. Haiku 4.5 ≈ $0.0007 → ~$1 400/month, plus 5% of tickets
+> re-run on Sonnet 5.5 (≈ $0.0014 each → ~$140/month). Roughly $1 540 vs $7 000, before caching.
 >
 > **Why would an architect choose Opus instead of Haiku for the *supervisor* of a multi-agent system?**
 > Because the supervisor's job is decomposition and delegation under ambiguity — exactly where capability gaps
@@ -429,8 +524,9 @@ You will be asked to identify a failure mode from a symptom. Learn the mapping s
 - An LLM is a stateless, non-deterministic, token-billed next-token predictor. Reliability lives in the harness
   around it, not in the model.
 - Output tokens cost ~5× input and dominate latency because they are generated serially.
-- **[Claude-specific]** `temperature` / `top_p` / `top_k` are **removed** on the 5-series and Opus 4.7/4.8 —
-  use `thinking: {type: "adaptive"}` + `output_config.effort`. `budget_tokens` is likewise gone.
+- **[Claude-specific]** `temperature` / `top_p` / `top_k` are **removed** on the 5-series and Opus 4.7/4.8 (and
+  rejected on every model from API version `2026-10-21`) — use `thinking: {type: "adaptive"}` +
+  `output_config.effort`. `budget_tokens` is likewise gone.
 - Never estimate Claude tokens with a third-party tokenizer; use `messages.count_tokens`.
 - Default to Sonnet; move by evidence. Distinguish fallback (availability), routing (up-front classification)
   and cascading (escalate on low confidence).
@@ -438,8 +534,10 @@ You will be asked to identify a failure mode from a symptom. Learn the mapping s
 
 ## Things to memorise
 
-- The six model tiers and their rough price ratios (Haiku 1× → Sonnet 3× → Opus 5× → Fable 10× on input).
-- Adaptive thinking + `effort` levels: `low | medium | high | xhigh | max`, default `high`.
+- The four model tiers (Haiku, Sonnet, Opus, Fable/Mythos) and their rough price ordering — cheapest to most
+  expensive in that order, output ≈ 5× input on every tier. Exact prices change; look them up rather than memorise.
+- Adaptive thinking + `effort` levels: `low | medium | high | xhigh | max`; default `high` on most models but
+  `medium` on Opus 5.5 and Haiku 5.5.
 - The failure-mode table above, especially lost-in-the-middle and tool-selection failure.
 - 1 token ≈ 4 chars ≈ 0.75 words (English prose only).
 

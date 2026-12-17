@@ -83,7 +83,7 @@ Consistent with that, this guide marks topics honestly:
 - Topics tagged **[Engineering knowledge]** are not in the published blueprint but are load-bearing for real
   systems and for reasoning about scenario questions. [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) internals, embeddings, vector databases, evaluation
   metrics, and deployment topology fall here — the blueprint mentions RAG only under Context Management &
-  Reliability, so do not assume the exam will ask you to compare [HNSW](../ai-glossary.md#hnsw-hierarchical-navigable-small-world) (Hierarchical Navigable Small World) to IVF-PQ.
+  Reliability, so do not assume the exam will ask you to compare [HNSW](../ai-glossary.md#hnsw-hierarchical-navigable-small-world) (Hierarchical Navigable Small World) to IVF-PQ ([IVF](../ai-glossary.md#ivf-inverted-file-index) (Inverted File Index) with [PQ](../ai-glossary.md#pq-product-quantisation) (Product Quantisation)).
 
 I have **not** invented any Anthropic feature. Where I describe something Claude-specific (adaptive thinking,
 `output_config.format`, context editing, the MCP connector, Claude Code hooks) it is a real, documented surface,
@@ -111,12 +111,18 @@ place because scenario questions assume you know them:
 The blueprint's own wording surfaces a handful of specifics that this guide covers and that you should be able
 to answer instantly:
 
-- **`stop_reason` drives the agentic loop** (D1). Know all six values and what your harness must do for each. → §02.4, §09.2
+- **`stop_reason` drives the agentic loop** (D1). Know all six values (`end_turn`, `tool_use`, `max_tokens`,
+  `stop_sequence`, `pause_turn`, `refusal`) and what your harness must do for each — e.g. `tool_use` means "run
+  the tools and call again", `max_tokens` means "the output is cut off, do not parse it". → §02.4, §09.2
 - **Structural `isError` / `is_error` flags** (D2). Know that a failed tool returns a `tool_result` *with*
   `is_error: true` — you do not drop the block, and you do not raise to the user. → §05.6
-- **Environment variable mapping in MCP config** (D2). `${VAR}` and `${VAR:-default}` expansion in `.mcp.json`. → §06.6
+- **Environment variable mapping in MCP config** (D2). `${VAR}` and `${VAR:-default}` expansion in `.mcp.json`,
+  so a committed config file references secrets without containing them, e.g.
+  `"env": {"GITHUB_TOKEN": "${GITHUB_TOKEN}"}` or `"url": "${API_BASE:-https://api.example.com}/mcp"`. → §06.6
 - **Structured handoff packages and session resumption** (D1/D5). → §09.3, §09.6
-- **PreToolUse / PostToolUse hooks as orchestration-layer safeguards** (D1/D3). → §07.6
+- **PreToolUse / PostToolUse hooks as orchestration-layer safeguards** (D1/D3). A hook is your own script that
+  Claude Code runs *before* a tool call (and can block it) or *after* it (to check or log the result) — a
+  deterministic rule the model cannot talk its way past. → §07.6
 - **Confidence calibration and escalation** (D5). → §12.6
 - **Hub-and-spoke orchestration** (D1). → §09.6, §15.6
 
@@ -126,8 +132,8 @@ to answer instantly:
 
 Scenario questions are anchored to a small set of realistic contexts. Expect stems drawn from:
 
-1. **Customer support agent** — multi-turn, escalation, CRM writes
-2. **Code generation pipeline** — test generation, PR automation
+1. **Customer support agent** — multi-turn, escalation, CRM (Customer Relationship Management system) writes
+2. **Code generation pipeline** — test generation, PR (pull request) automation
 3. **Multi-agent research system** — fan-out, aggregation
 4. **Developer productivity tooling** — Claude Code workflows
 5. **CI/CD automation** — headless mode, batch
@@ -160,6 +166,31 @@ weight). Then §22 (traps and heuristics), then §25 (practice exam), then re-re
 5. How would I know it broke?          (drives eval + observability — often the tiebreaker between two
                                         otherwise-equal options)
 ```
+
+Here *blast radius* means "how much damage one wrong output can do before someone notices", and
+[HITL](../ai-glossary.md#hitl-human-in-the-loop) (Human In The Loop) means a person approves the action before it happens.
+
+#### Worked example: the five-step loop on a sample stem
+
+> *A retailer wants Claude to read inbound supplier invoices (PDF) and write the totals into its ERP (Enterprise
+> Resource Planning) system. Volume is 4,000 invoices/night; nobody waits on the result. Which design is best?*
+>
+> - **A.** A multi-agent system with a planner, an extractor and a verifier agent, each with ERP write access.
+> - **B.** One Messages API call per invoice with `output_config.format` (a JSON Schema), a code validator that
+>   checks line items sum to the total, the Batch API for the nightly run, and failed records sent to a review queue.
+> - **C.** One call per invoice asking for "JSON only" in the prompt, parsed with a regex, written straight to the ERP.
+> - **D.** Claude Code in headless mode reading each PDF and editing the ERP database with `bash`.
+
+Running the loop:
+
+1. **Constraint?** Cost and correctness at volume; latency does not matter (nobody is waiting) → Batch API fits.
+2. **LLM needed?** Yes — invoice layouts vary, so a fixed parser will not cover them.
+3. **Agent needed?** No — the steps are known in advance (extract → validate → write). That rules out **A** and **D**.
+4. **Blast radius?** Wrong totals reach the books → you need a deterministic check before the write, not a prompt
+   promise. That rules out **C**.
+5. **How would I know it broke?** B's validator failures and review-queue rate are the signals.
+
+**Answer: B** — the simplest design that meets the constraint, with a deterministic guardrail.
 
 Options that add autonomy, agents, or model calls without a stated need are usually wrong. Options that add a
 *deterministic guardrail around* an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) are usually right.

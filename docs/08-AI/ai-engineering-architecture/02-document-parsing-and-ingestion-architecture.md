@@ -63,6 +63,35 @@ flowchart LR
 - Drive it with a **queue** (SQS, Kafka, Pub/Sub) so parsing and embedding scale independently.
 - Store the **parsed intermediate output** (e.g., Markdown/JSON per document) so you can re-chunk or re-embed without re-parsing.
 
+**Example — idempotent chunk ids and change detection** (what "idempotent" means in practice: running the same document through twice leaves the index in the same state as running it once):
+
+```python
+import hashlib
+
+def content_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+def ingest(doc_id: str, version: int, parsed_text: str, index, state_store):
+    new_hash = content_hash(parsed_text)
+    if state_store.get(doc_id) == new_hash:
+        return "skipped"                                  # unchanged: no parse/embed cost
+
+    chunks = chunk(parsed_text)                           # your chunker
+    vectors = embed_batch([c.text for c in chunks])       # one batched call, not one per chunk
+
+    index.delete(filter={"doc_id": doc_id})               # remove old chunks (handles shrinking docs)
+    index.upsert([
+        {"id": f"{doc_id}:{i}",                           # deterministic id → re-runs overwrite
+         "vector": v, "text": c.text,
+         "metadata": {"doc_id": doc_id, "version": version, "content_hash": new_hash}}
+        for i, (c, v) in enumerate(zip(chunks, vectors))
+    ])
+    state_store.set(doc_id, new_hash)                     # record only after a successful write
+    return "indexed"
+```
+
+Two details matter: the id is derived from the document, not random (so a retry cannot create duplicates), and the state is written *after* the index write (so a crash in the middle causes a retry, not a silently skipped document).
+
 ---
 
 ## Parsing — Turning Files into Structured Text
@@ -86,6 +115,52 @@ flowchart LR
 | Charts, diagrams, images | Vision-capable [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) to describe them (store description as text) | Multimodal models |
 
 **Tables**: keep them as Markdown or HTML tables (or one row per chunk with column headers repeated) so the model can still read row/column relationships. For numeric questions, consider sending the table to a SQL/structured path instead of vector search.
+
+**Before / after — the same pricing table**:
+
+```
+Naive text extraction (row/column links lost):
+  Plan Monthly Annual Users Basic 10 100 5 Pro 25 250 20 Enterprise Contact us Unlimited
+
+Layout-aware parse to Markdown (relationships kept):
+  | Plan       | Monthly | Annual | Users     |
+  |------------|---------|--------|-----------|
+  | Basic      | 10      | 100    | 5         |
+  | Pro        | 25      | 250    | 20        |
+  | Enterprise | Contact us | Contact us | Unlimited |
+
+Row-per-chunk variant (headers repeated so each chunk stands alone):
+  "Pricing table, plan Pro: Monthly = 25, Annual = 250, Users = 20"
+```
+
+Ask "How many users does Pro allow?" against the first version and the model has to guess which number belongs to which column; against the other two it can read the answer.
+
+**Example — Claude reading a PDF directly** (useful for low volumes or for checking what a parser *should* have produced; for millions of pages, a dedicated parser is cheaper):
+
+```python
+import base64
+import anthropic
+
+client = anthropic.Anthropic()
+pdf_b64 = base64.standard_b64encode(open("price-list.pdf", "rb").read()).decode()
+
+resp = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=16000,
+    messages=[{
+        "role": "user",
+        "content": [
+            {"type": "document",
+             "source": {"type": "base64", "media_type": "application/pdf", "data": pdf_b64}},
+            {"type": "text",
+             "text": "Convert every table in this PDF to a Markdown table. Keep all headers."},
+        ],
+    }],
+)
+print(next(b.text for b in resp.content if b.type == "text"))
+```
+
+The model sees both the extracted text and an image of each page, so it handles layout and charts that plain text extraction misses. Request size and page limits apply — check the current PDF support docs.
 
 **Quality check**: sample parsed output per source type and inspect it. Track parse failure rate and "empty text" rate per format; a scanned PDF that produced zero text is a silent failure.
 
@@ -117,7 +192,46 @@ flowchart TD
 
 **How to pick**: build a small eval (questions with known source passages), try 2–3 strategies, and measure retrieval recall. Don't pick by intuition.
 
-**Contextual enrichment**: prepend a short context line to each chunk before embedding (document title, section path, or an LLM-generated one-sentence summary of where the chunk sits). This often improves retrieval noticeably for chunks like "The limit is 30 days" that are meaningless alone.
+(In the diagram, **AST-aware** means splitting code along its abstract syntax tree — the parsed structure of functions and classes — so a function is never cut in half.)
+
+**Contextual enrichment**: prepend a short context line to each chunk before embedding (document title, section path, or an LLM-generated one-sentence summary of where the chunk sits). This often improves retrieval noticeably for chunks like "The limit is 30 days" that are meaningless alone. Anthropic's *Contextual Retrieval* write-up (see Further reading) reported that adding LLM-generated context to chunks before both embedding and BM25 indexing cut retrieval failures by about half in their tests, and by about two-thirds when combined with reranking — results on your own data will differ, so measure.
+
+**Before / after**:
+
+```
+Chunk as split (meaningless alone):
+  "The limit is 30 days from the date of purchase."
+
+Chunk after contextual enrichment (this text is what gets embedded and keyword-indexed):
+  "Document: Acme Returns Policy 2026 > Section 3: Refunds for online orders.
+   The limit is 30 days from the date of purchase."
+```
+
+A query like "how long do I have to return an online order?" now matches on "returns", "refunds" and "online orders", which the raw chunk never mentions.
+
+**Example — generating the context line with a cheap model at ingest time**:
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()
+
+def contextualize(doc_text: str, chunk_text: str) -> str:
+    resp = client.messages.create(
+        model="claude-haiku-5-5",
+        max_tokens=150,
+        system=[{"type": "text", "text": f"<document>\n{doc_text}\n</document>",
+                 "cache_control": {"type": "ephemeral"}}],   # whole doc cached across its chunks
+        messages=[{"role": "user", "content":
+            f"<chunk>\n{chunk_text}\n</chunk>\n"
+            "Write one short sentence that situates this chunk within the document, "
+            "to improve search retrieval. Answer with the sentence only."}],
+    )
+    context = next(b.text for b in resp.content if b.type == "text")
+    return f"{context}\n{chunk_text}"
+```
+
+Prompt caching matters here: the same long document is sent once per chunk, so caching it makes the per-chunk cost mostly the short chunk and the one-line answer.
 
 ---
 
@@ -143,7 +257,26 @@ flowchart TD
 
 **What**: an embedding model turns each chunk into a vector; the index supports nearest-neighbour search, ideally combined with keyword (BM25) search.
 
-**Why hybrid search**: vectors capture meaning ("reset password" ≈ "forgot login"), keywords capture exact terms (error codes, product SKUs, names). Combining both (e.g., reciprocal rank fusion) and then **reranking** the top results with a cross-encoder usually beats either alone.
+**Why hybrid search**: vectors capture meaning ("reset password" ≈ "forgot login"), keywords capture exact terms (error codes, product SKUs — stock-keeping units, names). Combining both (e.g., reciprocal rank fusion) and then **reranking** the top results with a [cross-encoder](../ai-glossary.md#cross-encoder) usually beats either alone.
+
+**How RRF combines two result lists** — it ignores the raw scores (which are on different scales) and uses only rank positions: `score(doc) = Σ 1 / (k + rank)`, with `k` usually 60.
+
+```
+Query: "error E-4012 when syncing"
+
+Rank   Vector search     BM25 keyword search
+1      doc_A             doc_C  (contains "E-4012")
+2      doc_C             doc_B
+3      doc_D             doc_A
+
+RRF (k = 60):
+  doc_C = 1/(60+2) + 1/(60+1) = 0.0161 + 0.0164 = 0.0325   ← top: strong in both lists
+  doc_A = 1/(60+1) + 1/(60+3) = 0.0164 + 0.0159 = 0.0323
+  doc_B =            1/(60+2) =                  0.0161
+  doc_D = 1/(60+3)            =                  0.0159
+```
+
+The fused top results then go to a reranker (a cross-encoder reads the query and each candidate *together* and scores relevance more accurately than either search alone), and only the best few reach the LLM.
 
 **How to choose**:
 - **Embedding model**: test on your data; consider language coverage, max input length, dimensions (storage cost) and whether you can self-host it.
@@ -179,7 +312,7 @@ sequenceDiagram
 **How**:
 - Prefer **event-driven** change feeds (webhooks, [CDC](../ai-glossary.md#cdc-change-data-capture) (Change Data Capture) from databases, storage events) over full re-crawls; keep a periodic **reconciliation** job to catch missed events.
 - Use **content hashes** to skip unchanged documents (saves parsing and embedding cost).
-- **Handle deletes explicitly**: tombstone events, or reconciliation that removes index entries whose source no longer exists.
+- **Handle deletes explicitly**: [tombstone](../ai-glossary.md#tombstone) events (a "this document is gone" record that flows through the pipeline like an update), or reconciliation that removes index entries whose source no longer exists. Reconciliation in practice: periodically list all `doc_id`s in the source and in the index, and delete index entries whose `doc_id` is missing from the source.
 - Track **index lag** (time from source change to searchable) as an [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective).
 
 ---
@@ -201,7 +334,21 @@ flowchart LR
 ```
 
 **How**:
-- Copy ACLs (users/groups) into chunk metadata at ingestion and **filter at query time**, before results reach the LLM.
+- Copy [ACLs](../ai-glossary.md#acl-access-control-list) (Access Control Lists: users/groups) into chunk metadata at ingestion and **filter at query time**, before results reach the LLM. The user's groups come from the IdP (identity provider, e.g. Entra ID or Okta), never from the user's message or the model.
+
+**Example — the filter inside the search query** (PostgreSQL with pgvector; `<=>` is cosine distance, `&&` means "arrays overlap"):
+
+```sql
+-- $1 = query embedding, $2 = user's groups from the IdP, e.g. '{sales,emea}'
+SELECT chunk_id, text, source_url
+FROM   chunks
+WHERE  acl_groups && $2::text[]          -- permission filter applied *inside* the search
+  AND  doc_status = 'active'             -- withdrawn/deleted documents excluded
+ORDER  BY embedding <=> $1
+LIMIT  20;
+```
+
+Filtering *inside* the query (pre-filtering) matters: if you take the top 20 by similarity first and then drop forbidden ones, a user may get 2 results instead of 20, or the forbidden text may already have been logged.
 - Sync **permission changes** as events too — revoking access must remove it from search quickly.
 - For very sensitive sources, use **separate indexes** per tenant or classification, or check permissions against the source system at query time.
 - Log which chunks were retrieved for which user (audit).
@@ -219,6 +366,8 @@ flowchart LR
 2. Run the **retrieval eval** on both; compare recall and answer quality.
 3. **Dual-write** new changes to both during the transition.
 4. **Switch an alias** to green; keep blue for quick rollback; delete later.
+
+**Mini scenario with numbers**: 20M chunks, average 400 tokens each = 8B tokens to re-embed. At an illustrative $0.02 per 1M tokens that is about $160 of embedding cost — usually small next to the engineering time. The real constraints are throughput (embedding API rate limits, or GPU hours if self-hosted) and storage for two full indexes during the switch, so estimate both before promising a date.
 
 Record `embedding_model` and `chunker_version` on every chunk so mismatches are detectable.
 

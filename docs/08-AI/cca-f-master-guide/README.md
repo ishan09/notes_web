@@ -54,7 +54,7 @@ A recurring box, **"Why would an architect choose A instead of B?"**, appears wh
 | 18 | [Deployment & operations](./18-deployment-and-operations.md) | Config, CI/CD, versioning, incident response | Cross-cutting |
 | 19 | [Enterprise case studies](./19-enterprise-case-studies.md) | 8 end-to-end architectures | **D1 + D3** |
 | 20 | [FDE playbook](./20-fde-playbook.md) | Discovery, feasibility, production readiness, communication | Role knowledge |
-| 21 | [Scenario bank](./21-scenario-bank.md) | 40 hard scenario questions with full reasoning | All |
+| 21 | [Scenario bank](./21-scenario-bank.md) | 20 hard scenario questions with full reasoning | All |
 | 22 | [Exam-oriented knowledge](./22-exam-oriented-knowledge.md) | Must/Should/Nice to know, traps, heuristics per domain | All |
 | 23 | [Decision trees](./23-decision-trees.md) | 15 compact decision trees | All |
 | 24 | [Master cheat sheet](./24-master-cheatsheet.md) | Definitions, trade-off matrix, checklists | All |
@@ -73,7 +73,10 @@ skim of the same five domains. Use them for final-week revision; use this guide 
 ## A word on model IDs and API versions
 
 Model identifiers, beta headers, and pricing change frequently. Every concrete identifier in this guide is
-correct as of **August 2026** and is marked as *verify-before-use*. In production and on the exam, the durable
+correct as of **August 2026** and is marked as *verify-before-use*. Newer models have shipped since then (at the
+time of writing the current lineup includes Claude Opus 5.5 `claude-opus-5-5`, Claude Sonnet 5.5
+`claude-sonnet-5-5` and Claude Haiku 5.5 `claude-haiku-5-5`), so treat any model list in this guide as a
+snapshot and check the [models overview](https://platform.claude.com/docs/en/models/overview) before you rely on one. In production and on the exam, the durable
 knowledge is the *shape* of the API and the *reasoning* behind a design — not a version string. Where a topic
 has changed across versions (extended thinking budgets, `output_format` → `output_config.format`, MCP's [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events) →
 Streamable HTTP transport), the guide explains the current approach and flags the historical difference only

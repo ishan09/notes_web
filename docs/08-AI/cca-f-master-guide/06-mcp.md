@@ -30,8 +30,14 @@ N applications + M servers = N+M implementations
 ```
 
 **The analogy that lands:** MCP is to AI-tool integration what **[LSP](../ai-glossary.md#lsp-language-server-protocol)** (Language Server Protocol) is to
-editor-language integration, or what **ODBC/JDBC** is to database drivers. Write the server once; every
-compliant client can use it.
+editor-language integration, or what **ODBC/JDBC** (Open Database Connectivity / Java Database Connectivity) is
+to database drivers. Write the server once; every compliant client can use it.
+
+**A worked number.** A company has 4 AI clients (Claude Code, Claude Desktop, an internal support bot, a CI
+review agent) and 6 systems (GitHub, Jira, Postgres, Slack, Datadog, an internal billing API). Bespoke
+integration means 4 × 6 = **24** connectors, each with its own auth and error handling. With MCP it is 4 clients
+that already speak MCP plus 6 servers = **10** pieces, and a 7th system costs one new server rather than four new
+connectors.
 
 **[MCP-specific]** MCP is an **open standard**, originally created by Anthropic and now used across the
 industry. It is *not* a Claude feature. This distinction is exam-relevant: MCP servers work with non-Anthropic
@@ -77,6 +83,44 @@ clients too.
 **The security consequence of this shape:** the server never sees your conversation, and the model never talks
 to the server directly. The host mediates everything. That is where you put policy.
 
+**One tool call, end to end.** The model only ever *asks* for a tool; the host decides whether to run it and the
+client does the protocol work:
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant H as Host
+    participant M as Model
+    participant C as MCP client
+    participant S as MCP server
+    H->>C: start session
+    C->>S: initialize + tools/list
+    S-->>C: tool names, schemas
+    U->>H: open the incident for checkout
+    H->>M: prompt + tool definitions
+    M-->>H: tool_use get_incident
+    H->>H: permission check
+    H->>C: call get_incident
+    C->>S: tools/call
+    S-->>C: result content
+    C-->>H: result
+    H->>M: tool_result
+    M-->>H: final answer
+    H-->>U: answer
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| initialize + tools/list | Handshake, then discovery of the server's tools | [§6.1.3](./06-mcp.md#613-mcp-specific-base-protocol) |
+| tool_use / tool_result | The Claude API blocks the host converts to and from MCP calls | [ch. 5 §5.1.5](./05-tool-use.md#515-the-execution-lifecycle) |
+| permission check | Host-side policy: allow, ask the user, or deny | [§6.7.3](./06-mcp.md#673-controls-in-the-order-you-should-apply-them) |
+| tools/call | The JSON-RPC request that actually runs the tool on the server | [§6.1.3](./06-mcp.md#613-mcp-specific-base-protocol) |
+
+Notice that the server is never shown the user's message or the model's reasoning — only the arguments of the
+one call it is asked to run.
+
 ### 6.1.3 **[MCP-specific]** Base protocol
 
 - **[JSON-RPC](../ai-glossary.md#json-rpc-json-remote-procedure-call) (JSON Remote Procedure Call) 2.0** message framing: requests (with `id`), responses, and notifications (no `id`, no reply).
@@ -111,6 +155,27 @@ execution failures are different**: they return a successful JSON-RPC result who
 `isError: true`. This mirrors the Claude API's `is_error` on `tool_result`, and for the same reason — a tool
 that failed is *information for the model*, not a transport error. Confusing the two is a classic exam trap.
 
+**What the messages actually look like.** A `tools/call` request and two possible replies:
+
+```json
+// client → server: run a tool
+{"jsonrpc": "2.0", "id": 7, "method": "tools/call",
+ "params": {"name": "get_incident", "arguments": {"incident_id": "INC-4412"}}}
+
+// server → client: the tool ran but failed — a normal RESULT with isError
+{"jsonrpc": "2.0", "id": 7,
+ "result": {"content": [{"type": "text", "text": "Incident INC-4412 not found. Use search_incidents to find the ID."}],
+            "isError": true}}
+
+// server → client: protocol failure — a JSON-RPC ERROR (the tool never ran)
+{"jsonrpc": "2.0", "id": 7,
+ "error": {"code": -32602, "message": "Unknown tool: get_incidnet"}}
+```
+
+The first reply goes back to the model as a `tool_result` with `is_error: true`, so the model can read the hint
+and try `search_incidents`. The second is a bug in the client or a stale tool list; the host handles it, and the
+model usually never sees the raw error. (The `//` comments are for reading only; real JSON has no comments.)
+
 ---
 
 ## 6.2 MCP components (primitives) **[MCP-specific]**
@@ -133,6 +198,45 @@ Tools     → model-controlled   ("Claude decides to call it")
 Resources → application-controlled ("the user/app attaches it")
 Prompts   → user-controlled    ("the user invokes it")
 ```
+
+**One server, all three primitives — an incident-management example:**
+
+| Primitive | Example | Who triggers it, and how |
+|---|---|---|
+| Tool | `acknowledge_incident(incident_id)` | The model decides mid-task that it needs to acknowledge, and emits a tool call |
+| Resource | `incident://INC-4412` (Uniform Resource Identifier, URI) | The user attaches it, e.g. `@acme:incident://INC-4412` in Claude Code, so its text is in context before the model starts |
+| Prompt | `incident_postmortem` | The user types `/mcp__acme__incident_postmortem INC-4412` to start a standard postmortem workflow |
+
+**What a minimal server looks like.** Using the official MCP Python SDK (`pip install mcp`), a server is a few
+decorated functions; the SDK generates the schemas from type hints and docstrings and speaks JSON-RPC for you:
+
+```python
+# acme_incidents_server.py — run by the host as a stdio subprocess
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("acme-incidents")
+
+@mcp.tool()
+def get_incident(incident_id: str) -> str:
+    """Return status, owner and timeline for one incident. Use search_incidents first if you lack the ID."""
+    return lookup(incident_id)            # your code; return a SHORT, model-friendly summary
+
+@mcp.resource("incident://{incident_id}")
+def incident_resource(incident_id: str) -> str:
+    """Full incident record, attachable by the user."""
+    return render_markdown(incident_id)
+
+@mcp.prompt()
+def incident_postmortem(incident_id: str) -> str:
+    """Draft a blameless postmortem for an incident."""
+    return f"Write a blameless postmortem for {incident_id}. Sections: summary, impact, timeline, root cause, actions."
+
+if __name__ == "__main__":
+    mcp.run()                              # stdio transport by default
+```
+
+Registering it in Claude Code is then one line:
+`claude mcp add --transport stdio acme -- python acme_incidents_server.py`.
 
 ### Client-provided primitives
 
@@ -192,8 +296,12 @@ looks: with **tool search** enabled (the default in Claude Code), tool *schemas*
 server instructions are in context. Server instructions become the primary signal for *when Claude should search
 for your tools*.
 
-**[Claude Code-specific]** Tool descriptions and server instructions are **truncated at 2KB each**. Put critical
-details near the start.
+**[Claude Code-specific]** Tool descriptions and server instructions are **truncated** past a length limit, and
+Claude sees only the text before the cut. At the time of writing the defaults are 4,096 characters for server
+instructions and for tool descriptions loaded up front, and 16,384 characters for tool descriptions loaded through
+tool search (adjustable with `CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH`; older versions cut at 2,048 characters).
+Check the Claude Code MCP docs for current values. Tool search matches only on the text within the shorter limit,
+so put critical details, and the words a user would search for, near the start.
 
 Write server instructions like a skill description:
 
@@ -213,9 +321,14 @@ Same guidance as §5.7.1 — one tool per user-visible intent. MCP-specific pres
 - **Composition happens in the host, not the server.** Do not design tools that assume a call order unless you
   document it in the description; the model may interleave with other servers' tools.
 - **Output size discipline is critical.** You do not control the host's context budget.
-  **[Claude Code-specific]** MCP output warns above 10,000 tokens and is capped at 25,000 by default; a tool can
-  raise its own ceiling via `_meta["anthropic/maxResultSizeChars"]` (hard ceiling 500,000 characters), and
-  larger results are persisted to disk and replaced by a file reference.
+  **[Claude Code-specific]** MCP output warns above 10,000 tokens and is capped at 25,000 by default
+  (`MAX_MCP_OUTPUT_TOKENS`). Separately, a text result longer than 50,000 characters is persisted to disk and
+  replaced by a file reference; a tool can raise its own threshold via `_meta["anthropic/maxResultSizeChars"]`
+  (hard ceiling 500,000 characters). Numbers are at the time of writing.
+
+  *Before/after:* a `list_orders` tool that returns 300 raw order objects (~60K tokens) blows the cap and pushes
+  everything else out of context. Returning `{"total": 300, "orders": [first 20, six fields each], "next_cursor":
+  "c_20"}` (~1.5K tokens) gives the model what it needs to decide, and a cursor to ask for more.
 
 ### 6.3.4 Schema constraint to know
 
@@ -271,7 +384,7 @@ Resources are read operations, but "read" is not automatically safe:
 - A resource URI can be a **path traversal** vector (`file:///../../etc/shadow`).
 - Resource listings can **leak structure** (table names, repo names, customer IDs).
 
-Enforce: canonicalise and bound every URI against declared roots; apply per-user ACLs *inside* the server; never
+Enforce: canonicalise and bound every URI against declared roots; apply per-user ACLs (access control lists) *inside* the server; never
 return more than the caller is entitled to; treat all returned content as untrusted downstream.
 
 ---
@@ -331,7 +444,14 @@ Three scopes, and knowing which is which is directly examinable:
 Precedence when the same server name appears in several places (highest first):
 **local → project → user → plugin-provided → claude.ai connectors.** The **entire entry** from the winning
 source is used; fields are **not merged across scopes**. The three scopes match by *name*; plugins and
-connectors match by *endpoint*.
+connectors match by *endpoint*. Organisation-managed servers (the `managedMcpServers` setting) rank above all of
+these.
+
+*Example of "no field merging":* your user scope defines `github` with your personal token header, and the
+project's `.mcp.json` defines `github` with only a `url`. Project beats user, so the project entry is used **as
+is** — with no auth header — and the server fails with 401. Your token is not "filled in" from the user entry.
+Fix it by adding the header to the project entry via `${GITHUB_TOKEN}`, or by giving your personal entry a
+different name.
 
 ```bash
 # Remote HTTP (recommended for remote)
@@ -378,6 +498,16 @@ Supported syntax in `.mcp.json`:
 
 Expansion applies in: **`command`, `args`, `env`, `url`, `headers`**.
 
+**Worked example** using the `.mcp.json` above:
+
+| Developer's environment | `internal-api` URL that Claude Code uses | Authorization header |
+|---|---|---|
+| `API_BASE_URL` unset, `API_KEY=abc123` | `https://api.example.com/mcp` (the default) | `Bearer abc123` |
+| `API_BASE_URL=https://staging.example.com`, `API_KEY=xyz` | `https://staging.example.com/mcp` | `Bearer xyz` |
+| `API_KEY` unset (no default given) | as above | literal `Bearer ${API_KEY}` → server returns 401 at connect time |
+
+Same committed file, three different machines, no secret in git.
+
 **Why this exists and why it is the right answer:** it lets a team commit `.mcp.json` to version control —
 everyone gets the same servers — while secrets stay in each developer's environment and in [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) secret stores. A
 committed config with a literal API key is the failure this feature prevents.
@@ -408,11 +538,14 @@ read-only service, unacceptable for anything that writes on a user's behalf.
 
 Concrete behaviours worth knowing because they show up as "why is my server flaky" questions:
 
-- **Initial connect:** up to 3 retries on transient errors (5xx, connection refused, timeout). Auth and
-  not-found errors are **not** retried — they need a config change.
+- **Initial connect (HTTP/SSE):** up to 3 retries on transient errors (5xx, connection refused, timeout). Auth and
+  not-found errors are **not** retried — they need a config change. A stdio or WebSocket server's first connection
+  is not retried automatically.
 - **Mid-session disconnect (HTTP/SSE):** automatic reconnect with exponential backoff, up to 5 attempts starting
-  at 1s and doubling. **Stdio servers are not reconnected automatically** (they are local processes).
-- **Discovery calls** (`tools/list`, `prompts/list`, `resources/list`) retry transient errors up to 3 times.
+  at 1s and doubling (1s, 2s, 4s, 8s, 16s — about half a minute in total before giving up). **Stdio servers are
+  not reconnected automatically** (they are local processes).
+- **Discovery calls** (`tools/list`, `prompts/list`, `resources/list`) retry transient errors up to 3 times;
+  auth errors, other 4xx responses and request timeouts are not retried.
 - **Timeouts:** per-server `timeout` (ms) in `.mcp.json` is a hard wall-clock limit per tool call and overrides
   `MCP_TOOL_TIMEOUT`. There is also an **idle timeout** (no response and no progress notification): 5 minutes
   for HTTP/SSE/WebSocket, 30 minutes for stdio. `MCP_TIMEOUT` governs server *startup*.
@@ -562,7 +695,7 @@ You can call a remote MCP server directly from the Messages API — Anthropic ma
 
 ```python
 client.beta.messages.create(
-    model="claude-opus-5", max_tokens=1024,
+    model="claude-opus-5-5", max_tokens=16000,
     betas=["mcp-client-2025-11-20"],
     mcp_servers=[{"type": "url", "url": "https://example/mcp", "name": "example-mcp"}],
     tools=[{"type": "mcp_toolset", "mcp_server_name": "example-mcp"}],
@@ -576,7 +709,7 @@ exactly one `mcp_toolset` entry whose `mcp_server_name` matches. Optional toolse
 
 **Trade-off:** the MCP connector is the fastest path (no client code, no infrastructure) but the connection is
 made **from Anthropic's infrastructure**, so your egress controls do not apply and the server must be reachable
-from the public internet. For internal servers behind a VPC, or where you need your own audit/egress policy,
+from the public internet. For internal servers behind a VPC (Virtual Private Cloud, a private network), or where you need your own audit/egress policy,
 run the MCP client yourself.
 
 ---
@@ -609,7 +742,7 @@ observability.
 
 ### Differences
 
-| | MCP | Traditional REST/gRPC API |
+| | MCP | Traditional REST/gRPC API (Representational State Transfer / gRPC Remote Procedure Calls) |
 |---|---|---|
 | Consumer | An LLM host | A programmer's code |
 | Discovery | Runtime (`tools/list`), self-describing | Design time (OpenAPI, docs) |
@@ -717,7 +850,8 @@ All four are legitimate; they solve different problems and combine.
   first if routes are distinguishable.
 - **(b) Tool search** — the scalable answer when you genuinely need breadth. Names and server instructions stay
   in context; schemas load on demand; discovered schemas are *appended*, preserving the prompt cache. Requires
-  good server instructions (≤2KB) and at least one non-deferred tool.
+  good, front-loaded server instructions (they are truncated past a few thousand characters) and at least one
+  non-deferred tool.
 - **(c) MCP gateway** — the *organisational* answer: central curation, authN/Z, audit, version pinning, egress
   control. Right above ~a dozen teams or in regulated environments. Highest cost.
 - **(d) Merge into one server** — usually wrong. It destroys independent ownership and deployability, which is
@@ -736,7 +870,7 @@ It is not fine. Problems:
 
 1. **"Read-only" is not enforced** unless the DB connection uses a read-only role. `sql` is arbitrary model
    output — a crafted or injected query can call functions, lock tables, or run an expensive cartesian join
-   (a DoS). Enforce with a least-privilege DB user, statement timeouts and a query cost limit.
+   (a DoS, denial of service). Enforce with a least-privilege DB user, statement timeouts and a query cost limit.
 2. **No row-level authorisation.** The model can query any row of any table. Tenant/user scoping must come from
    the authenticated principal, not from the SQL.
 3. **Data exfiltration.** `SELECT * FROM customers` pulls [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) into context, into logs, and into the vendor's

@@ -42,7 +42,7 @@ flowchart LR
 - C. Increase temperature
 - D. Switch to a larger model
 
-**Answer: B.** Deterministic validation plus constrained decoding or a retry loop is the production pattern. *A* helps a little but isn't a guarantee. *C* makes it worse. *D* is expensive and still not a guarantee.
+**Answer: B.** Deterministic validation plus constrained decoding or a retry loop is the production pattern. (Example: on the Claude API, structured outputs via `output_config.format` with a JSON schema, or `strict: true` on a tool definition, constrain the output to the schema.) *A* helps a little but isn't a guarantee. *C* makes it worse. *D* is expensive and still not a guarantee.
 
 **4. [Arch · D2]** Three product teams each wrote their own safety prompts and [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) filters, and an audit found inconsistent behaviour. What should the architect do?
 - A. Write a shared prompt document all teams copy
@@ -58,7 +58,7 @@ flowchart LR
 - C. Move to a self-hosted model
 - D. Reduce the retrieval top-k from 5 to 1
 
-**Answer: A.** Large identical prefix → caching cuts prefill time and cost; streaming improves perceived latency. *B* is heavy and risky. *C* is unjustified. *D* may hurt answer quality and the prefix is the bigger cost.
+**Answer: A.** Large identical prefix → caching cuts prefill time and cost (the provider reuses the already-processed 6k-token prefix instead of recomputing it); streaming improves perceived latency. *B* is heavy and risky. *C* is unjustified. *D* may hurt answer quality and the prefix is the bigger cost.
 
 **6. [Arch · D1]** Leadership asks for "the best model everywhere" for a new platform serving 40 use cases. Your response?
 - A. Agree; quality matters most
@@ -98,7 +98,7 @@ flowchart LR
 
 **10. [Arch · D3]** A company-wide assistant searches HR, finance and engineering documents. How do you ensure users see only what they're allowed to?
 - A. Tell the model which departments the user belongs to
-- B. Store source ACLs as chunk metadata, filter at query time using the user's groups from the IdP, and sync permission changes
+- B. Store source [ACLs](../ai-glossary.md#acl-access-control-list) (Access Control Lists) as chunk metadata, filter at query time using the user's groups from the IdP (identity provider), and sync permission changes
 - C. Build one index per user
 - D. Only index public documents
 

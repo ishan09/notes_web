@@ -43,6 +43,59 @@ for i in range(MAX_ITERATIONS):
         escalate_to_human("Agent reached max iterations without completing task")
 ```
 
+#### The same loop, runnable
+
+The sketch above leaves out the part that makes it an agent: **running the tools Claude asks for and feeding the results back**. With the Claude API, one loop iteration is one request; Claude answers either with a final reply (`stop_reason == "end_turn"`) or with one or more `tool_use` blocks (`stop_reason == "tool_use"`) that your code must execute.
+
+```python
+import json
+import anthropic
+
+client = anthropic.Anthropic()
+MAX_ITERATIONS = 10
+
+tools = [{
+    "name": "get_order_status",
+    "description": "Look up an order by ID (format ORD-12345). Returns status and ETA. Read-only.",
+    "input_schema": {
+        "type": "object",
+        "properties": {"order_id": {"type": "string", "description": "e.g. ORD-12345"}},
+        "required": ["order_id"],
+    },
+}]
+
+def run_tool(name: str, args: dict) -> str:
+    if name == "get_order_status":
+        return json.dumps({"order_id": args["order_id"], "status": "shipped", "eta": "2026-12-20"})
+    return json.dumps({"error": f"unknown tool {name}"})
+
+messages = [{"role": "user", "content": "Where is my order ORD-48213?"}]
+
+for i in range(MAX_ITERATIONS):
+    response = client.messages.create(
+        model="claude-opus-5-5", max_tokens=4096, tools=tools, messages=messages,
+    )
+    messages.append({"role": "assistant", "content": response.content})    # Plan + Act
+
+    if response.stop_reason != "tool_use":                                   # Evaluate: done
+        print(next(b.text for b in response.content if b.type == "text"))
+        break
+
+    results = [                                                              # Observe
+        {"type": "tool_result", "tool_use_id": b.id, "content": run_tool(b.name, b.input)}
+        for b in response.content if b.type == "tool_use"
+    ]
+    messages.append({"role": "user", "content": results})   # all results in ONE user message
+else:
+    escalate_to_human(messages)   # loop ran out without a final answer — hand over the transcript
+```
+
+What to notice:
+- The **API is stateless**: you append Claude's turn and your tool results to `messages` and resend the whole list each time.
+- Each `tool_result` echoes the `tool_use_id` it answers. If Claude asked for three tools at once (parallel tool use), all three results go back together in one user message.
+- Production loops also handle `stop_reason == "max_tokens"` (reply cut off) and `"pause_turn"` (a long server-side tool turn to be resumed), and log every call with a trace ID.
+- The Anthropic SDKs include a **tool runner** helper (beta at the time of writing) that runs this loop for you; and the **Claude Agent SDK** packages Claude Code's whole loop, built-in tools and context management as a library.
+
 ---
 
 ## Multi-Agent Orchestration Patterns
@@ -106,10 +159,14 @@ Input → Classifier Agent → [Support Agent | Billing Agent | Tech Agent]
 | Factor | Sequential | Parallel |
 |---|---|---|
 | Speed | Slower (n × latency) | Faster (max latency) |
-| Cost | Same total tokens | Same total tokens |
+| Cost | Same total tokens | Same or more — see note below |
 | Complexity | Lower | Higher (aggregation, partial failure) |
 | Debugging | Easier | Harder |
 | Use when | Steps depend on each other | Steps are independent |
+
+**Cost note**: running the *same* independent API calls in parallel instead of one after another costs the same. But splitting work across *multiple agents* is usually more expensive, because each agent re-reads its own system prompt, tool definitions and the task context, and the orchestrator then reads all their reports. Anthropic reported that its multi-agent research system used roughly 15× the tokens of a normal chat (a single agent used about 4×) — worth it for broad research tasks where speed and coverage matter, wasteful for simple ones. Rule: **parallelism buys latency, not savings.**
+
+**Worked example**: three research workers each take 40 s. Sequentially that is 120 s; in parallel it is about 40 s plus the orchestrator's planning and synthesis calls. If each worker needs the same 8,000-token instructions, three agents pay for 24,000 input tokens of instructions where one agent doing all three in one context would pay 8,000 (but would then carry all three tasks' tool output in one, increasingly crowded, context).
 
 ### Stateless vs Stateful Agents
 
@@ -156,6 +213,8 @@ if len(messages) > 20:
     messages = [{"role": "user", "content": f"History summary: {summary}"}] + messages[-5:]
 ```
 
+Careful with the slice: `messages[-5:]` can start with a `tool_result` whose matching `tool_use` was summarised away, which the API rejects. Cut at a clean boundary (just before a user message that is plain text, not tool results). Counting tokens (`client.messages.count_tokens(...)`) is a better trigger than counting messages, since one tool result can be larger than twenty chat turns.
+
 ---
 
 ## Task Decomposition
@@ -184,7 +243,7 @@ Research "quantum computing market 2026"
 
 ## Escalation & Human Handoff
 
-Agents must know when to stop and ask a human. **Never let agents run forever without a handoff condition.**
+Agents must know when to stop and ask a human ([HITL](../ai-glossary.md#hitl-human-in-the-loop), Human In The Loop). **Never let agents run forever without a handoff condition.**
 
 ### When to escalate:
 - Max iterations reached
@@ -202,6 +261,8 @@ def should_escalate(state):
         state.consecutive_failures >= 3
     )
 ```
+
+**Where does `confidence` come from?** The API does not return a confidence score. In practice it is one of: a separate classifier or grader call ("does this answer fully resolve the ticket? yes/no"), checks your code can run (did the refund tool succeed, does the answer cite a retrieved document), or a score the model reports in a structured field. Self-reported scores are poorly calibrated, so prefer verifiable signals and use self-reports only as one input among several.
 
 **Pattern**: Always surface the agent's work so far when escalating — don't just say "I failed." Give the human a resumption point.
 
@@ -266,7 +327,7 @@ if not result.success:
 | Choice | Latency | Cost | Accuracy | Complexity |
 |---|---|---|---|---|
 | Single agent | Higher (serial) | Lower | Good | Low |
-| Parallel agents | Lower | Same | Better (diverse sources) | High |
+| Parallel agents | Lower | Higher (each agent has its own context) | Better (diverse sources) | High |
 | Stateful agents | Same | Higher (storage) | Better (memory) | High |
 | Max iterations = 5 | Lower | Lower | May not complete | Low |
 | Max iterations = 50 | Higher | Higher | More likely complete | Medium |
@@ -283,7 +344,7 @@ What to measure in agentic systems:
 | Avg iterations per task | Are agents efficient or wandering? |
 | Escalation rate | How often do agents fail to self-resolve? |
 | Tool call success rate | Are tools reliable? Are descriptions clear? |
-| P95 latency | What's worst-case user experience? |
+| [P95](../ai-glossary.md#p50--p95--p99-percentiles) latency (95th percentile) | What's near-worst-case user experience? |
 | Cost per task | Average token spend per completed task |
 
 **Target benchmarks:**
@@ -360,7 +421,7 @@ The bottleneck is **not code generation** — agents are great at reading, analy
 | Technique | Why it worked |
 |---|---|
 | Build deterministic tools first (analyzers, manifests), then run agents over stable artifacts | Agents reason over a fixed snapshot instead of guessing what the system looks like |
-| Go SSA analysis + SQL parsing + runtime coupling data → domain ownership maps | Multiple sources of truth = accurate extraction order |
+| Go SSA (Static Single Assignment) analysis + SQL parsing + runtime coupling data → domain ownership maps | Multiple sources of truth = accurate extraction order |
 | Parallel agents in separate git worktrees | Isolated changes can scale; merging isolated worktrees is safe |
 | Exhaustive playbooks with explicit templates | 3,000+ call sites migrated in hours with low failure rate |
 
@@ -368,7 +429,7 @@ The bottleneck is **not code generation** — agents are great at reading, analy
 
 ### Anti-Patterns Encountered
 
-- **Speculation / gap-filling** — when context is missing, agents hallucinate reasonable-seeming but wrong details (e.g., wrong ULID format propagated across the codebase → full session rollback needed).
+- **Speculation / gap-filling** — when context is missing, agents hallucinate reasonable-seeming but wrong details (e.g., wrong ULID (Universally Unique Lexicographically Sortable Identifier) format propagated across the codebase → full session rollback needed).
 - **Ordering violations** — agents backfilled [UUID](../ai-glossary.md#uuid-universally-unique-identifier) (Universally Unique Identifier) columns *before* updating insertion code → silent data loss.
 - **Shared state misclassification** — treating shared tables as independently owned caused deployment-time conflicts.
 

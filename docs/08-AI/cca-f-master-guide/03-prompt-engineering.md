@@ -79,6 +79,37 @@ The six components, and why each earns its place:
 | **Output contract** | Defines the parse target | Prose wrapped around [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation); parse failures |
 | **Task** (last) | The actual ask | Model answers the examples instead of the input |
 
+**Sending that structure with the SDK.** The system part is static and goes in `system` (with a cache breakpoint,
+§3.5.3); the per-request document and the task go in the user turn:
+
+```python
+from anthropic import Anthropic
+from html import escape
+
+client = Anthropic()
+SYSTEM_PROMPT = open("prompts/claims_triage/v1.4.0/system.xml").read()   # the <role>…<safety> block above
+
+def triage(claim_id: str, raw_claim_text: str):
+    user_turn = (
+        f'<untrusted_document source="claim_upload" claim_id="{escape(claim_id)}">\n'
+        f"{escape(raw_claim_text)}\n"
+        "</untrusted_document>\n\n"
+        "<task>\nTriage the claim above. Apply <criteria> exactly. If a criterion cannot be evaluated\n"
+        "from the document, call lookup_policy before deciding.\n</task>"
+    )
+    return client.messages.create(
+        model="claude-opus-5-5",
+        max_tokens=4000,
+        system=[{"type": "text", "text": SYSTEM_PROMPT,
+                 "cache_control": {"type": "ephemeral"}}],   # stable prefix → cached
+        tools=[LOOKUP_POLICY, FLAG_FOR_REVIEW],
+        messages=[{"role": "user", "content": user_turn}],
+    )
+```
+
+`escape()` turns `<` and `>` inside the claim text into `&lt;` / `&gt;`, so a document cannot close the
+`</untrusted_document>` tag early and smuggle text outside the data block.
+
 ### 3.1.3 Explicit criteria — the highest-leverage technique **[Officially named in D4]**
 
 Vague adjectives are the number-one cause of inconsistent [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) output. Replace every subjective term with a
@@ -107,6 +138,37 @@ prompts each doing one. Split when:
 
 Keep it in one prompt when the steps are tightly coupled, the intermediate result has no independent value, and
 latency budget is tight (each split adds a round trip).
+
+**Example — a three-step chain** (often called *prompt chaining*). Each step has one job, its own output type and
+its own model, and the output of one step becomes the input of the next:
+
+```python
+# Step 1 — extract (cheap model, structured output)
+facts = client.messages.create(
+    model="claude-haiku-5-5", max_tokens=2000,
+    output_config={"format": {"type": "json_schema", "schema": CONTRACT_FACTS_SCHEMA}},
+    messages=[{"role": "user", "content": f"<contract>{contract}</contract>\nExtract the fields."}],
+)
+facts_json = next(b.text for b in facts.content if b.type == "text")
+
+# Step 2 — judge (capable model, works only on the extracted facts)
+risk = client.messages.create(
+    model="claude-opus-5-5", max_tokens=4000,
+    output_config={"format": {"type": "json_schema", "schema": RISK_SCHEMA}},
+    messages=[{"role": "user", "content": f"<facts>{facts_json}</facts>\n<criteria>{RISK_CRITERIA}</criteria>\n"
+                                          "Rate each criterion."}],
+)
+risk_json = next(b.text for b in risk.content if b.type == "text")
+
+# Step 3 — write (prose for a human reader)
+memo = client.messages.create(
+    model="claude-sonnet-5-5", max_tokens=2000,
+    messages=[{"role": "user", "content": f"<risk>{risk_json}</risk>\nWrite a 150-word memo for the legal team."}],
+)
+```
+
+Between steps you can validate in code (did step 1 find a governing-law clause?), cache step 1's result, and
+measure each step's accuracy on its own.
 
 ---
 
@@ -172,6 +234,21 @@ deterministic post-check instead.
 | Must be auditable and versioned | Prompt file in the repo, version-pinned |
 | Applies only to certain files (Claude Code) | `.claude/rules/` with `paths:` frontmatter (§07.3) |
 | Must run at a fixed lifecycle point (Claude Code) | Hook (§07.6) |
+
+#### Assistant prefill — a legacy technique to recognise **[Claude-specific]**
+
+*What it was:* ending `messages` with a partial `assistant` turn (for example `{"role": "assistant", "content": "{"}`)
+so Claude would continue from that text — a popular trick to force JSON or skip a preamble.
+
+*Why it matters now:* **on current models (Opus 4.6 and later, Sonnet 4.6 and later, Haiku 5.5, the Fable 5 family)
+a prefilled last assistant turn returns HTTP 400.** You will still meet it in older code, blog posts and distractor
+options. The replacements:
+
+| You used prefill to… | Do this instead |
+|---|---|
+| Force JSON output | Structured outputs: `output_config.format` (§04) |
+| Skip "Sure! Here is…" preambles | Say so in the system prompt ("Start directly with the answer") — or use structured outputs |
+| Force a particular opening or label | Explicit criteria plus an `enum` in a schema |
 
 ---
 
@@ -268,11 +345,41 @@ source. Here it adds latency and cost and can *introduce* errors by rationalisin
 between tool calls, and it keeps your answer clean. Reach for prompted CoT only when you specifically need the
 reasoning text as a first-class output.
 
+**Side by side:**
+
+```python
+# Prompted CoT — reasoning lands in the visible answer; you must strip it yourself
+r1 = client.messages.create(
+    model="claude-opus-5-5", max_tokens=4000,
+    messages=[{"role": "user", "content":
+        "A train leaves at 09:40; it travels for 2h 55m plus one 25m stop. When does it arrive?\n"
+        "Think step by step inside <scratchpad> tags, then give only the time inside <answer> tags."}],
+)
+# text: "<scratchpad>09:40 + 2h55m = 12:35 ... + 25m = 13:00</scratchpad><answer>13:00</answer>"
+
+# Extended (adaptive) thinking — reasoning lands in a separate thinking block
+r2 = client.messages.create(
+    model="claude-opus-5-5", max_tokens=4000,
+    thinking={"type": "adaptive", "display": "summarized"},   # summary of the reasoning is returned
+    output_config={"effort": "medium"},
+    messages=[{"role": "user", "content":
+        "A train leaves at 09:40; it travels for 2h 55m plus one 25m stop. When does it arrive?"}],
+)
+for b in r2.content:
+    print(b.type, "->", getattr(b, "thinking", None) or getattr(b, "text", ""))
+# thinking -> (a short summary of the reasoning)
+# text     -> "13:00"
+```
+
+One caution from Anthropic's docs: if you ask for the model's step-by-step reasoning *inside a structured-output
+field*, newer models may decline with a `reasoning_extraction` refusal. Keep reasoning in thinking blocks, and ask
+for a short justification field instead of "your full reasoning".
+
 Key facts to have memorised:
 
 - Thinking tokens are **billed as output** regardless of whether you can see them.
-- `display: "omitted"` is the **default** on Fable 5 / Opus 5 / Opus 4.8 / 4.7 / Sonnet 5 — the `thinking`
-  blocks come back with empty text. Set `display: "summarized"` when streaming to a user.
+- `display: "omitted"` is the **default** on the Fable 5 family, Opus 5.5 / 5 / 4.8 / 4.7, Sonnet 5.5 / 5 and
+  Haiku 5.5 — the `thinking` blocks come back with empty text. Set `display: "summarized"` when streaming to a user.
 - The **raw chain of thought is never returned** on any model.
 - Echo thinking blocks back unchanged when continuing on the same model.
 
@@ -302,7 +409,8 @@ workload that is a large, invisible bill. Controls:
 
 - **Right-size `effort` per route.** Interactive chat `medium`; agentic coding `xhigh`; batch adjudication `max`.
 - **Do not disable thinking on Opus 5 to save money** — it has documented failure modes (tool calls emitted as
-  visible text; [XML](../ai-glossary.md#xml-extensible-markup-language) (Extensible Markup Language) tag leakage). Lower `effort` instead.
+  visible text; [XML](../ai-glossary.md#xml-extensible-markup-language) (Extensible Markup Language) tag leakage). Lower `effort` instead. (On Opus 5.5 and the Fable 5 family
+  disabling is not even allowed — it returns 400 — so `effort` is the only dial.)
 - **Route by difficulty**: a cheap classifier decides whether a request needs a high-effort path at all.
 
 ---

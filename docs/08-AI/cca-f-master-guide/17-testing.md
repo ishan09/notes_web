@@ -95,6 +95,36 @@ def test_prompt_template_escapes_delimiters():
 deterministic, free, fast tests, and re-record deliberately on a schedule or on model change. Combine with a
 small live smoke suite so a real API change cannot hide behind stale recordings.
 
+*What it looks like.* A thin wrapper keys each request by a hash of its parameters; in `record` mode it calls the
+API and saves the JSON, in `replay` mode it loads the file (and fails loudly if a recording is missing, which
+also tells you the prompt changed):
+
+```python
+import hashlib, json, os, pathlib
+import anthropic
+
+MODE = os.environ.get("LLM_MODE", "replay")          # "record" or "replay"
+CASSETTES = pathlib.Path("tests/cassettes")
+client = anthropic.Anthropic() if MODE == "record" else None
+
+def create_message(**params):
+    key = hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()[:16]
+    path = CASSETTES / f"{key}.json"
+    if MODE == "replay":
+        if not path.exists():
+            raise AssertionError(f"No recording for {key}: prompt or params changed - re-record")
+        return anthropic.types.Message.model_validate_json(path.read_text())
+    msg = client.messages.create(**params)
+    CASSETTES.mkdir(parents=True, exist_ok=True)
+    path.write_text(msg.model_dump_json(indent=2))
+    return msg
+
+# In tests: create_message(model="claude-opus-5-5", max_tokens=1024, messages=[...])
+```
+
+Because the cache key includes the model id and prompt, a model upgrade or prompt edit forces a deliberate
+re-record — which is exactly when you want a human to look at the new outputs.
+
 **MCP-specific integration checks worth having:** the server connects at all; `${VAR}` expansion resolved (no
 literal `${...}` in the effective config); tool count matches expectations (a silently dropped tool means a
 schema the API rejected); output size stays under the limit.
@@ -301,7 +331,10 @@ exercised:
 - A `tool_use` block with no matching `tool_result` (typically the failing tool was dropped instead of returned
   with `is_error: true`).
 - Mismatched `tool_use_id`.
-- Parallel `tool_result` blocks split across multiple user messages.
+- Parallel `tool_result` blocks split so that some results do not arrive in the user turn immediately after the
+  `tool_use` turn (for example, an assistant message slipped in between). Even when splitting does not 400 —
+  consecutive user messages are merged into one turn — it silently teaches Claude to stop making parallel
+  calls, so test for one combined user message.
 - Assistant turn reconstructed from extracted text, losing the `tool_use` blocks.
 
 Unit tests on individual tool functions cannot catch any of these — they are properties of the *loop*.
