@@ -7,7 +7,7 @@
 > **Work each one before reading the answer.** Run the universal procedure from §16.14: *what is the constraint;
 > what is the simplest tier that meets it; what is the blast radius; how would I know it broke.*
 >
-> Twenty scenarios, covering: agent vs workflow, single vs multi-agent, RAG vs long context, MCP vs direct API,
+> Twenty scenarios, covering: agent vs workflow, single vs multi-agent, [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) vs long context, [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) vs direct [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface),
 > tool design, prompt injection, context management, evaluation, reliability, security, cost, latency, and human
 > approval.
 
@@ -23,7 +23,7 @@ decisions must cite specific criteria. Zero tolerance for inconsistent decisions
 
 **Options.**
 A. A single agent with tools for credit, documents and rules.
-B. A deterministic workflow: LLM extracts from documents; a rules engine decides.
+B. A deterministic workflow: [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) extracts from documents; a rules engine decides.
 C. A multi-agent system: Extractor → Verifier → Underwriter → Explainer.
 D. An LLM that reads the rules and decides, with a validator checking the decision.
 
@@ -49,7 +49,7 @@ field, which validation catches. That is precisely why B is also the secure choi
 **Reliability.** Extraction gets a bounded repair ladder and a confidence gate; low confidence routes to a human
 underwriter. The rules engine is unit-tested exhaustively. Decisions are reproducible by construction.
 
-**Cost/performance.** One or two Haiku/Sonnet extraction calls per application, batched where the SLA allows.
+**Cost/performance.** One or two Haiku/Sonnet extraction calls per application, batched where the [SLA](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Agreement) allows.
 Rules evaluation is free. Roughly an order of magnitude cheaper than A or C.
 
 ---
@@ -101,7 +101,7 @@ model where the judgement is.*
 
 **Problem.** Lawyers ask questions about a specific 80-page contract they have open.
 
-**Constraints.** p95 < 6s. Answers must quote exact clause text. ~500 queries/day across ~50 active contracts.
+**Constraints.** [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) < 6s. Answers must quote exact clause text. ~500 queries/day across ~50 active contracts.
 
 **Options.**
 A. RAG over a chunked index of all contracts.
@@ -134,7 +134,7 @@ window, fall back to section-level retrieval with generous context — and detec
 than truncating.
 
 **Cost/performance.** ~50K cached tokens ≈ 10% on follow-up questions; first question pays the write. With
-~10 questions per contract session, caching cuts cost by roughly 80%. Latency is dominated by TTFT, which
+~10 questions per contract session, caching cuts cost by roughly 80%. Latency is dominated by [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token), which
 caching also improves.
 
 **Note the reversal.** If the question were "find the indemnity clause across our 10,000 contracts", the answer
@@ -170,7 +170,7 @@ D. Wait until there are five consumers.
 that the platform team can operate a server (two engineers can, if it is small — curate to ~6 tools).
 
 **Security.** Deployments are irreversible: use `_meta["anthropic/requiresUserInteraction"]` on the deploy tool
-so every call prompts a human even in permissive modes and allow rules cannot skip it. Per-user OAuth so the
+so every call prompts a human even in permissive modes and allow rules cannot skip it. Per-user [OAuth](../ai-glossary.md#oauth-open-authorization) so the
 deployment is attributed to a person. Environment allowlists and change-freeze checks in a deterministic gate.
 Pin the server version; review tool descriptions on upgrade.
 
@@ -510,7 +510,7 @@ accept "let me check that for you" as natural conversation.
 legitimately extends it); that tool latency is fixed (a cache on order lookups may cut the 250ms).
 
 **Security.** Voice adds identity risk: authenticate the caller before any account-specific lookup, and never
-read back full PII over the phone.
+read back full [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) over the phone.
 
 **Reliability.** If the model is slow or unavailable, the filler phrase must be followed by a graceful
 fallback ("let me put you through to an agent") — never silence. Time-box hard.
@@ -671,7 +671,7 @@ the filtered set.
 explicitly and state the interpretation in the answer; that the changelogs carry dates in metadata (if
 ingestion did not capture `effective_date`, that is the actual bug).
 
-**Security.** Date filters must not become an ACL bypass — apply the ACL filter in the same query.
+**Security.** Date filters must not become an [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) bypass — apply the ACL filter in the same query.
 
 **Reliability.** Aggregate queries ("what changed") are a different shape from lookup queries ("how does X
 work"). Route them: an aggregate query may need *all* matching documents in a date range, not top-k semantic
@@ -717,7 +717,7 @@ should be allowed to draft a migration in a scratch directory and open a PR to t
 **Security.** Governance controls implemented as prose are not controls. This generalises to every "we told it
 not to" answer.
 
-**Reliability.** Enforce the same rule in CI so it holds for humans and for agents running outside this
+**Reliability.** Enforce the same rule in [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) so it holds for humans and for agents running outside this
 configuration — belt and braces.
 
 **Cost/performance.** Free.
@@ -745,7 +745,7 @@ D. Cache the server's responses.
 - **C** — throws away a needed capability.
 - **D** — helps only for cacheable, non-volatile data, and does nothing for a cold cache.
 
-**Why B.** Set a per-server `timeout` in `.mcp.json` sized to the SLO, catch the failure, and return a
+**Why B.** Set a per-server `timeout` in `.mcp.json` sized to the [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective), catch the failure, and return a
 `tool_result` with `is_error: true` and an informative message ("the inventory service is degraded; you may
 answer from the information already gathered or tell the user this check is unavailable"). The agent then
 **degrades gracefully** instead of failing. Add a circuit breaker so a chronically failing server is skipped

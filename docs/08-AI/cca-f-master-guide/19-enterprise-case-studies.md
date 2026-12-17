@@ -1,7 +1,7 @@
 # 19 — Enterprise Case Studies
 
 > **Domain mapping:** Domains 1 and 3 primarily. The blueprint's scenario questions are anchored to a small set
-> of realistic contexts — customer support, code generation, multi-agent research, developer tooling, CI/CD, and
+> of realistic contexts — customer support, code generation, multi-agent research, developer tooling, [CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery), and
 > structured extraction. **All six appear below**, plus two more.
 >
 > Each case study follows the same structure. If you can whiteboard all eight from memory — components, data
@@ -18,7 +18,7 @@ Drive). 8,000 employees, ~15K questions/day. Answers must be cited. Access must 
 permissions.
 
 ### Constraints
-Documents change daily. Permissions are per-document and per-group. p95 latency < 5s. Budget < $8K/month. SOC 2;
+Documents change daily. Permissions are per-document and per-group. [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) latency < 5s. Budget < $8K/month. [SOC 2](../ai-glossary.md#soc-2-system-and-organization-controls-2);
 EU data residency for EU employees.
 
 ### Architecture
@@ -41,7 +41,7 @@ Connector-based incremental ingestion carrying **source ACLs** into chunk metada
 
 ### Data flow
 Question → resolve the user's groups from the IdP → rewrite the query using conversation context → hybrid
-retrieve k=50 **pre-filtered by ACL** → rerank to 5 → assemble with best evidence at the extremes and the task
+retrieve k=50 **pre-filtered by [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List)** → rerank to 5 → assemble with best evidence at the extremes and the task
 last → generate with citations → verify every cited document is readable by this user → return.
 
 ### Security
@@ -51,12 +51,12 @@ pinned for EU users. Retrieved content is untrusted — delimited, with an expli
 Read-only: no tools, so blast radius is bounded to a wrong answer.
 
 ### Evaluation
-Retrieval metrics (recall@k, MRR) separately from answer metrics (faithfulness, correctness, **abstention
+Retrieval metrics (recall@k, [MRR](../ai-glossary.md#mrr-mean-reciprocal-rank) (Mean Reciprocal Rank)) separately from answer metrics (faithfulness, correctness, **abstention
 rate**). A golden set of ~400 questions across departments, refreshed weekly from production. Cross-group
 authorisation tests in CI.
 
 ### Failure handling
-Retrieval below threshold ⇒ "I could not find this" plus a link to raise a ticket. Vector store down ⇒ BM25
+Retrieval below threshold ⇒ "I could not find this" plus a link to raise a ticket. Vector store down ⇒ [BM25](../ai-glossary.md#bm25-best-matching-25) (Best Matching 25 — keyword relevance scoring)
 fallback. Model 429 ⇒ backoff, then a queued response. Conflicting documents ⇒ prefer the later `effective_date`
 and say so.
 
@@ -65,7 +65,7 @@ Prompt caching on the system prompt and instructions; ~1.5K retrieved tokens per
 15K × (2K in + 400 out) ≈ well within budget once caching lands. Cost attributed per department.
 
 ### Why this architecture
-RAG rather than long context because 200K documents is far past any window, permissions differ per user (which
+[RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) rather than long context because 200K documents is far past any window, permissions differ per user (which
 alone rules out a shared cached prefix), and citations are required. Sonnet rather than Opus because Q&A over
 retrieved context is not reasoning-bound — verified on the eval set. No tools, because read-only answers meet
 the requirement and eliminate the entire action-security surface.
@@ -84,7 +84,7 @@ Handle tier-1 support in chat: answer questions, look up orders, process returns
 otherwise. 30K conversations/day. Must integrate with the CRM and the order system.
 
 ### Constraints
-p95 TTFT < 1.5s. Refunds are money movements. Multi-turn with memory across a session. 12 languages. Regulatory
+p95 [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token) < 1.5s. Refunds are money movements. Multi-turn with memory across a session. 12 languages. Regulatory
 requirement: a human must be reachable.
 
 ### Architecture
@@ -117,12 +117,12 @@ allowlists; the write set is only present in the refund route.
 
 ### Security
 The agent acts **as the authenticated customer** — `get_order` authorises on (customer, order), not just on the
-tool. Customer messages are untrusted (direct injection); KB content is untrusted (indirect). Refunds are
+tool. Customer messages are untrusted (direct injection); [KB](../ai-glossary.md#kb-knowledge-base) (Knowledge Base) content is untrusted (indirect). Refunds are
 capped, idempotent, reversible and audited. Escalation is always available — a regulatory requirement, and also
 the loop-breaker.
 
 ### Evaluation
-Containment rate (resolved without a human), CSAT, escalation rate and reason mix, tool-selection accuracy,
+Containment rate (resolved without a human), [CSAT](../ai-glossary.md#csat-customer-satisfaction-score) (Customer Satisfaction score), escalation rate and reason mix, tool-selection accuracy,
 policy-violation rate (must be zero), refund accuracy, cost per conversation, TTFT.
 
 ### Failure handling
@@ -141,7 +141,7 @@ movement is irreversible.
 ### Alternatives
 *One agent with all tools*: worse tool selection, write tools present in every conversation (unnecessary blast
 radius), unpredictable cost. *Fully deterministic decision tree*: cannot handle language variation — the reason
-an LLM is here at all. *Full autonomy on refunds*: fails the irreversibility test.
+an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) is here at all. *Full autonomy on refunds*: fails the irreversibility test.
 
 ---
 
@@ -265,7 +265,7 @@ unbounded cost and unbounded data exposure.
 Process 50K invoices/day: extract 20 fields, validate against POs, categorise to GL codes, route exceptions.
 
 ### Constraints
-99.5% field accuracy on critical fields. Cost < $0.02/invoice. 4-hour SLA (batch-friendly). Full audit trail.
+99.5% field accuracy on critical fields. Cost < $0.02/invoice. 4-hour [SLA](../ai-glossary.md#slo--sla-service-level-objective--agreement) (batch-friendly). Full audit trail.
 
 ### Architecture
 
@@ -287,20 +287,20 @@ Every step is known. The sentence "extract, validate, categorise, route" **is** 
 `required` + nullable for every field (so "absent from the document" is distinguishable from "the model
 failed"), enums for currency and category, integers for money in minor units, plus `extraction_confidence` and
 `unresolved_fields[]`. Bounded retry ladder: repair once with the specific error → re-ask at a higher tier →
-DLQ.
+[DLQ](../ai-glossary.md#dlq-dead-letter-queue) (Dead-Letter Queue).
 
 ### Evaluation
 **Field-level** accuracy (not record-level), per-field **null rate** (the early-warning signal for a vendor
 template change), validation-failure rate, human-override rate, cost per invoice.
 
 ### Cost
-**[Claude-specific] Batch API ≈ 50%**, prompt caching on the schema and instructions (identical across all 50K
+**[Claude-specific] Batch [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) ≈ 50%**, prompt caching on the schema and instructions (identical across all 50K
 calls — the largest single saving), Haiku for extraction with escalation to Sonnet on low confidence, GL mapping
 by table lookup rather than by model.
 
 ### Failure handling
 Truncation (`stop_reason == "max_tokens"`) ⇒ split by page range, never parse. Refusal ⇒ DLQ. Validation failure
-⇒ bounded repair. Poor OCR ⇒ rejected at pre-check, before any spend.
+⇒ bounded repair. Poor [OCR](../ai-glossary.md#ocr-optical-character-recognition) (Optical Character Recognition) ⇒ rejected at pre-check, before any spend.
 
 ### Why this architecture
 Batch because it is latency-tolerant at volume. Deterministic validation because totals reconciling is a
@@ -401,7 +401,7 @@ a **curated catalogue** that prevents the 200-tool context problem. The cost is 
 gatekeeping process — worth it above roughly a dozen teams or in any regulated environment.
 
 ### Security
-Per-user OAuth so authorisation is per principal rather than per deployment. Tenant/user scope derived from the
+Per-user [OAuth](../ai-glossary.md#oauth-open-authorization) so authorisation is per principal rather than per deployment. Tenant/user scope derived from the
 token, never from a tool argument. Supply-chain controls: vet, pin, mirror, re-review, and alert on
 capability-set changes (`list_changed`). `requiresUserInteraction` for consent-shaped tools.
 

@@ -1,6 +1,6 @@
 # Decision Frameworks — Cross-Domain Guide
 
-> **Purpose**: The CCA exam tests decision-making, not knowledge. This file gives you clear "choose X when Y" rules across all domains. When facing an MCQ, map the scenario to one of these frameworks.
+> **Purpose**: The CCA exam tests decision-making, not knowledge. This file gives you clear "choose X when Y" rules across all domains. When facing an [MCQ](../ai-glossary.md#mcq-multiple-choice-question) (Multiple-Choice Question), map the scenario to one of these frameworks.
 
 ---
 
@@ -100,7 +100,7 @@ Do you need to teach Claude new reasoning patterns?
 └── NO → RAG or prompt (fine-tuning for facts is rarely worth it)
 ```
 
-**When NOT to use RAG** (this is tested!):
+**When NOT to use [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation)** (this is tested!):
 - Knowledge fits easily in context window
 - Task is creative (doesn't need factual retrieval)
 - Latency is the primary constraint
@@ -211,10 +211,10 @@ Single tool, single app?
 └── NO → Consider MCP
 ```
 
-**MCP Pattern Selection**:
+**[MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) Pattern Selection**:
 | Situation | Pattern |
 |---|---|
-| Wrapping existing API | Adapter |
+| Wrapping existing [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) | Adapter |
 | Service-specific tools | Sidecar |
 | Many tools in one endpoint | Facade |
 | MCP handles workflow logic | Orchestrator |

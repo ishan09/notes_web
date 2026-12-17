@@ -27,7 +27,7 @@
 
 ## Sizing Basics — Tokens and Context
 
-**What**: LLMs read and write **tokens** (word pieces). A rough rule for English is about 4 characters or 0.75 words per token; code, non-English text and JSON usually use more tokens per character. Each model has a **context window** (max tokens of input + output per request) and a **max output** limit.
+**What**: LLMs read and write **tokens** (word pieces). A rough rule for English is about 4 characters or 0.75 words per token; code, non-English text and [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) usually use more tokens per character. Each model has a **context window** (max tokens of input + output per request) and a **max output** limit.
 
 **Why it matters**: tokens drive cost, latency and whether the request fits at all. Under-sizing causes truncated answers; over-sizing (stuffing everything into context) costs money and can reduce quality because relevant facts get buried.
 
@@ -50,7 +50,7 @@ request tokens = system prompt
 | Retrieved chunks | k × chunk size (e.g. 5 × 500) | Tune k, rerank, drop low scores |
 | Output | 100–2,000 | Set `max_tokens`, ask for concise formats |
 
-Always measure with the provider's tokenizer or token-counting API instead of guessing; estimates can be off by 30% or more on code and JSON.
+Always measure with the provider's tokenizer or token-counting [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) instead of guessing; estimates can be off by 30% or more on code and JSON.
 
 ---
 
@@ -94,7 +94,7 @@ Levers and their typical effect:
 ## Latency — What Drives It
 
 **What**: two numbers matter.
-- **Time to first token (TTFT)**: queueing + processing the input (prefill). Grows with input length.
+- **Time to first token ([TTFT](../ai-glossary.md#ttft-time-to-first-token))**: queueing + processing the input (prefill). Grows with input length.
 - **Output speed (tokens per second)**: generation (decode). Total time ≈ TTFT + output tokens ÷ speed.
 
 **Why**: users perceive TTFT as responsiveness; total time matters for pipelines and agents (which chain many calls).
@@ -122,7 +122,7 @@ Levers and their typical effect:
 | Cost shape | Pay per token; scales to zero | Pay for GPUs whether busy or not; cheap per token only at high, steady utilization |
 | Data control | Provider terms, region, no-training commitments | Data never leaves your environment |
 | Customization | Prompting, some fine-tuning | Full fine-tuning, quantization, any serving tweak |
-| Ops burden | Low | High: GPU capacity, upgrades, security patches, on-call |
+| Ops burden | Low | High: [GPU](../ai-glossary.md#gpu-graphics-processing-unit) (Graphics Processing Unit) capacity, upgrades, security patches, on-call |
 | Lock-in | Provider API (reduce with a gateway) | Hardware and serving stack |
 
 **Why choose self-hosting**: strict data residency or air-gapped environments, very high steady volume where GPU cost per token beats API pricing, latency needs on the edge or on-prem, or deep customization. **Why not**: low or spiky volume, small team, need for the best reasoning quality.
@@ -145,7 +145,7 @@ weights memory ≈ parameters × bytes per parameter
 + runtime overhead
 ```
 
-**Quantization** (int8, 4-bit formats such as GPTQ, AWQ, GGUF) shrinks memory and raises throughput at some quality cost — always re-run your eval after quantizing.
+**Quantization** (int8, 4-bit formats such as GPTQ, AWQ, [GGUF](../ai-glossary.md#gguf-gpt-generated-unified-format)) shrinks memory and raises throughput at some quality cost — always re-run your eval after quantizing.
 
 **Serving stack**:
 
@@ -188,7 +188,7 @@ flowchart TD
 | **Routing** | Pick a model per request by task type, user tier, data sensitivity | Cost and latency; data residency | Router mistakes; keep rules simple and measured |
 | **Cascade** | Try small model first; escalate when validation fails | Most traffic is easy | Added latency on escalated requests; need a reliable "is this good enough?" check |
 | **Fallback** | Switch to another model/provider on errors or rate limits | Availability | Fallback model must also pass evals; prompts may need variants |
-| **Specialist models** | Embedding, reranking, moderation, OCR models alongside the LLM | Cheaper and better at narrow jobs | More components to version |
+| **Specialist models** | Embedding, reranking, moderation, [OCR](../ai-glossary.md#ocr-optical-character-recognition) (Optical Character Recognition) models alongside the [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) | Cheaper and better at narrow jobs | More components to version |
 | **Ensemble / judge** | Second model checks or scores the first | Quality on high-stakes outputs | Doubles cost; use selectively |
 
 **How to implement**: put routing in an **AI gateway** (see [governance and control plane](./04-ai-governance-and-control-plane.md)) so applications call one endpoint and model choices are configuration, versioned and evaluated.
@@ -201,7 +201,7 @@ flowchart TD
 
 | Form | Example | Typical latency | Runs on |
 |---|---|---|---|
-| Classic ML | Logistic regression or gradient boosting on TF-IDF features or embeddings | Microseconds | CPU |
+| Classic [ML](../ai-glossary.md#ml-machine-learning) (Machine Learning) | Logistic regression or gradient boosting on TF-IDF features or embeddings | Microseconds | CPU |
 | Small fine-tuned transformer | BERT / DeBERTa-sized model (~100M–400M parameters) trained on a few thousand labelled examples | ~5–20 ms | Modest GPU or CPU |
 | Small LLM with constrained output | 1B–8B model forced to output exactly one label | Tens of ms | Single GPU |
 
@@ -218,8 +218,8 @@ flowchart TD
 On a **narrow task with labelled data**, a fine-tuned small model often matches or beats a big general model. Classification needs little reasoning; it needs *your* label definitions.
 
 **When to use one**:
-- The task is **high-volume, repetitive, with a fixed set of labels**: ticket routing, intent detection, document type, PII or toxicity flags, and the router itself in a model cascade.
-- You have strict **latency** (e.g., sub-200 ms p95) or **cost** targets.
+- The task is **high-volume, repetitive, with a fixed set of labels**: ticket routing, intent detection, document type, [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) or toxicity flags, and the router itself in a model cascade.
+- You have strict **latency** (e.g., sub-200 ms [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile)) or **cost** targets.
 - You have labelled examples, or can create them by having a large LLM label a sample that humans then check (**distillation**).
 - Data must stay **on-prem or in-region**.
 
@@ -264,7 +264,7 @@ flowchart TD
     P -->|"Needs actions or<br/>live data"| TOOLS["Tool calling / agent"]
 ```
 
-| | Prompting | RAG | Fine-tuning |
+| | Prompting | [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) | Fine-tuning |
 |---|---|---|---|
 | Fixes | Instructions, format, tone | Knowledge gaps, freshness, citations | Consistent behaviour, style, narrow skills, smaller-model distillation |
 | Data needed | A few examples | Your documents | Hundreds to thousands of quality examples |
@@ -272,7 +272,7 @@ flowchart TD
 | Cost | Lowest | Moderate (index + retrieval) | Training + hosting + re-evaluation |
 | Explainability | High | High (citations) | Low |
 
-**Why the order matters in exams**: fine-tuning to add facts is the classic wrong answer — facts change, fine-tuned knowledge is hard to update and cannot cite sources. Parameter-efficient methods (LoRA, QLoRA) make fine-tuning cheaper but don't change this logic.
+**Why the order matters in exams**: fine-tuning to add facts is the classic wrong answer — facts change, fine-tuned knowledge is hard to update and cannot cite sources. Parameter-efficient methods ([LoRA](../ai-glossary.md#lora-low-rank-adaptation) (Low-Rank Adaptation), [QLoRA](../ai-glossary.md#lora-low-rank-adaptation) (quantised LoRA)) make fine-tuning cheaper but don't change this logic.
 
 ---
 
@@ -294,7 +294,7 @@ flowchart TD
 - Choosing a model without an evaluation set.
 - Self-hosting for low or spiky volume, paying for idle GPUs.
 - Fine-tuning to inject facts that change.
-- Hard-coding one provider's SDK across all services (no gateway, no fallback).
+- Hard-coding one provider's [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit) across all services (no gateway, no fallback).
 - Ignoring output tokens, which are the expensive side.
 - Stuffing whole documents into context instead of retrieving.
 - No per-tenant metering, so one customer's usage is invisible until the bill arrives.

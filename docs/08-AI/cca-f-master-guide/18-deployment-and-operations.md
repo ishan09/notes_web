@@ -1,6 +1,6 @@
 # 18 — Deployment and Operations
 
-> **Domain mapping:** cross-cutting, with a direct link into Domain 3 (Claude Code in CI/CD). The deployment
+> **Domain mapping:** cross-cutting, with a direct link into Domain 3 (Claude Code in [CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery)). The deployment
 > *topology* (containers vs serverless vs Kubernetes) is **[Engineering knowledge]** and unlikely to be tested
 > directly; the **versioning, evaluation gates and rollback** material is squarely relevant.
 
@@ -8,7 +8,7 @@
 
 ## 18.1 Application deployment
 
-An LLM application is mostly an ordinary stateless service with three unusual properties:
+An [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) application is mostly an ordinary stateless service with three unusual properties:
 
 | Property | Consequence for deployment |
 |---|---|
@@ -18,8 +18,8 @@ An LLM application is mostly an ordinary stateless service with three unusual pr
 
 | Topology | Fit | Watch |
 |---|---|---|
-| **Containers (ECS/Cloud Run/App Service)** | The default for a request/response service | Configure generous idle timeouts; disable proxy buffering for SSE |
-| **Serverless functions** | Short, spiky, sync workloads | **Execution time limits** kill long agent runs; cold starts hurt TTFT; streaming support varies |
+| **Containers (ECS/Cloud Run/App Service)** | The default for a request/response service | Configure generous idle timeouts; disable proxy buffering for [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events) |
+| **Serverless functions** | Short, spiky, sync workloads | **Execution time limits** kill long agent runs; cold starts hurt [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token); streaming support varies |
 | **Kubernetes** | Complex systems with workers, queues and batch | Operational overhead; use it if you already have it |
 | **Queue + workers** | Agents, batch, event-driven | The right shape for anything long-running |
 
@@ -32,20 +32,20 @@ durable workers**, never in a serverless function with a hard timeout.
 
 | Config | Where | Notes |
 |---|---|---|
-| **API credentials** | Secret manager; injected as env vars | Never in code, prompts, or committed config |
+| **[API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) credentials** | Secret manager; injected as env vars | Never in code, prompts, or committed config |
 | **Model ID** | Config, per environment | **Pin it.** Never a floating alias in production |
 | **`effort` / thinking** | Config, per route | Different routes deserve different settings |
 | **Prompt version** | Config | Enables rollback without a deploy |
-| **Feature flags** | Config service | Kill switches for agent autonomy, tools, and HITL thresholds |
+| **Feature flags** | Config service | Kill switches for agent autonomy, tools, and [HITL](../ai-glossary.md#hitl-human-in-the-loop) (Human In The Loop) thresholds |
 | **Tool allowlists** | Config, per route/role | Security boundary |
 | **Budgets and limits** | Config | Per tenant, per route |
-| **MCP servers** | `.mcp.json` with `${VAR}` expansion | Config committed, secrets not |
+| **[MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) servers** | `.mcp.json` with `${VAR}` expansion | Config committed, secrets not |
 
 **Design so that the following can be changed without a deploy:** prompt version, model ID, `effort`, HITL
 thresholds, tool allowlists, and budgets. During an incident, a config flip is minutes; a deploy is an hour.
 
 **[Claude-specific] credential note:** an unset `ANTHROPIC_API_KEY` does not mean there are no credentials — the
-SDKs resolve `ANTHROPIC_API_KEY` → `ANTHROPIC_AUTH_TOKEN` → an OAuth profile → Workload Identity Federation env
+SDKs resolve `ANTHROPIC_API_KEY` → `ANTHROPIC_AUTH_TOKEN` → an [OAuth](../ai-glossary.md#oauth-open-authorization) profile → Workload Identity Federation env
 vars → the default profile. In cloud environments, **Workload Identity Federation** avoids long-lived keys
 entirely; note that a set `ANTHROPIC_API_KEY`/`ANTHROPIC_AUTH_TOKEN` (even empty) or `ANTHROPIC_PROFILE` will
 outrank it.
@@ -76,11 +76,11 @@ Treat a model version bump exactly like a code release. It is the change most li
 | Gate | Type | Example |
 |---|---|---|
 | Unit / integration | Hard | Any failure blocks |
-| **Security** | **Hard** | Injection, cross-tenant, PII redaction, persistence-path denial |
+| **Security** | **Hard** | Injection, cross-tenant, [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) redaction, persistence-path denial |
 | Schema validity | Hard | 100% valid on the golden set |
 | Quality | Threshold | Aggregate accuracy ≥ X; regression ≤ 2% |
 | Cost | Report | Comment on the PR if cost/task rises >20% |
-| Latency | Report/threshold | p95 within SLO |
+| Latency | Report/threshold | [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) within [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective) |
 
 ### 18.3.4 **[Claude Code-specific]** Claude Code in the pipeline
 
@@ -126,7 +126,7 @@ cost incident) and the **termination-reason distribution** (the earliest signal 
 | Schema violation rate spike | Prompt or model regression |
 | Refusal rate rise | Content or prompt change |
 | Step-limit / loop rate rise | Agent reliability regression |
-| Approval queue age > SLA | The human loop has stalled |
+| Approval queue age > [SLA](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Agreement) | The human loop has stalled |
 | Guardrail block spike | Attack, or a broken guardrail |
 
 ### 18.4.3 Incident response
@@ -277,7 +277,7 @@ Post-incident: the failing cases become permanent eval cases, and the gate that 
 The constraint that shapes everything: **query and document embeddings must come from the same model**, so this
 is a full corpus re-embedding, not a parameter change. An in-place re-index is an outage.
 
-1. **Measure the baseline** — recall@k, MRR, nDCG on a labelled retrieval set, plus end-to-end answer accuracy
+1. **Measure the baseline** — recall@k, [MRR](../ai-glossary.md#mrr-mean-reciprocal-rank) (Mean Reciprocal Rank), [nDCG](../ai-glossary.md#ndcg-normalised-discounted-cumulative-gain) (normalised Discounted Cumulative Gain) on a labelled retrieval set, plus end-to-end answer accuracy
    and cost/latency.
 2. **Build `index_v2` alongside `index_v1`.** Re-embed the whole corpus; estimate cost and duration up front
    (this is often the largest single embedding bill you will pay).
@@ -289,7 +289,7 @@ is a full corpus re-embedding, not a parameter change. An in-place re-index is a
 5. **Canary by config** — an index-version flag, 5% → 50% → 100%, with rollback as a flag flip.
 6. **Keep v1** until confidence is established, and keep the ingestion pipeline dual-writing so both stay
    current during the transition.
-7. **Operational details**: re-tune thresholds and k; verify ACL metadata carried over intact (test cross-tenant
+7. **Operational details**: re-tune thresholds and k; verify [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) metadata carried over intact (test cross-tenant
    isolation on v2 explicitly); confirm deletion propagation works on the new index.
 8. **Decommission v1** and remove dual-writes only after a defined soak period.
 </details>

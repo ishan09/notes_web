@@ -1,6 +1,6 @@
 # AI Platforms, Low-Code and Build vs Buy
 
-> **Before You Start**: Read [model topology and inference economics](./01-model-topology-and-inference-economics.md) and the [Amazon Bedrock](../../05-aws/ai/01-amazon-bedrock.md) page. This domain is about *where* AI solutions get built: SaaS products, low-code tools, cloud AI platforms or custom code — and how to choose.
+> **Before You Start**: Read [model topology and inference economics](./01-model-topology-and-inference-economics.md) and the [Amazon Bedrock](../../05-aws/ai/01-amazon-bedrock.md) page. This domain is about *where* AI solutions get built: [SaaS](../ai-glossary.md#saas-software-as-a-service) (Software as a Service) products, low-code tools, cloud AI platforms or custom code — and how to choose.
 
 **In 3 sentences**:
 - There is a spectrum from **buy** (a SaaS AI product) through **low-code** (visual builders and workflow tools) and **managed cloud AI platforms** (Bedrock, Azure, Vertex) to **custom code** (your own services calling model APIs) — each step trades speed for control.
@@ -38,7 +38,7 @@ flowchart LR
 | Time to value | Days | Days–weeks | Weeks | Weeks–months |
 | Differentiation | None (competitors have it too) | Low | Medium | High |
 | Control over quality | Low | Low–medium | Medium–high | Full |
-| Testing / CI/CD | Vendor's | Often weak | Good | Full |
+| Testing / [CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery) | Vendor's | Often weak | Good | Full |
 | Data stays where? | Vendor | Tool vendor / your tenant | Your cloud account | Your choice |
 | Who can build | Admins | Business + citizen developers | Engineers | Engineers |
 | Typical risk | Vendor lock-in, data terms | Sprawl, shadow AI, no tests | Platform lock-in | Maintenance burden |
@@ -74,7 +74,7 @@ flowchart TD
 | Total cost of ownership | Licences per seat/usage vs engineering + hosting + maintenance + evals over 3 years |
 | Time to value | When does the business see results? |
 | Data and compliance | Residency, training on your data, retention, audit, certifications |
-| Integration | Identity (SSO), data sources, APIs, events |
+| Integration | Identity ([SSO](../ai-glossary.md#sso-single-sign-on) (Single Sign-On)), data sources, APIs, events |
 | Quality control | Can you evaluate it on your data? Can you change behaviour? |
 | Exit cost | Can you export data, prompts, configurations? |
 | Team skills | Can your team operate it? |
@@ -85,7 +85,7 @@ flowchart TD
 
 ## Low-Code AI — What, Why, How
 
-**What**: visual tools where you connect triggers, models, data sources and actions with little or no code. Examples include workflow automation tools (e.g., n8n, Zapier, Microsoft Power Automate), agent and chatbot builders (e.g., Microsoft Copilot Studio, the agent builders in cloud AI platforms) and open-source LLM app builders (e.g., Dify, Flowise, Langflow).
+**What**: visual tools where you connect triggers, models, data sources and actions with little or no code. Examples include workflow automation tools (e.g., n8n, Zapier, Microsoft Power Automate), agent and chatbot builders (e.g., Microsoft Copilot Studio, the agent builders in cloud AI platforms) and open-source [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) app builders (e.g., Dify, Flowise, Langflow).
 
 **Why use it**:
 - Prototype an idea in days and show users something real.
@@ -119,7 +119,7 @@ flowchart TD
 |---|---|---|---|
 | Model access | Amazon Bedrock (many model providers) | Azure AI Foundry (Azure OpenAI and other models) | Vertex AI (Gemini and Model Garden) |
 | Agents | Bedrock Agents, AgentCore | Foundry Agent Service | Vertex AI Agent Builder |
-| Managed RAG | Bedrock Knowledge Bases | Azure AI Search integration | Vertex AI Search / RAG Engine |
+| Managed [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) | Bedrock Knowledge Bases | Azure AI Search integration | Vertex AI Search / RAG Engine |
 | Guardrails / safety | Bedrock Guardrails | Azure AI Content Safety | Vertex AI safety filters |
 | Low-code | Partner and console builders | Copilot Studio, Power Platform | Agent Builder console |
 
@@ -138,7 +138,7 @@ Product names and features change frequently; check current docs before relying 
 | Identity | SSO with your IdP? Per-user permissions passed to data sources? Service identities for agents? |
 | Data | Where is data processed and stored? Retention? Used for training? Residency guarantees? |
 | Network | Private connectivity (no public internet)? Egress controls? |
-| Security | Encryption with your keys? Secrets management? Pen-test reports, certifications (SOC 2, ISO 27001)? |
+| Security | Encryption with your keys? Secrets management? Pen-test reports, certifications ([SOC 2](../ai-glossary.md#soc-2-system-and-organization-controls-2), ISO 27001)? |
 | Governance | Central policies, audit logs, model allow-lists, cost budgets? |
 | Observability | Traces, token/cost metrics, export to your monitoring stack? |
 | Evaluation | Can you run your own evals and gate releases? |
@@ -211,8 +211,8 @@ The point: whatever is bought, built or low-coded, **model access, data access a
 
 1. **The business wants an internal HR assistant in 4 weeks. Build or buy?** Check if existing HR/office SaaS AI features meet most needs with acceptable data terms; if not, a managed platform with knowledge bases and guardrails; build custom only if it is strategic or needs deep integration.
 2. **When does low-code stop being the right tool?** Complex logic or state, need for tests and eval gates, high volume, business-critical reliability, or strict governance — then graduate to code.
-3. **How do you prevent shadow AI from low-code tools?** Approved tool list, SSO, environment separation, connector DLP policies, mandatory use of the AI gateway, and an inventory of bots with owners.
-4. **How do you compare TCO of build vs buy?** Three-year view: licences/usage vs engineering, hosting, model costs, evals, maintenance, on-call and opportunity cost.
+3. **How do you prevent shadow AI from low-code tools?** Approved tool list, SSO, environment separation, connector [DLP](../ai-glossary.md#dlp-data-loss-prevention) (Data Loss Prevention) policies, mandatory use of the AI gateway, and an inventory of bots with owners.
+4. **How do you compare [TCO](../ai-glossary.md#tco--roi-total-cost-of-ownership--return-on-investment) (Total Cost of Ownership) of build vs buy?** Three-year view: licences/usage vs engineering, hosting, model costs, evals, maintenance, on-call and opportunity cost.
 5. **Which cloud AI platform would you choose?** Usually the one where your data and identity already live; then validate model availability, guardrails, private networking and eval support.
 
 ---

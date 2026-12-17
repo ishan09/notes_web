@@ -1,6 +1,6 @@
 # Claude Certified Architect (CCA) — Exam Overview
 
-> **Quick revision notes.** These pages condense the CCA-F exam into one page per domain for final review. For first-principles explanations, worked examples and a practice exam, use the [CCA-F Full Study Guide](../cca-f-master-guide/README.md).
+> **Quick revision notes.** These pages condense the [CCA-F](../ai-glossary.md#cca-f-claude-certified-architect--foundations) (Claude Certified Architect — Foundations) exam into one page per domain for final review. For first-principles explanations, worked examples and a practice exam, use the [CCA-F Full Study Guide](../cca-f-master-guide/README.md).
 
 > **Before you start**: Do you know the difference between using Claude and architecting production systems with Claude? This exam tests the second.
 
@@ -14,7 +14,7 @@ The **Claude Certified Architect (CCA) Foundations** is Anthropic's first offici
 - Launched: March 12, 2026
 - Format: Proctored, 120 minutes, 60 multiple-choice questions
 - Style: Scenario-based (not theoretical knowledge dumps)
-- Target: Solution architects with 6+ months Claude API experience
+- Target: Solution architects with 6+ months Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) experience
 - Cost: $99/attempt (free for first 5,000 Claude Partner Network employees)
 
 ---
@@ -24,10 +24,10 @@ The **Claude Certified Architect (CCA) Foundations** is Anthropic's first offici
 | # | Domain | Weight | Focus |
 |---|---|---|---|
 | 1 | Agentic Architecture & Orchestration | **27%** | Multi-agent design, loops, state, task decomp |
-| 2 | Claude Code Configuration & Workflows | **20%** | CLAUDE.md, skills, CI/CD, headless mode |
-| 3 | Prompt Engineering & Structured Output | **20%** | XML tags, few-shot, JSON schemas, batching |
-| 4 | Tool Design & MCP Integration | **18%** | Tool descriptions, MCP server/client, primitives |
-| 5 | Context Management & Reliability | **15%** | Context bloat, caching, error handling, RAG |
+| 2 | Claude Code Configuration & Workflows | **20%** | CLAUDE.md, skills, [CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery), headless mode |
+| 3 | Prompt Engineering & Structured Output | **20%** | [XML](../ai-glossary.md#xml-extensible-markup-language) (Extensible Markup Language) tags, few-shot, [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) schemas, batching |
+| 4 | Tool Design & [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) Integration | **18%** | Tool descriptions, MCP server/client, primitives |
+| 5 | Context Management & Reliability | **15%** | Context bloat, caching, error handling, [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) |
 
 **Key insight**: Domains 1+2+3 = 67% of the exam. Master these first.
 
@@ -154,7 +154,7 @@ Before moving on, answer these from memory:
 ---
 
 ## Related Topics
-- **Prerequisite**: Claude API basics, REST APIs, async programming concepts
+- **Prerequisite**: Claude API basics, [REST](../ai-glossary.md#rest-representational-state-transfer) (Representational State Transfer) APIs, async programming concepts
 - **Next**: `01-agentic-architecture.md` (heaviest domain, start here)
 - **On exam day**: Read `08-cheat-sheet.md` first thing in the morning
 

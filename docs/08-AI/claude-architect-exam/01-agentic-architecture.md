@@ -1,6 +1,6 @@
 # Agentic Architecture & Orchestration (Domain 1 — 27%)
 
-> **Before you start**: Do you understand the difference between a single LLM call and an autonomous agent loop? This domain is the heaviest on the exam.
+> **Before you start**: Do you understand the difference between a single [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) call and an autonomous agent loop? This domain is the heaviest on the exam.
 
 ---
 
@@ -296,7 +296,7 @@ What to measure in agentic systems:
 ## 🔗 Cross-domain Connections
 
 - **→ Prompt Engineering**: System prompt design determines how agents plan and reason
-- **→ Tool Design & MCP**: Tool descriptions directly affect agent decision quality
+- **→ Tool Design & [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol)**: Tool descriptions directly affect agent decision quality
 - **→ Context Management**: Long agent sessions hit context limits — need compression strategies
 - **→ Claude Code**: Worktree isolation is the agentic pattern for Claude Code parallel work
 
@@ -369,7 +369,7 @@ The bottleneck is **not code generation** — agents are great at reading, analy
 ### Anti-Patterns Encountered
 
 - **Speculation / gap-filling** — when context is missing, agents hallucinate reasonable-seeming but wrong details (e.g., wrong ULID format propagated across the codebase → full session rollback needed).
-- **Ordering violations** — agents backfilled UUID columns *before* updating insertion code → silent data loss.
+- **Ordering violations** — agents backfilled [UUID](../ai-glossary.md#uuid-universally-unique-identifier) (Universally Unique Identifier) columns *before* updating insertion code → silent data loss.
 - **Shared state misclassification** — treating shared tables as independently owned caused deployment-time conflicts.
 
 ### Four Rules for Agent-Assisted Refactoring
@@ -386,7 +386,7 @@ The bottleneck is **not code generation** — agents are great at reading, analy
 ---
 
 ## Related Topics
-- **Prerequisite**: Claude API basics, tool use
+- **Prerequisite**: Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) basics, tool use
 - **Next**: `02-claude-code-workflows.md`
 - **Related**: `04-tool-design-and-mcp.md` (tool calling depth), `05-context-management.md` (long sessions)
 - **Decision guide**: `07-decision-frameworks.md`

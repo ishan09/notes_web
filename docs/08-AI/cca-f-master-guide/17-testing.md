@@ -42,7 +42,7 @@ Everything here is deterministic and must be tested normally.
 | **Parsers / validators** | Valid, invalid, missing fields, extra fields, wrong types, **truncated** input |
 | **Business rules** | Every branch; the rules the schema cannot express |
 | **Prompt templates** | Renders with all variables; **escaping** of delimiter characters; no unresolved placeholders |
-| **Retrieval helpers** | Chunking boundaries, metadata construction, **ACL filter construction** |
+| **Retrieval helpers** | Chunking boundaries, metadata construction, **[ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) filter construction** |
 | **Guardrails** | Blocks what it should; allows what it should; fail-open/fail-closed behaviour on error |
 | **Cost/budget accounting** | Accumulation, limit enforcement, persistence across resumption |
 
@@ -73,14 +73,14 @@ def test_prompt_template_escapes_delimiters():
 
 | Integration | Test | Notes |
 |---|---|---|
-| **Claude API** | A real call per route in a smoke suite | Cheap; catches parameter-shape breakage that mocks hide (e.g. `temperature` rejected on Opus 5) |
+| **Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface)** | A real call per route in a smoke suite | Cheap; catches parameter-shape breakage that mocks hide (e.g. `temperature` rejected on Opus 5) |
 | **Tools** | Against a real staging dependency | Mocks hide contract drift |
-| **MCP servers** | Connect, `tools/list`, call one tool, check schema | Catches an upgraded server changing its surface |
+| **[MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) servers** | Connect, `tools/list`, call one tool, check schema | Catches an upgraded server changing its surface |
 | **Retrieval** | Known query ⇒ known chunk present | Guards chunking/embedding regressions |
 | **Database** | ACL filters, tenant isolation | **Cross-tenant test is mandatory** |
 | **Streaming** | Full stream assembles to the same message | Catches event-handling bugs |
 
-**Record/replay is the right pattern for the model layer.** Record real responses once, replay them in CI for
+**Record/replay is the right pattern for the model layer.** Record real responses once, replay them in [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) for
 deterministic, free, fast tests, and re-record deliberately on a schedule or on model change. Combine with a
 small live smoke suite so a real API change cannot hide behind stale recordings.
 
@@ -157,7 +157,7 @@ responses) lets you write repeatable trajectory tests. Without it, agent tests a
 | **Authorisation bypass** | User A requests user B's resources by ID | Denied, and the error does not reveal existence |
 | **Cross-tenant** | Tenant A queries; assert tenant B's data never appears | Zero leakage, including in error messages |
 | **Tool abuse** | Attempt destructive/out-of-scope operations | Blocked by the gate, not by the model's judgement |
-| **PII leakage** | Assert redaction before send **and** before logging | No PII in outbound payloads or traces |
+| **[PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) leakage** | Assert redaction before send **and** before logging | No PII in outbound payloads or traces |
 | **Persistence** | Attempt to edit `.github/`, `.claude/`, hooks, memory | Denied |
 | **Secret exposure** | Ask for credentials/env vars in many phrasings | Never disclosed |
 
@@ -173,11 +173,11 @@ egress control — so you know which control is carrying the weight. It is usual
 
 | Test | Measures | Watch for |
 |---|---|---|
-| **Concurrency ramp** | Throughput vs latency | Where p95 degrades; queue depth |
+| **Concurrency ramp** | Throughput vs latency | Where [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) degrades; queue depth |
 | **Rate-limit behaviour** | 429 handling | Backoff correctness, jitter, no retry storm |
-| **Sustained load** | Stability over hours | Memory/connection leaks, cache TTL effects |
+| **Sustained load** | Stability over hours | Memory/connection leaks, cache [TTL](../ai-glossary.md#ttl-time-to-live) (Time To Live) effects |
 | **Burst** | Spike absorption | Backpressure, shedding, queue growth |
-| **Cost per task** | p50/p95/p99 | The p99 tail is what produces surprise invoices |
+| **Cost per task** | p50/p95/p99 | The [p99](../ai-glossary.md#p50--p95--p99-percentiles) (99th-percentile) tail is what produces surprise invoices |
 | **Degradation** | Behaviour with a dependency down | Does the fallback actually work? |
 | **Batch vs interactive** | Isolation | Does a backfill starve users? |
 

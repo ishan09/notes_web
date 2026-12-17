@@ -12,7 +12,7 @@
 
 **Problem.** Which parts of the system should be a model call, and which should be ordinary code?
 
-**Options:** (a) deterministic code, (b) LLM, (c) LLM with deterministic validation, (d) code with an LLM
+**Options:** (a) deterministic code, (b) [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model), (c) LLM with deterministic validation, (d) code with an LLM
 fallback for the long tail.
 
 **Criteria**
@@ -102,7 +102,7 @@ subagents for reading (context isolation), a single main agent for the analysis.
 
 **Problem.** Retrieve, or put the corpus in the prompt?
 
-**Options:** (a) full corpus in a cached prompt; (b) RAG; (c) hybrid (retrieve into a long window);
+**Options:** (a) full corpus in a cached prompt; (b) [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation); (c) hybrid (retrieve into a long window);
 (d) map-reduce over chunks.
 
 **Criteria**
@@ -111,7 +111,7 @@ subagents for reading (context isolation), a single main agent for the analysis.
 |---|---|
 | Corpus < ~50K tokens, stable, mostly relevant | Long context + caching |
 | Corpus large, small relevant fraction | RAG |
-| Per-user access control | **RAG** (you cannot ACL a shared cached prefix) |
+| Per-user access control | **RAG** (you cannot [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) a shared cached prefix) |
 | Citations and provenance required | RAG (or the citations feature over documents) |
 | Corpus changes constantly | RAG |
 | Most of the corpus is relevant to one question | Map-reduce |
@@ -154,7 +154,7 @@ even with examples."* → consider fine-tuning, after trying structured outputs.
 
 ## 16.6 Tool vs MCP
 
-**Problem.** Expose a capability as a direct tool definition, or as an MCP server?
+**Problem.** Expose a capability as a direct tool definition, or as an [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) server?
 
 **Criteria**
 
@@ -226,7 +226,7 @@ sequential (fan-in). Classic map-reduce.
 |---|---|
 | A human is waiting | Sync (+ streaming) |
 | Expected duration > ~30s | **Async** |
-| Cost sensitivity, latency tolerance | Async + Batch API (~50% cost) |
+| Cost sensitivity, latency tolerance | Async + Batch [API](../ai-glossary.md#api-application-programming-interface) (~50% cost) |
 | Triggered by an event, not a user | Async |
 | Needs to survive process restarts | Async with durable state |
 
@@ -405,7 +405,7 @@ confidence, (d) fine-tune a small model. Which, and why?
 Additional design points that matter more than the model choice: **Batch API** (~50% cost, key by `custom_id`),
 **prompt caching** on the schema and instructions (identical across all 100K calls — likely the single largest
 saving), **structured outputs** with enums to eliminate the parse-failure class, per-field null-rate monitoring,
-a DLQ, and checkpointing for resumability.
+a [DLQ](../ai-glossary.md#dlq-dead-letter-queue) (Dead-Letter Queue), and checkpointing for resumability.
 </details>
 
 **Q2.** A customer wants an agent that reads support emails and updates the CRM. They ask for "full autonomy so

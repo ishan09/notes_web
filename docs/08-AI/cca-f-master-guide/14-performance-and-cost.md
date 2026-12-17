@@ -17,7 +17,7 @@ cost = (uncached_input × in_rate)
      + (output         × out_rate)          ← output includes THINKING tokens
 ```
 
-**Prices (Claude API first-party, per 1M tokens, August 2026 — verify):**
+**Prices (Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) first-party, per 1M tokens, August 2026 — verify):**
 
 | Model | Input | Output | Ratio to Haiku (input) |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Three structural facts:
 | Repeated system prompt / tools / examples | Often the largest | **Prompt caching** |
 | Conversation history resent every turn | Large in chat and agents | Compaction, context editing |
 | Retrieved context | Moderate | Rerank; return fewer, better chunks |
-| Tool results accumulating | Large in agents | Bounded output, PTC, subagents |
+| Tool results accumulating | Large in agents | Bounded output, [PTC](../ai-glossary.md#ptc-programmatic-tool-calling) (Programmatic Tool Calling), subagents |
 | Output length | Moderate–large | Brevity instructions, `max_tokens`, lower `effort` |
 | Thinking tokens | Hidden but real | Right-size `effort` per route |
 | Retries and repair loops | Spiky | Bound attempts; fix root causes |
@@ -47,7 +47,7 @@ Three structural facts:
 ### 14.1.3 The unit that matters
 
 Track **cost per successful task**, not cost per API call. A cheaper model that needs 1.6× the retries is not
-cheaper. Report the distribution (p50/p95/p99), because the p99 is what produces the surprise invoice.
+cheaper. Report the distribution (p50/p95/p99), because the [p99](../ai-glossary.md#p50--p95--p99-percentiles) (99th-percentile) is what produces the surprise invoice.
 
 ---
 
@@ -64,7 +64,7 @@ total = network + queue + input processing + time-to-first-token
 
 Two independent SLOs:
 
-- **Time-to-first-token (TTFT)** — what a user perceives as responsiveness. Driven by input size, cache hits,
+- **Time-to-first-token ([TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token))** — what a user perceives as responsiveness. Driven by input size, cache hits,
   thinking, and queueing.
 - **Total completion time** — driven by output length and tool latency.
 
@@ -221,7 +221,7 @@ cache**.
 
 ### 14.5.2 Caching beyond prompt caching
 
-> **Going further**: caching levels, provider comparison (Anthropic, OpenAI, Gemini, Bedrock, vLLM), what never to cache, and break-even maths are in [Caching for LLM systems](../ai-engineering-architecture/10-caching-for-llm-systems.md).
+> **Going further**: caching levels, provider comparison (Anthropic, OpenAI, Gemini, Bedrock, [vLLM](../ai-glossary.md#vllm)), what never to cache, and break-even maths are in [Caching for LLM systems](../ai-engineering-architecture/10-caching-for-llm-systems.md).
 
 | Layer | Caches | Hit rate | Risk |
 |---|---|---|---|
@@ -278,7 +278,7 @@ plus a retrieval cache captures the benefit without the correctness risk.
 1. **Cache hit rate.** If `cache_read_input_tokens` is low, the system prompt and tool definitions are being
    re-billed at full price on every one of the (many) steps in a task. Stabilise the prefix and add a
    breakpoint. Largest expected win.
-2. **Steps per task** (median and p95). A long tail means loops or missing exits — add repeat detection,
+2. **Steps per task** (median and [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile)). A long tail means loops or missing exits — add repeat detection,
    no-progress detection and a step cap. Removing the tail often halves the mean.
 3. **Tool output size.** Verbose results are resent on every subsequent step, so they cost O(steps). Project
    fields, paginate, truncate with an explicit signal.
@@ -300,7 +300,7 @@ docs) and Opus 5 at `effort: "max"`, non-streaming. What do you change?
 
 <details><summary>Answer</summary>
 
-1. **Stream.** Without streaming, TTFT and total time are the same number, so the SLO is unmeetable by
+1. **Stream.** Without streaming, TTFT and total time are the same number, so the [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective) is unmeetable by
    construction. This is the prerequisite.
 2. **Prompt caching** on the 30K prefix. A cached prefix skips re-processing, which is the dominant TTFT term
    here. Place a breakpoint after the docs; keep anything volatile after it.
@@ -352,7 +352,7 @@ If you do it:
 - **Scope the cache key** by tenant, user entitlements, locale, product version and language — anything that
   changes the correct answer must be in the key.
 - **Exclude** personalised, account-specific and time-sensitive questions entirely.
-- **TTL and explicit invalidation** on knowledge-base updates.
+- **[TTL](../ai-glossary.md#ttl-time-to-live) (Time To Live) and explicit invalidation** on knowledge-base updates.
 - **Measure the harm**: sample cache hits and evaluate correctness against a fresh generation. If the wrong-hit
   rate is non-trivial, turn it off.
 

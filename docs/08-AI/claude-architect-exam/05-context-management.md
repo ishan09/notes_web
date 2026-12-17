@@ -10,7 +10,7 @@ Claude's context window is finite. Everything that matters must fit: system prom
 
 **Current Claude limits** (approximate):
 - claude-opus-4-6: 200,000 tokens (~150,000 words)
-- This sounds large — but long agentic sessions, RAG documents, and tool outputs fill it fast
+- This sounds large — but long agentic sessions, [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) documents, and tool outputs fill it fast
 
 **When context is exceeded**: Claude either errors out, or (worse) silently loses earlier context — leading to forgotten instructions, repeated work, or contradictory responses.
 
@@ -191,7 +191,7 @@ def hybrid_search(query, k=5):
     return combined[:k]
 ```
 
-**When to use hybrid**: Always. Pure semantic misses exact product names, codes, IDs. Pure BM25 misses paraphrase queries.
+**When to use hybrid**: Always. Pure semantic misses exact product names, codes, IDs. Pure [BM25](../ai-glossary.md#bm25-best-matching-25) (Best Matching 25 — keyword relevance scoring) misses paraphrase queries.
 
 ### Contextual embeddings:
 Instead of embedding raw chunks, prepend document context:
@@ -381,7 +381,7 @@ A: Poor retrieval quality — wrong chunks are being retrieved. Fix: implement h
 A: Context truncation — conversation history has grown so large that early messages are being cut. Fix: implement conversation compression at 80% context threshold. Preserve the first message (original complaint), summarize middle turns, keep last 5 turns.
 
 **Q: Your RAG system costs too much. What are the first two optimizations to try?**
-A: 1) Implement prompt caching for the stable system prompt and any fixed reference documents. 2) Switch to Message Batches API for non-real-time queries (50% cost reduction). Then evaluate if retrieval depth (top K) can be reduced without hurting accuracy.
+A: 1) Implement prompt caching for the stable system prompt and any fixed reference documents. 2) Switch to Message Batches [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) for non-real-time queries (50% cost reduction). Then evaluate if retrieval depth (top K) can be reduced without hurting accuracy.
 
 **Q: How do you ensure a Claude agent doesn't retry a failed API call indefinitely?**
 A: Set a max_retries limit (typically 3), use exponential backoff with jitter between retries, distinguish retryable errors (5xx, rate limits) from non-retryable ones (4xx validation), and surface structured error information after max retries so the orchestrator or human can decide next steps.

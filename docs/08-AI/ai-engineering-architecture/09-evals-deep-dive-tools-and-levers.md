@@ -1,6 +1,6 @@
 # Evals Deep Dive — Tools and Levers
 
-> **Before You Start**: [CCA-F chapter 11 — Evaluation](../cca-f-master-guide/11-evaluation.md) teaches the concepts: the eval ladder, metrics, RAG and agent evals, datasets and leakage. [LLMOps — release, evaluation and observability](./06-llmops-release-evaluation-and-observability.md) shows where evals sit in the release pipeline. This page is the practitioner's view: **which tools exist, what each is for, when to choose it, and which levers to turn** when results are noisy, misleading or bad.
+> **Before You Start**: [CCA-F chapter 11 — Evaluation](../cca-f-master-guide/11-evaluation.md) teaches the concepts: the eval ladder, metrics, [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) and agent evals, datasets and leakage. [LLMOps — release, evaluation and observability](./06-llmops-release-evaluation-and-observability.md) shows where evals sit in the release pipeline. This page is the practitioner's view: **which tools exist, what each is for, when to choose it, and which levers to turn** when results are noisy, misleading or bad.
 
 ---
 
@@ -54,7 +54,7 @@ flowchart TB
 
 | Grader | What it checks | Why choose it | When | Weakness |
 |---|---|---|---|---|
-| **Exact / code-based** | Equality, JSON schema, regex, numeric tolerance, SQL result match, unit tests on generated code | Fast, free, deterministic | Classification, extraction, structured output, code generation | Can't judge open-ended text |
+| **Exact / code-based** | Equality, [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) schema, regex, numeric tolerance, SQL result match, unit tests on generated code | Fast, free, deterministic | Classification, extraction, structured output, code generation | Can't judge open-ended text |
 | **Reference-based similarity** | BLEU/ROUGE, embedding cosine to a reference answer | Cheap and automatic | Translation, quick smoke tests | Rewards paraphrases of wrong answers; poor correlation with quality |
 | **LLM-as-judge (pointwise)** | Scores one output against a rubric (pass/fail per criterion) | Scales human-like judgement | Summaries, explanations, tone, policy compliance | Bias, drift, cost; must be calibrated |
 | **LLM-as-judge (pairwise)** | "Is A or B better for this input?" | More reliable than absolute scores for comparing versions | Choosing between prompts or models | Position bias; doesn't give an absolute quality bar |
@@ -74,12 +74,12 @@ flowchart TB
 
 | Tool | What it is | Best for |
 |---|---|---|
-| **promptfoo** | CLI and YAML config: test cases × prompts × providers, with assertions (code, regex, model-graded); also has a **red-team** mode | Prompt and model comparison in CI; quick start; red-teaming |
-| **DeepEval** | Pytest-style unit tests for LLM apps with ready-made metrics (G-Eval, faithfulness, hallucination, tool correctness) | Teams that want evals to look like unit tests |
+| **promptfoo** | [CLI](../ai-glossary.md#cli-command-line-interface) (Command-Line Interface) and [YAML](../ai-glossary.md#yaml-yaml-aint-markup-language) config: test cases × prompts × providers, with assertions (code, regex, model-graded); also has a **red-team** mode | Prompt and model comparison in [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration); quick start; red-teaming |
+| **DeepEval** | Pytest-style unit tests for [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) apps with ready-made metrics (G-Eval, faithfulness, hallucination, tool correctness) | Teams that want evals to look like unit tests |
 | **Ragas** | RAG metrics: faithfulness, answer relevancy, context precision and recall; test-set generation | RAG pipelines |
 | **Inspect** (UK AI Security Institute) | Python framework of tasks, solvers and scorers; strong for agentic and sandboxed evals | Agent and safety evals, rigorous research-style runs |
 | **OpenAI Evals** | Framework and registry of eval templates | Model-graded and templated evals |
-| **lm-evaluation-harness** (EleutherAI), **HELM** (Stanford) | Standard academic benchmarks across many tasks | Comparing **base models**; not your app's quality |
+| **lm-evaluation-harness** (EleutherAI), **[HELM](../ai-glossary.md#helm-holistic-evaluation-of-language-models) (Holistic Evaluation of Language Models)** (Stanford) | Standard academic benchmarks across many tasks | Comparing **base models**; not your app's quality |
 | **TruLens**, **Giskard** | Feedback functions (TruLens), scanning for vulnerabilities and bias (Giskard) | Groundedness tracking; vulnerability scans |
 
 ### Observability + eval platforms (traces, datasets, online evals)
@@ -90,14 +90,14 @@ flowchart TB
 | **Langfuse** | Open-source tracing, prompt management, datasets, LLM-judge evaluators; can self-host | Self-hosted or data-residency needs |
 | **Arize Phoenix** | Open-source tracing (OpenTelemetry-based) with evals and RAG analysis | OTel-native teams, RAG debugging |
 | **Braintrust** | Experiments, datasets, scorers, prompt playground, online scoring | Product teams iterating fast on prompts |
-| **W&B Weave**, **Comet Opik**, **MLflow LLM evaluate** | Tracing and eval in existing ML platforms | Teams already on W&B, Comet or MLflow |
+| **W&B Weave**, **Comet Opik**, **MLflow LLM evaluate** | Tracing and eval in existing [ML](../ai-glossary.md#ml-machine-learning) (Machine Learning) platforms | Teams already on W&B, Comet or MLflow |
 
 ### Cloud-native evaluation
 
 | Service | Best for |
 |---|---|
 | **Amazon Bedrock model evaluation** (automatic, LLM-as-judge, human, and RAG evaluation for Knowledge Bases) | Teams on Bedrock wanting managed eval jobs |
-| **Azure AI Foundry evaluation** (quality, safety and agent evaluators; SDK and portal) | Azure OpenAI teams; safety evaluators |
+| **Azure AI Foundry evaluation** (quality, safety and agent evaluators; [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit) and portal) | Azure OpenAI teams; safety evaluators |
 | **Vertex AI Gen AI evaluation service** (pointwise and pairwise, computed and model-based metrics) | Google Cloud teams |
 | **Anthropic Console** evaluation tool and the test-and-evaluate docs | Prompt iteration and test generation for Claude |
 
@@ -136,7 +136,7 @@ flowchart TD
 4. **A human annotation loop** to calibrate judges and label new failures.
 
 **Why not build it all yourself**: datasets, versioning, trace-to-dataset links and annotation UIs are a lot of work. Build only the graders specific to your domain.
-**Why not buy everything**: platform lock-in and data residency. Traces contain PII, so check where the vendor stores them.
+**Why not buy everything**: platform lock-in and data residency. Traces contain [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information), so check where the vendor stores them.
 
 ---
 
@@ -215,7 +215,7 @@ After error analysis tells you **where** it fails, this table tells you which le
 |---|---|---|
 | Wrong format, invalid JSON | Output | Structured output / schema → validator + bounded repair → few-shot examples |
 | Ignores instructions | Prompt | Clarify and reorder the instructions → examples of the edge case → split into steps → stronger model |
-| Right chunk not retrieved | Retrieval | Hybrid (BM25) for IDs and codes → chunking (structure-aware, overlap) → query rewriting → embedding model |
+| Right chunk not retrieved | Retrieval | Hybrid ([BM25](../ai-glossary.md#bm25-best-matching-25) (Best Matching 25 — keyword relevance scoring)) for IDs and codes → chunking (structure-aware, overlap) → query rewriting → embedding model |
 | Right chunk retrieved, ignored | Context | Rerank → reduce top-k / cap context → put key chunks first → quote-then-answer prompt |
 | Unfaithful claims, wrong citations | Generation | Span citations + grounding check → extractive answers for regulated content → abstain path |
 | Answers when it should refuse | Policy | Abstain criteria + examples → confidence threshold → guardrail |
@@ -264,14 +264,14 @@ flowchart LR
 ## Anti-Patterns
 
 - Choosing a tool before reading 100 failure traces.
-- Treating a public benchmark (MMLU, HELM) as evidence of app quality.
+- Treating a public benchmark ([MMLU](../ai-glossary.md#mmlu-massive-multitask-language-understanding) (Massive Multitask Language Understanding), HELM) as evidence of app quality.
 - One holistic 1–10 judge score as the release gate.
 - A judge that has never been compared with human labels.
 - Declaring a 2-point win on 200 cases.
 - Changing prompt, model and retrieval together, then not knowing which one helped.
 - An eval suite so slow and expensive that engineers bypass it.
 - Agents judged only on their final message.
-- Production traces with PII sent to a SaaS eval tool without a residency review.
+- Production traces with PII sent to a [SaaS](../ai-glossary.md#saas-software-as-a-service) (Software as a Service) eval tool without a residency review.
 
 ---
 

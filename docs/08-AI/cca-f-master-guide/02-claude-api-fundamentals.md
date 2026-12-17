@@ -17,10 +17,10 @@ Almost everything you do with Claude goes through a single endpoint:
 POST /v1/messages
 ```
 
-Tool use, structured outputs, extended thinking, vision, documents, MCP connections, and server-side tools are
+Tool use, structured outputs, extended thinking, vision, documents, [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) connections, and server-side tools are
 all **parameters of this one endpoint**, not separate APIs. Supporting endpoints exist —
 `POST /v1/messages/batches`, `POST /v1/files`, `POST /v1/messages/count_tokens`, `GET /v1/models` — but they
-feed into or support the Messages API.
+feed into or support the Messages [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface).
 
 > **Why this matters on the exam.** A distractor that says "call the Tool Use API" or "the Structured Output
 > endpoint" is wrong by construction. There is one endpoint.
@@ -269,7 +269,7 @@ retrieved context (per turn) ─────────────┘
 |---|---|---|
 | `end_turn` | Claude finished naturally | Return the answer. Terminal. |
 | `tool_use` | Claude wants one or more tools | Execute, append `tool_result`s in one user message, call again. **This is the agent loop.** |
-| `max_tokens` | Hit your `max_tokens` ceiling | Output is truncated and may be invalid JSON. Raise `max_tokens` and retry, or continue. **Never parse it as if complete.** |
+| `max_tokens` | Hit your `max_tokens` ceiling | Output is truncated and may be invalid [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation). Raise `max_tokens` and retry, or continue. **Never parse it as if complete.** |
 | `stop_sequence` | Hit a custom stop sequence | Handle per your protocol. |
 | `pause_turn` | A **server-side** tool loop hit its iteration limit (default 10) | Re-send `[user_query, assistant_response]` to resume. **Do not append "Continue."** — the API detects the trailing `server_tool_use` block. Bound with `max_continuations`. |
 | `refusal` | Safety classifier declined | `stop_details` is populated (`type`, `category`, `explanation`). Surface gracefully or use server-side fallbacks. `stop_details` is `null` for every other stop reason — **always guard before reading it**. |
@@ -448,7 +448,7 @@ except APIConnectionError:   # network — retry
 
 ### 2.6.2 Timeouts and retries
 
-- SDK defaults: **timeout 10 minutes**, **max_retries 2** (covering 408/409/429/5xx and connection errors).
+- [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit) defaults: **timeout 10 minutes**, **max_retries 2** (covering 408/409/429/5xx and connection errors).
 - **Units differ by SDK**: Python/Ruby seconds, TypeScript **milliseconds**, Go `time.Duration`, Java
   `Duration`, C# `TimeSpan`. A "timeout: 30" meant as seconds is 30 ms in TypeScript.
 - **Timeouts are retried**, so worst-case wall clock is `timeout × (max_retries + 1)`. Budget for that in your
@@ -500,7 +500,7 @@ When the breaker is open, do not queue unbounded work — **degrade**:
 | Fallback model / tier | Opus → Sonnet |
 | Fallback provider / region | Claude API → Bedrock (note: feature parity differs) |
 | Cached or templated response | "Here are the top articles for this topic" |
-| Deterministic path | Keyword search instead of RAG |
+| Deterministic path | Keyword search instead of [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) |
 | Human fallback | Route to a support queue |
 | Honest failure | "Try again in a few minutes" — better than a wrong answer |
 

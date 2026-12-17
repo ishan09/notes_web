@@ -43,21 +43,21 @@ per unit of study time.
 - [ ] ★ Hooks: events, exit codes, `permissionDecision`, timeouts, PreToolUse/Stop as gates
 - [ ] ★ Subagents: frontmatter fields, what is and is not inherited, forks
 - [ ] Plan mode; the explore → plan → implement → verify → review loop
-- [ ] ★ Headless mode and CI/CD safety rules
+- [ ] ★ Headless mode and [CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery) safety rules
 - [ ] Context commands: `/context`, `/compact`, `/clear`, `/memory`, `/doctor`, `/permissions`, `/mcp`
-- [ ] Agent SDK vs Tool Runner vs Managed Agents
+- [ ] Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit) vs Tool Runner vs Managed Agents
 
 ### Domain 4 — Prompt Engineering & Structured Output (20%)
 - [ ] ★ Explicit criteria
 - [ ] Prompt structure; task last; positive framing; instruction hierarchy
 - [ ] Few-shot: selection, boundary cases, contamination
-- [ ] ★ Extended thinking (`adaptive` + `effort`) vs prompted CoT; thinking billed as output; `display` default
+- [ ] ★ Extended thinking (`adaptive` + `effort`) vs prompted [CoT](../ai-glossary.md#cot-chain-of-thought) (Chain of Thought); thinking billed as output; `display` default
 - [ ] Prompt templates as versioned code; escaping interpolated values
 - [ ] ★ Cache-aware prompt ordering
 - [ ] ★ Prompt injection taxonomy and the layered defence stack
 - [ ] ★ `output_config.format`; `messages.parse()`; `output_format` deprecated
 - [ ] ★ `strict: true` on the tool definition; `additionalProperties: false` + `required`
-- [ ] ★ Unsupported JSON Schema keywords
+- [ ] ★ Unsupported [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) Schema keywords
 - [ ] ★ Check `stop_reason` before parsing
 - [ ] ★ Bounded validation retry loops with specific feedback
 - [ ] Structured output vs tool call; the legacy fake-tool pattern
@@ -75,16 +75,16 @@ per unit of study time.
 - [ ] Anthropic-defined schema-less tools; client-side vs server-side
 - [ ] Bash vs dedicated tools; sandboxing; path safety
 - [ ] Tool search vs mid-conversation tool changes
-- [ ] ★ MCP is an open protocol; host/client/server; JSON-RPC 2.0
+- [ ] ★ [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) is an open protocol; host/client/server; [JSON-RPC](../ai-glossary.md#json-rpc-json-remote-procedure-call) (JSON Remote Procedure Call) 2.0
 - [ ] ★ Primitives by controller; sampling, roots, elicitation
 - [ ] ★ MCP tool failures = successful result with `isError`
-- [ ] ★ Transports: stdio, Streamable HTTP; SSE deprecated
+- [ ] ★ Transports: [stdio](../ai-glossary.md#stdio-standard-inputoutput) (standard input/output), Streamable HTTP; [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events) deprecated
 - [ ] ★ Scopes, precedence, and `${VAR}` expansion
 - [ ] MCP naming and permission globs; output limits; `requiresUserInteraction`
 - [ ] MCP connector requires both halves
 - [ ] ★ MCP security: poisoning, rug pull, credential scoping, multi-tenancy
 - [ ] MCP resilience: reconnect policy, timeouts, backgrounding, graceful degradation
-- [ ] ★ MCP vs a plain API — the decision
+- [ ] ★ MCP vs a plain [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) — the decision
 
 ### Domain 5 — Context Management & Reliability (15%)
 - [ ] ★ Context budget; signal density; reserve output room
@@ -93,7 +93,7 @@ per unit of study time.
 - [ ] ★ Compaction vs context editing vs memory
 - [ ] Mid-conversation system messages
 - [ ] Lost-in-the-middle and its mitigations
-- [ ] ★ Long context vs RAG decision, and the access-control override
+- [ ] ★ Long context vs [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) decision, and the access-control override
 - [ ] ★ Handoff packages; error and confidence propagation
 - [ ] Scratchpad / task-state files
 - [ ] ★ Retryable vs non-retryable; backoff with jitter; idempotency
@@ -104,12 +104,12 @@ per unit of study time.
 - [ ] Debugging isolation order
 
 ### Cross-cutting (not named domains, but assumed)
-- [ ] RAG pipeline, chunking, hybrid retrieval, reranking, citations, ACL filtering
+- [ ] RAG pipeline, chunking, hybrid retrieval, reranking, citations, [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) filtering
 - [ ] Evaluation: golden sets, LLM-as-judge, RAG and agent metrics, CI gates
 - [ ] Security: threat model, injection defence ranking, capability separation
 - [ ] Cost: the cost equation, optimisation order, agent cost curve
 - [ ] Deployment: model pinning, config-flag rollback, versioning
-- [ ] FDE: discovery, feasibility, production readiness, communication
+- [ ] [FDE](../ai-glossary.md#fde-forward-deployed-engineer) (Forward Deployed Engineer): discovery, feasibility, production readiness, communication
 
 ---
 
@@ -122,7 +122,7 @@ Assumes you have already read the guide once. Each day is ~3 hours; adjust propo
 |---|---|
 | 45 min | Re-read §09.1–09.5 (agent definition, loop, state, planning, single-agent) |
 | 30 min | Write the agent loop from memory, including all six `stop_reason` branches. Diff against §9.2.1 |
-| 45 min | §16.1, §16.2 (LLM vs code; agent vs workflow). Do the scenarios |
+| 45 min | §16.1, §16.2 ([LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) vs code; agent vs workflow). Do the scenarios |
 | 30 min | Scenario bank S1, S19 (agent vs workflow; when not to use AI) |
 | 30 min | Practice exam Q1–Q13; read every explanation |
 

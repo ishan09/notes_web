@@ -1,6 +1,6 @@
 # Document Parsing and Ingestion Architecture
 
-> **New to the vocabulary?** Abbreviations and key terms (RAG, ANN, BM25, RRF, TTFT, PII…) are explained in the [AI Glossary](../ai-glossary.md).
+> **New to the vocabulary?** Abbreviations and key terms ([RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation), [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) (Approximate Nearest Neighbour), [BM25](../ai-glossary.md#bm25-best-matching-25) (Best Matching 25 — keyword relevance scoring), [RRF](../ai-glossary.md#rrf-reciprocal-rank-fusion) (Reciprocal Rank Fusion), [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token), [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information)…) are explained in the [AI Glossary](../ai-glossary.md).
 
 > **Before You Start**: Read [RAG and knowledge](../cca-f-master-guide/10-rag-and-knowledge.md) for chunking, embeddings, retrieval and reranking basics. This page covers what happens *before* retrieval: turning messy enterprise documents into a fresh, permission-aware index — the part that decides most RAG quality.
 
@@ -59,7 +59,7 @@ flowchart LR
 **Why it is hard**:
 - PDFs store positioned characters, not paragraphs; multi-column layouts and headers/footers break reading order.
 - Tables flattened to text lose which number belongs to which row and column.
-- Scanned documents need **OCR**; handwriting and low-quality scans need better models.
+- Scanned documents need **[OCR](../ai-glossary.md#ocr-optical-character-recognition) (Optical Character Recognition)**; handwriting and low-quality scans need better models.
 - Slides, spreadsheets and emails each have their own structure (speaker notes, sheets, quoted replies).
 
 **How — choose the parser by document type**:
@@ -70,7 +70,7 @@ flowchart LR
 | Complex layout, tables, mixed content | Layout-aware parser that outputs Markdown/JSON | Docling, Unstructured, LlamaParse |
 | Scans, forms, invoices | OCR + form/table extraction service | AWS Textract, Azure AI Document Intelligence, Google Document AI |
 | Office files, HTML, email | Format-specific extractors | Apache Tika, python-docx, BeautifulSoup |
-| Charts, diagrams, images | Vision-capable LLM to describe them (store description as text) | Multimodal models |
+| Charts, diagrams, images | Vision-capable [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) to describe them (store description as text) | Multimodal models |
 
 **Tables**: keep them as Markdown or HTML tables (or one row per chunk with column headers repeated) so the model can still read row/column relationships. For numeric questions, consider sending the table to a SQL/structured path instead of vector search.
 
@@ -164,10 +164,10 @@ sequenceDiagram
 **Why**: stale or deleted content in answers is both a quality bug and a compliance risk (e.g., a withdrawn policy or a document someone was removed from).
 
 **How**:
-- Prefer **event-driven** change feeds (webhooks, CDC from databases, storage events) over full re-crawls; keep a periodic **reconciliation** job to catch missed events.
+- Prefer **event-driven** change feeds (webhooks, [CDC](../ai-glossary.md#cdc-change-data-capture) (Change Data Capture) from databases, storage events) over full re-crawls; keep a periodic **reconciliation** job to catch missed events.
 - Use **content hashes** to skip unchanged documents (saves parsing and embedding cost).
 - **Handle deletes explicitly**: tombstone events, or reconciliation that removes index entries whose source no longer exists.
-- Track **index lag** (time from source change to searchable) as an SLO.
+- Track **index lag** (time from source change to searchable) as an [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective).
 
 ---
 
@@ -241,7 +241,7 @@ Before promising a RAG solution, check:
 ## Interview Questions
 
 1. **RAG answers cite a policy that was withdrawn last month. Why, and how do you fix it?** Deletes/updates aren't propagated. Add change events with tombstones, reconciliation jobs, version metadata and an index-lag SLO.
-2. **How do you stop users seeing documents they lack access to?** ACL metadata on chunks, filtered at query time using the user's groups, with permission changes synced as events.
+2. **How do you stop users seeing documents they lack access to?** [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) metadata on chunks, filtered at query time using the user's groups, with permission changes synced as events.
 3. **Answers about numbers in tables are wrong.** Use a layout-aware parser, keep tables as Markdown/HTML with headers, or route numeric questions to a structured/SQL path.
 4. **How do you change the embedding model with zero downtime?** Blue/green index from stored parsed output, compare with evals, dual-write, switch alias, keep rollback.
 5. **How do you choose chunk size?** Build a retrieval eval, test a few strategies and sizes, pick by recall and answer quality — and prefer structure-aware chunking when documents have headings.

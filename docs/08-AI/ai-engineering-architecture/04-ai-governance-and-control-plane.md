@@ -3,9 +3,9 @@
 > **Before You Start**: Read [LLM security](../cca-f-master-guide/13-security.md) (prompt injection, data and tool security) and [zero trust and threat modeling](../../03-architecture/system-design/18-zero-trust-and-threat-modeling.md). This page covers how an organization controls *all* its AI use: the technical control plane plus the policies and regulations behind it.
 
 **In 3 sentences**:
-- An **AI control plane** is the shared layer every AI request passes through — usually an **AI gateway** plus policy, logging and evaluation services — so authentication, PII redaction, guardrails, quotas, cost limits and audit are enforced consistently instead of re-implemented (or forgotten) in each app.
+- An **AI control plane** is the shared layer every AI request passes through — usually an **AI gateway** plus policy, logging and evaluation services — so authentication, [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) redaction, guardrails, quotas, cost limits and audit are enforced consistently instead of re-implemented (or forgotten) in each app.
 - Engineers implement the code-level defences (**PII handling, prompt injection defence, output validation, least-privilege tools**); architects decide **where each control lives** so that hard rules are enforced deterministically outside the model.
-- Governance connects this to the organization and the law: an **inventory of AI systems**, risk classification, human oversight and evidence for frameworks such as the **EU AI Act**, **NIST AI RMF**, **ISO/IEC 42001** and the **OWASP Top 10 for LLM Applications**.
+- Governance connects this to the organization and the law: an **inventory of AI systems**, risk classification, human oversight and evidence for frameworks such as the **EU AI Act**, **[NIST AI RMF](../ai-glossary.md#nist-ai-rmf-ai-risk-management-framework) (AI Risk Management Framework)**, **[ISO/IEC 42001](../ai-glossary.md#isoiec-42001)** and the **[OWASP](../ai-glossary.md#owasp-open-worldwide-application-security-project) (Open Worldwide Application Security Project) Top 10 for [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) Applications**.
 
 ---
 
@@ -31,7 +31,7 @@
 
 **Why**: without it, every team builds its own model client, so you get:
 - inconsistent or missing PII redaction and logging;
-- API keys scattered across services;
+- [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) keys scattered across services;
 - no organization-wide view of cost, usage or which models handle which data;
 - no way to switch providers, block a model or respond to an incident in one place.
 
@@ -101,7 +101,7 @@ flowchart LR
 | "Don't reveal other customers' data" | Helpful hint only | Scope queries to the user | — | **Permission-filtered retrieval, row-level security** |
 | PII must not reach external models | No | Minimize data sent | **Redaction / blocking** | Classification metadata |
 | Agent may only refund up to $100 | No | **Validate tool arguments** | — | **Tool API enforces limit** |
-| Output must be valid JSON | Describe schema | **Schema validation + retry** | Optional | — |
+| Output must be valid [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) | Describe schema | **Schema validation + retry** | Optional | — |
 | Spend ≤ budget per day | No | — | **Budget enforcement** | — |
 | Harmful content blocked | Yes (instructions) | — | **Content filter** | — |
 | Human approval for high-impact actions | No | **Approval step in workflow** | — | Tool requires approval token |
@@ -132,7 +132,7 @@ flowchart LR
 
 Checklist:
 - **Minimize**: don't send fields the task doesn't need.
-- **Detect** with both patterns (emails, card numbers) and ML entity recognition (names, addresses); measure false negatives.
+- **Detect** with both patterns (emails, card numbers) and [ML](../ai-glossary.md#ml-machine-learning) (Machine Learning) entity recognition (names, addresses); measure false negatives.
 - **Pseudonymize** reversibly when the answer must include the real value; keep the mapping in your system only.
 - **Redact logs and traces** before storage; set retention.
 - **Contract/config**: use providers and regions approved for the data class, with no training on your data.
@@ -238,7 +238,7 @@ flowchart LR
 ## Interview Questions
 
 1. **Design an AI control plane for 50 teams.** Central gateway (auth, routing, redaction, quotas, budgets, audit), policy store, model registry and inventory, eval service for release gates, observability; low-code and custom apps all route through it.
-2. **How do you stop PII reaching a third-party model?** Minimize, detect (patterns + NER), mask or block at the gateway based on data class and model, approved regions/contracts, redact logs.
+2. **How do you stop PII reaching a third-party model?** Minimize, detect (patterns + [NER](../ai-glossary.md#ner-named-entity-recognition) (Named Entity Recognition)), mask or block at the gateway based on data class and model, approved regions/contracts, redact logs.
 3. **How do you defend an email-reading agent against prompt injection?** Treat email content as untrusted, least-privilege tools, argument validation, human approval for sending or deleting, block exfiltration links, monitoring.
 4. **Where do you enforce "no refunds over $100"?** In the refund tool/API and in argument validation — not the prompt.
 5. **How would you prepare for the EU AI Act?** Inventory AI systems, classify by risk, apply required controls for high-risk systems (risk management, documentation, logging, human oversight), transparency notices, and keep evidence via the control plane.

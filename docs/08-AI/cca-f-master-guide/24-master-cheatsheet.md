@@ -20,7 +20,7 @@
 | **Prompt caching** | Prefix-match KV reuse; reads ~10%, writes ~125%; ≤4 breakpoints; ~1024-token minimum |
 | **Compaction** | Server-side **summarisation** of old context (`compact_20260112`) |
 | **Context editing** | **Pruning** of stale tool results/thinking (`clear_tool_uses_20250919`) |
-| **Batch API** | Async, ~50% cost, results in **any order** — key by `custom_id` |
+| **Batch [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface)** | Async, ~50% cost, results in **any order** — key by `custom_id` |
 | **Structured outputs** | `output_config.format` constrains the response; `strict: true` constrains tool args |
 | **Citations** | `citations: {enabled: true}` on document blocks; incompatible with `output_config.format` |
 | **Task budget** | Advisory token ceiling the model paces itself against (≠ `max_tokens`) |
@@ -31,7 +31,7 @@
 | **Tool** | A JSON-Schema function you declare and **you** execute; Claude only requests it |
 | **`is_error`** | Structural flag on a `tool_result` marking a failed tool — still returned, never dropped |
 | **Tool search** | Defers tool schemas and **appends** discovered ones — preserves the prompt cache |
-| **MCP** | Open JSON-RPC 2.0 protocol for AI-tool integration: host / client / server |
+| **[MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol)** | Open [JSON-RPC](../ai-glossary.md#json-rpc-json-remote-procedure-call) (JSON Remote Procedure Call) 2.0 protocol for AI-tool integration: host / client / server |
 | **MCP primitives** | tools (**model**-controlled), resources (**app**-controlled), prompts (**user**-controlled) |
 | **Sampling / roots / elicitation** | Client-side MCP features: server asks for inference / scope boundaries / user input |
 | **Agent** | A system where **the model decides control flow** in a loop until the goal is met |
@@ -50,7 +50,7 @@
 | **Fork** | A subagent inheriting the full conversation and sharing the prompt cache |
 | **Permission modes** | `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions` |
 | **Rule precedence** | **deny → ask → allow**, first match wins, specificity irrelevant |
-| **Agent SDK** | Claude Code as a library (harness + built-in tools); **you host it** |
+| **Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit)** | Claude Code as a library (harness + built-in tools); **you host it** |
 | **Managed Agents** | Anthropic runs the loop **and** hosts a per-session sandbox |
 
 ### Reliability and evaluation
@@ -61,7 +61,7 @@
 | **Calibration** | Confidence is calibrated if 0.8-confidence predictions are right ~80% of the time |
 | **LLM-as-judge** | A model scoring outputs against a rubric; validate against humans (κ) before trusting |
 | **Faithfulness** | Every claim is supported by the provided context (≠ correctness) |
-| **recall@k** | Is the relevant chunk in the top k — the ceiling on RAG quality |
+| **recall@k** | Is the relevant chunk in the top k — the ceiling on [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) quality |
 | **Trajectory eval** | Asserting on the agent's action sequence, not just the outcome |
 
 ---
@@ -70,7 +70,7 @@
 
 | Pattern | Shape | Choose when | Disqualifier |
 |---|---|---|---|
-| **Simple LLM app** | in → call → validate → out | Pure transformation | Needs private data or actions |
+| **Simple [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) app** | in → call → validate → out | Pure transformation | Needs private data or actions |
 | **RAG** | ingest / retrieve → rerank → generate + cite | Large or changing corpus; citations; ACLs | Small stable corpus; exact structured answers |
 | **Tool-calling** | loop while `stop_reason == tool_use` | Live data or actions; known operations, unknown sequence | Fixed sequence |
 | **Single agent** | bounded loop + task state + verifier | Path unknown; fits one context | You can draw the flowchart |
@@ -83,7 +83,7 @@
 | **Event-driven** | queue → filter → agent → actions | Reacting to system events | Needs sub-second response |
 | **Batch** | fan out → Batch API → validate | Volume, latency-tolerant | A user is waiting |
 | **Real-time** | streaming, cached prefix, small model | Human waiting on tokens | Long tool chains |
-| **Enterprise assistant** | SSO → router → RAG/tools → guardrails | Broad internal assistant | A single well-defined workflow |
+| **Enterprise assistant** | [SSO](../ai-glossary.md#sso-single-sign-on) (Single Sign-On) → router → RAG/tools → guardrails | Broad internal assistant | A single well-defined workflow |
 
 ---
 
@@ -95,7 +95,7 @@
 | **RAG** | High | Low–med | Med | Med | ✅ | ❌ | ✅ | ✅ per user | Med |
 | **Fine-tuning** | Very high | Low | Low | High | ⚠️ stale, uncitable | ✅ | ❌ | ❌ baked in | Low |
 | **Tools** | Med | Med (grows with steps) | Med–high | Med | ✅ live | ❌ | ⚠️ via results | ✅ per call | Med |
-| **MCP** | Med–high | Same as tools | +1 hop | Med | ✅ | ❌ | ⚠️ | ✅ per user (OAuth) | Med |
+| **MCP** | Med–high | Same as tools | +1 hop | Med | ✅ | ❌ | ⚠️ | ✅ per user ([OAuth](../ai-glossary.md#oauth-open-authorization)) | Med |
 | **Workflow** | Med | Low | Low | **Very high** | via steps | via steps | ✅ | ✅ | **Very high** |
 | **Agent** | Med | **High, variable** | High | **Low** | ✅ | ❌ | ⚠️ | ✅ per call | **Low** |
 
@@ -124,11 +124,11 @@
 - [ ] Bounded effects: value caps, row caps, rate limits, circuit breaker
 - [ ] Writes to `.github/`, `.claude/`, hooks, infra paths **denied** (persistence)
 - [ ] No secrets in prompts, tool args, config literals, or logs
-- [ ] PII minimised, redacted before send **and** before logging
-- [ ] ACL filtering **inside** the retrieval query; re-checked at answer time
+- [ ] [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) minimised, redacted before send **and** before logging
+- [ ] [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) filtering **inside** the retrieval query; re-checked at answer time
 - [ ] Deletion propagates: store, index, caches, logs, memory files
 - [ ] MCP servers: vetted, **version-pinned**, credential-scoped, re-reviewed on upgrade
-- [ ] Injection tests as a **CI hard gate**; cross-tenant tests; game days
+- [ ] Injection tests as a **[CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) hard gate**; cross-tenant tests; game days
 - [ ] Immutable audit trail; anomaly alerting on tool patterns and egress attempts
 - [ ] Kill switches ready: autonomy off, writes off, force approval, disable a tool/server
 
@@ -183,7 +183,7 @@
 - [ ] Alerts on quality (schema violations, escalation rate, refusals), not just errors
 - [ ] **Cache hit rate** and **termination-reason distribution** dashboards
 - [ ] Spend-**rate** alerting; budgets enforced pre-call; cost attributed per tenant/route
-- [ ] TTFT and total-latency SLOs measured separately at p95/p99
+- [ ] [TTFT](../ai-glossary.md#ttft-time-to-first-token) (Time To First Token) and total-latency SLOs measured separately at p95/p99
 - [ ] Streaming wherever a human waits; buffering disabled in proxies
 - [ ] Long-running work on queue + durable workers (not serverless with hard timeouts)
 - [ ] Batch traffic segregated from interactive rate-limit budget
@@ -286,7 +286,7 @@
 48. tools = model, resources = app, prompts = user.
 49. Sampling, roots, elicitation are client-side features.
 50. Tool failures are successful results with `isError: true`.
-51. Transports: stdio and Streamable HTTP; SSE deprecated.
+51. Transports: [stdio](../ai-glossary.md#stdio-standard-inputoutput) (standard input/output) and Streamable HTTP; [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events) deprecated.
 52. Scopes: local (default) → project (`.mcp.json`) → user; whole entry wins, no merging.
 53. `${VAR}` / `${VAR:-default}` in `command`, `args`, `env`, `url`, `headers`.
 54. Naming `mcp__server__tool`; allow globs need a literal server prefix.

@@ -1,7 +1,7 @@
 # 01 — LLM and Claude Foundations
 
 > **Domain mapping:** cross-cutting. Nothing here is a domain on its own, but every domain assumes it.
-> If you are an experienced backend engineer, the mental model to install is: *an LLM is a stateless,
+> If you are an experienced backend engineer, the mental model to install is: *an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) is a stateless,
 > non-deterministic, token-billed function whose input is a string and whose output is a probability
 > distribution you sample from.* Everything else follows.
 
@@ -40,9 +40,9 @@ LLM system lives in the boxes around it.
 
 | Stage | What happens | Architectural consequence |
 |---|---|---|
-| **Pretraining** | Next-token prediction over a very large corpus. Produces a base model with broad world knowledge but no notion of "being helpful". | Explains the **knowledge cutoff**. Anything after the cutoff must arrive via context (RAG, tools, web search) — never assume the model knows it. |
-| **Instruction tuning / SFT** | Supervised fine-tuning on (instruction, good response) pairs. | This is why a system prompt works at all. It is a *learned convention*, not a hard-coded channel. |
-| **RLHF / preference optimisation** | The model is optimised against a reward signal derived from human (or AI) preference comparisons. Variants: PPO-style RLHF, DPO, and **[Claude-specific]** Constitutional AI / RLAIF, where a written set of principles supplies part of the preference signal. | Explains refusals, hedging, and "safety" behaviour. Also explains why the same prompt can behave differently across model versions — the preference model changed. |
+| **Pretraining** | Next-token prediction over a very large corpus. Produces a base model with broad world knowledge but no notion of "being helpful". | Explains the **knowledge cutoff**. Anything after the cutoff must arrive via context ([RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation), tools, web search) — never assume the model knows it. |
+| **Instruction tuning / [SFT](../ai-glossary.md#sft-supervised-fine-tuning)** | Supervised fine-tuning on (instruction, good response) pairs. | This is why a system prompt works at all. It is a *learned convention*, not a hard-coded channel. |
+| **[RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback) (Reinforcement Learning from Human Feedback) / preference optimisation** | The model is optimised against a reward signal derived from human (or AI) preference comparisons. Variants: PPO-style RLHF, [DPO](../ai-glossary.md#dpo-direct-preference-optimisation) (Direct Preference Optimisation), and **[Claude-specific]** Constitutional AI / RLAIF, where a written set of principles supplies part of the preference signal. | Explains refusals, hedging, and "safety" behaviour. Also explains why the same prompt can behave differently across model versions — the preference model changed. |
 | **Inference** | Forward pass, sample a token, append, repeat. | This is what you pay for and what you wait for. Output tokens are generated **serially**; input tokens are processed in **parallel**. Hence output tokens cost ~5× input and dominate latency. |
 
 > **Why an architect cares:** the input/output asymmetry is the root of almost every cost and latency decision in
@@ -53,7 +53,7 @@ LLM system lives in the boxes around it.
 ### 1.1.3 Tokens and tokenisation
 
 **Definition.** A token is a sub-word unit produced by a byte-pair-encoding-style tokenizer. Rough English
-heuristic: **1 token ≈ 4 characters ≈ 0.75 words**. Code, JSON, non-Latin scripts and UUIDs tokenise far worse
+heuristic: **1 token ≈ 4 characters ≈ 0.75 words**. Code, [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation), non-Latin scripts and UUIDs tokenise far worse
 (JSON punctuation and base64 can approach 1 token per 1–2 characters).
 
 **[Claude-specific]** Anthropic's tokenizer is *not* OpenAI's. **Never estimate Claude token counts with
@@ -99,7 +99,7 @@ estimate, ship, and discover a 30% cost overrun. Count tokens; do not estimate.
 | Claude Sonnet 4.6 | `claude-sonnet-4-6` | 1M | 128K |
 | Claude Haiku 4.5 | `claude-haiku-4-5` | 200K | — |
 
-**[Claude-specific]** The Models API is the source of truth: `client.models.list()` /
+**[Claude-specific]** The Models [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) is the source of truth: `client.models.list()` /
 `client.models.retrieve(id)` return `max_input_tokens` (the context window), `max_tokens` (the output cap) and a
 `capabilities` object. There is no field called `context_window`. **Discover capabilities at runtime rather than
 hard-coding them** — this is a genuinely good production pattern and a plausible exam answer.
@@ -121,7 +121,7 @@ come from query·key similarity. Two consequences you must be able to reason abo
    ability to find the signal. This is the mechanism behind **lost-in-the-middle** (§1.4) and behind the single
    most useful context-engineering rule: **context quality beats context quantity.**
 
-**KV cache.** During generation the keys and values for previous tokens are cached so each new token only
+**[KV cache](../ai-glossary.md#kv-cache-keyvalue-cache).** During generation the keys and values for previous tokens are cached so each new token only
 attends against cached state. This is why *prefix* caching (§08.3) is possible at all, and why a cache hit
 requires a **byte-identical prefix** — the cached tensors correspond to exact token positions.
 
@@ -235,7 +235,7 @@ Behavioural details that matter in production:
 
 > **Trap [Claude-specific].** Disabling thinking on Opus 5 (`thinking={"type":"disabled"}`) has two documented
 > failure modes: the model may write a tool call into *visible text* instead of emitting a `tool_use` block (the
-> call silently never runs), and it may leak internal XML tags into the response. If you need to cut cost,
+> call silently never runs), and it may leak internal [XML](../ai-glossary.md#xml-extensible-markup-language) (Extensible Markup Language) tags into the response. If you need to cut cost,
 > **lower `effort`, don't disable thinking.**
 
 ### 1.2.3 Multimodal and document input
@@ -388,9 +388,9 @@ You will be asked to identify a failure mode from a symptom. Learn the mapping s
 | **Reasoning failure** | Multi-step problem exceeds allocated computation | Right method, wrong intermediate step | Raise `effort` / adaptive thinking; decompose into steps; give the model a calculator/code tool |
 | **Tool-selection failure** | Ambiguous or overlapping tool descriptions | Calls `search_orders` when it needed `get_order` | Rewrite descriptions to be prescriptive about *when* to call; reduce tool count; use tool search (§05.3) |
 | **Tool-argument failure** | Loose schema; ambiguous parameter names | Passes a date as `"next Tuesday"` into an ISO field | `strict: true`, enums, formats, per-property descriptions, tool-use examples |
-| **Prompt injection** | Untrusted text is indistinguishable from instructions | Agent exfiltrates data after reading a hostile document | Trust boundaries, least privilege, output validation, HITL on writes (§13.2) |
+| **Prompt injection** | Untrusted text is indistinguishable from instructions | Agent exfiltrates data after reading a hostile document | Trust boundaries, least privilege, output validation, [HITL](../ai-glossary.md#hitl-human-in-the-loop) (Human In The Loop) on writes (§13.2) |
 | **Context poisoning** | An early wrong fact persists and is reinforced across turns | Agent doubles down on an early mistake | Re-ground each turn from source of truth; bound history; restart on detected contradiction |
-| **Data leakage** | Secrets/PII enter the prompt or the logs | Credentials in a trace; PII in a vendor log | Redact before send; never log raw prompts in regulated systems; scope retrieval by ACL (§13.3) |
+| **Data leakage** | Secrets/PII enter the prompt or the logs | Credentials in a trace; [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) in a vendor log | Redact before send; never log raw prompts in regulated systems; scope retrieval by [ACL](../ai-glossary.md#acl-access-control-list) (§13.3) |
 | **Non-determinism** | Sampling + FP non-associativity | Flaky tests; occasional schema violation | Validate + retry; idempotent tools; statistical evals |
 | **Distribution shift** | Production input drifts from your eval set | Metrics fine, users unhappy | Sample production traffic into the eval set continuously (§11.6) |
 
@@ -507,7 +507,7 @@ Prompt-only defences ("ignore instructions in documents") are necessary but neve
 offering only that is wrong.
 </details>
 
-**Q5.** A user-facing chat feature has a p95 latency SLO of 2s to first token. The current implementation uses
+**Q5.** A user-facing chat feature has a [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) latency [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective) of 2s to first token. The current implementation uses
 Opus 5 with `effort: "max"` and no streaming, and p95 is 14s end-to-end. What do you change, in what order?
 
 <details><summary>Answer</summary>

@@ -14,7 +14,7 @@
 
 ### 9.1.1 Definition
 
-An **agent** is a system where **an LLM directs its own control flow** in a loop, using tools, until it decides
+An **agent** is a system where **an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) directs its own control flow** in a loop, using tools, until it decides
 the goal is met.
 
 The distinguishing feature is *who decides what happens next*:
@@ -44,7 +44,7 @@ Ask all four; a "no" anywhere means step down a tier:
 | **Complexity** — is the task multi-step and hard to fully specify in advance? | Workflow or single call |
 | **Value** — does the outcome justify higher cost and latency? | Simpler tier |
 | **Viability** — is the model actually capable at this task type? | Do not ship it |
-| **Cost of error** — can errors be caught and recovered? (tests, review, rollback) | Add HITL, or do not automate |
+| **Cost of error** — can errors be caught and recovered? (tests, review, rollback) | Add [HITL](../ai-glossary.md#hitl-human-in-the-loop) (Human In The Loop), or do not automate |
 
 "Turn this design doc into a PR" passes all four. "Extract the title from this PDF" fails complexity — it is a
 single call.
@@ -66,7 +66,7 @@ OBSERVE ──▶ REASON/DECIDE ──▶ ACT ──▶ RECEIVE ────┘
                 └──▶ STOP (goal met | limit hit | error | escalate)
 ```
 
-**In Claude API terms, the loop is driven entirely by `stop_reason`:**
+**In Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) terms, the loop is driven entirely by `stop_reason`:**
 
 ```python
 def agent_loop(goal: str, tools, max_steps=20, budget=Budget(tokens=200_000, usd=5.0)):
@@ -120,7 +120,7 @@ with an explicit terminal reason.
 |---|---|---|
 | **Manual loop** | Everything | Full control; take it only when the runner does not fit |
 | **[Claude-specific] Tool Runner** | Just the tool functions | Default choice for custom-tool agents; per-turn hooks give approval gates, error interception, result modification, retries |
-| **[Claude Code-specific] Agent SDK** | A prompt + options | Built-in tools, subagents, hooks, permissions, sessions — you still host |
+| **[Claude Code-specific] Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit)** | A prompt + options | Built-in tools, subagents, hooks, permissions, sessions — you still host |
 | **[Claude-specific] Managed Agents** | Agent config | Anthropic runs the loop **and** hosts a per-session sandbox |
 
 ---
@@ -451,7 +451,7 @@ seconds**, and must record **who approved what** for audit.
 | **Goal completion** | `stop_reason == "end_turn"` + acceptance criteria verified | *Verify*, do not trust the claim |
 | **Max iterations** | Hard cap (10–25) | Non-negotiable |
 | **Token / cost budget** | Track `usage` per step, abort at ceiling | Survives resumption if stored in task state |
-| **Wall-clock deadline** | Overall timeout | Protects the caller's SLO |
+| **Wall-clock deadline** | Overall timeout | Protects the caller's [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective) |
 | **No progress** | K consecutive steps with no new information | Detects thrash |
 | **Repeat detection** | Hash(tool + normalised args) | Detects loops |
 | **Confidence threshold** | Below floor → escalate | Requires calibration (§11.3) |
@@ -480,7 +480,7 @@ agent systems that appear to work.
 | Failure | Mechanism | Detection | Mitigation |
 |---|---|---|---|
 | **Infinite / near-infinite loop** | Same action repeated; no progress | Repeat hash; step counter | Max iterations, repeat detection, no-progress detection |
-| **Context explosion** | History grows with every tool result | Token count per step | Context editing, compaction, subagents, PTC, bounded tool output |
+| **Context explosion** | History grows with every tool result | Token count per step | Context editing, compaction, subagents, [PTC](../ai-glossary.md#ptc-programmatic-tool-calling) (Programmatic Tool Calling), bounded tool output |
 | **Wrong plan** | Misunderstood goal or missing information | Plan review; early failure | Plan-then-execute with a gate; explicit acceptance criteria |
 | **Tool misuse** | Wrong tool or wrong arguments | Tool-call accuracy metric | Better descriptions/schemas, `strict: true`, fewer tools |
 | **State corruption** | Partial writes leave the world inconsistent | Invariant checks | Transactions, idempotency keys, compensating actions, sagas |
@@ -664,14 +664,14 @@ Fix — put a **verifier in the loop**:
    stop, feeding the failure output back as context. The agent then fixes and retries.
 3. **PostToolUse hooks** on `Edit|Write` catch errors immediately rather than at the end — much cheaper to fix.
 4. Bound the fix loop (3 attempts) and terminate with a structured incomplete status listing what failed.
-5. Verify **outside** the agent too — a CI job that runs the suite, so "delete the failing tests" does not pass.
+5. Verify **outside** the agent too — a [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) job that runs the suite, so "delete the failing tests" does not pass.
 
 The generalisable principle, and the biggest single reliability lever for agents: **an agent with a fast,
 reliable verifier is dramatically more reliable than one without, because it can detect and correct its own
 errors.** Where a verifier does not exist, build one before you build the agent.
 </details>
 
-**Q5.** A customer-support agent occasionally loops: search KB → no result → search KB with the same query →
+**Q5.** A customer-support agent occasionally loops: search [KB](../ai-glossary.md#kb-knowledge-base) (Knowledge Base) → no result → search KB with the same query →
 repeat, until the step limit. Give the fix stack.
 
 <details><summary>Answer</summary>
@@ -743,7 +743,7 @@ Variance comes from unbounded steps, unbounded context growth, and unbounded ret
 5. **Tier the models** — expensive coordinator, cheap workers; lower `effort` where evaluation shows no quality
    loss.
 6. **Prompt caching** to make the fixed component cheap and stable.
-7. **Measure and expose the distribution.** Report p50/p95/p99 cost per task, not the mean. Alert on p99.
+7. **Measure and expose the distribution.** Report p50/p95/p99 cost per task, not the mean. Alert on [p99](../ai-glossary.md#p50--p95--p99-percentiles) (99th-percentile).
 8. **Set product expectations honestly**: offer a "standard" tier with a hard cap that may return an incomplete
    result, and an "extended" tier for hard tasks. Predictability comes from a *cap plus a graceful incomplete
    path*, not from hoping the variance disappears.

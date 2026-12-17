@@ -1,6 +1,6 @@
 # Data Rights, Residency and Agent Autonomy
 
-> **Before You Start**: Read [AI governance and control plane](./04-ai-governance-and-control-plane.md) first. That page covers the runtime gateway: PII redaction, injection defence and audit logs. This page covers the architect-level questions underneath it: **what data the model may learn from, where data and derived artefacts may live, and how much an agent may do on its own**.
+> **Before You Start**: Read [AI governance and control plane](./04-ai-governance-and-control-plane.md) first. That page covers the runtime gateway: [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) redaction, injection defence and audit logs. This page covers the architect-level questions underneath it: **what data the model may learn from, where data and derived artefacts may live, and how much an agent may do on its own**.
 
 **Why this page exists**: the senior and architect assessment tracks ask high-stakes judgement questions. Examples: "the subsidiary's data licence is ambiguous but quality went up 8%", "serve the EU-trained model from a US region", "raise the agent's transfer limit 100×". The answers follow a few invariants. This page states them, explains why they hold, and shows how to enforce them in code rather than in policy documents.
 
@@ -95,7 +95,7 @@ flowchart LR
 
 ## Residency Applies to Derived Data Too
 
-**What**: residency and transfer rules (GDPR, India's DPDP Act, HIPAA and sector regulators) apply to **embeddings, indexed chunks, caches, traces and fine-tuned weights**, not just the source documents.
+**What**: residency and transfer rules ([GDPR](../ai-glossary.md#gdpr-general-data-protection-regulation) (General Data Protection Regulation), India's [DPDP](../ai-glossary.md#dpdp-act-digital-personal-data-protection-act) (Digital Personal Data Protection Act, India) Act, [HIPAA](../ai-glossary.md#hipaa-health-insurance-portability-and-accountability-act) (Health Insurance Portability and Accountability Act) and sector regulators) apply to **embeddings, indexed chunks, caches, traces and fine-tuned weights**, not just the source documents.
 
 **Common traps**:
 - "Zero-retention mode on a US endpoint" does not mean the data didn't leave the EU. The data was still transferred and processed there.
@@ -116,7 +116,7 @@ flowchart LR
 
 This combines **residency** (every hop is in the EU), **data minimisation** (the model never sees raw identifiers) and **governance** (controlled, logged re-identification). That combination is what regulators and model-risk teams expect.
 
-**Before go-live for personal-data use cases**: complete a **DPIA** (Data Protection Impact Assessment). This is a documented assessment of risks to individuals and their mitigations, and GDPR requires it for high-risk processing. Then classify data at ingestion, mirror source-system entitlements in the vector store, pin regions, and audit-log retrievals.
+**Before go-live for personal-data use cases**: complete a **[DPIA](../ai-glossary.md#dpia-data-protection-impact-assessment)** (Data Protection Impact Assessment). This is a documented assessment of risks to individuals and their mitigations, and GDPR requires it for high-risk processing. Then classify data at ingestion, mirror source-system entitlements in the vector store, pin regions, and audit-log retrievals.
 
 ---
 
@@ -124,7 +124,7 @@ This combines **residency** (every hop is in the EU), **data minimisation** (the
 
 | Option | How it works | Use when | Fails when |
 |---|---|---|---|
-| **A. Shared index + query-time ACL filter** | One index; metadata filter on caller's entitlements | Same jurisdiction; entitlement is the only concern | The rule says data may **not be co-resident** |
+| **A. Shared index + query-time [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) filter** | One index; metadata filter on caller's entitlements | Same jurisdiction; entitlement is the only concern | The rule says data may **not be co-resident** |
 | **B. Logical shards in one cluster** | Jurisdiction tag; orchestrator drops shards | Soft separation, operational simplicity | Data still co-resident; enforced *after* fan-out |
 | **C. Physically separate per-region indices + federation layer** | Policy check **before** fan-out; only permitted regions are queried | Residency or "never co-resident" obligations (GDPR, DPDP, sovereign cloud) | You must accept some recall loss on cross-region queries |
 
@@ -150,9 +150,9 @@ This combines **residency** (every hop is in the EU), **data minimisation** (the
 
 **Mixed refresh rates**: for sources that change every few minutes, weekly, or rarely-but-sensitive, use **per-source pipelines with their own cadence and their own namespace** in the shared store. This gives correct freshness per source, isolates failures, and lets you apply access controls per source. Avoid one nightly job for everything, and avoid streaming everything.
 
-**Streaming plus batch features**: when a real-time use case joins a store that is fed in batch, the **first** decision is the online/offline consistency model. Do the low-latency and batch layers share one write path and one set of feature definitions, or are they separate and reconciled? Throughput, schema registry and CDC choices all depend on this.
+**Streaming plus batch features**: when a real-time use case joins a store that is fed in batch, the **first** decision is the online/offline consistency model. Do the low-latency and batch layers share one write path and one set of feature definitions, or are they separate and reconciled? Throughput, schema registry and [CDC](../ai-glossary.md#cdc-change-data-capture) (Change Data Capture) choices all depend on this.
 
-**Why training-serving skew is worse for agents**: in a classic ML pipeline, a skewed feature degrades one score that a threshold or a human can catch. In an agentic memory layer, one stale or wrongly embedded chunk passes through multi-step reasoning into **autonomous actions**. The blast radius is open-ended and much harder to audit.
+**Why training-serving skew is worse for agents**: in a classic [ML](../ai-glossary.md#ml-machine-learning) (Machine Learning) pipeline, a skewed feature degrades one score that a threshold or a human can catch. In an agentic memory layer, one stale or wrongly embedded chunk passes through multi-step reasoning into **autonomous actions**. The blast radius is open-ended and much harder to audit.
 
 ---
 
@@ -226,7 +226,7 @@ flowchart LR
 | Model card / system card | Document intended use, data sources and limitations | Documentary; doesn't enforce anything |
 | Bias and fairness evaluation | Show error rates by subgroup | Periodic; needs the audit trail to investigate cases |
 | EU AI Act high-risk obligations | Logging, human oversight, accuracy and robustness, risk management | Implement them as **platform invariants** (mandatory logging, override hooks, eval gates) |
-| ISO/IEC 42001 | AI management system (organisational processes) | Proves the process exists; the platform supplies the evidence |
+| [ISO/IEC 42001](../ai-glossary.md#isoiec-42001) | AI management system (organisational processes) | Proves the process exists; the platform supplies the evidence |
 
 ---
 
@@ -251,7 +251,7 @@ flowchart LR
 3. Compare a shared index with ACL filters against physically separate per-region indices. When is each acceptable?
 4. Why is the embedding model choice close to irreversible, and what does that imply for selection criteria?
 5. Walk through how you'd stage an agent's transaction limit increase from 50k to 5M.
-6. An agent browses the web and can call a payments API. What architecture stops a web page from triggering a payment?
+6. An agent browses the web and can call a payments [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface). What architecture stops a web page from triggering a payment?
 7. Which single artefact matters most for a high-risk clinical decision-support system under the EU AI Act, and why?
 
 ---

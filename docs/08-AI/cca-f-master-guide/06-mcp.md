@@ -1,6 +1,6 @@
 # 06 — MCP: The Model Context Protocol
 
-> **Domain mapping:** Domain 2 — *Tool Design & MCP Integration* — **18%**. The blueprint explicitly names
+> **Domain mapping:** Domain 2 — *Tool Design & [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) Integration* — **18%**. The blueprint explicitly names
 > **configuring MCP servers** and **environment-variable mapping**. MCP also appears inside Domain 3
 > (Claude Code configuration).
 >
@@ -29,7 +29,7 @@ MCP defines a standard protocol between an AI application and a tool provider:
 N applications + M servers = N+M implementations
 ```
 
-**The analogy that lands:** MCP is to AI-tool integration what **LSP** (Language Server Protocol) is to
+**The analogy that lands:** MCP is to AI-tool integration what **[LSP](../ai-glossary.md#lsp-language-server-protocol)** (Language Server Protocol) is to
 editor-language integration, or what **ODBC/JDBC** is to database drivers. Write the server once; every
 compliant client can use it.
 
@@ -69,7 +69,7 @@ to the server directly. The host mediates everything. That is where you put poli
 
 ### 6.1.3 **[MCP-specific]** Base protocol
 
-- **JSON-RPC 2.0** message framing: requests (with `id`), responses, and notifications (no `id`, no reply).
+- **[JSON-RPC](../ai-glossary.md#json-rpc-json-remote-procedure-call) (JSON Remote Procedure Call) 2.0** message framing: requests (with `id`), responses, and notifications (no `id`, no reply).
 - **Stateful session** with an explicit lifecycle.
 - **Capability negotiation** at initialisation — each side declares what it supports, so the protocol can evolve
   without breaking older peers.
@@ -119,7 +119,7 @@ Prompts   → user-controlled    ("the user invokes it")
 
 | Primitive | Direction | Purpose |
 |---|---|---|
-| **Sampling** | Server → asks the host to run an LLM completion | Lets a server use the host's model without its own API key or budget |
+| **Sampling** | Server → asks the host to run an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) completion | Lets a server use the host's model without its own [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) key or budget |
 | **Roots** | Client → tells the server which filesystem/URI boundaries it may operate in | A scoping and safety mechanism |
 | **Elicitation** | Server → asks the **user** for structured input mid-task | Consent, credentials, disambiguation |
 
@@ -289,14 +289,14 @@ architectural benefit: expertise ships with the capability.
 
 | Transport | Shape | Use when |
 |---|---|---|
-| **stdio** | Host spawns the server as a **local subprocess**; JSON-RPC over stdin/stdout | Local tools, filesystem access, developer machines, anything needing local credentials or hardware |
-| **Streamable HTTP** | HTTP POST for requests, optional SSE stream for server→client messages | **The recommended remote transport.** Cloud services, shared/multi-user servers |
+| **[stdio](../ai-glossary.md#stdio-standard-inputoutput) (standard input/output)** | Host spawns the server as a **local subprocess**; JSON-RPC over stdin/stdout | Local tools, filesystem access, developer machines, anything needing local credentials or hardware |
+| **Streamable HTTP** | HTTP POST for requests, optional [SSE](../ai-glossary.md#sse-server-sent-events) (Server-Sent Events) stream for server→client messages | **The recommended remote transport.** Cloud services, shared/multi-user servers |
 | **SSE (legacy)** | The older HTTP+SSE two-endpoint design | **Deprecated.** Some services still expose only this |
-| **WebSocket** | Persistent bidirectional connection | **[Claude Code-specific]** for servers that push events unprompted. Header-only auth — no OAuth |
+| **WebSocket** | Persistent bidirectional connection | **[Claude Code-specific]** for servers that push events unprompted. Header-only auth — no [OAuth](../ai-glossary.md#oauth-open-authorization) |
 
 **Version history worth knowing:** the original remote transport was HTTP+SSE with two endpoints. It was
 replaced by **Streamable HTTP**, which is simpler, works through ordinary HTTP infrastructure, and supports
-resumability. **[Claude Code-specific]** in JSON config the `type` field accepts `streamable-http` as an alias
+resumability. **[Claude Code-specific]** in [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) config the `type` field accepts `streamable-http` as an alias
 for `http`, precisely so configs copied from server documentation work unchanged.
 
 ### 6.6.2 **[Claude Code-specific]** Configuration and scopes
@@ -360,7 +360,7 @@ Supported syntax in `.mcp.json`:
 Expansion applies in: **`command`, `args`, `env`, `url`, `headers`**.
 
 **Why this exists and why it is the right answer:** it lets a team commit `.mcp.json` to version control —
-everyone gets the same servers — while secrets stay in each developer's environment and in CI secret stores. A
+everyone gets the same servers — while secrets stay in each developer's environment and in [CI](../ai-glossary.md#ci-continuous-integration) (Continuous Integration) secret stores. A
 committed config with a literal API key is the failure this feature prevents.
 
 Behaviour to know: if a referenced variable is unset **and has no default**, the config still loads — Claude
@@ -376,7 +376,7 @@ a project-scoped `.mcp.json` `command` needs a default: `${CLAUDE_PROJECT_DIR:-.
 
 | Mechanism | Where | Notes |
 |---|---|---|
-| **OAuth 2.0** | Remote HTTP servers | The right answer for user-delegated access to third-party SaaS. `/mcp` runs the flow. Supports pre-configured credentials, fixed callback ports, metadata-discovery overrides, and scope restriction |
+| **OAuth 2.0** | Remote HTTP servers | The right answer for user-delegated access to third-party [SaaS](../ai-glossary.md#saas-software-as-a-service) (Software as a Service). `/mcp` runs the flow. Supports pre-configured credentials, fixed callback ports, metadata-discovery overrides, and scope restriction |
 | **Static headers** | HTTP / WebSocket | Bearer tokens, API keys — via `${VAR}` expansion, never literals |
 | **Dynamic headers** | HTTP | A `headersHelper` command generates headers at connect time — the pattern for short-lived credentials |
 | **Environment variables** | stdio | The subprocess inherits `env` from the config |
@@ -400,7 +400,7 @@ Concrete behaviours worth knowing because they show up as "why is my server flak
 - **Long calls background automatically:** a main-conversation MCP call still running after 2 minutes moves to a
   background task; the result arrives as a notification. (Not for subagent calls or IDE servers.)
 - **Project-scope approval:** `.mcp.json` servers require interactive approval before first use. Non-interactive
-  contexts (`claude -p`, Agent SDK, cloud sessions) **cannot prompt and load them without asking** — so
+  contexts (`claude -p`, Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit), cloud sessions) **cannot prompt and load them without asking** — so
   `disabledMcpjsonServers` or `--setting-sources` is the control there. This is a genuine supply-chain
   consideration for CI.
 
@@ -702,7 +702,7 @@ It is not fine. Problems:
    (a DoS). Enforce with a least-privilege DB user, statement timeouts and a query cost limit.
 2. **No row-level authorisation.** The model can query any row of any table. Tenant/user scoping must come from
    the authenticated principal, not from the SQL.
-3. **Data exfiltration.** `SELECT * FROM customers` pulls PII into context, into logs, and into the vendor's
+3. **Data exfiltration.** `SELECT * FROM customers` pulls [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) into context, into logs, and into the vendor's
    request. Column allowlists and result caps are required.
 4. **Injection amplification.** If the agent reads untrusted content elsewhere, an attacker composes the SQL.
 5. **Context blowout.** Unbounded result sets. Enforce `LIMIT`, paginate, and cap output size.

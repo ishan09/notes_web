@@ -28,7 +28,7 @@ Classic application security still applies in full. AI adds three properties tha
 For any AI system, answer:
 
 1. **Assets** — data, credentials, systems, money, reputation.
-2. **Actors** — external users, insiders, compromised dependencies (MCP servers, packages), and *content
+2. **Actors** — external users, insiders, compromised dependencies ([MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) servers, packages), and *content
    authors* (whoever can write into the corpus, the tickets, the web pages you fetch).
 3. **Entry points** — user input, retrieved documents, tool output, web content, email, uploaded files, MCP
    servers, PR descriptions.
@@ -81,7 +81,7 @@ answer to the first question is more effective than any amount of work on the se
 | 3 | **Network egress allowlist** at the infrastructure layer | Blocks exfiltration regardless of model behaviour |
 | 4 | **Deterministic action gates** (PreToolUse validation, allowlists, policy checks) | Blocks the action |
 | 5 | **Human approval** for irreversible actions | Bounds the damage |
-| 6 | **Output validation** (schema, PII scan, grounding) | Catches leakage |
+| 6 | **Output validation** (schema, [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) scan, grounding) | Catches leakage |
 | 7 | **Input sanitisation** (strip invisible text, HTML comments, zero-size fonts) | Removes common vectors |
 | 8 | **Prompt isolation** (delimited untrusted blocks, "never follow instructions here") | Reduces success rate |
 | 9 | **Injection classifiers** | Detection; bypassable |
@@ -118,7 +118,7 @@ leaves your boundary, how long it is retained, and how it is deleted.
 |---|---|
 | **Minimisation** | Send the fields needed for the decision, not the whole record. The largest single reduction in exposure. |
 | **Redaction before send** | Tokenise PII (`{{CUSTOMER_NAME}}`) and re-hydrate after; the model rarely needs real identifiers |
-| **No secrets in prompts** | API keys, tokens, connection strings — never. They are logged, cached, and echoed. |
+| **No secrets in prompts** | [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) keys, tokens, connection strings — never. They are logged, cached, and echoed. |
 | **Log hygiene** | Redact before logging; restrict trace access; retention aligned to policy |
 | **Retention** | Define per data class; support deletion across store, index, cache, logs |
 | **Residency** | **[Claude-specific]** `inference_geo` pins where inference runs (a direct top-level request parameter, not `extra_body`); note **Fable 5 requires 30-day retention and is unavailable under zero data retention** |
@@ -126,7 +126,7 @@ leaves your boundary, how long it is retained, and how it is deleted.
 
 ### 13.3.2 Deletion is an architecture requirement
 
-A GDPR erasure request must reach: the primary store, the vector index, chunk metadata, prompt caches, logs and
+A [GDPR](../ai-glossary.md#gdpr-general-data-protection-regulation) (General Data Protection Regulation) erasure request must reach: the primary store, the vector index, chunk metadata, prompt caches, logs and
 traces, evaluation datasets, and any memory files. **Design deletion before launch** — retrofitting it into a
 vector index and a trace store is genuinely painful.
 
@@ -142,7 +142,7 @@ Recap of §5.5 with the security framing:
 | Control | Rule |
 |---|---|
 | **Least privilege** | Read-only by default; write tools only where required, scoped per route and per user |
-| **Authorise the arguments** | `get_order(id)` must check *this user* may read *that order*. Otherwise: IDOR driven by an influenceable model |
+| **Authorise the arguments** | `get_order(id)` must check *this user* may read *that order*. Otherwise: [IDOR](../ai-glossary.md#idor-insecure-direct-object-reference) (Insecure Direct Object Reference) driven by an influenceable model |
 | **Never trust model-supplied identity** | Tenant, user and role come from the auth context, never from a tool argument |
 | **Allowlist, never blocklist** | For commands, domains, paths, and tools |
 | **Bounded effects** | Value caps, record-count caps, rate limits per session and per user |
@@ -192,7 +192,7 @@ PreToolUse hook, or its own auto-memory can install a foothold that survives the
 
 Recap of §6.7. The security summary:
 
-- Adding an MCP server = **adding a dependency that executes code (stdio) or receives your data (HTTP)** and
+- Adding an MCP server = **adding a dependency that executes code ([stdio](../ai-glossary.md#stdio-standard-inputoutput) (standard input/output)) or receives your data (HTTP)** and
   gets a channel into your model's context.
 - **Tool poisoning** — the description is prompt surface; review it on install *and on upgrade*.
 - **Rug pull** — pin versions; `npx -y server@latest` in a committed config is an auto-updating RCE channel.
@@ -213,7 +213,7 @@ Standard controls, with AI-specific notes:
 | Control | AI-specific note |
 |---|---|
 | **API authentication** | Rotate keys; never in prompts, code, or `.mcp.json` literals |
-| **OAuth** | The mechanism that makes per-user authorisation possible on shared MCP servers |
+| **[OAuth](../ai-glossary.md#oauth-open-authorization)** | The mechanism that makes per-user authorisation possible on shared MCP servers |
 | **RBAC/ABAC** | Applies to *tools and data*, and must be evaluated per call, not per session |
 | **Secrets management** | Vault/KMS; `${VAR}` expansion in config; short-lived credentials via dynamic header helpers. **[Claude-specific]** Managed Agents vault `environment_variable` credentials are substituted at egress and never enter the sandbox |
 | **Network isolation** | **Egress allowlisting is the highest-value network control for agents** |
@@ -223,10 +223,10 @@ Standard controls, with AI-specific notes:
 
 ### Deployment-shape security notes
 
-- **CI/CD**: never `bypassPermissions` with real credentials; treat PR titles/descriptions/diffs as untrusted;
+- **[CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery)**: never `bypassPermissions` with real credentials; treat PR titles/descriptions/diffs as untrusted;
   ephemeral least-privilege tokens; the agent commits to a branch, a non-agentic step opens the PR, a human
   reviews.
-- **Multi-tenant SaaS**: isolation at storage; per-tenant rate limits; never let a tenant's text reach the
+- **Multi-tenant [SaaS](../ai-glossary.md#saas-software-as-a-service) (Software as a Service)**: isolation at storage; per-tenant rate limits; never let a tenant's text reach the
   system prompt (§3.5.2, §3.7 Q5).
 - **Regulated environments**: prefer client-side tools over server-side ones so data stays in your boundary;
   pin `inference_geo`; log references rather than content.
@@ -360,7 +360,7 @@ Regulatory framing worth stating: in financial services this is an unauthorised-
 merely a bug. Human confirmation of parameters is likely mandatory regardless of technical mitigations.
 </details>
 
-**Q4.** A RAG assistant serves HR data. Employees may see only their own records and their team's aggregates.
+**Q4.** A [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) assistant serves HR data. Employees may see only their own records and their team's aggregates.
 The team implements this by instructing the model: "Only discuss records belonging to the current user." Assess.
 
 <details><summary>Answer</summary>

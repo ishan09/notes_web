@@ -29,14 +29,14 @@ flowchart LR
 **Answer: B.** The constraint is cost with a quality bar. Classification is usually easy for smaller models; measure first. *A* adds cost and work without addressing price. *C* raises input tokens (cost goes up). *D* adds major ops burden before proving a cheaper hosted model fails.
 
 **2. [Arch · D1]** A bank must keep customer data inside its own data centre. Volume is steady at millions of requests a day for summarizing internal case notes. Which topology?
-- A. Hosted frontier model API with a no-training agreement
+- A. Hosted frontier model [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) with a no-training agreement
 - B. Self-hosted open-weight model on in-house GPUs, behind a gateway, evaluated against the task
 - C. Fine-tuned hosted model
 - D. Low-code tool with a built-in model
 
 **Answer: B.** Hard constraint: data residency on-prem; steady high volume also makes GPUs cost-effective. *A* and *C* send data outside. *D* doesn't meet residency and lacks control.
 
-**3. [Eng · D2]** A downstream service fails 3% of the time because model output isn't valid JSON. Best fix?
+**3. [Eng · D2]** A downstream service fails 3% of the time because model output isn't valid [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation). Best fix?
 - A. Add "ALWAYS return valid JSON" in capitals
 - B. Use the provider's structured output / schema-constrained mode where available, validate against the schema, and retry with the validation error on failure
 - C. Increase temperature
@@ -44,7 +44,7 @@ flowchart LR
 
 **Answer: B.** Deterministic validation plus constrained decoding or a retry loop is the production pattern. *A* helps a little but isn't a guarantee. *C* makes it worse. *D* is expensive and still not a guarantee.
 
-**4. [Arch · D2]** Three product teams each wrote their own safety prompts and PII filters, and an audit found inconsistent behaviour. What should the architect do?
+**4. [Arch · D2]** Three product teams each wrote their own safety prompts and [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) filters, and an audit found inconsistent behaviour. What should the architect do?
 - A. Write a shared prompt document all teams copy
 - B. Move PII redaction, content filtering and logging into a shared AI gateway with central policy; keep task-specific instructions in each app
 - C. Ban teams from using LLMs until reviewed
@@ -72,17 +72,17 @@ flowchart LR
 
 ## Set 2 — Data Tooling and Automation
 
-**7. [Eng · D3]** RAG answers about pricing tables in PDFs are often wrong, though the right document is retrieved. Most likely fix?
+**7. [Eng · D3]** [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) answers about pricing tables in PDFs are often wrong, though the right document is retrieved. Most likely fix?
 - A. Larger chunk size
 - B. A layout-aware parser that preserves tables (Markdown/HTML with headers), or routing numeric questions to structured data
-- C. A bigger LLM
+- C. A bigger [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model)
 - D. More few-shot examples
 
 **Answer: B.** Retrieval works; the *content* is broken by flattening tables. Fix parsing. *A*, *C*, *D* don't repair row/column relationships.
 
 **8. [Arch · D3]** Users complain the assistant still quotes a policy withdrawn two weeks ago. Root cause and fix?
 - A. Model hallucination — add "only use current policies" to the prompt
-- B. Ingestion doesn't propagate deletes/updates — add change events with tombstones, reconciliation, version metadata and an index-lag SLO
+- B. Ingestion doesn't propagate deletes/updates — add change events with tombstones, reconciliation, version metadata and an index-lag [SLO](../ai-glossary.md#slo--sla-service-level-objective--agreement) (Service Level Objective)
 - C. Embedding model too old — switch models
 - D. Lower temperature
 
@@ -157,8 +157,8 @@ flowchart LR
 **Answer: B.** Bound and observe agents. *A* allows longer loops. *C* breaks the agent. *D* multiplies cost.
 
 **17. [Eng · D4]** Which metrics best evaluate a RAG system?
-- A. Only BLEU score against reference answers
-- B. Retrieval metrics (recall@k / hit rate, precision, MRR) plus generation metrics (faithfulness/groundedness, answer relevance, correctness), on a dataset of real questions
+- A. Only [BLEU](../ai-glossary.md#bleu-bilingual-evaluation-understudy) score against reference answers
+- B. Retrieval metrics (recall@k / hit rate, precision, [MRR](../ai-glossary.md#mrr-mean-reciprocal-rank) (Mean Reciprocal Rank)) plus generation metrics (faithfulness/groundedness, answer relevance, correctness), on a dataset of real questions
 - C. Average response length
 - D. User thumbs-up rate only
 
@@ -202,7 +202,7 @@ flowchart LR
 
 **22. [Eng · D6]** Support transcripts contain names, emails and card numbers; they're sent to an external model for summarization. Correct approach?
 - A. Ask the model not to repeat personal data
-- B. Detect and mask PII (patterns + NER) before sending, reversible pseudonymization only if needed, approved model/region, and redacted logs
+- B. Detect and mask PII (patterns + [NER](../ai-glossary.md#ner-named-entity-recognition) (Named Entity Recognition)) before sending, reversible pseudonymization only if needed, approved model/region, and redacted logs
 - C. Encrypt the transcript before sending it to the model
 - D. Summarize only on weekends
 
@@ -247,6 +247,6 @@ flowchart LR
 
 **Previous:** [AI governance and control plane](./04-ai-governance-and-control-plane.md) · **Next:** [LLMOps — release, evaluation and observability](./06-llmops-release-evaluation-and-observability.md)
 
-**More practice:** [Assessment question bank](./08-assessment-question-bank.md) — about 80 more questions in the real format (Conceptual, SJR and MCQ) with model answers and the 0–4 scoring rubric.
+**More practice:** [Assessment question bank](./08-assessment-question-bank.md) — about 80 more questions in the real format (Conceptual, [SJR](../ai-glossary.md#sjr-situational-judgement-response) (Situational Judgement Response) and [MCQ](../ai-glossary.md#mcq-multiple-choice-question) (Multiple-Choice Question)) with model answers and the 0–4 scoring rubric.
 
 **Related:** [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md) · [CCA-F decision trees](../cca-f-master-guide/23-decision-trees.md)

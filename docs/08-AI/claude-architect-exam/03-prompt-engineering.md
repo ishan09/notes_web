@@ -147,7 +147,7 @@ Input: {{ user_message }}
 
 ## JSON Schema for Structured Output
 
-**Goal**: Get reliable, parseable JSON from Claude every time.
+**Goal**: Get reliable, parseable [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) from Claude every time.
 
 ### Method 1: Describe the schema in the prompt
 ```xml
@@ -191,7 +191,7 @@ tools = [
 ]
 ```
 
-**Why tool use beats prompt-based JSON**: Schema enforcement at the API level. Claude can't return malformed JSON when using tool calling — the API validates it.
+**Why tool use beats prompt-based JSON**: Schema enforcement at the [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) level. Claude can't return malformed JSON when using tool calling — the API validates it.
 
 ---
 
@@ -329,7 +329,7 @@ Every unnecessary token costs money and adds latency. Anthropic specifically opt
 2. **Use prompt caching**: Cache stable parts of system prompts
 3. **Specify output length**: "Respond in 3 sentences or fewer"
 4. **Avoid padding**: Don't say "Please" or "Could you kindly" — just state the task
-5. **Reference by structure**: Use XML tags so Claude can skip processing irrelevant sections
+5. **Reference by structure**: Use [XML](../ai-glossary.md#xml-extensible-markup-language) (Extensible Markup Language) tags so Claude can skip processing irrelevant sections
 
 ```python
 # Token-efficient: use prompt caching for stable system prompts

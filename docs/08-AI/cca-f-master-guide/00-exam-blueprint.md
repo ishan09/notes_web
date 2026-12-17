@@ -2,10 +2,10 @@
 
 ## 0.1 What CCA-F actually is
 
-**Claude Certified Architect – Foundations (CCA-F**, also written **CCAR-F)** is Anthropic's first official
+**Claude Certified Architect – Foundations ([CCA-F](../ai-glossary.md#cca-f-claude-certified-architect--foundations)**, also written **CCAR-F)** is Anthropic's first official
 technical certification. It validates that you can *design, deploy and operate production-grade applications
-across the Claude ecosystem* — the Claude API, the Claude Agent SDK, Claude Code, and the Model Context
-Protocol (MCP).
+across the Claude ecosystem* — the Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface), the Claude Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit), Claude Code, and the Model Context
+Protocol ([MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol)).
 
 It is deliberately **not** a "can you write a prompt" exam. Nearly every question is a short scenario with a
 constraint (latency, budget, compliance, blast radius) and several plausible architectures. Your job is to pick
@@ -37,8 +37,8 @@ have time to derive an answer from first principles for all 60. That is exactly 
 |---|---|---|---|
 | 1 | **Agentic Architecture & Orchestration** | **27%** | Agent loop and `stop_reason` handling, coordinator/subagent (hub-and-spoke) patterns, task decomposition, session state, handoffs, orchestration-layer safeguards |
 | 2 | **Tool Design & MCP Integration** | **18%** | Tool schemas and descriptions, `is_error` semantics, MCP server configuration, transports, env-var mapping, permissions |
-| 3 | **Claude Code Configuration & Workflows** | **20%** | CLAUDE.md hierarchy, `.claude/rules/`, skills, hooks, permissions, slash commands, plan mode, CI/CD and headless integration |
-| 4 | **Prompt Engineering & Structured Output** | **20%** | Explicit criteria, few-shot, JSON Schema enforcement, validation and retry loops, extraction patterns |
+| 3 | **Claude Code Configuration & Workflows** | **20%** | CLAUDE.md hierarchy, `.claude/rules/`, skills, hooks, permissions, slash commands, plan mode, [CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery) and headless integration |
+| 4 | **Prompt Engineering & Structured Output** | **20%** | Explicit criteria, few-shot, [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) Schema enforcement, validation and retry loops, extraction patterns |
 | 5 | **Context Management & Reliability** | **15%** | Long-context preservation, caching, compaction, agent handoff packages, confidence calibration, escalation, error propagation |
 
 The blueprint is reported as spanning **five domains across ~29 task objectives**.
@@ -81,9 +81,9 @@ Consistent with that, this guide marks topics honestly:
 
 - Topics tagged **[Officially tested]** map directly onto a named domain above.
 - Topics tagged **[Engineering knowledge]** are not in the published blueprint but are load-bearing for real
-  systems and for reasoning about scenario questions. RAG internals, embeddings, vector databases, evaluation
+  systems and for reasoning about scenario questions. [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) internals, embeddings, vector databases, evaluation
   metrics, and deployment topology fall here — the blueprint mentions RAG only under Context Management &
-  Reliability, so do not assume the exam will ask you to compare HNSW to IVF-PQ.
+  Reliability, so do not assume the exam will ask you to compare [HNSW](../ai-glossary.md#hnsw-hierarchical-navigable-small-world) (Hierarchical Navigable Small World) to IVF-PQ.
 
 I have **not** invented any Anthropic feature. Where I describe something Claude-specific (adaptive thinking,
 `output_config.format`, context editing, the MCP connector, Claude Code hooks) it is a real, documented surface,
@@ -98,11 +98,11 @@ place because scenario questions assume you know them:
 
 | Topic | Where | Why it still matters |
 |---|---|---|
-| Embeddings, ANN indexes, rerankers | §10 | You must be able to say *"retrieval quality is the bottleneck, not the model"* |
+| Embeddings, [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) (Approximate Nearest Neighbour) indexes, rerankers | §10 | You must be able to say *"retrieval quality is the bottleneck, not the model"* |
 | Offline/online eval, LLM-as-judge | §11 | "How would you know this works?" is a recurring distractor-killer |
 | Fine-tuning vs RAG vs long context | §16 | Classic architecture-decision stem |
 | Kubernetes / serverless deployment | §18 | Only as constraint framing |
-| FDE discovery method | §20 | Relevant to the role the cert targets, not the blueprint |
+| [FDE](../ai-glossary.md#fde-forward-deployed-engineer) (Forward Deployed Engineer) discovery method | §20 | Relevant to the role the cert targets, not the blueprint |
 
 ---
 
@@ -162,7 +162,7 @@ weight). Then §22 (traps and heuristics), then §25 (practice exam), then re-re
 ```
 
 Options that add autonomy, agents, or model calls without a stated need are usually wrong. Options that add a
-*deterministic guardrail around* an LLM are usually right.
+*deterministic guardrail around* an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) are usually right.
 
 ---
 
