@@ -1,0 +1,272 @@
+# Model Topology and Inference Economics
+
+> **Before You Start**: Read [LLM foundations](../cca-f-master-guide/01-llm-and-claude-foundations.md) (tokens, context windows, sampling) and [performance and cost](../cca-f-master-guide/14-performance-and-cost.md). This page is the vendor-neutral, architect-level view: which models, hosted where, wired together how, and what it costs.
+
+**In 3 sentences**:
+- **Model topology** is the arrangement of models in a system: which tasks go to which model, whether models are hosted APIs or self-hosted open-weight models, and how requests are routed, cascaded and failed over between them.
+- **Inference economics** is the cost and latency math: tokens in × input price + tokens out × output price, multiplied by volume, then reduced with caching, batching, smaller models and shorter prompts.
+- The architect's default is **the smallest, cheapest model that passes your evaluation**, behind a gateway that lets you swap models without changing application code.
+
+---
+
+## Table of Contents
+
+1. [Sizing Basics — Tokens and Context](#sizing-basics--tokens-and-context)
+2. [Cost Math — Worked Example](#cost-math--worked-example)
+3. [Latency — What Drives It](#latency--what-drives-it)
+4. [Hosted API vs Self-Hosted Open-Weight Models](#hosted-api-vs-self-hosted-open-weight-models)
+5. [Self-Hosting — How It Works](#self-hosting--how-it-works)
+6. [Topology Patterns — Routing, Cascades, Fallback](#topology-patterns--routing-cascades-fallback)
+7. [Prompt vs RAG vs Fine-Tuning](#prompt-vs-rag-vs-fine-tuning)
+8. [Cost Optimization Playbook](#cost-optimization-playbook)
+9. [Anti-Patterns](#anti-patterns)
+10. [Interview Questions](#interview-questions)
+
+---
+
+## Sizing Basics — Tokens and Context
+
+**What**: LLMs read and write **tokens** (word pieces). A rough rule for English is about 4 characters or 0.75 words per token; code, non-English text and JSON usually use more tokens per character. Each model has a **context window** (max tokens of input + output per request) and a **max output** limit.
+
+**Why it matters**: tokens drive cost, latency and whether the request fits at all. Under-sizing causes truncated answers; over-sizing (stuffing everything into context) costs money and can reduce quality because relevant facts get buried.
+
+**How to size a request**:
+
+```
+request tokens = system prompt
+               + tool definitions / schemas
+               + conversation history
+               + retrieved context (RAG chunks)
+               + user input
+               + reserved output tokens
+```
+
+| Component | Typical size | How to control it |
+|---|---|---|
+| System prompt + instructions | 500–3,000 | Keep stable so it can be cached |
+| Tool / JSON schemas | 200–2,000 | Expose only tools needed for the task |
+| History | grows every turn | Summarize or window old turns |
+| Retrieved chunks | k × chunk size (e.g. 5 × 500) | Tune k, rerank, drop low scores |
+| Output | 100–2,000 | Set `max_tokens`, ask for concise formats |
+
+Always measure with the provider's tokenizer or token-counting API instead of guessing; estimates can be off by 30% or more on code and JSON.
+
+---
+
+## Cost Math — Worked Example
+
+**What**: providers bill per million tokens, with **output tokens priced several times higher than input tokens**.
+
+**How** (illustrative prices, not current list prices):
+
+```
+Workload: support assistant
+  1,000,000 requests / month
+  2,000 input tokens + 300 output tokens per request
+
+Large model:  $3 per 1M input,  $15 per 1M output
+  input  = 1M × 2,000 / 1M × $3   = $6,000
+  output = 1M × 300   / 1M × $15  = $4,500
+  total  ≈ $10,500 / month
+
+Small model:  $0.25 per 1M input, $1.25 per 1M output
+  input  = 2,000M tokens × $0.25 / 1M = $500
+  output =   300M tokens × $1.25 / 1M = $375
+  total  ≈ $875 / month
+```
+
+**Why it matters**: a 10–20× price difference between tiers is common. If the small model passes your eval for 80% of traffic, routing saves most of the bill.
+
+Levers and their typical effect:
+
+| Lever | Effect | Notes |
+|---|---|---|
+| Smaller model for easy traffic | Large (often 5–20×) | Needs an eval proving quality holds |
+| Prompt caching of stable prefix | Large on input cost and latency | Keep system prompt and tools identical and first |
+| Batch API for offline jobs | Often about half price | Results arrive later (minutes to hours) |
+| Shorter outputs | Direct cut of the expensive side | Ask for structured, concise answers |
+| Fewer retrieved chunks | Cuts input tokens | Rerank, then keep top few |
+| Fewer agent steps | Cuts repeated context | Each tool loop re-sends context |
+
+---
+
+## Latency — What Drives It
+
+**What**: two numbers matter.
+- **Time to first token (TTFT)**: queueing + processing the input (prefill). Grows with input length.
+- **Output speed (tokens per second)**: generation (decode). Total time ≈ TTFT + output tokens ÷ speed.
+
+**Why**: users perceive TTFT as responsiveness; total time matters for pipelines and agents (which chain many calls).
+
+**How to reduce it**:
+- **Stream** responses so users see text immediately.
+- **Cache** the stable prompt prefix to cut prefill time.
+- **Shorter outputs** — output length dominates total time.
+- **Smaller/faster models** for latency-critical paths.
+- **Parallelize** independent calls (e.g., classify and retrieve at the same time).
+- **Avoid unnecessary agent loops**: a 6-step agent is ~6× the latency of one call.
+
+---
+
+## Hosted API vs Self-Hosted Open-Weight Models
+
+**What**:
+- **Hosted (proprietary) API**: you call a provider's endpoint (directly or via a cloud platform such as Bedrock, Azure, Vertex). They run the GPUs.
+- **Open-weight self-hosted**: you download model weights (e.g., Llama, Mistral, Qwen, Gemma families) and run them on your own GPUs or a managed endpoint.
+
+| Factor | Hosted API | Self-hosted open-weight |
+|---|---|---|
+| Quality ceiling | Usually highest for hard reasoning | Good and improving; best for narrower tasks |
+| Time to production | Hours | Weeks (infra, serving, scaling, monitoring) |
+| Cost shape | Pay per token; scales to zero | Pay for GPUs whether busy or not; cheap per token only at high, steady utilization |
+| Data control | Provider terms, region, no-training commitments | Data never leaves your environment |
+| Customization | Prompting, some fine-tuning | Full fine-tuning, quantization, any serving tweak |
+| Ops burden | Low | High: GPU capacity, upgrades, security patches, on-call |
+| Lock-in | Provider API (reduce with a gateway) | Hardware and serving stack |
+
+**Why choose self-hosting**: strict data residency or air-gapped environments, very high steady volume where GPU cost per token beats API pricing, latency needs on the edge or on-prem, or deep customization. **Why not**: low or spiky volume, small team, need for the best reasoning quality.
+
+**Architect's default**: start with hosted APIs behind a gateway; move specific high-volume, narrow tasks to self-hosted models once evals and volume justify it.
+
+---
+
+## Self-Hosting — How It Works
+
+**GPU memory sizing (what you must fit)**:
+
+```
+weights memory ≈ parameters × bytes per parameter
+  7B  model at FP16 (2 bytes)  ≈ 14 GB
+  70B model at FP16            ≈ 140 GB  (needs multiple GPUs)
+  70B model at 4-bit (~0.5 B)  ≈ 35–40 GB
+
++ KV cache (grows with context length × concurrent requests)
++ runtime overhead
+```
+
+**Quantization** (int8, 4-bit formats such as GPTQ, AWQ, GGUF) shrinks memory and raises throughput at some quality cost — always re-run your eval after quantizing.
+
+**Serving stack**:
+
+```mermaid
+flowchart LR
+    C["Clients"] --> GW["AI gateway<br/>(auth, quotas, routing)"]
+    GW --> LB["Load balancer"]
+    LB --> S1["Inference server<br/>(e.g. vLLM, TGI, SGLang,<br/>TensorRT-LLM)"]
+    LB --> S2["Inference server replica"]
+    S1 --> GPU1[("GPU node")]
+    S2 --> GPU2[("GPU node")]
+    AS["Autoscaler on queue depth /<br/>GPU utilization"] -.-> LB
+    MON["Metrics: tokens/s, TTFT,<br/>queue time, GPU memory"] -.-> S1
+```
+
+Inference servers matter because they implement **continuous batching** (many requests share each GPU step) and efficient **KV-cache management** (e.g., vLLM's PagedAttention), which can multiply throughput compared with naive serving. Most expose an OpenAI-compatible API, so the gateway can route to them like any provider.
+
+**Hidden costs**: idle GPUs at night, capacity reservations, model upgrade testing, safety filtering you now own, and on-call.
+
+---
+
+## Topology Patterns — Routing, Cascades, Fallback
+
+```mermaid
+flowchart TD
+    R["Request"] --> CL{"Router<br/>(rules or small classifier)"}
+    CL -->|"simple: FAQ, extraction,<br/>classification"| SM["Small / fast model"]
+    CL -->|"complex: multi-step reasoning,<br/>code, long docs"| LG["Large model"]
+    CL -->|"sensitive data,<br/>must stay on-prem"| OW["Self-hosted open-weight model"]
+    SM --> V{"Validator: schema OK,<br/>confidence high?"}
+    V -- yes --> OUT["Response"]
+    V -- "no (cascade up)" --> LG
+    LG --> OUT
+    LG -. "provider outage / 429" .-> FB["Fallback model<br/>(other provider or region)"]
+    FB --> OUT
+```
+
+| Pattern | What | Why | Watch out for |
+|---|---|---|---|
+| **Routing** | Pick a model per request by task type, user tier, data sensitivity | Cost and latency; data residency | Router mistakes; keep rules simple and measured |
+| **Cascade** | Try small model first; escalate when validation fails | Most traffic is easy | Added latency on escalated requests; need a reliable "is this good enough?" check |
+| **Fallback** | Switch to another model/provider on errors or rate limits | Availability | Fallback model must also pass evals; prompts may need variants |
+| **Specialist models** | Embedding, reranking, moderation, OCR models alongside the LLM | Cheaper and better at narrow jobs | More components to version |
+| **Ensemble / judge** | Second model checks or scores the first | Quality on high-stakes outputs | Doubles cost; use selectively |
+
+**How to implement**: put routing in an **AI gateway** (see [governance and control plane](./04-ai-governance-and-control-plane.md)) so applications call one endpoint and model choices are configuration, versioned and evaluated.
+
+---
+
+## Prompt vs RAG vs Fine-Tuning
+
+```mermaid
+flowchart TD
+    P{"What is wrong with<br/>the current output?"} -->|"Missing or outdated<br/>knowledge / private data"| RAG["RAG<br/>(retrieve at query time)"]
+    P -->|"Wrong format, tone,<br/>or instructions ignored"| PR["Better prompt:<br/>instructions, examples,<br/>structured output"]
+    PR --> E{"Still failing after<br/>good prompts + evals?"}
+    E -- yes --> FT["Fine-tune<br/>(behaviour, style, narrow task,<br/>or distil to a smaller model)"]
+    E -- no --> DONE["Ship"]
+    P -->|"Needs actions or<br/>live data"| TOOLS["Tool calling / agent"]
+```
+
+| | Prompting | RAG | Fine-tuning |
+|---|---|---|---|
+| Fixes | Instructions, format, tone | Knowledge gaps, freshness, citations | Consistent behaviour, style, narrow skills, smaller-model distillation |
+| Data needed | A few examples | Your documents | Hundreds to thousands of quality examples |
+| Update speed | Instant | Re-index documents | Retrain |
+| Cost | Lowest | Moderate (index + retrieval) | Training + hosting + re-evaluation |
+| Explainability | High | High (citations) | Low |
+
+**Why the order matters in exams**: fine-tuning to add facts is the classic wrong answer — facts change, fine-tuned knowledge is hard to update and cannot cite sources. Parameter-efficient methods (LoRA, QLoRA) make fine-tuning cheaper but don't change this logic.
+
+---
+
+## Cost Optimization Playbook
+
+1. **Measure first**: log tokens in/out, model, latency, cache hits and cost per request, per feature and per tenant.
+2. **Set a budget per feature** and alert on cost per successful outcome (not just per call).
+3. **Right-size the model** with an eval-backed bake-off; route easy traffic down.
+4. **Cache**: provider prompt caching for stable prefixes; response caching (exact or semantic) for repeated questions where answers don't depend on the user.
+5. **Trim context**: fewer, better chunks; summarize history; only the tools needed.
+6. **Batch** offline work.
+7. **Cap agents**: max steps, max tokens, and per-task spend limits enforced in the gateway.
+
+---
+
+## Anti-Patterns
+
+- Using the largest model everywhere "to be safe."
+- Choosing a model without an evaluation set.
+- Self-hosting for low or spiky volume, paying for idle GPUs.
+- Fine-tuning to inject facts that change.
+- Hard-coding one provider's SDK across all services (no gateway, no fallback).
+- Ignoring output tokens, which are the expensive side.
+- Stuffing whole documents into context instead of retrieving.
+- No per-tenant metering, so one customer's usage is invisible until the bill arrives.
+
+---
+
+## Interview Questions
+
+1. **Your LLM bill tripled after launch. What do you do?** Break down cost per feature, model and tenant; find the driver (longer contexts, agent loops, a heavy tenant); then apply routing, caching, context trimming and step limits, validated by evals.
+2. **When would you self-host an open-weight model?** Data cannot leave your environment, steady high volume makes GPUs cheaper than API pricing, or you need deep customization — and you have the team to run it.
+3. **How do you estimate monthly cost?** Requests × (input tokens × input price + output tokens × output price), adjusted for cache hit rate and batch discounts.
+4. **Prompt, RAG or fine-tune for "the bot doesn't know our latest policies"?** RAG. Knowledge problems need retrieval; fine-tuning is for behaviour.
+5. **Design for 99.9% availability across LLM providers.** Gateway with health checks, fallback to a second provider/region, per-provider prompt variants tested by evals, timeouts and circuit breakers.
+6. **How do you cut latency for a chat assistant?** Streaming, prompt caching, smaller model for simple turns, shorter outputs, parallel retrieval.
+
+---
+
+## Navigation
+
+**Previous:** [Assessment playbook](./00-assessment-playbook.md) · **Next:** [Document parsing and ingestion architecture](./02-document-parsing-and-ingestion-architecture.md)
+
+**Related:** [Performance and cost (CCA-F)](../cca-f-master-guide/14-performance-and-cost.md) · [Amazon Bedrock](../../05-aws/ai/01-amazon-bedrock.md)
+
+## Further reading
+
+- [vLLM documentation](https://docs.vllm.ai/) (inference server)
+- [Efficient Memory Management for LLM Serving with PagedAttention](https://arxiv.org/abs/2309.06180) (vLLM paper)
+- [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685) (paper)
+- [QLoRA: Efficient Finetuning of Quantized LLMs](https://arxiv.org/abs/2305.14314) (paper)
+- [FrugalGPT: How to Use LLMs While Reducing Cost](https://arxiv.org/abs/2305.05176) (paper on cascades)
+- [RouteLLM: Learning to Route LLMs with Preference Data](https://arxiv.org/abs/2406.18665) (paper)
+- [Anthropic prompt caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching) (official docs)
+- [Hugging Face Text Generation Inference](https://huggingface.co/docs/text-generation-inference/index) (inference server)
