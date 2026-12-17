@@ -264,6 +264,7 @@ for block in response.content:
 
 **What**: whether every claim in an answer is **supported by the retrieved sources**. This is different from being *true*: a true fact that isn't in the sources is still ungrounded.
 **Why it matters**: regulated users need to trust that the answer reflects *their* documents.
+**Related**: [grounding](#grounding) is the technique; groundedness is how you measure whether it worked.
 
 ### FDE (Forward Deployed Engineer)
 
@@ -328,6 +329,26 @@ Message: My card was declined but the order still shipped. →
 ### Graph RAG
 
 **What**: RAG over a knowledge graph of entities and relationships, so the system can answer multi-hop questions such as "which suppliers of part X are in region Y?" by following links.
+
+### Grounding
+
+**What**: making the model answer from **information you supply at request time** (documents, database rows, API results) instead of from what it memorised during training. The answer is "grounded in" a source you control and can check.
+**Why it matters**: a model's built-in knowledge is **frozen** at its training cutoff, **incomplete** (it has never seen your private data) and **fuzzy** — when it doesn't know, it may produce a confident, plausible guess (a [hallucination](#hallucination)). Grounding changes the model's job from "remember the answer" to "read this and answer from it".
+**How**: [RAG](#rag-retrieval-augmented-generation) (search your documents and paste the relevant passages into the prompt), [tools](#tool-use--function-calling) (fetch live data such as an order status), web search, or putting a whole document in a long context window. Pair it with an instruction to say "I don't know" when the source doesn't contain the answer, and ask for citations so the answer can be checked.
+**Example**:
+
+```text
+Ungrounded:  "What's our refund window?"
+             → "Most companies offer 30 days."            (a guess — may be wrong for you)
+
+Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused items only.</policy>
+             Answer only from the policy above. If the answer isn't there, say "I don't know".
+             Question: What's our refund window?
+             → "14 days from delivery, for unused items." (checkable against the source)
+```
+
+**Grounding vs temperature**: low [temperature](#temperature) only makes an answer **consistent**; grounding is what makes it **correct**, because the fact is in front of the model.
+**Limits**: grounding greatly reduces hallucination but does not remove it — the model can misread a passage or fill gaps when retrieval missed something. That is why teams measure [faithfulness / groundedness](#faithfulness--groundedness), require citations and verify them. [Full explanation in the RAG chapter](./cca-f-master-guide/10-rag-and-knowledge.md#108-generation-grounding-and-citation).
 
 ### Guardrail
 
