@@ -885,3 +885,15 @@ matters.
 - [Claude Code memory (CLAUDE.md)](https://docs.claude.com/en/docs/claude-code/memory) (official docs)
 - [Claude Code subagents](https://docs.claude.com/en/docs/claude-code/sub-agents) (official docs)
 - [Claude Code best practices (Anthropic)](https://www.anthropic.com/engineering/claude-code-best-practices) (article)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Claude Code settings and precedence](https://code.claude.com/docs/en/settings) — user / project / local / managed settings and which wins
+- [Extend Claude Code with skills](https://code.claude.com/docs/en/skills) — custom slash commands and skills
+- [Run Claude Code programmatically](https://code.claude.com/docs/en/headless) — non-interactive mode for scripts and CI
+- [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions) — running Claude in pull-request workflows
+- [Claude Code security](https://code.claude.com/docs/en/security) — permission model, prompt-injection protections and safe defaults
+- [Making Claude Code safer with sandboxing](https://www.anthropic.com/research/claude-code-sandboxing) — filesystem and network isolation so an agent can run with fewer permission prompts
+- [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills) — packaging instructions + scripts as skills that load only when relevant (progressive disclosure)

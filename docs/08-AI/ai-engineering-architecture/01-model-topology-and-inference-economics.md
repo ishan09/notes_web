@@ -328,3 +328,25 @@ flowchart TD
 - [RouteLLM: Learning to Route LLMs with Preference Data](https://arxiv.org/abs/2406.18665) (paper)
 - [Anthropic prompt caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching) (official docs)
 - [Hugging Face Text Generation Inference](https://huggingface.co/docs/text-generation-inference/index) (inference server)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Models overview (Claude docs)](https://platform.claude.com/docs/en/models/overview) — current model families, context windows and pricing to compare tiers
+- [Extended thinking (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) — when to give the model a thinking budget, and how it interacts with tools and caching
+- [Introducing the Message Batches API](https://claude.com/resources/articles/message-batches-api) — asynchronous bulk processing at a discount, and when it fits
+- [Token counting (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/token-counting) — measuring a prompt before you send it, for budgets and routing
+
+**OpenAI — useful to compare approaches**
+
+- [Reasoning models (OpenAI docs)](https://developers.openai.com/api/docs/guides/reasoning) — reasoning effort, token costs and when a reasoning model is worth it
+- [Latency optimization (OpenAI docs)](https://developers.openai.com/api/docs/guides/latency-optimization) — seven principles: fewer tokens in and out, fewer requests, parallelise, stream
+- [Supervised fine-tuning and distillation (OpenAI docs)](https://developers.openai.com/api/docs/guides/distillation) — teaching a small model from a large one — how small classifiers are often built
+- [Moderation (OpenAI docs)](https://developers.openai.com/api/docs/guides/moderation) — a classifier endpoint for harmful content — an example of a small guard model
+
+**Independent practitioners, papers and standards**
+
+- [Hugging Face — Optimizing your LLM in production](https://huggingface.co/blog/optimize-llm) — quantisation, Flash Attention and KV-cache (key-value cache) tricks explained
+- [vLLM documentation](https://docs.vllm.ai/en/latest/) — the popular open-source inference server (PagedAttention, prefix caching)
+- [Leviathan et al. — Speculative decoding (paper)](https://arxiv.org/abs/2211.17192) — a small draft model speeds up a large one without changing outputs

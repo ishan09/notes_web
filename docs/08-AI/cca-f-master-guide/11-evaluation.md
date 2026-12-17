@@ -477,3 +477,23 @@ injection actually *do*?" — and that is reduced by architecture, not by testin
 ## Further reading
 
 - [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) — graders, transcripts vs final state, and harnesses for evaluating agents
+- [A statistical approach to model evaluations](https://www.anthropic.com/research/statistical-approach-to-model-evals) — error bars, clustered standard errors and paired comparisons for eval scores
+
+**OpenAI — useful to compare approaches**
+
+- [Evaluation best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/evaluation-best-practices) — eval design for tool selection, argument precision and multi-agent setups
+- [Evaluate agent workflows (OpenAI docs)](https://developers.openai.com/api/docs/guides/agent-evals) — trace grading and turning failures into regression tests
+
+**Independent practitioners, papers and standards**
+
+- [Hamel Husain & Shreya Shankar — AI Evals FAQ](https://hamel.dev/blog/posts/evals-faq/) — practical answers: error analysis first, binary judgments, minimum viable eval setup
+- [Hamel Husain — Using LLM-as-a-judge](https://hamel.dev/blog/posts/llm-judge/) — building a judge you can trust by aligning it with a domain expert
+- [Eugene Yan — Evaluating LLM-evaluators (LLM-as-judge)](https://eugeneyan.com/writing/llm-evaluators/) — what research says about judge accuracy and bias
+- [Eugene Yan — Task-specific LLM evals that do & don't work](https://eugeneyan.com/writing/evals/) — metrics for classification, summarisation, translation and more
+- [Zheng et al. — Judging LLM-as-a-judge (paper)](https://arxiv.org/abs/2306.05685) — position, verbosity and self-preference biases of model graders

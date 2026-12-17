@@ -352,3 +352,17 @@ ESCALATE:     Max iter | low confidence | sensitive action | repeated failures.
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Models overview (Claude docs)](https://platform.claude.com/docs/en/models/overview) — current model families, context windows and pricing to compare tiers
+
+**OpenAI — useful to compare approaches**
+
+- [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/) — OpenAI's take on when to build an agent, single vs multi-agent, and guardrails
+
+**Independent practitioners, papers and standards**
+
+- [Eugene Yan — Patterns for building LLM-based systems & products](https://eugeneyan.com/writing/llm-patterns/) — evals, RAG (retrieval-augmented generation), fine-tuning, caching, guardrails, defensive UX and feedback in one catalogue

@@ -551,3 +551,24 @@ must be evaluated.
 - [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (paper)
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Context windows (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/context-windows) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Models overview (Claude docs)](https://platform.claude.com/docs/en/models/overview) — current model families, context windows and pricing to compare tiers
+- [Token counting (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/token-counting) — measuring a prompt before you send it, for budgets and routing
+- [Extended thinking (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) — when to give the model a thinking budget, and how it interacts with tools and caching
+- [Tracing the thoughts of a large language model](https://www.anthropic.com/research/tracing-thoughts-language-model) — interpretability research showing how a model plans and reasons internally
+
+**OpenAI — useful to compare approaches**
+
+- [Text generation (OpenAI docs)](https://developers.openai.com/api/docs/guides/text) — the basic request / response shape, for comparison with the Claude API
+- [Reasoning models (OpenAI docs)](https://developers.openai.com/api/docs/guides/reasoning) — reasoning effort, token costs and when a reasoning model is worth it
+
+**Independent practitioners, papers and standards**
+
+- [Jay Alammar — The illustrated transformer](https://jalammar.github.io/illustrated-transformer/) — visual walk-through of attention — the architecture behind LLMs
+- [Lilian Weng — Extrinsic hallucinations in LLMs](https://lilianweng.github.io/posts/2024-07-07-hallucination/) — why models make things up, and detection / mitigation methods
+- [Andrej Karpathy — Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html) — video course building a GPT from scratch
+- [Liu et al. — Lost in the middle (paper)](https://arxiv.org/abs/2307.03172) — models use the start and end of long contexts better than the middle

@@ -807,3 +807,31 @@ flowchart LR
 **Previous:** [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md) · **Next:** [Evals deep dive — tools and levers](./09-evals-deep-dive-tools-and-levers.md)
 
 **Related:** [Assessment playbook](./00-assessment-playbook.md) · [Timed scenario drills](./05-timed-scenario-drills.md) · [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md)
+
+---
+
+## Further reading
+
+Curated outside reading for this page — official docs first, then independent write-ups.
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Building effective AI agents](https://www.anthropic.com/research/building-effective-agents) — workflows vs agents, and the five composable patterns (chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser)
+- [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) — graders, transcripts vs final state, and harnesses for evaluating agents
+- [Contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) — adding chunk context before embedding + BM25 keyword search + reranking; measured drop in failed retrievals
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — treating the context window as a scarce budget: compaction, note-taking, just-in-time retrieval, sub-agents
+
+**OpenAI — useful to compare approaches**
+
+- [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/) — OpenAI's take on when to build an agent, single vs multi-agent, and guardrails
+- [Evaluation best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/evaluation-best-practices) — eval design for tool selection, argument precision and multi-agent setups
+- [Prompt caching (OpenAI docs)](https://developers.openai.com/api/docs/guides/prompt-caching) — automatic prefix caching, prompt_cache_key and measuring hit rate
+
+**Independent practitioners, papers and standards**
+
+- [Eugene Yan — Patterns for building LLM-based systems & products](https://eugeneyan.com/writing/llm-patterns/) — evals, RAG (retrieval-augmented generation), fine-tuning, caching, guardrails, defensive UX and feedback in one catalogue
+- [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners
+- [Hamel Husain & Shreya Shankar — AI Evals FAQ](https://hamel.dev/blog/posts/evals-faq/) — practical answers: error analysis first, binary judgments, minimum viable eval setup
+- [Simon Willison — The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) — private data + untrusted content + a way to send data out = exfiltration risk

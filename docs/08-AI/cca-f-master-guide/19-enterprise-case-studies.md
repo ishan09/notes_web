@@ -562,3 +562,19 @@ guarantees; humans supply approval where the action is irreversible.*
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)
 - [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) — adding chunk context before embedding + BM25 keyword search + reranking; measured drop in failed retrievals
+- [Anthropic Privacy Center](https://privacy.claude.com/) — data retention and training-use answers for procurement and DPIAs (Data Protection Impact Assessments)
+
+**OpenAI — useful to compare approaches**
+
+- [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/) — OpenAI's take on when to build an agent, single vs multi-agent, and guardrails
+
+**Independent practitioners, papers and standards**
+
+- [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners
+- [Chip Huyen — Building LLM applications for production](https://huyenchip.com/2023/04/11/llm-engineering.html) — ambiguity, cost, latency and composing tasks — prototype-to-production problems

@@ -250,3 +250,27 @@ flowchart LR
 **More practice:** [Assessment question bank](./08-assessment-question-bank.md) — about 80 more questions in the real format (Conceptual, [SJR](../ai-glossary.md#sjr-situational-judgement-response) (Situational Judgement Response) and [MCQ](../ai-glossary.md#mcq-multiple-choice-question) (Multiple-Choice Question)) with model answers and the 0–4 scoring rubric.
 
 **Related:** [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md) · [CCA-F decision trees](../cca-f-master-guide/23-decision-trees.md)
+
+---
+
+## Further reading
+
+Curated outside reading for this page — official docs first, then independent write-ups.
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Building effective AI agents](https://www.anthropic.com/research/building-effective-agents) — workflows vs agents, and the five composable patterns (chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser)
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — treating the context window as a scarce budget: compaction, note-taking, just-in-time retrieval, sub-agents
+
+**OpenAI — useful to compare approaches**
+
+- [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/) — OpenAI's take on when to build an agent, single vs multi-agent, and guardrails
+- [API deployment checklist (OpenAI docs)](https://developers.openai.com/api/docs/guides/deployment-checklist) — a go-live checklist covering evals, safety, rate limits and monitoring
+
+**Independent practitioners, papers and standards**
+
+- [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners
+- [Eugene Yan — Patterns for building LLM-based systems & products](https://eugeneyan.com/writing/llm-patterns/) — evals, RAG (retrieval-augmented generation), fine-tuning, caching, guardrails, defensive UX and feedback in one catalogue
+- [Chip Huyen — Building LLM applications for production](https://huyenchip.com/2023/04/11/llm-engineering.html) — ambiguity, cost, latency and composing tasks — prototype-to-production problems

@@ -84,3 +84,17 @@ where it still bites real systems.
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)
 - [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Building effective AI agents](https://www.anthropic.com/research/building-effective-agents) — workflows vs agents, and the five composable patterns (chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser)
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — treating the context window as a scarce budget: compaction, note-taking, just-in-time retrieval, sub-agents
+- [Prompting best practices (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) — clear instructions, examples, XML tags, chaining and long-context tips in one place
+- [What is the Model Context Protocol?](https://modelcontextprotocol.io/docs/getting-started/intro) — official introduction to hosts, clients and servers
+
+**Independent practitioners, papers and standards**
+
+- [Eugene Yan — Patterns for building LLM-based systems & products](https://eugeneyan.com/writing/llm-patterns/) — evals, RAG (retrieval-augmented generation), fine-tuning, caching, guardrails, defensive UX and feedback in one catalogue
+- [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners

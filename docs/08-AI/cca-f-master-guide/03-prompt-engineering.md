@@ -666,3 +666,21 @@ The generalisable lesson: an eval you can overfit is worse than no eval, because
 
 - [Prompt engineering overview (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview) (official docs)
 - [Chain-of-Thought Prompting Elicits Reasoning in LLMs](https://arxiv.org/abs/2201.11903) (paper)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Prompting best practices (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) — clear instructions, examples, XML tags, chaining and long-context tips in one place
+- [Reduce hallucinations (Claude docs)](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) — allowing "I don't know", quoting sources first, and verification passes
+
+**OpenAI — useful to compare approaches**
+
+- [Prompt engineering (OpenAI docs)](https://developers.openai.com/api/docs/guides/prompt-engineering) — message roles, instructions, few-shot examples and prompting reasoning models
+- [Reasoning models (OpenAI docs)](https://developers.openai.com/api/docs/guides/reasoning) — reasoning effort, token costs and when a reasoning model is worth it
+
+**Independent practitioners, papers and standards**
+
+- [Lilian Weng — Prompt engineering](https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/) — few-shot, chain-of-thought, self-consistency and more, with references
+- [Prompt Engineering Guide (DAIR.AI)](https://www.promptingguide.ai/) — free reference of techniques with examples
+- [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners

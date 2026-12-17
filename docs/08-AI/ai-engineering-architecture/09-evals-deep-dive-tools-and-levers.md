@@ -310,3 +310,22 @@ flowchart LR
 - [TruLens](https://www.trulens.org/) · [W&B Weave](https://weave-docs.wandb.ai/) · [Comet Opik](https://www.comet.com/docs/opik/) · [MLflow LLM evaluate](https://mlflow.org/docs/latest/llms/llm-evaluate/index.html)
 - [Amazon Bedrock evaluation](https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html) · [Azure AI Foundry evaluation](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai) · [Vertex AI Gen AI evaluation](https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview)
 - [garak (GitHub)](https://github.com/NVIDIA/garak) · [PyRIT (GitHub)](https://github.com/Azure/PyRIT)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) — graders, transcripts vs final state, and harnesses for evaluating agents
+
+**OpenAI — useful to compare approaches**
+
+- [Evaluation best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/evaluation-best-practices) — eval design for tool selection, argument precision and multi-agent setups
+- [Evaluate agent workflows (OpenAI docs)](https://developers.openai.com/api/docs/guides/agent-evals) — trace grading and turning failures into regression tests
+- [Model optimization (OpenAI docs)](https://developers.openai.com/api/docs/guides/model-optimization) — the eval → prompt → fine-tune loop and when each step pays off
+
+**Independent practitioners, papers and standards**
+
+- [Hamel Husain — Using LLM-as-a-judge](https://hamel.dev/blog/posts/llm-judge/) — building a judge you can trust by aligning it with a domain expert
+- [Eugene Yan — Task-specific LLM evals that do & don't work](https://eugeneyan.com/writing/evals/) — metrics for classification, summarisation, translation and more
+- [Databricks — Best practices for LLM evaluation of RAG](https://www.databricks.com/blog/LLM-auto-eval-best-practices-RAG) — how well LLM judges agree with humans, and grading scales
+- [Zheng et al. — Judging LLM-as-a-judge (paper)](https://arxiv.org/abs/2306.05685) — position, verbosity and self-preference biases of model graders

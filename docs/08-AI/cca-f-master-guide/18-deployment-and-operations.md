@@ -309,3 +309,20 @@ is a full corpus re-embedding, not a parameter change. An in-place re-index is a
 - [Rate limits (Claude docs)](https://docs.claude.com/en/api/rate-limits) (official docs)
 - [Errors (Claude API)](https://docs.claude.com/en/api/errors) (official docs)
 - [Claude Code overview](https://docs.claude.com/en/docs/claude-code/overview) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Claude on Amazon Bedrock (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy) — calling Claude through a cloud provider for residency and procurement reasons
+- [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions) — running Claude in pull-request workflows
+
+**OpenAI — useful to compare approaches**
+
+- [API deployment checklist (OpenAI docs)](https://developers.openai.com/api/docs/guides/deployment-checklist) — a go-live checklist covering evals, safety, rate limits and monitoring
+- [Production best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/production-best-practices) — scaling, keys, staging projects and cost control
+
+**Independent practitioners, papers and standards**
+
+- [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners
+- [Martin Fowler site — Engineering practices for LLM application development](https://martinfowler.com/articles/engineering-practices-llm.html) — testing and delivery practices adapted for non-deterministic systems

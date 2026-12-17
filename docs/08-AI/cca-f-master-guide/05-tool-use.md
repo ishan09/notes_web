@@ -757,3 +757,21 @@ verbose work while only a summary returns to the main loop (§09.6).
 - [Tool use overview (Claude docs)](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview) (official docs)
 - [Writing effective tools for agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents) (article)
 - [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Introducing advanced tool use](https://www.anthropic.com/research/advanced-tool-use) — tool search, programmatic tool calling and tool-use examples for large tool libraries
+- [The "think" tool for complex tool use](https://www.anthropic.com/research/claude-think-tool) — a scratch-pad tool that improves policy-heavy, multi-step tool use
+- [Structured outputs (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) — guaranteeing JSON that matches a schema, for responses and tool inputs
+
+**OpenAI — useful to compare approaches**
+
+- [Function calling (OpenAI docs)](https://developers.openai.com/api/docs/guides/function-calling) — defining tools, strict mode and parallel calls
+
+**Independent practitioners, papers and standards**
+
+- [Chip Huyen — Agents](https://huyenchip.com/2025/01/07/agents.html) — tools, planning, reflection and agent failure modes
+- [Yao et al. — ReAct (paper)](https://arxiv.org/abs/2210.03629) — interleaving reasoning and actions — the basis of most agent loops
+- [Schick et al. — Toolformer (paper)](https://arxiv.org/abs/2302.04761) — models learning when and how to call tools

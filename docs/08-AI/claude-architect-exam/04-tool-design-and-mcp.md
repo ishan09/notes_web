@@ -475,3 +475,17 @@ KEY METRICS:
 - [Tool use overview (Claude docs)](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview) (official docs)
 - [Writing effective tools for agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents) (article)
 - [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Introducing advanced tool use](https://www.anthropic.com/research/advanced-tool-use) — tool search, programmatic tool calling and tool-use examples for large tool libraries
+- [Code execution with MCP](https://www.anthropic.com/research/code-execution-with-mcp) — why loading every tool definition up front wastes context, and calling MCP tools from code instead
+- [What is the Model Context Protocol?](https://modelcontextprotocol.io/docs/getting-started/intro) — official introduction to hosts, clients and servers
+- [MCP specification](https://modelcontextprotocol.io/specification/2025-06-18) — the protocol itself: tools, resources, prompts, transports and authorisation
+
+**OpenAI — useful to compare approaches**
+
+- [Function calling (OpenAI docs)](https://developers.openai.com/api/docs/guides/function-calling) — defining tools, strict mode and parallel calls
+- [MCP servers (OpenAI docs)](https://developers.openai.com/api/docs/guides/tools-connectors-mcp) — the same protocol used from another vendor — shows MCP is portable

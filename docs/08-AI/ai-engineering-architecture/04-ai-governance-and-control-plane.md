@@ -272,3 +272,22 @@ flowchart LR
 - [Microsoft Presidio](https://microsoft.github.io/presidio/) (PII detection and anonymization)
 - [LiteLLM proxy documentation](https://docs.litellm.ai/docs/simple_proxy) (open-source LLM gateway)
 - [OpenTelemetry semantic conventions for generative AI](https://opentelemetry.io/docs/specs/semconv/gen-ai/) (observability)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Anthropic's Responsible Scaling Policy](https://www.anthropic.com/responsible-scaling-policy) — how a model provider ties safeguards to capability levels
+- [Anthropic Trust Center](https://trust.anthropic.com/) — certifications and security documentation you ask for in vendor reviews
+- [Constitutional Classifiers](https://www.anthropic.com/research/constitutional-classifiers) — input/output classifiers that block jailbreaks, and their over-refusal and cost trade-offs
+
+**OpenAI — useful to compare approaches**
+
+- [Safety best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/safety-best-practices) — moderation, adversarial testing, human review and limiting inputs/outputs
+- [Moderation (OpenAI docs)](https://developers.openai.com/api/docs/guides/moderation) — a classifier endpoint for harmful content — an example of a small guard model
+
+**Independent practitioners, papers and standards**
+
+- [EU AI Act (explorer)](https://artificialintelligenceact.eu/) — searchable text and summaries of the EU regulation and its risk tiers
+- [IBM — What is AI governance?](https://www.ibm.com/think/topics/ai-governance) — plain-language introduction to policies, oversight and accountability
+- [Amazon Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html) — a managed policy layer: content filters, denied topics, PII (personally identifiable information) redaction

@@ -522,3 +522,19 @@ the plumbing"* — customers usually want consistent insight, not a system that 
 
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Models overview (Claude docs)](https://platform.claude.com/docs/en/models/overview) — current model families, context windows and pricing to compare tiers
+
+**OpenAI — useful to compare approaches**
+
+- [Model optimization (OpenAI docs)](https://developers.openai.com/api/docs/guides/model-optimization) — the eval → prompt → fine-tune loop and when each step pays off
+- [Fine-tuning best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/fine-tuning-best-practices) — data quality, how many examples, and when fine-tuning beats prompting
+
+**Independent practitioners, papers and standards**
+
+- [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners
+- [Eugene Yan — Patterns for building LLM-based systems & products](https://eugeneyan.com/writing/llm-patterns/) — evals, RAG (retrieval-augmented generation), fine-tuning, caching, guardrails, defensive UX and feedback in one catalogue

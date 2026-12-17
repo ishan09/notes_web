@@ -655,3 +655,29 @@ sidebar_position: 5
 ---
 
 **Missing a term?** The [CCA-F master cheatsheet](./cca-f-master-guide/24-master-cheatsheet.md) and [decision trees](./cca-f-master-guide/23-decision-trees.md) cover more Claude-specific vocabulary.
+
+---
+
+## Further reading
+
+Curated outside reading for this page — official docs first, then independent write-ups.
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Models overview (Claude docs)](https://platform.claude.com/docs/en/models/overview) — current model families, context windows and pricing to compare tiers
+- [Prompting best practices (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) — clear instructions, examples, XML tags, chaining and long-context tips in one place
+- [What is the Model Context Protocol?](https://modelcontextprotocol.io/docs/getting-started/intro) — official introduction to hosts, clients and servers
+
+**OpenAI — useful to compare approaches**
+
+- [Text generation (OpenAI docs)](https://developers.openai.com/api/docs/guides/text) — the basic request / response shape, for comparison with the Claude API
+- [Vector embeddings (OpenAI docs)](https://developers.openai.com/api/docs/guides/embeddings) — what embeddings are, dimensions and similarity search
+
+**Independent practitioners, papers and standards**
+
+- [Google Machine Learning Glossary](https://developers.google.com/machine-learning/glossary) — large, well-written glossary of ML terms
+- [Hugging Face Transformers glossary](https://huggingface.co/docs/transformers/glossary) — model-side terms: attention mask, logits, tokenizer, etc.
+- [Simon Willison — Embeddings: what they are and why they matter](https://simonwillison.net/2023/Oct/23/embeddings/) — a beginner-friendly explanation with examples
+- [Jay Alammar — The illustrated transformer](https://jalammar.github.io/illustrated-transformer/) — visual walk-through of attention — the architecture behind LLMs

@@ -274,3 +274,23 @@ flowchart LR
 - [Membership Inference Attacks against Machine Learning Models (Shokri et al.)](https://arxiv.org/abs/1610.05820)
 - [Simon Willison — The Dual LLM pattern for building AI assistants that can resist prompt injection](https://simonwillison.net/2023/Apr/25/dual-llm-pattern/)
 - [Google — Secure AI Framework (SAIF)](https://safety.google/cybersecurity-advancements/saif/)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Anthropic Privacy Center](https://privacy.claude.com/) — data retention and training-use answers for procurement and DPIAs (Data Protection Impact Assessments)
+- [Anthropic Trust Center](https://trust.anthropic.com/) — certifications and security documentation you ask for in vendor reviews
+- [Making Claude Code safer with sandboxing](https://www.anthropic.com/research/claude-code-sandboxing) — filesystem and network isolation so an agent can run with fewer permission prompts
+- [Mitigating prompt injections in browser use](https://www.anthropic.com/research/prompt-injection-defenses) — layered defences against injected instructions, and why none is 100%
+
+**OpenAI — useful to compare approaches**
+
+- [Data controls in the OpenAI platform](https://developers.openai.com/api/docs/guides/your-data) — retention, zero-data-retention and data residency options
+- [Enterprise privacy at OpenAI](https://openai.com/enterprise-privacy/) — what a vendor commits to about training on and storing your data
+- [The Instruction Hierarchy](https://openai.com/index/the-instruction-hierarchy/) — training models to rank system > user > tool instructions, a defence against prompt injection
+
+**Independent practitioners, papers and standards**
+
+- [Simon Willison — The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) — private data + untrusted content + a way to send data out = exfiltration risk
+- [EU AI Act (explorer)](https://artificialintelligenceact.eu/) — searchable text and summaries of the EU regulation and its risk tiers

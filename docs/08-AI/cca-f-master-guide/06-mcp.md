@@ -827,3 +827,20 @@ General principle: **never derive an authorisation decision from a value the mod
 
 - [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)
 - [MCP specification](https://modelcontextprotocol.io/specification) (specification)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [What is the Model Context Protocol?](https://modelcontextprotocol.io/docs/getting-started/intro) — official introduction to hosts, clients and servers
+- [Code execution with MCP](https://www.anthropic.com/research/code-execution-with-mcp) — why loading every tool definition up front wastes context, and calling MCP tools from code instead
+- [Remote MCP servers (Claude docs)](https://platform.claude.com/docs/en/agents-and-tools/remote-mcp-servers) — connecting hosted MCP servers directly from the API
+- [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp) — adding MCP servers and scopes in Claude Code
+
+**OpenAI — useful to compare approaches**
+
+- [MCP servers (OpenAI docs)](https://developers.openai.com/api/docs/guides/tools-connectors-mcp) — the same protocol used from another vendor — shows MCP is portable
+
+**Independent practitioners, papers and standards**
+
+- [Simon Willison — The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) — private data + untrusted content + a way to send data out = exfiltration risk

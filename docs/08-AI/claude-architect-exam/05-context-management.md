@@ -457,3 +457,18 @@ KEY METRICS:
 - [Context windows (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/context-windows) (official docs)
 - [Prompt caching (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-caching) (official docs)
 - [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172) (paper)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) — how to keep an agent productive across many context windows (progress files, tests as the source of truth)
+- [Context editing (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/context-editing) — automatically clearing stale tool results in long agent runs
+
+**OpenAI — useful to compare approaches**
+
+- [Conversation state (OpenAI docs)](https://developers.openai.com/api/docs/guides/conversation-state) — managing multi-turn history and context-window limits
+
+**Independent practitioners, papers and standards**
+
+- [Simon Willison — Context engineering](https://simonwillison.net/2025/Jun/27/context-engineering/) — why "context engineering" is a better name than prompt engineering

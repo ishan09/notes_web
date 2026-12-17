@@ -134,3 +134,24 @@ This site's [Python deep learning notes](../02-python/06-deep-learning/01-deep-l
 - **Prefer depth over count.** Two finished courses with a project beat twenty started ones.
 - **Map courses to interview topics.** Agents → [agent architecture](./cca-f-master-guide/09-agent-architecture.md); RAG → [RAG and knowledge](./cca-f-master-guide/10-rag-and-knowledge.md); production → [reliability](./cca-f-master-guide/12-reliability-and-production.md) and [security](./cca-f-master-guide/13-security.md).
 - **Re-check prices** on NVIDIA courses; their free and paid lists change.
+
+---
+
+## Further reading
+
+Curated outside reading for this page — official docs first, then independent write-ups.
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Prompting best practices (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) — clear instructions, examples, XML tags, chaining and long-context tips in one place
+
+**OpenAI — useful to compare approaches**
+
+- [Prompt engineering (OpenAI docs)](https://developers.openai.com/api/docs/guides/prompt-engineering) — message roles, instructions, few-shot examples and prompting reasoning models
+
+**Independent practitioners, papers and standards**
+
+- [Prompt Engineering Guide (DAIR.AI)](https://www.promptingguide.ai/) — free reference of techniques with examples
+- [Jay Alammar — The illustrated transformer](https://jalammar.github.io/illustrated-transformer/) — visual walk-through of attention — the architecture behind LLMs
