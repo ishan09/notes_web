@@ -13,11 +13,11 @@
 | **Token** | Sub-word unit; ~4 chars of English. Count with `messages.count_tokens`, never a third-party tokenizer |
 | **Context window** | Max tokens per request: tools + system + history + output |
 | **Adaptive thinking** | `thinking: {type: "adaptive"}` — Claude chooses reasoning depth; replaces `budget_tokens` |
-| **Effort** | `output_config: {effort: low\|medium\|high\|xhigh\|max}`; default `high` |
+| **Effort** | `output_config: {effort: low\|medium\|high\|xhigh\|max}`; default `high` on most models, but `medium` on Claude Opus 5.5 and Haiku 5.5 — set it explicitly |
 | **`stop_reason`** | `end_turn`, `tool_use`, `max_tokens`, `stop_sequence`, `pause_turn`, `refusal` |
 | **`stop_details`** | Populated **only** when `stop_reason == "refusal"` |
 | **Content block** | Typed element of `content`: text, image, document, thinking, tool_use, tool_result, compaction |
-| **Prompt caching** | Prefix-match KV reuse; reads ~10%, writes ~125%; ≤4 breakpoints; ~1024-token minimum |
+| **Prompt caching** | Prefix-match [KV cache](../ai-glossary.md#kv-cache-keyvalue-cache) (key-value cache) reuse; reads ~10% of base input (less on some newer models), writes ~125% for the 5-minute TTL or ~200% for the 1-hour TTL; ≤4 breakpoints; model-dependent minimum prefix (512–4,096 tokens) — shorter prefixes silently do not cache |
 | **Compaction** | Server-side **summarisation** of old context (`compact_20260112`) |
 | **Context editing** | **Pruning** of stale tool results/thinking (`clear_tool_uses_20250919`) |
 | **Batch [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface)** | Async, ~50% cost, results in **any order** — key by `custom_id` |
@@ -45,7 +45,7 @@
 | **CLAUDE.md** | Persistent project instructions — **context, not enforcement** |
 | **`.claude/rules/`** | Modular instructions; `paths:` frontmatter scopes them to matching files |
 | **Skill** | A folder with `SKILL.md`; description always in context, body loaded on demand |
-| **Hook** | Shell command at a lifecycle event; **exit 2 blocks**; the enforcement layer |
+| **Hook** | Shell command at a lifecycle event; **exit 2 blocks** and feeds stderr to Claude as the reason; `permissionDecision`: allow/deny/ask/defer; the enforcement layer |
 | **Subagent** | Separate agent with its **own context window**, tools, model and permissions |
 | **Fork** | A subagent inheriting the full conversation and sharing the prompt cache |
 | **Permission modes** | `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions` |
@@ -204,7 +204,7 @@
 | CLAUDE.md as enforcement | Hook or permission rule |
 | A narrow allow beating a broad deny | Deny wins; first match; specificity irrelevant |
 | `strict` on `tool_choice` | On the tool definition |
-| `minimum`/`pattern` enforced by the schema | Enforce in code; state it in descriptions |
+| `minimum`/`maxLength` enforced by the schema | Not supported — SDKs strip them; enforce in code and state the bound in descriptions (simple `pattern` regexes are supported) |
 | Parsing before checking `stop_reason` | Truncation produces wrong objects |
 | Dropping a failed tool's result | Return it with `is_error: true` |
 | Splitting parallel tool results | One user message |
@@ -238,9 +238,12 @@
 6. `stop_details` only on `refusal`.
 7. `pause_turn` resumes **without** an extra user message.
 8. `max_tokens` means truncated — do not parse.
-9. `temperature`/`top_p`/`top_k` are **removed** on the 5-series and Opus 4.7/4.8.
-10. `budget_tokens` is gone; use `thinking: {type: "adaptive"}` + `effort`.
-11. `effort`: `low|medium|high|xhigh|max`, default `high`; `xhigh` suits coding/agentic work.
+9. `temperature`/`top_p`/`top_k` are **removed** on the 5-series and Opus 4.7/4.8 (and rejected on every model
+   from API version `2026-10-21`).
+10. `budget_tokens` is deprecated on Opus/Sonnet 4.6 and rejected (400) on newer models; use
+    `thinking: {type: "adaptive"}` + `effort`. On Opus 5.5 thinking cannot be disabled at all — lower `effort` instead.
+11. `effort`: `low|medium|high|xhigh|max`, default `high` (but `medium` on Opus 5.5 / Haiku 5.5);
+    `xhigh` suits coding/agentic work.
 12. Thinking is billed as output; `display` defaults to `"omitted"` on the 5-series.
 13. Output costs ~5× input and is generated serially.
 14. Count tokens with `messages.count_tokens`, never a third-party tokenizer.
@@ -257,7 +260,8 @@
 23. `output_config.format` is canonical; `output_format` is deprecated.
 24. `messages.parse()` validates against your schema.
 25. `strict: true` on the **tool definition**; needs `additionalProperties: false` + `required`.
-26. Unsupported schema: recursion, numeric/string constraints, `pattern`.
+26. Unsupported schema: recursion, `oneOf`, `not`, numeric and string-length constraints; simple `pattern`
+    regexes **are** supported.
 27. Check `stop_reason` before parsing.
 28. Validation retries: bounded, specific feedback, fail loudly.
 29. Structured output = the answer; tool call = a request to act.
@@ -267,7 +271,9 @@
 31. Claude requests; your harness executes.
 32. Descriptions must say **when to call** and **when not to**.
 33. Say what an **empty result means** in the tool description.
-34. `tool_choice`: `auto|any|tool|none` + `disable_parallel_tool_use`.
+34. `tool_choice`: `auto|any|tool|none` + `disable_parallel_tool_use`. Forced `any`/`tool` returns a 400 on
+    Opus 5.5, Sonnet 5.5 and Fable 5.1/5.2 — use `auto` + a prompt instruction + `strict: true`, or structured
+    outputs if you only wanted JSON.
 35. All parallel `tool_result`s in one user message.
 36. Failed tools return `tool_result` with `is_error: true`.
 37. Infrastructure retries are the harness's job; semantic errors are the model's.
@@ -309,11 +315,13 @@
 69. Hooks: exit 2 blocks; PreToolUse is the policy gate; Stop is the verification gate.
 70. Subagents = context isolation; no conversation history (forks inherit everything).
 71. CI: `dontAsk` + explicit allows; never `bypassPermissions` with credentials.
-72. Agent SDK and Tool Runner are harness-only; Managed Agents adds hosting.
+72. Agent SDK and Tool Runner are harness-only; Managed Agents adds hosting. Tool Runner has no approval gate — put the check inside the tool function or use the manual loop.
 
 **Context & reliability (73–85)**
-73. Prompt caching is a prefix match; ≤4 breakpoints; ~1024-token minimum.
-74. Reads ~10%, writes ~125% — caching pays from the second use.
+73. Prompt caching is a prefix match; ≤4 breakpoints; minimum prefix is model-dependent (512–4,096 tokens).
+74. Reads ~10% (lower on some newer models); writes ~125% (5-minute TTL) or ~200% (1-hour TTL) — caching pays from the second use.
+    Example: a 10K-token prefix used 10 times costs 10 × 10K = 100K base-tokens uncached vs
+    12.5K + 9 × 1K = 21.5K cached (~78% saving).
 75. Verify with `cache_read_input_tokens`; 0 means an invalidator.
 76. Compaction summarises; context editing prunes; memory persists.
 77. Append the full content list when compaction is on.

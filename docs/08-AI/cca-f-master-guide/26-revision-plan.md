@@ -68,8 +68,8 @@ per unit of study time.
 - [ ] ★ Tool descriptions: when to call, when not to, what empty means
 - [ ] ★ The `is_error` contract
 - [ ] Parallel tool results in one user message; matching `tool_use_id`
-- [ ] `tool_choice` values; `disable_parallel_tool_use`
-- [ ] Tool Runner vs manual loop; Tool Runner ≠ Agent SDK ≠ Managed Agents
+- [ ] `tool_choice` values; `disable_parallel_tool_use`; which newer models reject forced `any`/`tool`
+- [ ] Tool Runner vs manual loop (approval gates need the manual loop, or a check inside the tool function); Tool Runner ≠ Agent SDK ≠ Managed Agents
 - [ ] Tool granularity; boundary = permission boundary; read/write split
 - [ ] ★ Authorise on arguments; idempotency keys
 - [ ] Anthropic-defined schema-less tools; client-side vs server-side
@@ -153,6 +153,24 @@ peer-to-peer; compute 0.95⁵ and say what to do about it.
 **End-of-day test:** explain why CLAUDE.md cannot enforce a rule; state the precedence order; say what survives
 `/compact`.
 
+*Reference answer for the hook exercise* — compare yours against this. Register it in `.claude/settings.json`
+under `hooks.PreToolUse` with matcher `Bash`; Claude Code passes the tool call as JSON on stdin, and exit code 2
+blocks the call and shows stderr to Claude as the reason:
+
+```bash
+#!/bin/bash
+# .claude/hooks/block-dangerous.sh
+cmd=$(jq -er '.tool_input.command // ""') || { echo "Blocked: cannot read hook input" >&2; exit 2; }
+if [[ "$cmd" =~ (rm[[:space:]]+-rf|git[[:space:]]+push[[:space:]]+--force|DROP[[:space:]]+TABLE) ]]; then
+  echo "Blocked by policy: '$cmd' is destructive. Propose the change for human review instead." >&2
+  exit 2          # block; stderr becomes the reason Claude sees
+fi
+exit 0            # no decision: the normal permission rules apply
+```
+
+Note the failure-closed first line: if the input cannot be parsed, the hook blocks rather than silently
+allowing.
+
 ### Day 4 — Domain 4 (prompting & structured output) — 20%
 | Time | Activity |
 |---|---|
@@ -192,7 +210,7 @@ memory; rank injection defences.
 ### Day 7 — Integration and drill
 | Time | Activity |
 |---|---|
-| 60 min | **Full timed drill**: 60 random questions from §25 in 120 minutes (or 60 in 60 if short on time) |
+| 60 min | **Timed drill at real exam pace**: 30 random questions from §25 in 60 minutes (2 min each). If you can find a second hour, do the full 60 questions in 120 minutes instead |
 | 45 min | Mark by domain; re-read only the sections your misses cite |
 | 30 min | §19 case studies — whiteboard three from memory, including *why not the alternatives* |
 | 30 min | §22 (traps and heuristics) and §23 (decision trees) — read straight through |

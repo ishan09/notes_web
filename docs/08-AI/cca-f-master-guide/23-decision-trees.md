@@ -237,9 +237,11 @@ Is a human waiting on the response?
 ## 23.14 Should I cache?
 
 ```
-Prompt caching: is any prefix (tools + system) stable and ≥ ~1024 tokens?
+Prompt caching: is any prefix (tools + system) stable and above the
+model's minimum cacheable length (512–4,096 tokens, model-dependent)?
 └─ YES ──▶ ✅ Always. Verify cache_read_input_tokens > 0.
            Keep volatile content AFTER the breakpoint.
+           Gaps between calls > 5 min? consider the 1-hour TTL.
 
 Retrieval cache (query → chunk IDs): ✅ Yes, invalidate on re-index.
 Tool result cache (deterministic tools): ✅ Yes, with a TTL.

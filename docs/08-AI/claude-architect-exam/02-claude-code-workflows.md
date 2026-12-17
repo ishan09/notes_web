@@ -26,7 +26,26 @@ Claude Code is Anthropic's AI coding assistant that operates as a [CLI](../ai-gl
 /project-root/src/CLAUDE.md      ← Directory-level (applies to this subtree)
 ```
 
-Claude loads all applicable levels and merges them. **More specific overrides more general.**
+Claude loads all applicable levels and merges them. **More specific usually wins in practice** (the common exam shorthand is "more specific overrides more general").
+
+How this actually works (worth getting exactly right for the exam):
+
+- **Nothing is "overridden" mechanically.** Claude Code concatenates every applicable file into context, broadest first, so a project instruction appears *after* a user instruction. Because the specific file is read last and is more targeted, it usually wins in practice — but if two files contradict each other, Claude may follow either. The fix for a conflict is to remove it, not to rely on order.
+- **When files load**: CLAUDE.md files in the working directory and every parent directory load at launch. A CLAUDE.md in a *subdirectory* (like `src/CLAUDE.md`) loads on demand, only when Claude reads files in that subtree — that is what keeps monorepo context lean.
+- **More locations than the three above**:
+
+| Scope | Location | Shared with |
+|---|---|---|
+| Managed policy | `/etc/claude-code/CLAUDE.md` (Linux), `/Library/Application Support/ClaudeCode/CLAUDE.md` (macOS) | Everyone in the org (set by IT) |
+| User | `~/.claude/CLAUDE.md` | Only you, all projects |
+| Project | `./CLAUDE.md` or `./.claude/CLAUDE.md` | Team, via git |
+| Local | `./CLAUDE.local.md` (add to `.gitignore`) | Only you, this project |
+| Rules | `.claude/rules/*.md`, optionally scoped to file paths | Team, via git |
+
+- **Imports**: a CLAUDE.md can pull in another file with `@path/to/file.md` (for example `See @docs/git-workflow.md`), up to four hops deep. Imports help organise but do not save context — the imported text is loaded too.
+- **Size**: the docs suggest keeping each CLAUDE.md under about 200 lines; longer files cost context and reduce how reliably Claude follows them.
+- **Useful commands**: `/init` generates a starter CLAUDE.md from your codebase; `/memory` opens the memory files for editing.
+- **CLAUDE.md is guidance, not enforcement.** Claude treats it as context. A rule that must hold every time ("never edit `migrations/`") belongs in a `PreToolUse` hook or a permission deny rule — see `09-hooks-and-plugins.md`.
 
 ### What goes in CLAUDE.md?
 
@@ -66,6 +85,30 @@ Write good tests.
 Write unit tests for all public methods. Use JUnit 5. Mock external dependencies with Mockito. Test names follow pattern: `methodName_scenario_expectedResult`.
 ```
 
+### CLAUDE.md vs settings.json
+
+The two are easy to confuse. **CLAUDE.md** is *instructions* (prose Claude reads and tries to follow). **`settings.json`** is *configuration* that Claude Code itself enforces: permissions, hooks, environment variables, model, enabled plugins.
+
+| File | Scope | Committed? |
+|---|---|---|
+| Managed settings (deployed by IT/MDM) | Whole org | n/a — users cannot override |
+| `.claude/settings.local.json` | You, this project | No (gitignored) |
+| `.claude/settings.json` | Everyone on this project | Yes |
+| `~/.claude/settings.json` | You, all projects | No |
+
+Precedence, highest first: **managed → command-line flags → local → project → user**. For most keys the higher level wins; permission rules from all levels are combined, and a `deny` anywhere beats an `allow`.
+
+```json
+{
+  "permissions": {
+    "allow": ["Bash(npm test *)", "Bash(git diff *)"],
+    "deny":  ["Read(./.env)", "Bash(git push *)"]
+  }
+}
+```
+
+With this in `.claude/settings.json`, every teammate can run tests without a prompt, and nobody's Claude can read `.env` or push — even if a CLAUDE.md line or a prompt says otherwise. Run `/status` in a session to see which settings files are active.
+
 ---
 
 ## Custom Slash Commands & Skills
@@ -74,7 +117,7 @@ Write unit tests for all public methods. Use JUnit 5. Mock external dependencies
 
 Custom slash commands let you define reusable workflows that Claude executes on demand.
 
-**Location**: `.claude/commands/<command-name>.md`
+**Location**: `.claude/commands/<command-name>.md` (older format, still works) or, preferred today, `.claude/skills/<command-name>/SKILL.md`. Custom commands have been merged into skills: both appear in the `/` menu and both run with `/<name>`. Put them in the repo's `.claude/` to share with the team, or in `~/.claude/` for yourself.
 
 **Example: `/review-pr` command**
 ```markdown
@@ -92,6 +135,48 @@ Invoke with: `/review-pr`
 ### What are Skills?
 
 Skills are more powerful — they can include tool use, multi-step logic, and agent invocation patterns. They extend what Claude Code can do beyond simple instruction following.
+
+A **skill** is a folder with a `SKILL.md` file (instructions plus YAML frontmatter) and, optionally, supporting files such as scripts, templates or reference docs. Two things make it different from a CLAUDE.md entry:
+
+1. **Claude can invoke it on its own.** Only the skill's `description` sits in context all the time; when your request matches it, Claude loads the full body. You can also run it yourself as `/skill-name`.
+2. **Progressive disclosure.** The body and supporting files load only when used, so a 2,000-line API reference costs almost nothing until it is needed. CLAUDE.md, by contrast, is loaded every session.
+
+**Example: `.claude/skills/fix-issue/SKILL.md`**
+```markdown
+---
+description: Fix a GitHub issue end to end. Use when the user gives an issue number to fix.
+argument-hint: [issue-number]
+disable-model-invocation: true
+allowed-tools: Bash(gh issue view *), Bash(npm test *)
+---
+
+Fix GitHub issue $ARGUMENTS:
+1. Run `gh issue view $ARGUMENTS` and read the issue.
+2. Find the relevant code, make the change, add a test.
+3. Run `npm test` and fix failures before you stop.
+```
+
+Running `/fix-issue 123` replaces `$ARGUMENTS` with `123`. `disable-model-invocation: true` means only a human can trigger it (useful for anything with side effects); `allowed-tools` lets those specific commands run without a permission prompt while the skill is active.
+
+### Subagents
+
+A **subagent** is a separate Claude instance with its own context window, its own system prompt and a restricted tool list. The main conversation delegates a task ("search the codebase for every caller of `chargeCard`"), the subagent does the noisy exploration in *its* context, and only a short summary comes back. That keeps the main context clean — the main reason to use one.
+
+Subagents are Markdown files in `.claude/agents/` (project) or `~/.claude/agents/` (personal):
+
+```markdown
+---
+name: code-reviewer
+description: Reviews diffs for security and test coverage. Use proactively after code changes.
+tools: Read, Glob, Grep
+model: sonnet
+---
+
+You are a code reviewer. Read the changed files and report injection, auth and missing-test
+risks, most severe first. Do not edit files.
+```
+
+Only `name` and `description` are required. Claude picks a subagent by matching your task to its `description`; you can also ask for one by name or type `@agent-code-reviewer`. Leaving out `tools` gives the subagent every tool, so list them explicitly for least privilege (this reviewer cannot write files). Subagents do not see your conversation history, so the delegating prompt must contain everything they need.
 
 ---
 
@@ -111,10 +196,20 @@ Skills are more powerful — they can include tool use, multi-step logic, and ag
 **Architecture pattern**: For autonomous [CI/CD](../ai-glossary.md#ci-continuous-integration) (Continuous Integration / Continuous Delivery) pipelines, run plan mode first, then require human approval before execution — this is the "human in the loop" checkpoint.
 
 ```bash
-# Manual: plan then execute
-claude --plan "implement user authentication"
-# Review plan...
-claude --execute plan.md
+# Interactive: start in plan mode (or press Shift+Tab during a session to cycle into it)
+claude --permission-mode plan
+> implement user authentication
+# Claude reads code and proposes a plan, but cannot edit files or run
+# modifying commands. You review/edit the plan, approve it, and Claude
+# switches to a normal mode to implement it.
+```
+
+There is no separate `--plan` / `--execute` pair of commands: plan mode is one of the **permission modes** (`default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`). For a pipeline you can reproduce the pattern in two steps — a read-only run that writes a plan, a human approval gate, then a second run that implements it:
+
+```bash
+claude -p --permission-mode plan "Plan how to add rate limiting to the API" > plan.md
+# ... human reviews plan.md (e.g. a required approval step in the CI system) ...
+claude -p --permission-mode acceptEdits "Implement the plan in plan.md. Run the tests."
 ```
 
 ---
@@ -140,9 +235,31 @@ claude -p "Generate unit tests for AuthService.java" --output-format json
 
 **Key headless flags:**
 - `-p` / `--print`: Run in print mode (non-interactive, outputs to stdout)
-- `--output-format json`: Structured output for pipeline parsing
-- `--no-color`: Clean output for logs
-- `--max-turns N`: Limit agent iterations
+- `--output-format json`: Structured output for pipeline parsing (`text`, `json` or `stream-json`)
+- `--max-turns N`: Limit agent iterations (print mode only)
+- `--allowedTools "Read,Grep,Bash(npm test *)"`: Pre-approve specific tools. In `-p` mode there is nobody to click "allow", so a tool that would need a prompt is not run — pre-approve exactly what the job needs instead of reaching for `--dangerously-skip-permissions`
+- `--permission-mode plan|acceptEdits|...`: Start in a given permission mode
+- `--json-schema '<schema>'`: Return validated JSON matching a schema after the run (print mode only)
+- `--max-budget-usd 2.00`: Stop once estimated spend reaches the cap (print mode only)
+- `--append-system-prompt "..."`: Add pipeline-specific instructions on top of the default system prompt
+
+**What `--output-format json` returns** — one JSON object you can parse with `jq` (abridged; field names can change between versions, so check the headless docs):
+
+```json
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "result": "Found 2 issues: ...",
+  "session_id": "8c1f...",
+  "total_cost_usd": 0.41
+}
+```
+
+```bash
+claude -p "List security issues in src/auth as JSON" --output-format json | jq -r '.result'
+```
 
 **Architecture pattern for CI/CD**:
 ```
@@ -161,37 +278,44 @@ Post comment to PR / Block merge if critical issues
 
 ## Batch Processing for Parallelization
 
-Batch processing lets you run multiple Claude Code instances in parallel without linear cost scaling.
+Batch processing lets you run many Claude requests in parallel at half price. Be precise about what it is: the **Message Batches API** is a feature of the Claude API (plain Messages requests), **not** a way to run Claude Code instances. A batched request cannot open files, run tests or loop over tools on your machine — you send it the text (e.g. a diff) and get text back. To run many *Claude Code* agents at once you use headless mode plus worktrees (below).
 
-**Use case**: Run code review on 50 PRs simultaneously, or generate documentation for 200 functions in parallel.
+**Use case**: Review 50 PR diffs overnight, or generate documentation for 200 functions whose source you paste into each request.
 
 ```python
+import time
 import anthropic
 
 client = anthropic.Anthropic()
 
-# Create batch of review tasks
+# One request per PR; custom_id lets you match results back (they can arrive in any order)
 requests = [
     {
         "custom_id": f"review-pr-{pr_id}",
         "params": {
-            "model": "claude-opus-4-6",
-            "max_tokens": 1024,
-            "messages": [{"role": "user", "content": f"Review PR #{pr_id}: {pr_diff}"}]
-        }
+            "model": "claude-opus-5-5",
+            "max_tokens": 4096,
+            "messages": [{"role": "user", "content": f"Review this diff for bugs:\n<diff>{pr_diff}</diff>"}],
+        },
     }
     for pr_id, pr_diff in pr_list
 ]
 
-# Submit batch
-batch = client.beta.messages.batches.create(requests=requests)
+batch = client.messages.batches.create(requests=requests)   # GA: no beta namespace needed
 
-# Poll for results (or use webhook)
-while batch.processing_status != "ended":
-    batch = client.beta.messages.batches.retrieve(batch.id)
+while client.messages.batches.retrieve(batch.id).processing_status != "ended":
+    time.sleep(60)                                           # poll politely
+
+for item in client.messages.batches.results(batch.id):
+    if item.result.type == "succeeded":
+        print(item.custom_id, item.result.message.content[0].text[:200])
+    else:                                                    # errored / canceled / expired
+        print(item.custom_id, "failed:", item.result.type)
 ```
 
-**Cost model**: Batch [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) offers 50% cost reduction vs synchronous calls. Trade-off: results in up to 24 hours, not real-time.
+**Cost model**: Batch [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) offers 50% cost reduction vs synchronous calls. Trade-off: results in up to 24 hours, not real-time (most batches finish within an hour). At the time of writing a batch can hold up to 100,000 requests or 256 MB, and results stay downloadable for 29 days — check the docs for current limits.
+
+**Worked numbers**: 200 reviews × 20,000 input tokens × $4 per million input tokens (Claude Opus 5.5 list price at the time of writing) = $16 of input synchronously, $8 through the Batches API — before output tokens, which are also halved.
 
 ---
 
@@ -202,21 +326,23 @@ while batch.processing_status != "ended":
 **Solution**: Git worktrees — each agent gets its own isolated filesystem copy of the repo.
 
 ```bash
-# Create isolated worktrees for parallel agents
-git worktree add /tmp/agent-feature-a feature-a-branch
-git worktree add /tmp/agent-feature-b feature-b-branch
-git worktree add /tmp/agent-bugfix-c bugfix-c-branch
+# Option 1: plain git — create worktrees, then run one headless agent inside each
+git worktree add -b feature-a /tmp/agent-feature-a
+git worktree add -b feature-b /tmp/agent-feature-b
+git worktree add -b bugfix-c  /tmp/agent-bugfix-c
 
-# Run agents in parallel, each in their own worktree
-claude -p "Implement feature A" --worktree /tmp/agent-feature-a &
-claude -p "Implement feature B" --worktree /tmp/agent-feature-b &
-claude -p "Fix bug C" --worktree /tmp/agent-bugfix-c &
+(cd /tmp/agent-feature-a && claude -p "Implement feature A") &
+(cd /tmp/agent-feature-b && claude -p "Implement feature B") &
+(cd /tmp/agent-bugfix-c  && claude -p "Fix bug C") &
+wait   # all complete
 
-wait # All complete
-
-# Clean up
 git worktree remove /tmp/agent-feature-a
+
+# Option 2: let Claude Code create the worktree for you
+claude -w feature-auth     # = --worktree feature-auth → <repo>/.claude/worktrees/feature-auth
 ```
+
+A **git worktree** is a second (third, fourth...) checkout of the same repository in another folder, each on its own branch, sharing one `.git` object store. It is cheaper than a full clone, and two agents editing `UserService.java` in different worktrees never overwrite each other's file — conflicts only show up later as ordinary merge conflicts, which code review handles. Note that `--worktree`/`-w` takes a **name**, not a path. Subagents can get the same isolation with `isolation: worktree` in their frontmatter.
 
 **When to use worktrees**:
 - Multiple agents working on the same repo simultaneously
@@ -275,9 +401,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
       - name: Run Claude Code Review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          claude -p "
+          claude -p --allowedTools "Read,Grep,Glob,Bash(git diff *)" "
           Review the changed files in this PR.
           Check for: security issues, performance problems, missing tests.
           Output as JSON: {issues: [{file, line, severity, description}]}
@@ -289,8 +420,9 @@ jobs:
           python scripts/post_review.py review.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
+
+Things to notice: the runner does not have Claude Code preinstalled, so the job installs it; the API key comes from a repository secret and is given only to the step that needs it; and `--allowedTools` limits the review job to reading files and `git diff`, so a prompt-injected PR cannot make it run arbitrary commands. With `--output-format json` the review text is in the `result` field of `review.json`, so `post_review.py` should parse that field (or use `--json-schema` to get validated JSON). Anthropic also publishes an official GitHub Action (`anthropics/claude-code-action`) that wraps this setup and can respond to `@claude` mentions in PRs and issues — see the GitHub Actions link in Further reading.
 
 ---
 
@@ -434,7 +566,7 @@ This reframes the architect's job: less about prompt quality, more about **infra
 ## Interview / Exam Questions
 
 **Q: You want to run Claude Code reviews on 500 PRs overnight. What's the best approach?**
-A: Use the Batch API — 50% cost reduction, async processing. Set up the batch before end of day, poll for results in the morning. Don't use synchronous calls (cost inefficient) or sequential processing (too slow).
+A: Use the Batch API — 50% cost reduction, async processing. Set up the batch before end of day, poll for results in the morning. Don't use synchronous calls (cost inefficient) or sequential processing (too slow). Caveat: a batched request only sees what you put in it (the diff, relevant files), so this suits single-pass reviews. If each review needs Claude to explore the repo and run tests, you need headless Claude Code runs (in parallel worktrees) instead, at normal prices.
 
 **Q: Two Claude Code agents are modifying the same repo and causing conflicts. What should you do?**
 A: Use git worktrees to give each agent an isolated filesystem view of the repo. Each agent works on its own branch in its own worktree, then PRs are reviewed and merged independently.
@@ -450,16 +582,22 @@ A: Add it to the project's CLAUDE.md: "All commit messages must include a Jira t
 CLAUDE.md HIERARCHY:
   ~/.claude/CLAUDE.md → global
   /project/CLAUDE.md → project
-  /project/dir/CLAUDE.md → directory
-  More specific = higher priority
+  /project/dir/CLAUDE.md → directory (loads on demand)
+  ./CLAUDE.local.md → personal, gitignored
+  All are loaded together; more specific usually wins — remove conflicts
+  Must-always rules → hooks / permission deny, not CLAUDE.md
 
-HEADLESS: claude -p "task" --output-format json
+HEADLESS: claude -p "task" --output-format json --allowedTools "..."
 
-BATCH: 50% cost savings, up to 24h delay
+BATCH: 50% cost savings, up to 24h delay (Messages API, not Claude Code)
 
-WORKTREES: One agent per worktree for isolation
+WORKTREES: One agent per worktree for isolation (claude -w <name>)
 
 PLAN MODE: Use for risky, broad, or critical changes
+  (--permission-mode plan, or Shift+Tab)
+
+SKILLS: .claude/skills/<name>/SKILL.md — loaded on demand, /name
+SUBAGENTS: .claude/agents/<name>.md — own context, limited tools
 
 KEY METRICS:
   - PR success rate > 90%

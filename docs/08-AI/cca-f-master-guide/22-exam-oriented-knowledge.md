@@ -84,8 +84,9 @@
   carry allowlist exceptions.
 - A **bare-name deny removes the tool from Claude's context**; a scoped rule leaves it available.
 - **Permission modes**: `default`(Manual), `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`.
-- **Hooks**: shell commands at lifecycle events; **exit 2 blocks**; PreToolUse is the policy gate
-  (`permissionDecision: allow|deny|escalate`); Stop can refuse to finish; PostToolUse adds context.
+- **Hooks**: shell commands at lifecycle events; **exit 2 blocks** (stderr is fed to Claude as the reason); PreToolUse is the policy gate
+  (`permissionDecision: allow|deny|ask|defer`); Stop can refuse to finish; PostToolUse adds context;
+  `PostToolBatch` can stop the loop after a batch of parallel calls.
 - **Subagents** exist primarily for **context isolation**; they inherit **no conversation history** (forks do);
   frontmatter: `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`,
   `hooks`, `memory`, `effort`, `isolation`.
@@ -141,8 +142,12 @@
   `messages.parse()` is the recommended client path.
 - **`strict: true` goes on the tool definition** (not `tool_choice`) and requires `additionalProperties: false`
   and `required`.
-- **Unsupported [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) Schema**: recursion, `minimum`/`maximum`/`multipleOf`, `minLength`/`maxLength`/`pattern`,
-  complex array constraints, `additionalProperties` other than `false`.
+- **Unsupported [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) Schema**: recursion, `oneOf` (use `anyOf`), `not`,
+  `minimum`/`maximum`/`multipleOf`, `minLength`/`maxLength`, array constraints beyond `minItems` 0/1,
+  `additionalProperties` other than `false`. Sent raw to the API these return a 400; the Python/TypeScript SDK
+  helpers strip them and validate client-side instead. **`pattern` is supported for simple regexes** (no
+  backreferences, lookarounds or `\b`). Example: `{"type": "integer", "minimum": 0}` → the SDK sends
+  `{"type": "integer"}`, so a `-5` can come back from the model and only your client-side check catches it.
 - **Check `stop_reason` before parsing** — truncation and refusal are not schema errors.
 - **Validation retry loops** must be bounded, feed back the **specific** error, keep the failed attempt in
   history, and **fail loudly**.
@@ -151,7 +156,8 @@
 
 ### SHOULD KNOW
 - Extended thinking (`adaptive` + `effort`) over prompted [CoT](../ai-glossary.md#cot-chain-of-thought) (Chain of Thought); thinking billed as output;
-  `display: "omitted"` is the default on the 5-series.
+  `display: "omitted"` is the default on the 5-series and Opus 4.7/4.8 (set `"summarized"` to see a summary).
+  `effort` defaults to `high` on most models but `medium` on Opus 5.5 and Haiku 5.5.
 - Cache-aware prompt ordering: stable content first, volatile after the breakpoint.
 - Schema versioning and backward compatibility; **adding an enum value breaks exhaustive consumers**.
 - New schemas cost a one-time compile, cached 24h — do not generate schemas per request.
@@ -165,7 +171,7 @@
 | Trap | Reality |
 |---|---|
 | `strict` on `tool_choice` | It belongs on the tool definition |
-| `minimum`/`pattern` are enforced | Stripped/validated client-side — enforce in code |
+| `minimum`/`maxLength` are enforced by decoding | Not supported by the API; SDKs strip them and validate client-side — enforce in code (simple `pattern` regexes *are* supported) |
 | Parse first, check `stop_reason` later | Truncated output parses into wrong objects |
 | Unbounded repair loops | Cost incidents |
 | Schema validity = quality | Guarantees shape, not truth |
@@ -190,7 +196,9 @@
 - **`is_error` contract**: a failed tool still returns a `tool_result`, with `is_error: true`, and an
   informative recovery message.
 - All parallel `tool_result` blocks in **one** user message; matching `tool_use_id`s.
-- `tool_choice`: `auto` | `any` | `tool` | `none`, plus `disable_parallel_tool_use`.
+- `tool_choice`: `auto` | `any` | `tool` | `none`, plus `disable_parallel_tool_use`. At the time of writing,
+  forced `any`/`tool` returns a 400 on Opus 5.5, Sonnet 5.5 and Fable 5.1/5.2 — use `auto` plus an instruction
+  naming the tool and `strict: true`, or structured outputs if the forced call only existed to get JSON.
 - **[MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) is an open protocol** ([JSON-RPC](../ai-glossary.md#json-rpc-json-remote-procedure-call) (JSON Remote Procedure Call) 2.0, stateful, capability-negotiated) — not a Claude feature.
 - **Host / client / server**; one client per server; the host owns permissions.
 - Primitives by controller: **tools = model, resources = application, prompts = user**; client-side
@@ -248,8 +256,9 @@
 ## Domain 5 — Context Management & Reliability (15%)
 
 ### MUST KNOW
-- Render order **`tools → system → messages`**; caching is a **prefix match**; 4 breakpoints; ~1024-token
-  minimum; reads ~10%, writes ~125%; verify with `cache_read_input_tokens`.
+- Render order **`tools → system → messages`**; caching is a **prefix match**; 4 breakpoints; a
+  model-dependent minimum prefix (512–4,096 tokens, shorter prefixes silently do not cache); reads ~10% of base
+  input (lower on some newer models), writes ~125% (5-minute TTL) or ~200% (1-hour TTL); verify with `cache_read_input_tokens`.
 - **Compaction summarises** (`compact_20260112`, beta `compact-2026-01-12`) — **append the full
   `response.content`** or you lose the compaction block.
 - **Context editing prunes** (`clear_tool_uses_20250919`, `clear_thinking_20251015`, beta
@@ -265,8 +274,10 @@
 ### SHOULD KNOW
 - Silent cache invalidators: timestamps, per-request IDs, unsorted JSON, per-user tool lists, mid-session system
   edits, mid-session model or tool changes.
-- **Mid-conversation system messages** change instructions without invalidating the cache (Opus 5 / 4.8 /
-  Fable 5 / Mythos 5; not Sonnet 5).
+- **Mid-conversation system messages** change instructions without invalidating the cache (at the time of
+  writing: Opus 5.5 / 5 / 4.8, Sonnet 5.5, Haiku 5.5, Fable / Mythos 5.x; **not** Sonnet 5). Example: append
+  `{"role": "system", "content": "Terse mode: answer in under 40 words."}` after the latest user message instead
+  of editing the top-level `system` field.
 - Guardrail layers (input / tool / output) and fail-open vs fail-closed per guardrail.
 - The degradation ladder, and making every degradation visible to the user.
 - Observability: `prompt_version` + `model` + `schema_version` in every trace; alert on **cache hit rate** and

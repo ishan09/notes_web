@@ -12,25 +12,43 @@
 
 ```
 cost = (uncached_input × in_rate)
-     + (cache_read     × in_rate × 0.10)
-     + (cache_write    × in_rate × 1.25)
+     + (cache_read     × in_rate × ~0.10)   ← ~10% on most models; lower on some newer ones
+     + (cache_write    × in_rate × 1.25)    ← 5-minute cache; the 1-hour cache writes at 2×
      + (output         × out_rate)          ← output includes THINKING tokens
 ```
 
-**Prices (Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) first-party, per 1M tokens, August 2026 — verify):**
+**Prices (Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) first-party, US dollars per 1M tokens, at the time of writing in late 2026 — prices change often, so always check the official pricing page):**
 
-| Model | Input | Output | Ratio to Haiku (input) |
+| Model | Input | Output | Notes |
 |---|---|---|---|
-| `claude-fable-5` | $10.00 | $50.00 | 10× |
-| `claude-opus-5` | $5.00 | $25.00 | 5× |
-| `claude-sonnet-5` | $3.00 | $15.00 | 3× |
-| `claude-haiku-4-5` | $1.00 | $5.00 | 1× |
+| `claude-fable-5-2` | $8.00 | $40.00 | Most capable widely released model; cache reads $0.20 |
+| `claude-opus-5-5` | $4.00 | $20.00 | Current Opus; cache reads $0.20 |
+| `claude-opus-5` | $5.00 | $25.00 | Previous Opus, still served |
+| `claude-sonnet-5-5` | $2.00 | $10.00 | Current Sonnet; cache reads $0.10 |
+| `claude-sonnet-5` | $2.00 | $10.00 | Previous Sonnet |
+| `claude-haiku-5-5` | $0.10 | $0.50 | Prompts up to 100K tokens; $0.50 / $2.50 beyond |
+| `claude-haiku-4-5` | $1.00 | $5.00 | Older Haiku, 200K context |
 
 Three structural facts:
 
-1. **Output costs 5× input** on every tier. Output length is the most expensive dimension.
-2. **Cache reads cost ~10% of input.** A stable prefix is nearly free after the first request.
-3. **Cache writes cost ~125%.** Caching a prefix used once is a *loss*; it pays from the second use.
+1. **Output costs 5× input** on every model in this table. Output length is the most expensive dimension.
+2. **Cache reads cost ~10% of input or less** (5% on Opus 5.5 and Sonnet 5.5 at the time of writing). A stable
+   prefix is nearly free after the first request.
+3. **Cache writes cost ~125%** (5-minute TTL (time to live); 200% for the 1-hour TTL). Caching a prefix used once
+   is a *loss*; it pays from the second use.
+
+**Worked break-even example.** A 20,000-token system prompt on a model with input at $5/MTok:
+
+```text
+no caching, 10 requests      : 10 × 20,000 × $5/1M                      = $1.000
+with caching, 10 requests    : 1 write (20,000 × $6.25/1M = $0.125)
+                               + 9 reads (9 × 20,000 × $0.50/1M = $0.090) = $0.215   (−78%)
+with caching, 1 request only : 1 write                                  = $0.125   (+25%: a loss)
+```
+
+The cache only lives a few minutes after its last use (5 minutes by default, refreshed on each hit), so
+"reused" means reused **within that window**. Low-traffic routes may never get a hit; the 1-hour TTL exists for
+them.
 
 ### 14.1.2 Where the money actually goes
 
@@ -123,19 +141,54 @@ Apply in order — the early items are free, the later ones trade quality.
 8. **Bound agent loops.** Max steps, budgets, repeat detection. This is what removes the expensive tail.
 9. **Then** consider a smaller model — with an evaluation.
 
+**Example: turning on prompt caching and proving it works.** Caching is a *prefix* match: the API caches
+everything up to the block marked with `cache_control`, in the order `tools` → `system` → `messages`. Put
+stable content first and anything that varies (the user's question, timestamps) after the breakpoint.
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()
+SYSTEM_PROMPT = open("support_policy.md").read()   # ~12K tokens, identical on every request
+
+def answer(question: str):
+    response = client.messages.create(
+        model="claude-opus-5-5",
+        max_tokens=1024,
+        system=[{
+            "type": "text",
+            "text": SYSTEM_PROMPT,
+            "cache_control": {"type": "ephemeral"},   # cache everything up to here
+        }],
+        messages=[{"role": "user", "content": question}],   # varies, so it sits after the breakpoint
+    )
+    u = response.usage
+    print(f"written={u.cache_creation_input_tokens} read={u.cache_read_input_tokens} "
+          f"uncached={u.input_tokens} out={u.output_tokens}")
+    return response
+
+answer("How do I reset my password?")   # written=12034 read=0     uncached=14 ...
+answer("Can I get a refund?")           # written=0     read=12034 uncached=12 ...
+```
+
+If `read` stays at 0 on the second call, something in the prefix changed between requests — the classic culprit
+is a timestamp or request ID interpolated into the system prompt. Each model has its own minimum cacheable prefix
+length; shorter prefixes are silently not cached.
+
 ### 14.3.1 A worked example
 
 A support assistant: 500K requests/month, 12K-token system prompt, ~1.5K retrieved tokens, ~400-token answers,
-Opus 5.
+Opus 5 (list prices used: $5 input, $25 output, $0.50 cache read per 1M tokens; cache writes ignored because at
+~12 requests a minute the cache stays warm).
 
 | Stage | Input/req | Output/req | Monthly cost |
 |---|---|---|---|
 | Naive | 13,500 | 400 | 500K × (13.5K×$5 + 0.4K×$25)/1M ≈ **$38,750** |
-| + caching (12K cached) | 1,500 + 12,000 cached | 400 | ≈ 500K × (1.5K×$5 + 12K×$0.5 + 0.4K×$25)/1M ≈ **$13,750** |
-| + rerank to 800 retrieved tokens | 800 + 12,000 cached | 400 | ≈ **$12,000** |
-| + Sonnet 5 for 80% of traffic (routed) | — | — | ≈ **$6,000** |
+| + caching (12K cached) | 1,500 + 12,000 cached | 400 | ≈ 500K × (1.5K×$5 + 12K×$0.5 + 0.4K×$25)/1M ≈ **$11,750** |
+| + rerank to 800 retrieved tokens | 800 + 12,000 cached | 400 | ≈ 500K × (0.8K×$5 + 12K×$0.5 + 0.4K×$25)/1M ≈ **$10,000** |
+| + Sonnet 5 for 80% of traffic (routed; $2 / $10, cache read $0.20) | — | — | ≈ 0.8 × $4,000 + 0.2 × $10,000 ≈ **$5,200** |
 
-Caching alone removes ~64%. Note the ordering: the free changes are made first, and the model downgrade — the
+Caching alone removes ~70%. Note the ordering: the free changes are made first, and the model downgrade — the
 only one that trades quality — is last and applies to a routed subset.
 
 ---
@@ -149,8 +202,10 @@ step 1: 3K input
 step 2: 3K + 0.2K assistant + 2K tool result       = 5.2K
 step 3: 5.2K + 0.2K + 2K                           = 7.4K
 ...
-step 10:                                           ≈ 21K
-                          cumulative ≈ 120K input tokens for a 10-step task
+step n:  3K + (n − 1) × 2.2K
+step 10:                                           ≈ 22.8K
+                          cumulative ≈ 129K input tokens for a 10-step task
+                          (versus 30K if each step only paid for its own 3K)
 ```
 
 Controls:
@@ -222,9 +277,54 @@ clients ─▶ [ API gateway: authn, per-tenant rate limit ]
 | **Statelessness** | Session state in shared storage, not process memory (§2.4, Q2) |
 | **Cost control at scale** | Per-tenant budgets and alerts, enforced before the call |
 
-**[Claude-specific] throughput notes:** Priority Tier provides guaranteed throughput but **does not cover Opus 5,
-Sonnet 5 or Mythos 5**. Fast mode (Opus 5 / Opus 4.8, research preview) trades premium pricing for up to ~2.5×
-output tokens per second and has its **own separate rate limit** — on a 429 you can either wait for
+**How a token bucket works.** Picture a bucket that holds up to *capacity* tokens and is refilled at a steady
+*rate*. Each request must take its cost out of the bucket before it is sent; if the bucket is short, the request
+waits. Short bursts are absorbed by whatever is saved in the bucket, while the long-run rate can never exceed the
+refill rate. For an LLM API you keep two buckets, one for requests per minute and one for tokens per minute, and
+set both a little **below** your provider quota so that you, not the provider, decide who waits.
+
+```python
+import threading
+import time
+
+class TokenBucket:
+    def __init__(self, rate_per_minute: float, capacity: float):
+        self.rate = rate_per_minute / 60.0       # refill per second
+        self.capacity = capacity
+        self.tokens = capacity
+        self.updated = time.monotonic()
+        self.lock = threading.Lock()
+
+    def acquire(self, amount: float) -> None:
+        while True:
+            with self.lock:
+                now = time.monotonic()
+                self.tokens = min(self.capacity, self.tokens + (now - self.updated) * self.rate)
+                self.updated = now
+                if self.tokens >= amount:
+                    self.tokens -= amount
+                    return
+                wait = (amount - self.tokens) / self.rate
+            time.sleep(wait)
+
+# Quota 400,000 input tokens/min → run at 90% to leave headroom
+input_tpm = TokenBucket(rate_per_minute=360_000, capacity=60_000)
+
+def call_model(request, estimated_input_tokens: int):
+    input_tpm.acquire(estimated_input_tokens)    # blocks instead of triggering a 429
+    return client.messages.create(**request)
+```
+
+Give interactive and batch traffic **separate buckets** (each with its own share of the quota) so a backfill can
+never starve users.
+
+**[Claude-specific] throughput notes** (model coverage changes often — check the docs): Priority Tier provides
+committed throughput but **does not cover many of the newest models** (at the time of writing Opus 5.5, Opus 5,
+Sonnet 5.5, Sonnet 5, Haiku 5.5, Fable 5.1 / 5.2 and the Mythos models are excluded; Fable 5 and Opus 4.8 are
+covered). **Fast mode** runs the same model at up to ~2.5× output tokens per second for premium pricing (about 2×
+standard on Opus 5.5): generally available on Opus 5.5 and on Fable 5.2 via a top-level `speed: "fast"`
+parameter, still a research preview on Opus 5 (beta flag required), and removed from Opus 4.8. It is not
+available with the Batch API, and it has its **own separate rate limit** — on a 429 you can either wait for
 `retry-after` or drop `speed` and fall back to standard, noting that **switching speed invalidates the prompt
 cache**.
 
@@ -265,7 +365,7 @@ plus a retrieval cache captures the benefit without the correctness risk.
 - The latency lever ranking (stream → cache → shorter output → effort → model).
 - Parallel tool execution + single tool-result message.
 - Task budgets are advisory and token-denominated; Managed Agents session budgets are hard and dollar-denominated.
-- Priority Tier excludes Opus 5 / Sonnet 5; fast mode has its own rate limit and invalidates the cache on switch.
+- Priority Tier excludes most of the newest models (Opus 5 / 5.5, Sonnet 5 / 5.5 …); fast mode has its own rate limit and switching speed invalidates the cache.
 
 ## Common mistakes
 

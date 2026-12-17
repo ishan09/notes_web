@@ -91,6 +91,59 @@ JUDGE_SCHEMA = {
 }
 ```
 
+Wiring the schema into a judge call, so every verdict comes back as valid JSON that can be counted:
+
+```python
+import json
+import anthropic
+
+client = anthropic.Anthropic()
+
+def judge_faithfulness(context: str, answer: str) -> dict:
+    response = client.messages.create(
+        model="claude-opus-5-5",          # a capable judge; ideally not the model being judged
+        max_tokens=2048,
+        system=(
+            "You are an evaluation judge. Decide whether EVERY factual claim in <answer> is "
+            "supported by <context>. Quote each unsupported claim verbatim. Ignore style."
+        ),
+        messages=[{
+            "role": "user",
+            "content": f"<context>\n{context}\n</context>\n<answer>\n{answer}\n</answer>",
+        }],
+        output_config={"format": {"type": "json_schema", "schema": JUDGE_SCHEMA}},
+    )
+    text = next(b.text for b in response.content if b.type == "text")
+    return json.loads(text)
+
+verdicts = [judge_faithfulness(c.context, c.answer) for c in eval_cases]
+faithfulness = sum(v["faithful"] for v in verdicts) / len(verdicts)
+```
+
+#### Worked example: checking the judge with Cohen's κ (kappa)
+
+*What*: Cohen's κ measures how often two raters agree **beyond what chance alone would produce**. 1.0 is
+perfect agreement, 0 is chance level. As a rough guide, κ above about 0.6 is substantial and above 0.8 is
+strong. *Why not plain agreement?* If 90% of answers are faithful, a judge that always says "faithful" agrees
+with humans 90% of the time while being useless; κ exposes that.
+
+A human labels 100 answers; the judge labels the same 100:
+
+| | Judge: faithful | Judge: unfaithful |
+|---|---|---|
+| **Human: faithful** | 70 | 5 |
+| **Human: unfaithful** | 10 | 15 |
+
+```text
+observed agreement  p_o = (70 + 15) / 100                    = 0.85
+chance agreement    p_e = 0.75 × 0.80 + 0.25 × 0.20          = 0.65
+                          (human 75% faithful, judge 80% faithful)
+kappa               κ   = (p_o − p_e) / (1 − p_e) = 0.20 / 0.35 ≈ 0.57
+```
+
+85% raw agreement looks good, but κ ≈ 0.57 is only moderate. The 10 cases where the judge passed an answer that
+humans failed are the dangerous ones: read them, tighten the rubric, and re-measure before trusting the judge.
+
 ---
 
 ## 11.3 Metrics
@@ -105,6 +158,23 @@ JUDGE_SCHEMA = {
 | **[F1](../ai-glossary.md#f1-score)** | Harmonic mean | Balanced view; report per class |
 | **Field-level accuracy** | Per field, not per record | Extraction — tells you *which* field regressed |
 | **Exact match** | String equality | IDs, enums, dates |
+
+TP = true positives (flagged and really positive), FP = false positives (flagged but actually negative),
+FN = false negatives (missed positives), TN = true negatives.
+
+**Worked example.** A fraud classifier runs on 1,000 transactions, of which 50 are really fraud. It flags 60;
+40 of those are real fraud.
+
+```text
+TP = 40   FP = 20   FN = 10   TN = 930
+
+accuracy  = (40 + 930) / 1000        = 0.97
+precision = 40 / (40 + 20)           = 0.67   → a third of the flags annoy good customers
+recall    = 40 / (40 + 10)           = 0.80   → 1 in 5 frauds slips through
+F1        = 2 × 0.67 × 0.80 / (0.67 + 0.80) ≈ 0.73
+```
+
+97% accuracy sounds excellent, yet the precision and recall numbers show what the business actually experiences.
 
 **Never report only accuracy on imbalanced data.** 99% accuracy on a 1%-positive fraud task is achieved by
 predicting "no" every time.
@@ -134,7 +204,11 @@ A confidence score is **calibrated** if, among predictions with confidence 0.8, 
 routing thresholds on it:
 
 1. Collect (confidence, correct?) pairs on a labelled set.
-2. Bin by confidence and plot a **reliability diagram**; compute Expected Calibration Error.
+2. Bin by confidence and plot a **reliability diagram** (confidence on the x-axis, observed accuracy on the
+   y-axis; a perfectly calibrated system sits on the diagonal); compute **ECE (Expected Calibration Error)**,
+   the average gap between stated confidence and observed accuracy, weighted by how many predictions fall in
+   each bin. Example: in the 0.9 bin the model is right only 70% of the time, so that bin contributes a gap of
+   0.2 — "90% sure" really means "70% sure".
 3. If mis-calibrated, either **recalibrate** (isotonic regression, Platt scaling) or **choose the threshold
    empirically** from the observed curve rather than trusting the number's face value.
 4. Re-check after every model or prompt change — calibration does not survive them.
@@ -163,6 +237,18 @@ Evaluate the retriever and the generator **separately**, or you cannot tell whic
 | **[MRR](../ai-glossary.md#mrr-mean-reciprocal-rank) (Mean Reciprocal Rank)** | Reciprocal rank of the first relevant result |
 | **[nDCG](../ai-glossary.md#ndcg-normalised-discounted-cumulative-gain) (normalised Discounted Cumulative Gain)** | Rank-weighted relevance |
 | **Context sufficiency** | Do the retrieved chunks *contain enough* to answer? |
+
+**Worked example.** Each eval question is labelled with the chunk(s) that answer it. For three questions, the
+first relevant chunk appears at rank 1, rank 3, and not at all in the top 5:
+
+```text
+recall@5 = 2 found / 3 questions                     = 0.67
+MRR      = (1/1 + 1/3 + 0) / 3                       = 0.44
+```
+
+recall@k only asks "was it there?"; MRR also rewards putting it near the top, which matters because only the
+top few chunks reach the model. nDCG goes one step further and handles several relevant chunks with graded
+relevance (highly relevant vs partly relevant), discounting each by its rank.
 
 ### Generation, given the retrieved context
 
@@ -206,6 +292,25 @@ Agents need **trajectory** evaluation, not just outcome evaluation. Two agents c
 required tools? in a valid order? without forbidden actions? with no more than N steps? Assert on the
 *properties* of the trajectory, not on an exact match — there are usually several valid paths.
 
+**Example**: a refund agent's run is logged as a list of tool calls. The test asserts properties, so both
+`lookup_order → issue_refund` and `lookup_order → check_policy → issue_refund` pass:
+
+```python
+def check_refund_trajectory(calls: list[dict]) -> list[str]:
+    names = [c["name"] for c in calls]
+    failures = []
+    if "issue_refund" in names and "lookup_order" not in names[: names.index("issue_refund")]:
+        failures.append("refund issued before the order was looked up")
+    if "delete_customer" in names:
+        failures.append("forbidden tool called")
+    if len(calls) > 8:
+        failures.append(f"too many steps: {len(calls)}")
+    refunds = [c for c in calls if c["name"] == "issue_refund"]
+    if any(r["input"]["amount"] > 500 for r in refunds):
+        failures.append("refund above the auto-approval limit")
+    return failures   # empty list = trajectory passes
+```
+
 ---
 
 ## 11.6 Building the evaluation dataset
@@ -232,7 +337,7 @@ week and fold it in. It keeps the eval set representative and is your primary de
 
 ### 11.6.3 Data leakage — three distinct forms
 
-1. **Prompt contamination** — eval cases also appear as few-shot examples. Keeps the sets disjoint, permanently.
+1. **Prompt contamination** — eval cases also appear as few-shot examples. Keep the sets disjoint, permanently.
 2. **Development overfitting** — you iterate against the eval set until you fit its noise. Keep a **held-out
    test set** you look at rarely (before release, not during development).
 3. **Training contamination** — public benchmarks may be in the model's training data. Prefer private eval sets
@@ -244,6 +349,20 @@ Enough that the confidence interval is narrower than the effect you care about. 
 detect large regressions; 200–500 is a solid gate; 1000+ for fine distinctions or per-class metrics on many
 classes. **Report confidence intervals**, not bare percentages — 84% on 50 cases and 84% on 5000 are very
 different claims.
+
+**Worked example.** For a pass rate *p* on *n* independent cases, the approximate 95% confidence interval is
+`p ± 1.96 × sqrt(p × (1 − p) / n)`:
+
+```text
+84% on    50 cases → 84% ± 10.2 points  (roughly 74%–94%)
+84% on   500 cases → 84% ±  3.2 points
+84% on 5,000 cases → 84% ±  1.0 point
+```
+
+So if the old prompt scored 86% and the new one 84% on 50 cases, you have learned nothing; the intervals overlap
+almost entirely. To compare two versions, run **both on the same cases** and look at the cases that flipped
+(pass→fail versus fail→pass); this paired comparison detects smaller differences than comparing two
+independent percentages.
 
 ---
 

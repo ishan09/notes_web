@@ -50,7 +50,24 @@ request tokens = system prompt
 | Retrieved chunks | k × chunk size (e.g. 5 × 500) | Tune k, rerank, drop low scores |
 | Output | 100–2,000 | Set `max_tokens`, ask for concise formats |
 
-Always measure with the provider's tokenizer or token-counting [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) instead of guessing; estimates can be off by 30% or more on code and JSON.
+Always measure with the provider's tokenizer or token-counting [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) instead of guessing; estimates can be off by 30% or more on code and JSON. Tokenizers also differ between providers and even between model generations of the same provider, so re-measure when you switch models.
+
+**Example — counting tokens before you send** (Anthropic Python SDK; the token-counting endpoint is free and does not run the model):
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY (or an `ant auth login` profile)
+
+count = client.messages.count_tokens(
+    model="claude-opus-5-5",
+    system="You are a support assistant for Acme. Answer from the provided context only.",
+    messages=[{"role": "user", "content": "How do I reset my password?"}],
+)
+print(count.input_tokens)  # e.g. 35 — use this for budgets and routing decisions
+```
+
+A common use: if `input_tokens` is above a threshold, trim history or retrieve fewer chunks *before* the request, instead of finding out from the bill.
 
 ---
 
@@ -89,6 +106,43 @@ Levers and their typical effect:
 | Fewer retrieved chunks | Cuts input tokens | Rerank, then keep top few |
 | Fewer agent steps | Cuts repeated context | Each tool loop re-sends context |
 
+#### Worked example — the same workload with caching and batching
+
+**What prompt caching does**: the provider stores the processed form of a stable prompt prefix (system prompt, tool definitions, a long document). Later requests that start with exactly the same bytes reuse it. On the Claude API, at the time of writing, a cache *read* is billed at about 10% of the normal input price and a cache *write* at about 125% (5-minute cache); other providers use similar discounts. Check the current pricing page.
+
+Assume 1,500 of the 2,000 input tokens are a stable prefix, and the cache hit rate is high enough that writes are negligible:
+
+```
+Large model, no caching (from above):       input $6,000 + output $4,500 = $10,500
+
+With prompt caching of the 1,500-token prefix:
+  cached input   = 1,500M tokens × $3 × 0.1 / 1M = $  450
+  uncached input =   500M tokens × $3       / 1M = $1,500
+  output         (unchanged)                     = $4,500
+  total ≈ $6,450 / month   (about 39% lower)
+
+If the same work were an overnight job on a batch API (~50% off):
+  total ≈ $3,225 / month   (if the provider lets batch and caching discounts stack — check)
+```
+
+Notice what is left: **output tokens are now the biggest cost**, so the next lever is shorter, structured outputs.
+
+**Example — a small cost estimator** you can reuse in interviews and design docs:
+
+```python
+def monthly_cost(requests, in_tok, out_tok, in_price, out_price,
+                 cached_share=0.0, cache_read_factor=0.1, batch_discount=0.0):
+    """Prices are per 1M tokens. cached_share = fraction of input served from cache."""
+    input_m = requests * in_tok / 1e6
+    output_m = requests * out_tok / 1e6
+    input_cost = input_m * in_price * ((1 - cached_share) + cached_share * cache_read_factor)
+    output_cost = output_m * out_price
+    return (input_cost + output_cost) * (1 - batch_discount)
+
+print(monthly_cost(1_000_000, 2000, 300, 3, 15))                     # 10500.0
+print(monthly_cost(1_000_000, 2000, 300, 3, 15, cached_share=0.75))  # 6450.0
+```
+
 ---
 
 ## Latency — What Drives It
@@ -98,6 +152,14 @@ Levers and their typical effect:
 - **Output speed (tokens per second)**: generation (decode). Total time ≈ TTFT + output tokens ÷ speed.
 
 **Why**: users perceive TTFT as responsiveness; total time matters for pipelines and agents (which chain many calls).
+
+**Worked example** (illustrative numbers): a request with 8,000 input tokens has a TTFT of 0.9 s, and the model generates at 60 tokens/s.
+- A 120-token answer: 0.9 + 120 ÷ 60 = **2.9 s**.
+- A 900-token answer: 0.9 + 900 ÷ 60 = **15.9 s**.
+
+Same model, same prompt: the long answer is over 5× slower because **decode time scales with output length**. That is why "ask for a shorter, structured answer" is often the cheapest latency fix. Caching the 8,000-token prefix shortens the 0.9 s; it does not touch the 15 s.
+
+Reasoning ("thinking") models add a third component: tokens spent thinking before the visible answer. They are billed as output and add to total time, so measure TTFT and total time with thinking on.
 
 **How to reduce it**:
 - **Stream** responses so users see text immediately.
@@ -145,7 +207,23 @@ weights memory ≈ parameters × bytes per parameter
 + runtime overhead
 ```
 
-**Quantization** (int8, 4-bit formats such as GPTQ, AWQ, [GGUF](../ai-glossary.md#gguf-gpt-generated-unified-format)) shrinks memory and raises throughput at some quality cost — always re-run your eval after quantizing.
+**What the terms mean**:
+- **FP16 / BF16** (16-bit floating point): each parameter stored in 2 bytes — the usual "full quality" serving precision.
+- **[KV cache](../ai-glossary.md#kv-cache-keyvalue-cache) (key-value cache)**: while generating, the model keeps the attention keys and values of every token so far, so it does not recompute them for each new token. It grows with *context length × number of concurrent requests*, and at high concurrency it can need as much GPU memory as the weights.
+
+**Worked example — does a 70B model fit on one 80 GB GPU?**
+
+```
+Weights at FP16:  70B × 2 bytes   ≈ 140 GB  → no; needs 2+ GPUs (tensor parallelism)
+Weights at 4-bit: 70B × ~0.5 byte ≈ 35–40 GB → fits, leaving ~35 GB for KV cache + runtime
+Rough KV cache for a 70B-class model with grouped-query attention:
+  ~0.3 MB per token  →  8k-token context ≈ 2.6 GB per concurrent request
+  ~35 GB free        →  roughly 12 concurrent 8k-token requests
+```
+
+The exact per-token KV size depends on the model's layers, heads and precision — read it from the model card or let the inference server report it. The lesson: **concurrency and context length, not just weights, decide how many GPUs you need.**
+
+**Quantization** (int8, 4-bit formats such as GPTQ, AWQ, [GGUF](../ai-glossary.md#gguf-gpt-generated-unified-format) (GPT-Generated Unified Format)) stores weights with fewer bits. It shrinks memory and raises throughput at some quality cost — always re-run your eval after quantizing.
 
 **Serving stack**:
 
@@ -162,6 +240,9 @@ flowchart LR
 ```
 
 Inference servers matter because they implement **continuous batching** (many requests share each GPU step) and efficient **KV-cache management** (e.g., vLLM's PagedAttention), which can multiply throughput compared with naive serving. Most expose an OpenAI-compatible API, so the gateway can route to them like any provider.
+
+- **Continuous batching — how it works**: a naive server waits until a whole batch finishes before starting the next, so short requests wait for long ones and the GPU idles. Continuous batching adds and removes requests from the running batch at every generation step, so the GPU stays busy.
+- **PagedAttention — how it works**: instead of reserving one large contiguous block of memory per request for its maximum length, the KV cache is stored in small fixed-size "pages" allocated on demand (like virtual memory in an operating system). Less memory is wasted, so more requests fit at once.
 
 **Hidden costs**: idle GPUs at night, capacity reservations, model upgrade testing, safety filtering you now own, and on-call.
 
@@ -193,6 +274,44 @@ flowchart TD
 
 **How to implement**: put routing in an **AI gateway** (see [governance and control plane](./04-ai-governance-and-control-plane.md)) so applications call one endpoint and model choices are configuration, versioned and evaluated.
 
+**Example — a two-step cascade with a validator** (Anthropic Python SDK; the model ids are current at the time of writing, and in production they would live in gateway config, not code):
+
+```python
+import json
+import anthropic
+
+client = anthropic.Anthropic()
+SMALL, LARGE = "claude-haiku-5-5", "claude-opus-5-5"
+ALLOWED = {"billing", "technical", "refund", "other"}
+
+PROMPT = (
+    "Classify the ticket into exactly one of: billing, technical, refund, other. "
+    'Reply with JSON only: {"label": "...", "confident": true|false}\n\nTicket: '
+)
+
+def ask(model: str, ticket: str) -> dict | None:
+    resp = client.messages.create(
+        model=model,
+        max_tokens=256,
+        messages=[{"role": "user", "content": PROMPT + ticket}],
+    )
+    text = next((b.text for b in resp.content if b.type == "text"), "")
+    try:
+        out = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return out if out.get("label") in ALLOWED else None
+
+def classify(ticket: str) -> str:
+    out = ask(SMALL, ticket)                  # cheap first attempt
+    if out and out.get("confident"):          # validator: schema OK + model says confident
+        return out["label"]
+    out = ask(LARGE, ticket)                  # cascade up only when needed
+    return out["label"] if out else "other"   # safe default; log it for review
+```
+
+In production you would use the provider's structured-output mode to guarantee the JSON shape, and calibrate "confident" against an eval set rather than trusting the model's self-report alone.
+
 ---
 
 ## Small Classifiers — What, Why, When
@@ -201,8 +320,8 @@ flowchart TD
 
 | Form | Example | Typical latency | Runs on |
 |---|---|---|---|
-| Classic [ML](../ai-glossary.md#ml-machine-learning) (Machine Learning) | Logistic regression or gradient boosting on TF-IDF features or embeddings | Microseconds | CPU |
-| Small fine-tuned transformer | BERT / DeBERTa-sized model (~100M–400M parameters) trained on a few thousand labelled examples | ~5–20 ms | Modest GPU or CPU |
+| Classic [ML](../ai-glossary.md#ml-machine-learning) (Machine Learning) | Logistic regression or gradient boosting on TF-IDF (term frequency–inverse document frequency: word counts weighted by how rare each word is) features or embeddings | Microseconds | CPU |
+| Small fine-tuned transformer | BERT (Bidirectional Encoder Representations from Transformers) / DeBERTa-sized model (~100M–400M parameters) trained on a few thousand labelled examples | ~5–20 ms | Modest GPU or CPU |
 | Small LLM with constrained output | 1B–8B model forced to output exactly one label | Tens of ms | Single GPU |
 
 **Why use one instead of a frontier LLM**:
@@ -246,6 +365,31 @@ flowchart LR
 3. **Watch the escalation rate.** A rising rate means traffic has drifted (new intents, new products) — retrain or add labels.
 4. **Version it like any model**: register it, evaluate per segment, and roll it out through shadow and canary (see [LLMOps release pipeline](./06-llmops-release-evaluation-and-observability.md#the-release-pipeline--ci-gate-shadow-canary-promote)).
 
+**Example — the classic-ML form with a confidence threshold** (scikit-learn; the training data would come from labelled tickets):
+
+```python
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+
+texts  = ["I was charged twice", "App crashes on login", "Please refund my order", "..."]
+labels = ["billing", "technical", "refund", "other"]
+
+clf = make_pipeline(TfidfVectorizer(ngram_range=(1, 2)), LogisticRegression(max_iter=1000))
+clf.fit(texts, labels)
+
+THRESHOLD = 0.80  # chosen from a held-out eval set, not guessed
+
+def route(ticket: str) -> tuple[str, str]:
+    probs = clf.predict_proba([ticket])[0]
+    best = probs.argmax()
+    if probs[best] >= THRESHOLD:
+        return clf.classes_[best], "classifier"
+    return llm_classify(ticket), "llm-escalation"   # your frontier-LLM fallback; log these
+```
+
+Picking the threshold: on the eval set, compute accuracy for predictions above each candidate threshold (0.6, 0.7, 0.8, 0.9) and the share of traffic that would escalate. Choose the lowest threshold whose accuracy meets the bar; that gives the most traffic to the cheap path.
+
 **Worked example**: 2M support tickets a month need routing into 12 queues with p95 under 200 ms. A frontier LLM meets the accuracy bar but costs ~25× more and misses the latency target. A fine-tuned DeBERTa classifier handles 90% of tickets above the confidence threshold in ~10 ms. The remaining 10% go to the LLM. Overall accuracy matches the LLM-only design at a fraction of the cost.
 
 **Interview line**: "Use the cheapest model that passes this task's eval, and escalate only the uncertain cases" — not "always small" or "always frontier".
@@ -272,7 +416,12 @@ flowchart TD
 | Cost | Lowest | Moderate (index + retrieval) | Training + hosting + re-evaluation |
 | Explainability | High | High (citations) | Low |
 
-**Why the order matters in exams**: fine-tuning to add facts is the classic wrong answer — facts change, fine-tuned knowledge is hard to update and cannot cite sources. Parameter-efficient methods ([LoRA](../ai-glossary.md#lora-low-rank-adaptation) (Low-Rank Adaptation), [QLoRA](../ai-glossary.md#lora-low-rank-adaptation) (quantised LoRA)) make fine-tuning cheaper but don't change this logic.
+**Why the order matters in exams**: fine-tuning to add facts is the classic wrong answer — facts change, fine-tuned knowledge is hard to update and cannot cite sources. Parameter-efficient methods ([LoRA](../ai-glossary.md#lora-low-rank-adaptation) (Low-Rank Adaptation), [QLoRA](../ai-glossary.md#lora-low-rank-adaptation) (quantised LoRA)) make fine-tuning cheaper but don't change this logic. (How LoRA works: instead of updating all of the model's weights, it freezes them and trains small "adapter" matrices added to some layers — often well under 1% of the parameter count — so training needs far less GPU memory and one base model can serve many adapters. QLoRA does the same on a 4-bit quantized base model.)
+
+**Mini scenario**: "Our assistant gives outdated return-policy answers *and* its tone is too casual."
+- Outdated policy → **knowledge** problem → RAG over the current policy documents (update by re-indexing, answers can cite the source).
+- Casual tone → **behaviour** problem → system prompt with tone rules and two or three example replies; fine-tune only if that still fails on the eval.
+- Fine-tuning the policy text in would be wrong: the next policy change means retraining, and the model cannot show where an answer came from.
 
 ---
 

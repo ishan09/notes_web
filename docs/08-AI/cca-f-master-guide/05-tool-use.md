@@ -100,6 +100,13 @@ default Claude may request several in one turn.
 that happens to be implemented as a tool). Use `none` when you want a summarisation turn with no further
 actions. Otherwise leave it `auto` — forcing tools when the right answer is "just reply" causes spurious calls.
 
+> **[Claude-specific] Model-dependent restriction.** At the time of writing, **Opus 5.5, Sonnet 5.5 and Fable
+> 5.1 / 5.2 reject forced tool use** — `{"type": "any"}` and `{"type": "tool", ...}` return HTTP 400 (`auto` and
+> `none` still work; Opus 5 and Fable 5 still accept forcing). On those models: use `auto`, name the expected tool
+> in the prompt ("Use get_order_status to answer"), keep `strict: true` for valid arguments, check in code that a
+> call was actually made and retry if not — or use structured outputs (§04) if the forced call only existed to get
+> JSON back.
+
 **When to disable parallel.** Only when your tools have ordering dependencies or shared mutable state you cannot
 make safe. Disabling parallelism costs real latency, so fix the tools instead where you can.
 
@@ -128,6 +135,40 @@ for step in range(MAX_STEPS):                     # ALWAYS bound the loop
 raise StepLimitExceeded()
 ```
 
+**One full round trip, as data.** The user asks "Where is order ORD-44718?". Turn 1 — Claude's response:
+
+```json
+{
+  "stop_reason": "tool_use",
+  "content": [
+    {"type": "text", "text": "I'll check that order."},
+    {"type": "tool_use", "id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV",
+     "name": "get_order_status", "input": {"order_id": "ORD-44718"}}
+  ]
+}
+```
+
+Your code runs `get_order_status("ORD-44718")` and sends turn 2 — the **whole** history plus the result:
+
+```json
+"messages": [
+  {"role": "user", "content": "Where is order ORD-44718?"},
+  {"role": "assistant", "content": [
+    {"type": "text", "text": "I'll check that order."},
+    {"type": "tool_use", "id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV",
+     "name": "get_order_status", "input": {"order_id": "ORD-44718"}}
+  ]},
+  {"role": "user", "content": [
+    {"type": "tool_result", "tool_use_id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV",
+     "content": "{\"status\": \"shipped\", \"carrier\": \"DHL\", \"eta\": \"2026-12-19\"}"}
+  ]}
+]
+```
+
+Claude's turn-2 response has `stop_reason: "end_turn"` and the text "It shipped with DHL and should arrive on
+19 December." The `tool_use_id` is the thread that ties the result to the request — and, as §5.4.1 shows, a good
+idempotency key.
+
 ### 5.1.6 **[Claude-specific]** Tool Runner vs manual loop
 
 The SDKs ship a **Tool Runner** (`client.beta.messages.tool_runner`) that drives this loop for you: it calls
@@ -143,20 +184,25 @@ def get_order_status(order_id: str, include_history: bool = False) -> dict:
     return orders.fetch(order_id, history=include_history)
 
 runner = client.beta.messages.tool_runner(
-    model="claude-opus-5", max_tokens=16000,
+    model="claude-opus-5-5", max_tokens=16000,
     tools=[get_order_status], messages=messages, max_iterations=10,
 )
 final = runner.until_done()
 ```
 
-**Default to the Tool Runner.** The common objection — "I need control for approval gates / logging / error
-interception" — is wrong: each iteration yields the assistant message *before* the tools run, so you can gate,
-inspect, modify results (e.g. add `cache_control`), retry a turn, or take over the message history. Streaming
-and automatic compaction are supported.
+The decorator builds the JSON Schema from the type hints and the docstring becomes the description — so the
+docstring is prompt engineering too.
 
-Reach for a **manual loop** only when you want to own the entire loop: a custom transport, request shapes the
-[SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit) cannot build, control flow that does not fit per-turn hooks, or when you would rather not take a beta
-dependency.
+**Default to the Tool Runner for ordinary tool agents.** Each iteration yields the assistant message *before* the
+tools run, so you can inspect it, intercept errors, modify results (e.g. add `cache_control`), retry a turn or
+bump `max_tokens`. Streaming and compaction are supported.
+
+Reach for a **manual loop** when you need **human-in-the-loop approval, custom logging or conditional execution**
+of individual calls (Anthropic's tool-runner guidance recommends the manual loop for exactly these), or when you
+want to own the entire loop: a custom transport, request shapes the [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit) cannot build, control flow
+that does not fit per-turn hooks, or no beta dependency. If you stay on the runner and need an approval gate, put
+the gate *inside* the tool function (return a "user declined" result instead of executing) — in some SDKs taking
+over from the loop does not stop the function from running.
 
 > ⚠️ **Do not confuse the Tool Runner with the Claude Agent SDK.** The Tool Runner is part of the regular
 > Anthropic SDK and loops over tools *you* define — no built-in tools, no filesystem, no sandbox. The
@@ -262,12 +308,30 @@ Some tools are defined by Anthropic and are **schema-less** — declare them by 
 | Bash | `{"type": "bash_20250124", "name": "bash"}` | Client-executed |
 | Text editor | `{"type": "text_editor_20250728", "name": "str_replace_based_edit_tool"}` | Client-executed |
 | Code execution | `{"type": "code_execution_20260521", "name": "code_execution"}` | **Server**-executed |
-| Web search | `{"type": "web_search_20260209", "name": "web_search"}` | Server |
-| Web fetch | `{"type": "web_fetch_20260209", "name": "web_fetch"}` | Server |
+| Web search | `{"type": "web_search_20260318", "name": "web_search"}` | Server |
+| Web fetch | `{"type": "web_fetch_20260318", "name": "web_fetch"}` | Server |
 | Memory | `{"type": "memory_20250818", "name": "memory"}` | Client-executed |
 
 **Do not pass an `input_schema`** for these, and do not define a custom tool named `"bash"` — that creates a
 different, user-defined tool without the built-in behaviour.
+
+The date in each `type` is a **version**: newer versions add features (the 2026 web search/fetch versions filter
+results with code before they reach the context, for example) and may need a newer model. The versions above are
+the latest at the time of writing for Claude 4.6-and-later models; older models use the basic
+`web_search_20250305` / `web_fetch_20250910`, and some cloud platforms only offer the basic versions. Check the
+tool docs for your model and platform.
+
+**Example — a server tool needs no execution code from you:**
+
+```python
+r = client.messages.create(
+    model="claude-opus-5-5", max_tokens=8000,
+    tools=[{"type": "web_search_20260318", "name": "web_search", "max_uses": 3}],
+    messages=[{"role": "user", "content": "What changed in the latest Python release? Cite sources."}],
+)
+# r.content holds server_tool_use + web_search_tool_result blocks AND the final text, in one response.
+# There is no tool_result for you to send back — Anthropic ran the search.
+```
 
 **Client-side vs server-side is an architecture decision:**
 
@@ -298,7 +362,7 @@ registry lookup and no type system — it is pattern matching over descriptions.
 | Failure | Cause | Fix |
 |---|---|---|
 | Calls the wrong tool | Overlapping descriptions | Add explicit non-triggers naming the competing tool |
-| Calls no tool when it should | Description says *what*, not *when* | Add trigger conditions; consider `tool_choice: "any"` for that route |
+| Calls no tool when it should | Description says *what*, not *when* | Add trigger conditions; consider `tool_choice: "any"` for that route (on models that still allow forcing — see §5.1.4) |
 | Calls a tool when it should answer directly | Over-eager triggers | Add "Answer from the conversation when the information is already present" |
 | Hallucinates a tool name | Tool set changed mid-conversation, or too many tools | Keep the set stable; use tool search; the API rejects unknown names anyway |
 | Wrong arguments | Loose schema, ambiguous names | `strict: true`, enums, formats, per-property descriptions, tool-use examples |
@@ -320,7 +384,23 @@ prompt cache — this is why it is the right answer for "we have 200 tools and o
 Two hard rules: the search tool itself must not be deferred, and at least one tool must be non-deferred, or the
 API returns `400 All tools have defer_loading set`.
 
-**[Claude-specific]** *Mid-conversation tool changes* (beta, Opus 5+) solve a related but distinct problem: your
+**How tool search looks in a request** — the search tool plus your catalogue, most of it deferred:
+
+```python
+tools = [
+    {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"},  # never deferred
+    GET_ORDER_STATUS,                                   # hot tool, always loaded
+    {**REFUND_TOOL,        "defer_loading": True},      # long tail: not loaded until a search finds it
+    {**EXPORT_CSV_TOOL,    "defer_loading": True},
+    # ... 150 more deferred tools
+]
+```
+
+When Claude needs a capability it calls the search tool; matching definitions are added to the context and can
+then be called normally.
+
+**[Claude-specific]** *Mid-conversation tool changes* (beta `mid-conversation-tool-changes-2026-07-01` at the time
+of writing; Opus 5+ and other newer models, not Sonnet 5) solve a related but distinct problem: your
 **application** decides the tool set changed (mode switch, capability revoked). Add/remove via `tool_addition` /
 `tool_removal` blocks on a `{"role": "system"}` message; a tool you plan to add must already be declared with
 `"defer_loading": true`. **Tool search = discovery by the model. Mid-conversation changes = control by you.**
@@ -399,9 +479,15 @@ state generally are not, and you should either serialise them or make them commu
 Each step appends the assistant turn *and* the tool result to history. Ten steps with 2KB results each is
 ~5–10K extra tokens **resent on every subsequent step** — cost grows quadratically in steps.
 
+*Worked numbers:* say each step adds 600 tokens (a 2KB result is roughly 500 tokens, plus the assistant turn) on top
+of a 5 000-token base prompt. Step *k* sends 5 000 + 600·(k−1) input tokens, so ten steps send
+10 × 5 000 + 600 × (0+1+…+9) = 50 000 + 27 000 = **77 000 input tokens** — versus 5 600 if the whole job fitted in
+one call. Twenty steps would send 100 000 + 114 000 = 214 000. Caching softens the price of the repeated prefix,
+but not the context growth.
+
 Mitigations, in order of preference:
 1. **Fewer, richer tools** — one `get_order_with_shipping` instead of three chained calls.
-2. **[Claude-specific] Programmatic tool calling** — Claude writes a script in the code-execution container
+2. **[Claude-specific] [Programmatic tool calling](../ai-glossary.md#ptc-programmatic-tool-calling) (PTC)** — Claude writes a script in the code-execution container
    that invokes tools as functions; intermediate results stay in the script, and only the final output enters
    context. This is the purpose-built fix for "many sequential calls with large intermediate data".
 3. **[Claude-specific] Context editing** — `clear_tool_uses_20250919` prunes stale tool results.
@@ -576,8 +662,14 @@ Anything over ~30s should not block the model turn. Return a handle instead:
  "estimated_seconds": 300}
 ```
 
-The agent can then do other work and poll, or the session can suspend and resume on a webhook. **[Claude
-Code-specific]** an MCP tool call in the main conversation that is still running after two minutes is
+The agent can then do other work and poll, or the session can suspend and resume on a webhook.
+
+**[Claude-specific]** The Messages API now has a built-in form of this, **async tools**: you answer a slow call
+right away with a `tool_result` whose `status` is `"running"`, declare a special *wait* tool, and send a second
+`tool_result` for the same call when the job finishes. Meanwhile Claude can call other tools or talk to the user.
+Check the docs for the exact shape and model/platform availability before relying on it.
+
+**[Claude Code-specific]** an MCP tool call in the main conversation that is still running after two minutes is
 automatically moved to a background task, and the result arrives as a task notification — a good model for how
 to design this yourself.
 

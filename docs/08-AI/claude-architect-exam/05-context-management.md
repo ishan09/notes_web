@@ -8,11 +8,12 @@
 
 Claude's context window is finite. Everything that matters must fit: system prompt + conversation history + tool results + the current request + the response to generate.
 
-**Current Claude limits** (approximate):
-- claude-opus-4-6: 200,000 tokens (~150,000 words)
-- This sounds large — but long agentic sessions, [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) documents, and tool outputs fill it fast
+**Current Claude limits** (approximate, at the time of writing — check the models page or the Models API, whose `max_input_tokens` field gives each model's window):
+- Current Opus / Sonnet / Haiku 5.x models: 1,000,000 tokens (roughly 750,000 English words); older models such as Claude Haiku 4.5: 200,000 tokens
+- A [token](../ai-glossary.md#token) is a chunk of text of about ¾ of an English word on average; code and non-English text use more tokens per word
+- This sounds large — but long agentic sessions, [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) documents, and tool outputs fill it fast. Bigger is also not free: every token you send is billed on every call, adds latency, and models tend to use information in the middle of a very long context less reliably ([lost in the middle](../ai-glossary.md#lost-in-the-middle))
 
-**When context is exceeded**: Claude either errors out, or (worse) silently loses earlier context — leading to forgotten instructions, repeated work, or contradictory responses.
+**When context is exceeded**: the Messages API does **not** silently drop old messages — a request whose input plus `max_tokens` is too large is rejected with an error. The silent failures happen one level up: an application (or Claude Code's auto-compaction) trims or summarises history to fit, and whatever it drops — an early instruction, a customer's original complaint — is simply gone, leading to forgotten instructions, repeated work, or contradictory responses. That is why you design what to keep, instead of letting truncation decide.
 
 ---
 
@@ -48,6 +49,14 @@ def manage_context(messages, system_prompt, max_tokens=150000):
     return messages
 ```
 
+Two practical cautions for code like this: (1) messages must still alternate correctly, and you must never cut between an assistant `tool_use` block and the user `tool_result` that answers it — the API rejects a `tool_result` whose `tool_use` is gone; (2) the summary is lossy, so copy hard facts (IDs, amounts, decisions, user constraints) into it explicitly.
+
+**Built-in alternatives** (check the docs for current status — both were in beta at the time of writing):
+- **Server-side compaction**: the API summarises earlier context automatically when input passes a threshold and returns a compaction block you send back on the next request.
+- **Context editing**: clears old tool results (or thinking blocks) from the conversation before the model sees it — ideal for agents whose context is mostly stale tool output.
+
+Claude Code does the same thing for you: it auto-compacts a long session, and you can run `/compact` (optionally with focus instructions) or `/clear` to start fresh.
+
 ### Strategy 2: Trim Tool Responses
 
 ❌ Tool returns everything:
@@ -81,7 +90,7 @@ if iteration % 10 == 0:
 
 ## Prompt Caching
 
-**Prompt caching** stores portions of the prompt at Anthropic's infrastructure, avoiding reprocessing the same tokens on every call.
+**[Prompt caching](../ai-glossary.md#prompt-caching--prefix-caching)** stores portions of the prompt at Anthropic's infrastructure, avoiding reprocessing the same tokens on every call.
 
 ### What to cache:
 - Large, stable system prompts (company policies, codebases)
@@ -94,24 +103,34 @@ if iteration % 10 == 0:
 
 ### Implementation:
 ```python
-response = claude.messages.create(
-    model="claude-opus-4-6",
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=1024,
     system=[
         {
             "type": "text",
             "text": large_stable_document,  # 50,000 tokens of reference docs
-            "cache_control": {"type": "ephemeral"}  # Cache this block
-        },
-        {
-            "type": "text",
-            "text": f"Now answer: {user_question}"  # Dynamic — not cached
+            "cache_control": {"type": "ephemeral"}  # Cache everything up to and including this block
         }
-    ]
+    ],
+    messages=[{"role": "user", "content": user_question}],  # Dynamic — after the breakpoint, not cached
 )
+
+print(response.usage.cache_creation_input_tokens)  # > 0 on the first call (cache write)
+print(response.usage.cache_read_input_tokens)      # > 0 on later calls (cache hit)
 ```
 
 **Cost savings**: Cached tokens cost ~10% of regular input token price.
 **Cache duration**: Ephemeral cache lasts ~5 minutes of inactivity.
+
+**How it works**: caching is a **prefix match**. The request is processed in the order `tools` → `system` → `messages`; a `cache_control` marker says "remember everything up to here". On the next call, if every byte before the marker is identical, the API reuses the stored work instead of re-processing that part. Change one character early on (a timestamp in the system prompt, tools in a different order) and everything after it is a miss. So: stable content first, volatile content last. There is also a minimum cacheable length (from about 1,000 to a few thousand tokens depending on the model); shorter prefixes are simply not cached.
+
+**The pricing has three parts** (multipliers of the normal input price, at the time of writing): a cache **write** costs 1.25× (5-minute TTL) or 2× (optional 1-hour TTL), a cache **read** costs 0.1×, and the TTL (time to live) resets every time the cache is hit.
+
+**Worked example**: a 50,000-token policy manual, 1,000 questions per day, model input price $4 per million tokens.
+- Without caching: 1,000 × 50,000 = 50M tokens → **$200/day**
+- With caching, traffic steady enough that the cache never expires: 1 write (50,000 × 1.25 = 62,500 token-equivalents) + 999 reads (999 × 50,000 × 0.1 ≈ 5M) ≈ 5.06M → **about $20/day**, roughly 90% less, plus a faster time to first token.
+- If traffic is bursty and the 5-minute cache keeps expiring, every burst pays the 1.25× write again — consider the 1-hour TTL.
 
 ---
 
@@ -140,7 +159,7 @@ User Query
 | Inject chunks into context | Context assembly (the "augmentation" in RAG) | [10.8.1 Context assembly](../cca-f-master-guide/10-rag-and-knowledge.md#1081-context-assembly) |
 
 ### When to use RAG:
-- Knowledge base > 10,000 words (won't fit in context)
+- Knowledge base too big to send with every request (Anthropic's own guidance: below roughly 200,000 tokens — about 500 pages — you can often just put the whole knowledge base in the prompt and use prompt caching; 10,000 words is only ~13,000 tokens and fits easily)
 - Knowledge updates frequently (don't want to retrain)
 - Need citations/traceability
 - Compliance requires knowing which documents were used
@@ -222,6 +241,10 @@ Content: {chunk.text}
 # Embed this enriched chunk (49% improvement in retrieval accuracy)
 ```
 
+**Where the 49% comes from**: it is from Anthropic's "Contextual Retrieval" write-up, and it measures something slightly different from the snippet above. There, an LLM reads the *whole document* and writes a short, chunk-specific context ("This chunk is from ACME's Q2 2023 10-Q; the previous quarter's revenue was $314M...") which is prepended before **both** embedding and BM25 indexing. That combination cut the top-20 retrieval failure rate by 49%, and by 67% when a reranker was added. Prepending title and section headings, as above, is the cheap version of the same idea — helpful, but don't quote the 49% for it. Prompt caching keeps the per-chunk LLM calls affordable, because the full document is cached across all its chunks.
+
+**Why it matters — a mini example**: the chunk "Revenue grew 3% over the previous quarter" embeds almost identically for every company and every quarter. A query like "ACME Q2 2023 revenue growth" can then retrieve the wrong one. With context prepended, the chunk carries "ACME" and "Q2 2023", so both the embedding and the keyword index can match it.
+
 ---
 
 ## Error Handling & Graceful Degradation
@@ -245,6 +268,30 @@ def call_with_retry(func, max_retries=3):
             else:  # Not retryable (400s)
                 raise
 ```
+
+The sketch above shows the idea. With the real Python SDK, two details matter: the SDK **already retries** connection errors, 408, 409, 429 and 5xx responses twice with exponential backoff (configurable with `max_retries`), and the exception classes are `anthropic.RateLimitError` (429), `anthropic.InternalServerError` (5xx, including 529 "overloaded") and `anthropic.APIStatusError` (any HTTP error, with `.status_code`). So in practice you tune the SDK and add jitter-based retries only at the job level:
+
+```python
+import random, time
+import anthropic
+
+client = anthropic.Anthropic(max_retries=4)   # SDK handles transient errors with backoff
+
+def ask(prompt: str, attempts: int = 3) -> str:
+    for attempt in range(attempts):
+        try:
+            r = client.messages.create(model="claude-opus-5-5", max_tokens=1024,
+                                       messages=[{"role": "user", "content": prompt}])
+            return r.content[0].text
+        except (anthropic.RateLimitError, anthropic.InternalServerError):
+            if attempt == attempts - 1:
+                raise
+            time.sleep(2 ** attempt + random.uniform(0, 1))   # backoff + jitter
+        except anthropic.APIStatusError:
+            raise   # 400/401/403/404: retrying the same request won't help — fix it
+```
+
+**Why jitter**: if 500 workers all hit a rate limit at the same moment and all wait exactly 2 s, they all retry at the same moment and hit it again (a "thundering herd"). A random extra delay spreads them out.
 
 ### Graceful degradation pattern:
 ```python
@@ -301,8 +348,8 @@ def escalate(context, reason):
 
 | Situation | Strategy |
 |---|---|
-| Knowledge base < 10K tokens, stable | Include directly in context |
-| Knowledge base > 10K tokens | RAG |
+| Knowledge base fits comfortably (≲ 200K tokens), stable | Include directly in context + prompt caching |
+| Knowledge base too large for every request | RAG |
 | Knowledge updates frequently | RAG |
 | Very long agent sessions | Conversation compression |
 | Repeated large system prompts | Prompt caching |
@@ -313,7 +360,7 @@ def escalate(context, reason):
 
 | Factor | Use RAG | Don't Use RAG |
 |---|---|---|
-| Knowledge base size | Large (>10K tokens) | Small (fits in context) |
+| Knowledge base size | Large (too big to send every time) | Small (fits in context; cache it) |
 | Knowledge update frequency | Frequent | Rare/never |
 | Latency tolerance | High | Low |
 | Factual grounding needed | Yes | No (creative tasks) |
@@ -385,7 +432,7 @@ def escalate(context, reason):
 1. At what context utilization % should you start compression? (80%)
 2. When should you NOT use RAG? (Small/stable knowledge base, latency-critical, creative tasks)
 3. What does hybrid search combine? (Semantic embedding search + BM25 keyword search)
-4. What's the cost of cached tokens vs regular? (~10% of regular price)
+4. What's the cost of cached tokens vs regular? (~10% of regular price for cache reads; cache writes cost ~1.25×)
 5. What must an escalation response always include? (Work completed, last state, resumption instructions)
 
 ---
@@ -396,7 +443,7 @@ def escalate(context, reason):
 A: Poor retrieval quality — wrong chunks are being retrieved. Fix: implement hybrid search (BM25 + semantic), improve chunking strategy, add contextual embeddings (prepend document title/section to chunks). Secondarily, add "only answer from the provided documents" instruction and require citations.
 
 **Q: A long-running customer support agent session is losing the customer's initial complaint after 30 turns. What's happening and how do you fix it?**
-A: Context truncation — conversation history has grown so large that early messages are being cut. Fix: implement conversation compression at 80% context threshold. Preserve the first message (original complaint), summarize middle turns, keep last 5 turns.
+A: Context truncation — conversation history has grown so large that early messages are being cut (by the application's trimming or compaction, not by the API itself). Fix: implement conversation compression at 80% context threshold. Preserve the first message (original complaint), summarize middle turns, keep last 5 turns. Even better, keep key facts (the complaint, order ID, promises made) in a structured state object that is re-inserted on every turn, so they never depend on surviving a summary.
 
 **Q: Your RAG system costs too much. What are the first two optimizations to try?**
 A: 1) Implement prompt caching for the stable system prompt and any fixed reference documents. 2) Switch to Message Batches [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) for non-real-time queries (50% cost reduction). Then evaluate if retrieval depth (top K) can be reduced without hurting accuracy.
@@ -412,7 +459,8 @@ A: Set a max_retries limit (typically 3), use exponential backoff with jitter be
 CONTEXT MANAGEMENT:
   - Compress at 80% of limit
   - Keep: first message + last 5 turns + summary
-  - Cache: stable system prompts (saves ~90% on cached tokens)
+  - Cache: stable system prompts (saves ~90% on cached tokens; writes cost 1.25×)
+  - API errors if input is too long — it never silently truncates
   - Trim tool responses to minimum needed
 
 RAG DECISION:
@@ -423,8 +471,9 @@ HYBRID SEARCH = Semantic (embedding) + BM25 (keyword)
   Always better than either alone
 
 CONTEXTUAL EMBEDDING:
-  Prepend "Document: X, Section: Y" to each chunk
-  49% improvement in retrieval accuracy
+  Prepend "Document: X, Section: Y" to each chunk (cheap version)
+  Anthropic's Contextual Retrieval (LLM-written context + BM25):
+  49% fewer failed retrievals, 67% with reranking
 
 RETRY PATTERN:
   Max 3 retries, exponential backoff (1s, 2s, 4s), add jitter

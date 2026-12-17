@@ -16,6 +16,9 @@ The **Claude Certified Architect (CCA) Foundations** is Anthropic's first offici
 - Style: Scenario-based (not theoretical knowledge dumps)
 - Target: Solution architects with 6+ months Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) experience
 - Cost: $99/attempt (free for first 5,000 Claude Partner Network employees)
+- Passing score: 720 out of 1,000 (scaled; as reported by prep guides)
+
+> These logistics (date, price, eligibility, question count, passing score, domain weights) come from Anthropic's announcement and widely shared prep material at the time of writing. They change — confirm on Anthropic's official certification page before you book.
 
 ---
 
@@ -80,6 +83,19 @@ Each question:
 - Eliminate answers that describe what's possible, not what's optimal
 - Eliminate answers that solve the immediate problem but break reliability
 - The correct answer usually trades off something explicitly (cost, latency, complexity)
+
+**Worked example of the elimination strategy:**
+
+> *A data-extraction pipeline built on Claude returns invalid JSON in about 3% of responses, breaking a nightly load job. What should the architect do?*
+> A) Switch to the largest available model
+> B) Add "Return ONLY valid JSON" in capital letters to the prompt
+> C) Use structured outputs (a strict JSON schema enforced by the API) and validate business rules before loading
+> D) Wrap the load job in a try/except that skips bad records
+
+- **D** hides the problem — records are silently lost (fails "reliability").
+- **A** is the classic "bigger model" trap — it may reduce the rate, it does not remove the cause.
+- **B** is plausible but still relies on the model obeying prose; it reduces, not eliminates, failures.
+- **C** fixes the root cause at the API level and adds a safety net for wrong *values*. Answer: **C**.
 
 ---
 

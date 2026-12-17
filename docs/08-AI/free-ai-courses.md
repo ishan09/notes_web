@@ -76,7 +76,7 @@ Catalog: [NVIDIA self-paced courses](https://www.nvidia.com/en-us/training/self-
 | [Adding New Knowledge to LLMs](https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+S-FX-44+V1) | 8 hours | $90 |
 | [The Art of Compressing LLMs: Pruning, Distillation, and Quantization](https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+S-FX-24+V1) | 8 hours | $90 |
 
-Paid NVIDIA courses include a GPU-backed lab environment and a certificate, which is what you pay for. The concepts are also covered for free by the courses in the next sections and by this site's [RAG](./cca-f-master-guide/10-rag-and-knowledge.md), [agent architecture](./cca-f-master-guide/09-agent-architecture.md) and [evaluation](./cca-f-master-guide/11-evaluation.md) notes.
+Paid NVIDIA courses include a GPU-backed lab environment and a certificate, which is what you pay for. Some free courses, such as Agentic AI Explained, are short video-and-quiz introductions and may not issue a certificate. The concepts are also covered for free by the courses in the next sections and by this site's [RAG](./cca-f-master-guide/10-rag-and-knowledge.md), [agent architecture](./cca-f-master-guide/09-agent-architecture.md) and [evaluation](./cca-f-master-guide/11-evaluation.md) notes.
 
 ---
 
@@ -104,13 +104,13 @@ Paid NVIDIA courses include a GPU-backed lab environment and a certificate, whic
 | [Hugging Face Agents Course](https://huggingface.co/learn/agents-course) | Agent fundamentals, frameworks (smolagents, LangGraph, LlamaIndex), hands-on units, certificate | First structured agents course |
 | [Hugging Face MCP Course](https://huggingface.co/learn/mcp-course) | Model Context Protocol from concepts to building servers and clients | Tool integration |
 | [Hugging Face LLM Course](https://huggingface.co/learn/llm-course) | Transformers, fine-tuning, datasets, the Hugging Face ecosystem | Understanding models, not just APIs |
-| [Anthropic Academy](https://anthropic.skilljar.com/) | Courses on the Claude [API](./ai-glossary.md#api-application-programming-interface) (Application Programming Interface), [MCP](./ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol), Claude Code and AI fluency | Building with Claude |
-| [Anthropic courses on GitHub](https://github.com/anthropics/courses) | Notebooks: API fundamentals, prompt engineering, tool use, evaluations | Hands-on prompting and tool use |
-| [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) | Article on workflow vs agent patterns (prompt chaining, routing, orchestrator-workers...) | Design thinking, interviews |
-| [Microsoft AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) | Lessons with code on agent patterns, tool use, multi-agent, planning | Structured free curriculum |
-| [Microsoft Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) | Lessons on prompting, RAG, function calling, security | Broad LLM-app foundation |
-| [DeepLearning.AI short courses](https://www.deeplearning.ai/short-courses/) | 1–2 hour courses with vendors on agents, RAG, evals, MCP | Quick focused topics |
-| [Model Context Protocol docs](https://modelcontextprotocol.io/) | Official spec, guides and SDKs | Reference while building |
+| [Anthropic Academy](https://anthropic.skilljar.com/) | Free self-paced courses with certificates of completion. When checked (December 2026) the catalog included Building with the Claude [API](./ai-glossary.md#api-application-programming-interface) (Application Programming Interface), Introduction to [MCP](./ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) and MCP: Advanced Topics, Claude Code in Action, Introduction to agent [skills](./ai-glossary.md#skills-agent-skills), AI Fluency, and Claude on Amazon Bedrock / Google Cloud | Building with Claude; the closest official material to the Claude certification topics |
+| [Anthropic courses on GitHub](https://github.com/anthropics/courses) | Jupyter notebooks: API fundamentals, prompt engineering, real-world prompting, prompt evaluations, [tool use](./ai-glossary.md#tool-use--function-calling). Running them calls the API, so you pay normal token costs | Hands-on prompting and tool use |
+| [Building effective agents](https://www.anthropic.com/research/building-effective-agents) | Anthropic article (not a course) on workflow vs agent patterns: prompt chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser | Design thinking, interviews |
+| [Microsoft AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) | Open GitHub lessons with code on agent patterns, tool use, multi-agent, planning | Structured free curriculum |
+| [Microsoft Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) | Open GitHub lessons on prompting, RAG, function calling, security | Broad LLM-app foundation |
+| [DeepLearning.AI short courses](https://www.deeplearning.ai/courses/) | 1–2 hour courses made with vendors on agents, RAG, evals, MCP. **Videos are free to watch**; at the time of checking, graded labs, quizzes and certificates need a paid "Pro" membership | Quick focused topics |
+| [Model Context Protocol docs](https://modelcontextprotocol.io/) | Official spec, guides and SDKs (documentation, not a course) | Reference while building |
 
 ---
 
@@ -131,6 +131,12 @@ This site's [Python deep learning notes](../02-python/06-deep-learning/01-deep-l
 ## How to Get the Most From These
 
 - **Build something per stage.** After the agents courses, build a small agent with two tools, an evaluation set and a guardrail. That project is worth more in interviews than certificates.
+
+  **Example project (a weekend of work)**: an "order help" agent.
+  - *Two [tools](./ai-glossary.md#tool-use--function-calling)*: `get_order_status(order_id)` reading from a small SQLite table, and `request_refund(order_id, reason)` that only writes a pending request.
+  - *A [guardrail](./ai-glossary.md#guardrail)*: `request_refund` rejects orders that don't belong to the logged-in customer and refunds above $100, whatever the model asks for.
+  - *An evaluation set*: 30 test conversations (normal questions, an unknown order ID, a refund for someone else's order, a [prompt injection](./ai-glossary.md#prompt-injection) attempt) with a pass/fail check for each, run with one command.
+  - *What to say in an interview*: which tests failed first, what you changed, and how the pass rate moved. That story shows the skills employers screen for.
 - **Prefer depth over count.** Two finished courses with a project beat twenty started ones.
 - **Map courses to interview topics.** Agents → [agent architecture](./cca-f-master-guide/09-agent-architecture.md); RAG → [RAG and knowledge](./cca-f-master-guide/10-rag-and-knowledge.md); production → [reliability](./cca-f-master-guide/12-reliability-and-production.md) and [security](./cca-f-master-guide/13-security.md).
 - **Re-check prices** on NVIDIA courses; their free and paid lists change.

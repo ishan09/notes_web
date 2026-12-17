@@ -24,6 +24,12 @@ a distinct failure mode that will occur at scale.
 **Structured output moves the guarantee from your parser into the decoder.** The model is constrained at
 generation time so it *cannot* emit tokens that violate the schema.
 
+*How that works (constrained decoding):* the API compiles your JSON Schema into a grammar. At every generation
+step, before a token is sampled, tokens that would break the grammar are masked out. If the schema says the next
+thing must be `"currency": ` followed by one of `"USD" | "EUR"`, the tokens for `Sure!` or `"usd dollars"` are
+simply not available to pick. The model still chooses *which* valid token to emit — which is why the shape is
+guaranteed but the content is not.
+
 ### 4.1.2 Three levels of "structured"
 
 | Level | Mechanism | Guarantee | Failure mode |
@@ -42,7 +48,7 @@ Structured outputs are not a separate [API](../ai-glossary.md#api-application-pr
 ```python
 # (a) JSON outputs — constrain the RESPONSE
 response = client.messages.create(
-    model="claude-opus-5",
+    model="claude-opus-5-5",
     max_tokens=4096,
     output_config={"format": {"type": "json_schema", "schema": INVOICE_SCHEMA}},
     messages=[{"role": "user", "content": "Extract the invoice fields from <doc>…</doc>"}],
@@ -71,8 +77,10 @@ tools = [{
 1. `strict: true` goes on the **tool definition**, alongside `name`/`description`/`input_schema` — **not** on
    `tool_choice`.
 2. The **recommended** client-side path is `client.messages.parse()`, which validates the response against your
-   schema automatically. The older top-level `output_format` parameter is **deprecated**; the canonical
-   API-level parameter is **`output_config.format`**.
+   schema automatically. The older top-level API parameter `output_format` is **deprecated** (it now needs a beta
+   header or returns 400); the canonical API-level parameter is **`output_config.format`**. Confusingly, the
+   Python SDK's `parse()` helper still takes a Pydantic model through an argument named `output_format` — the
+   SDK converts it to `output_config.format` on the wire.
 
 ```python
 from pydantic import BaseModel
@@ -83,16 +91,21 @@ class Invoice(BaseModel):
     currency: str
     line_items: list[str]
 
-parsed = client.messages.parse(
-    model="claude-opus-5", max_tokens=4096,
-    output_config={"format": Invoice},
+response = client.messages.parse(
+    model="claude-opus-5-5", max_tokens=4096,
+    output_format=Invoice,                     # SDK helper argument; sent as output_config.format
     messages=[...],
 )
-invoice: Invoice = parsed.parsed          # already validated
+invoice: Invoice = response.parsed_output      # already validated Pydantic object
 ```
 
-**Model support (August 2026 — verify):** Fable 5, Opus 5, Opus 4.8, Sonnet 5, Haiku 4.5; legacy Opus 4.5 / 4.1
-also support it.
+**Model support (at the time of writing):** Anthropic lists structured outputs as available on all current
+models (the Fable 5, Opus, Sonnet and Haiku families). One exception to know: organisations that use
+customer-managed encryption keys (CMEK) cannot use structured outputs with the Fable / Mythos models.
+
+**Hidden costs to know.** Using structured outputs adds a short system prompt that explains the format (a few
+extra input tokens), and changing `output_config.format` between requests invalidates the prompt cache for that
+conversation.
 
 ---
 
@@ -103,17 +116,29 @@ also support it.
 **Supported**
 
 - Types: `object`, `array`, `string`, `integer`, `number`, `boolean`, `null`
-- `enum`, `const`, `anyOf`, `allOf`, `$ref` / `$defs`
+- `enum`, `const` (simple values only), `anyOf`, `allOf`, `$ref` / `$defs`, `default`
 - String formats: `date-time`, `time`, `date`, `duration`, `email`, `hostname`, `uri`, `ipv4`, `ipv6`, `uuid`
+- `pattern` with **simple** regular expressions (anchors, `*` `+` `?`, small `{n,m}`, `[]`, `\d` `\w` `\s`, groups);
+  backreferences, lookahead/lookbehind and `\b` are not supported
+- Array `minItems` of 0 or 1 only
 - `additionalProperties: false` — **required on every object**
 
 **Not supported**
 
 - **Recursive schemas** (a tree of arbitrary depth)
+- `oneOf` (use `anyOf`) and `not`
 - **Numeric constraints**: `minimum`, `maximum`, `multipleOf`
-- **String constraints**: `minLength`, `maxLength`, `pattern`
-- **Complex array constraints**
+- **String length constraints**: `minLength`, `maxLength`
+- **Array constraints** beyond `minItems` 0/1 (no `maxItems`, no larger `minItems`)
+- External `$ref` URLs
 - `additionalProperties` set to anything other than `false`
+
+There are also **complexity limits** per request, summed across all strict tools and output schemas: at the
+time of writing, at most 20 strict tools, 24 optional (non-`required`) parameters, and 16 parameters that use
+union types (`anyOf` or a type array such as `["string", "null"]`). Bigger schemas fail with
+`400 Schema is too complex for compilation`. Making fields `required` (with `null` allowed) keeps you under the
+optional-parameter limit, but every nullable type array counts as a union — so nullable-everything schemas hit
+the 16-union limit quickly.
 
 The Python and TypeScript SDKs quietly help: they **strip unsupported constraints** from the schema sent to the
 API and **validate them client-side** instead. This is convenient and dangerous — it means `maximum: 100` in
@@ -131,8 +156,17 @@ rebuild the tree in code:
 ]}
 ```
 
-**Working around no-`pattern`:** use an `enum` when the value space is closed, a `format` when one exists
-(`uuid`, `date`, `email`), and a deterministic post-validator otherwise.
+**Working around limited `pattern` support:** use an `enum` when the value space is closed, a `format` when one
+exists (`uuid`, `date`, `email`), a simple `pattern` such as `^ORD-\d{5}$` for short IDs, and a deterministic
+post-validator for anything more complex (complex regexes can be rejected with a 400).
+
+**Two output quirks the docs call out:**
+
+- **Property order:** output keeps your schema's order, except that *required* properties come first, then
+  optional ones. If order matters, make everything required.
+- **Enum capitalisation is not guaranteed:** with `"enum": ["Conversation topic 1", ...]` the model may return
+  `"Conversation Topic 1"`. Prefer lowercase, single-word enum values (`"shipping_delay"`), and compare
+  case-insensitively.
 
 ### 4.2.2 Design principles
 
@@ -207,9 +241,10 @@ Schemas are contracts with downstream consumers. Same rules as any API:
 | Narrow a type (`string` → `enum`) | ❌ | Breaking |
 | Widen a type (`string` → `string\|null`) | ⚠️ | Breaks consumers that assumed non-null |
 
-**[Claude-specific] cost note:** a new schema incurs a **one-time compilation cost** on first use, then is
-cached for 24 hours. If you generate schemas dynamically per request, you pay that latency every time — a real
-and non-obvious performance bug. Keep schemas static and versioned.
+**[Claude-specific] cost note:** a new schema incurs a **one-time compilation cost** on first use, then the
+compiled grammar is cached for 24 hours from last use. If you generate schemas dynamically per request, you pay
+that latency every time — a real and non-obvious performance bug. Keep schemas static and versioned. (Changing only
+`name` or `description` text does not invalidate the compiled grammar; changing the structure does.)
 
 ---
 
@@ -225,7 +260,8 @@ Constrained decoding guarantees the shape. It does **not** guarantee:
 | **Refusal** | `stop_reason == "refusal"` — output may not match the schema at all | Check `stop_reason`; read `stop_details` |
 | **Semantically wrong values** | Valid types, wrong content (total ≠ sum of line items) | Business-rule validation in code |
 | **Empty / degenerate** | All nulls because the document was unreadable | Confidence + `unresolved_fields` checks |
-| **Constraint violations the schema can't express** | `maximum`, `pattern`, cross-field rules | Client-side validation |
+| **Constraint violations the schema can't express** | `maximum`, complex regexes, cross-field rules | Client-side validation |
+| **Enum casing drift** | `"Shipping Delay"` returned for enum value `"Shipping delay"` | Case-insensitive comparison; lowercase enum values |
 
 > **The rule:** *check `stop_reason` before you parse.* This is the same rule as §2.4.2, and it is the most
 > common defect in structured-output code.
@@ -332,7 +368,7 @@ These look similar — both produce a JSON object conforming to a schema. They a
 | Semantics | "Return data in this shape" | "I want to invoke this capability" |
 | Who decides it happens | You, always | The model, per turn (unless forced) |
 | Number per turn | One response | Zero, one, or many (parallel) |
-| Continues the loop | No — terminal | Yes — you execute and return `tool_result` |
+| Continues the loop | No — it shapes the final answer | Yes — you execute and return `tool_result` |
 | Model's mental frame | "Format my answer" | "Take an action" |
 | Natural fit | Extraction, classification, transformation | Retrieval, side effects, computation |
 
@@ -362,8 +398,31 @@ desired schema and force `tool_choice: {"type": "tool", "name": "record_answer"}
 used purely to get schema enforcement.
 
 **That is now an anti-pattern.** Use `output_config.format`. If you see it in a codebase or an exam option, it
-signals code written before structured outputs shipped. It still *works*, but it muddles the semantics
-(the model thinks it is taking an action), it consumes a tool slot, and it interacts badly with real tool use.
+signals code written before structured outputs shipped. On older models it still *works*, but it muddles the
+semantics (the model thinks it is taking an action), it consumes a tool slot, and it interacts badly with real
+tool use. **On the newest models it no longer works at all:** Opus 5.5, Sonnet 5.5 and Fable 5.1 / 5.2 reject
+forced `tool_choice` (`{"type": "any"}` or `{"type": "tool", ...}`) with a 400.
+
+**Before → after:**
+
+```python
+# BEFORE (legacy): fake tool + forced tool_choice — 400 on the newest models
+r = client.messages.create(
+    model=MODEL, max_tokens=1024,
+    tools=[{"name": "record_label", "input_schema": LABEL_SCHEMA}],
+    tool_choice={"type": "tool", "name": "record_label"},
+    messages=[{"role": "user", "content": ticket_text}],
+)
+label = next(b.input for b in r.content if b.type == "tool_use")
+
+# AFTER: say what you mean — "the answer has this shape"
+r = client.messages.create(
+    model=MODEL, max_tokens=1024,
+    output_config={"format": {"type": "json_schema", "schema": LABEL_SCHEMA}},
+    messages=[{"role": "user", "content": ticket_text}],
+)
+label = json.loads(next(b.text for b in r.content if b.type == "text"))
+```
 
 ### 4.4.3 Combining them
 
@@ -383,17 +442,24 @@ final = client.messages.create(
 )
 ```
 
-Why split it rather than putting `output_config` on the whole loop? Because a schema-constrained response is a
-*terminal* answer — you want the model free to call tools during gathering, and constrained only once it is
-answering. This two-phase shape also gives you a clean place to enforce grounding checks.
+**You may also put both in one request.** The API allows `tools` (even `strict` ones) and `output_config.format`
+together: the grammar applies only to Claude's final text answer, not to `tool_use` blocks or thinking, so each
+response is *either* tool calls *or* the schema-shaped JSON. Your loop must then check `stop_reason` and block
+types before parsing.
+
+Why split into two phases anyway? It gives you a clean place to enforce grounding checks (reject an answer whose
+IDs never appeared in a tool result), lets you run the formatting step on a cheaper model, and keeps the gathering
+loop free of a schema it does not need. Use the single-request form when latency matters more than that
+separation.
 
 **Known incompatibilities to memorise:**
 
 - `output_config.format` + **citations** → 400.
 - `output_config.format` + message **prefilling** → not supported (prefill is removed on current models anyway).
-- `strict: true` + **programmatic tool calling** → not compatible; also not compatible with
-  `disable_parallel_tool_use` or forced `tool_choice`.
-- Structured outputs **do** work with: Batches API, streaming, token counting, and extended thinking.
+- **Programmatic tool calling** (tools called from inside code execution) is not compatible with `strict: true`,
+  `disable_parallel_tool_use`, forced `tool_choice` or MCP tools.
+- Structured outputs **do** work with: Batches API, streaming, token counting, extended thinking, and strict tool
+  use in the same request.
 
 ---
 
@@ -449,8 +515,9 @@ null overnight while every other metric looks normal.
 - `strict: true` lives on the **tool definition**, requires `additionalProperties: false` and `required`.
 - `output_format` is deprecated; `output_config.format` is canonical; `messages.parse()` is the recommended
   client path.
-- The supported JSON Schema subset excludes **recursion, numeric constraints, string constraints and
-  `pattern`** — enforce those in code and state them in property descriptions.
+- The supported JSON Schema subset excludes **recursion, numeric constraints and string-length constraints**,
+  and supports only **simple** `pattern` regexes — enforce the rest in code and state them in property
+  descriptions.
 - Check `stop_reason` **before** parsing. Truncation and refusal are not schema errors.
 - Validation retry loops must be **bounded**, must feed back the **specific** error, and must **fail loudly**.
 - Structured output = the answer. Tool call = a request to act. The forced-fake-tool trick is legacy.
@@ -466,7 +533,7 @@ null overnight while every other metric looks normal.
 ## Common mistakes
 
 - Putting `strict` on `tool_choice`.
-- Assuming `minimum`/`maximum`/`pattern` are enforced (they are stripped and checked client-side, or not at all).
+- Assuming `minimum`/`maximum`/`maxLength` are enforced (they are stripped and checked client-side, or not at all).
 - Parsing before checking `stop_reason`.
 - Unbounded repair loops.
 - Returning a repaired-but-wrong object instead of failing.
@@ -505,8 +572,9 @@ It *works* but it is the **legacy pattern**. Use `output_config.format`, which e
 "the response must have this shape" — without pretending an action is being taken.
 
 Why it matters beyond style:
-- Forced `tool_choice` is **incompatible with `strict: true`** in some combinations and with programmatic tool
-  calling, so the pattern can block features you later want.
+- Forced `tool_choice` is **rejected with a 400 on the newest models** (Opus 5.5, Sonnet 5.5, Fable 5.1 / 5.2)
+  and is incompatible with programmatic tool calling, so the pattern blocks model upgrades and features you
+  later want.
 - If you later add real tools, the model now has a phantom action competing for selection.
 - The response semantics are wrong: `stop_reason` is `tool_use`, so any generic loop treats a *final answer* as
   a request to act.
@@ -541,8 +609,10 @@ DLQ) → per-record budget → DLQ + alert. Costs become bounded and predictable
 
 <details><summary>Answer</summary>
 
-**(b), decisively.** An `enum` is enforced by constrained decoding — the model *cannot* emit `"Pro"`, so the
-failure class is eliminated at the source rather than papered over. It also improves accuracy: the enum is
+**(b), decisively.** An `enum` is enforced by constrained decoding — the model *cannot* emit
+`"enterprise plan"`, so the failure class is eliminated at the source rather than papered over. (One documented
+caveat: capitalisation of enum values is not guaranteed, so `"Pro"` for `"pro"` can still occur — compare
+case-insensitively, which is a safe exact mapping, unlike fuzzy matching.) It also improves accuracy: the enum is
 visible to the model and narrows the decision.
 
 (a) is actively harmful: fuzzy matching will eventually map an out-of-vocabulary value onto the wrong tier
@@ -569,8 +639,9 @@ loop with a max-iteration count.
 "Using only the tool results above, produce the decision object", with
 `output_config={"format": {...DecisionSchema...}}`.
 
-Why split: a schema-constrained response is terminal, so constraining phase 1 would prevent tool use; and the
-split gives a natural place to (a) enforce grounding — reject a decision whose `order_id` never appeared in a
+Why split: the API *does* allow tools and `output_config.format` in one request (each response is then either
+tool calls or the final JSON), so a single-phase loop is a valid alternative. The split is preferred here because
+it gives a natural place to (a) enforce grounding — reject a decision whose `order_id` never appeared in a
 tool result — and (b) drop to a cheaper model for the formatting step. Include `evidence[]` referencing which
 tool result supports each conclusion, plus `confidence`, and route low confidence to a human.
 </details>

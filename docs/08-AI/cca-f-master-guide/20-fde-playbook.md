@@ -90,8 +90,15 @@ value = volume × time_saved × loaded_cost × automation_rate × (1 − error_c
 ```
 
 The two terms teams forget are **automation_rate** (you will not automate 100%) and **error_cost_rate** (wrong
-answers cost money and trust). A system that automates 40% of tickets with a 5% error rate that each cost 3× a
-normal handling is barely break-even — and that arithmetic is worth doing on day one.
+answers cost money and trust). That arithmetic is worth doing on day one.
+
+*Worked example.* 10,000 tickets/month; each takes 15 minutes of an agent costing $60/hour loaded, so $15 per
+ticket. You automate 40% → 4,000 tickets → **$60K/month gross**. If 5% of those are wrong and each wrong answer
+costs 3× a normal handling ($45: re-work plus a follow-up), errors cost 200 × $45 = $9K, and model spend at
+~$0.05/ticket is $200 — **net ≈ $51K/month**, still worthwhile. Now change one assumption: each error costs 20×
+a normal handling ($300 — a wrongly approved refund, or a churned customer). Errors now cost 200 × $300 =
+$60K, and the project is **break-even**. Break-even arrives when *error rate × error-cost multiple ≈ 1*
+(5% × 20 = 1), which is why the cost of a wrong answer matters as much as accuracy.
 
 ---
 
@@ -226,7 +233,9 @@ falsifiable condition.
 
 Set expectations in the language of the customer's own domain:
 
-- **Give a number, with an interval.** "92% ± 3% on 400 representative cases" beats "very accurate".
+- **Give a number, with an interval.** "92% ± 3% on 400 representative cases" beats "very accurate". (The ±3%
+  is a 95% confidence interval: 1.96 × √(0.92 × 0.08 / 400) ≈ 0.027. Quadrupling the eval set to 1,600 cases
+  halves it to about ±1.3% — a quick way to tell a customer how much evaluation a tighter claim will need.)
 - **Name the failure modes.** "It will occasionally answer from a superseded policy; here is how we detect
   that."
 - **Distinguish "wrong" from "unhelpful".** They have different costs and different mitigations.

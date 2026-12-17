@@ -80,20 +80,38 @@ multiplies latency.
 ### 12.3.2 Exponential backoff with jitter
 
 ```python
+import random
+import time
+
+import anthropic
+
+# The SDK already retries 429 / 5xx / connection errors (max_retries=2 by default).
+# If you own the retry policy yourself, switch the SDK's off so the two do not multiply.
+client = anthropic.Anthropic(max_retries=0, timeout=30.0)
+
 def with_retry(fn, attempts=4, base=1.0, cap=30.0):
     for i in range(attempts):
         try:
             return fn()
-        except RateLimitError as e:
-            if i == attempts - 1: raise
-            delay = min(cap, base * 2 ** i)
-            sleep(getattr(e, "retry_after", None) or random.uniform(0, delay))  # full jitter
-        except APIConnectionError:
-            if i == attempts - 1: raise
-            sleep(random.uniform(0, min(cap, base * 2 ** i)))
-        except (BadRequestError, NotFoundError, AuthenticationError):
-            raise                                       # never retry
+        except (anthropic.BadRequestError, anthropic.AuthenticationError,
+                anthropic.PermissionDeniedError, anthropic.NotFoundError):
+            raise                                            # never retry: the request itself is wrong
+        except anthropic.RateLimitError as e:               # 429
+            if i == attempts - 1:
+                raise
+            retry_after = e.response.headers.get("retry-after")
+            time.sleep(float(retry_after) if retry_after else random.uniform(0, min(cap, base * 2 ** i)))
+        except (anthropic.InternalServerError,              # 500, 529 overloaded, other 5xx
+                anthropic.APIConnectionError):              # includes APITimeoutError
+            if i == attempts - 1:
+                raise
+            time.sleep(random.uniform(0, min(cap, base * 2 ** i)))   # full jitter
 ```
+
+**What "full jitter" does, with numbers.** With `base=1` and `cap=30`, the ceiling grows 1 s, 2 s, 4 s, 8 s…
+but each client sleeps a *random* time between 0 and that ceiling. If 200 workers hit a 429 at the same moment,
+their second attempts spread over the next 2 seconds instead of all landing together, so the provider sees a
+gentle ramp rather than a second spike.
 
 **Jitter is not optional.** Without it, every client that received a 429 at the same instant retries at the same
 instant, sustaining the overload. Honour `retry-after` when present.
@@ -134,7 +152,36 @@ client.beta.messages.create(
 ```
 
 It does **not** cover 429s or 5xx — you still own those. Not available on the Batches API, Bedrock, Vertex or
-Foundry (use the SDKs' client-side refusal-fallback middleware there).
+Foundry, and not listed for Claude Platform on AWS (use the SDKs' client-side refusal-fallback middleware there).
+`"default"` lets the API pick the fallback model by refusal category; the array form
+(`fallbacks=[{"model": "..."}]`) names the fallback yourself. Check `stop_reason` on the final response either
+way: if it is still `"refusal"`, every model in the chain declined. Supported models and beta names change, so
+check the current refusal-and-fallback docs before relying on it.
+
+#### Circuit breaker — how it works
+
+*What*: a small state machine in front of a dependency (a model provider, a tool API) that **stops calling it
+while it is clearly failing**. *Why*: retries help with brief blips; during a real outage they only add load and
+cost. *How*:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Closed
+    Closed --> Open: failure rate above threshold
+    Open --> HalfOpen: cool-down elapsed
+    HalfOpen --> Closed: trial requests succeed
+    HalfOpen --> Open: trial request fails
+```
+
+- **Closed** (normal): requests flow; failures are counted over a sliding window.
+- **Open**: requests fail immediately without calling the provider, and the caller drops to the next rung of
+  the degradation ladder (fallback model, cached answer, queue, honest message).
+- **Half-open**: after the cool-down, a few trial requests go through. Success closes the breaker; failure
+  re-opens it.
+
+Example settings: open when more than 50% of at least 20 calls in the last 30 seconds failed; cool down for 60
+seconds; allow 3 trial calls. Keep one breaker **per provider and region** (and per model if you route between
+models), so one failing dependency does not block healthy ones.
 
 **The most common fallback mistake:** an untested fallback path. It is exercised only during an incident, which
 is the worst time to discover it does not work. Exercise it deliberately — game days, or a small share of
@@ -227,6 +274,19 @@ A threshold on an **uncalibrated** confidence score is arbitrary. Sequence:
    reject — not from the number's face value.
 4. Monitor the accept/escalate ratio and the accuracy of accepted decisions; re-derive after every model or
    prompt change.
+
+**Worked example.** A claims classifier reports a confidence score. On 1,000 labelled cases:
+
+| Accept when confidence ≥ | Share auto-accepted | Accuracy of accepted | Errors per 1,000 cases | Human reviews per 1,000 |
+|---|---|---|---|---|
+| 0.70 | 85% | 93% | 60 | 150 |
+| 0.80 | 70% | 97% | 21 | 300 |
+| 0.90 | 45% | 99.5% | 2 | 550 |
+
+If a wrong auto-decision costs $400 and a human review costs $5, the cost per 1,000 cases is roughly
+$24,750 at 0.70, $9,900 at 0.80 and $3,550 at 0.90. The 0.90 threshold wins even though it sends more than
+half the cases to humans. Note that the model's "0.80" did not mean 80% accurate; the threshold comes from the
+observed accuracy column, not from the score's face value.
 
 **Better confidence signals than asking the model:** self-consistency across N samples, retrieval score,
 whether the answer carries valid citations, and whether a deterministic validator passed. Combine them.

@@ -124,6 +124,45 @@ request ─▶ [ Claude + tools ] ──tool_use──▶ [ guardrail wrapper ] 
 **Components:** tool registry with [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) schemas, the execution wrapper (validate → authorise → timeout →
 idempotency → truncate/redact → audit), the loop with `stop_reason` handling, bounded iterations.
 
+**The loop in code** (a minimal manual version; `run_tool` is your execution wrapper):
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()
+tools = [{
+    "name": "get_order_status",
+    "description": "Look up the shipping status of one order by its ID, e.g. ORD-1234.",
+    "input_schema": {
+        "type": "object",
+        "properties": {"order_id": {"type": "string"}},
+        "required": ["order_id"],
+    },
+}]
+messages = [{"role": "user", "content": "Where is my order ORD-1234?"}]
+
+for step in range(10):                                   # bounded: never loop forever
+    response = client.messages.create(
+        model="claude-opus-5-5", max_tokens=4096, tools=tools, messages=messages,
+    )
+    messages.append({"role": "assistant", "content": response.content})
+    if response.stop_reason != "tool_use":               # end_turn, max_tokens, refusal, ...
+        break
+    results = []
+    for block in response.content:
+        if block.type == "tool_use":
+            try:
+                output = run_tool(block.name, block.input, auth=current_user)  # validate + authorise
+                results.append({"type": "tool_result", "tool_use_id": block.id, "content": output})
+            except Exception as e:
+                results.append({"type": "tool_result", "tool_use_id": block.id,
+                                "content": f"Error: {e}", "is_error": True})
+    messages.append({"role": "user", "content": results})   # ALL results in ONE user message
+```
+
+Three details carry most of the reliability: the step cap, returning failures as `is_error` results instead of
+crashing, and sending every `tool_result` from one turn back together.
+
 **When to use:** the model needs live data or must take actions; the *set* of possible operations is known but
 the *sequence* is not; a small number of steps.
 
@@ -192,6 +231,12 @@ tools/permissions/models), security compartmentalisation**.
 | **Cost** | Each agent pays for its own system prompt and cannot share the parent's cache (forks can); handoffs and aggregation are overhead |
 | **Security** | Cross-agent trust must not be implicit: schema-validate every handoff; a handoff never authorises an action |
 | **Scalability** | Parallelism helps wall clock; concurrency caps needed for rate limits |
+
+**Error compounding, explained.** If each agent in a chain is right 95% of the time and every step depends on
+the previous one, the chance that the whole chain is right is 0.95 × 0.95 × … — for five hops 0.95⁵ ≈ 0.77.
+Nearly one run in four is wrong somewhere, even though every individual agent looks excellent in isolation.
+That is why every handoff needs validation (schema checks, a verifier, or a confidence field the next agent
+must respect), and why fewer hops is itself a reliability feature.
 
 ---
 
@@ -395,6 +440,12 @@ events requiring sub-second response.
 | **Security** | **Event payloads are untrusted** (logs, PR descriptions, ticket bodies); least privilege; no ambient credentials |
 | **Scalability** | Queue with backpressure; concurrency caps; **circuit breaker after N actions in a window** — the anti-cascade control |
 
+**A cascade, concretely.** An agent is triggered by "new comment on a ticket" and replies by posting a comment.
+Its own comment is a new comment, so it triggers itself, and two such agents on a shared ticket can ping-pong
+thousands of times overnight. Controls: ignore events whose author is the agent's own identity; carry a
+causation ID (or hop count) on events and drop anything above a small limit; and trip a breaker when one ticket
+produces more than, say, 5 agent actions in 10 minutes.
+
 ---
 
 ## 15.12 Batch AI Processing
@@ -422,6 +473,44 @@ dataset ─▶ chunk into jobs ─▶ [ Batch API, custom_id per item ] ─▶ p
 
 > **Memorise:** batch results return in **any order** — key by `custom_id`, never by position. Structured
 > outputs work with the Batches API; server-side refusal fallbacks do not.
+
+**Example: classifying support tickets with the Message Batches API.**
+
+```python
+import time
+import anthropic
+
+client = anthropic.Anthropic()
+
+batch = client.messages.batches.create(
+    requests=[
+        {
+            "custom_id": f"ticket-{t['id']}",            # your key for joining results back
+            "params": {
+                "model": "claude-haiku-5-5",
+                "max_tokens": 256,
+                "system": "Classify the ticket as one of: billing, bug, how_to, other. Reply with the label only.",
+                "messages": [{"role": "user", "content": t["text"]}],
+            },
+        }
+        for t in tickets
+    ]
+)
+
+while client.messages.batches.retrieve(batch.id).processing_status != "ended":
+    time.sleep(60)                                       # batches usually finish well within 24 hours
+
+labels, failed = {}, []
+for result in client.messages.batches.results(batch.id):
+    if result.result.type == "succeeded":
+        text = next(b.text for b in result.result.message.content if b.type == "text")
+        labels[result.custom_id] = text.strip()          # content may also hold thinking blocks
+    else:                                                # errored / canceled / expired
+        failed.append(result.custom_id)                  # → retry queue or DLQ
+```
+
+Note the two habits the exam looks for: results are joined by `custom_id`, and non-`succeeded` results are
+collected for retry rather than silently dropped.
 
 ---
 

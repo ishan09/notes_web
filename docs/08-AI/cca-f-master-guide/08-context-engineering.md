@@ -108,7 +108,23 @@ Ordering is driven by two independent forces that mostly agree:
 follow sits in the strongest attention position, immediately before generation.
 
 For retrieved chunks, the "**best evidence at the extremes**" trick is a direct mitigation of
-lost-in-the-middle: after reranking, place rank 1 first, rank 2 last, and the rest in between.
+[lost-in-the-middle](../ai-glossary.md#lost-in-the-middle): after reranking, place rank 1 first, rank 2 last, and
+the rest in between. With five reranked chunks R1…R5, the order in the prompt becomes **R1, R3, R5, R4, R2** — the
+two strongest pieces of evidence sit where attention is most reliable, and the weakest sit in the middle.
+
+**Before/after for a single request:**
+
+```text
+BEFORE (task first, evidence after):
+  "Answer the customer's question about refunds using the policy below. <22K tokens of policy>"
+
+AFTER (evidence first, task last):
+  <policy>...22K tokens...</policy>
+  <customer_question>Can I get a refund 40 days after delivery?</customer_question>
+  Answer using only the policy above. Quote the clause you rely on.
+```
+
+The "after" version also caches better: the policy is a stable prefix, and only the question changes.
 
 ### 8.2.3 Compression techniques
 
@@ -122,7 +138,27 @@ lost-in-the-middle: after reranking, place rank 1 first, rank 2 last, and the re
 | Deduplication | Varies | Nothing | Overlapping retrieved chunks |
 
 **Reference-instead-of-content** is underused and powerful: return `{"file": "src/auth.py", "lines": "40-120",
-"summary": "JWT validation"}` and let the agent read it if it needs to. The agent decides what to pay for.
+"summary": "JWT (JSON Web Token) validation"}` and let the agent read it if it needs to. The agent decides what
+to pay for.
+
+**Field projection, before and after.** An order-lookup tool that returns the raw API object:
+
+```json
+{"id": "ord_8812", "object": "order", "created": 1765432100, "currency": "eur", "amount_total": 8900,
+ "customer": {"id": "cus_12", "email": "a@example.com", "phone": "+49...", "address": {"...": "..."}},
+ "line_items": [{"...": "40 more fields each"}], "metadata": {"...": "..."}, "shipping": {"...": "..."},
+ "payment_intent": {"...": "..."}, "status": "fulfilled", "refunds": []}
+```
+
+(~2,000 tokens) versus a projection written for the task "can this order be refunded?":
+
+```json
+{"order_id": "ord_8812", "status": "fulfilled", "amount": "89.00 EUR",
+ "paid_days_ago": 3, "already_refunded": "0.00 EUR", "refundable": true}
+```
+
+(~50 tokens). The second is ~40× smaller, leaves out the customer's PII, and pre-computes the facts the model
+would otherwise have to derive (and might get wrong).
 
 ---
 
@@ -130,15 +166,18 @@ lost-in-the-middle: after reranking, place rank 1 first, rank 2 last, and the re
 
 ### 8.3.1 Prompt caching — the highest-leverage optimisation
 
-**Mechanism.** Caching is a **prefix match**. The API hashes the rendered prefix; on a hit, the cached KV state
-is reused. Cached reads cost ~10% of normal input; a cache **write** costs ~25% more than normal input.
+**Mechanism.** Caching is a **prefix match**. The API hashes the rendered prefix; on a hit, the cached
+[KV cache (key-value cache)](../ai-glossary.md#kv-cache-keyvalue-cache) state — the attention keys and values the
+model already computed for those tokens — is reused instead of recomputed. Cached reads cost ~10% of the normal
+input price (some newer models price them lower still, e.g. ~5% on Claude Opus 5.5 at the time of writing); a
+cache **write** costs ~25% more than normal input with the 5-minute TTL (time to live), and 2× normal input with the 1-hour TTL.
 
 **Render order is `tools → system → messages`.** Any byte change anywhere in the prefix invalidates everything
 after it.
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5", max_tokens=4096,
+    model="claude-opus-5-5", max_tokens=16000,
     system=[{"type": "text", "text": LARGE_STABLE_PROMPT,
              "cache_control": {"type": "ephemeral"}}],       # 5m default; ttl "1h" available
     messages=messages,
@@ -152,10 +191,25 @@ print(response.usage.input_tokens)                  # uncached (full cost)
 Facts to memorise:
 
 - **Max 4 cache breakpoints** per request.
-- **Minimum cacheable prefix ≈ 1024 tokens** — shorter prefixes silently do not cache.
+- **Minimum cacheable prefix is model-dependent** — from 512 tokens on the newest models to 1,024–4,096 on
+  some older ones (check the prompt-caching docs for your model). Shorter prefixes silently do not cache: no
+  error, just `cache_creation_input_tokens: 0`.
 - Default [TTL](../ai-glossary.md#ttl-time-to-live) (Time To Live) **5 minutes**; `ttl: "1h"` available.
 - **Top-level auto-caching** (`cache_control` on `messages.create()`) caches the last cacheable block — simplest
   option when you do not need fine-grained placement.
+
+**Worked cost example** (illustrative price of $5 per million input tokens; use your model's current price). A
+support bot sends a 20,000-token stable prefix (tools + system + product docs) plus ~500 new tokens per request,
+1,000 requests per hour, steady traffic so the 5-minute cache never expires:
+
+| | Prefix cost per request | Per 1,000 requests |
+|---|---|---|
+| No caching | 20,000 × $5/1M = $0.100 | $100 |
+| Caching, first request (write at 1.25×) | $0.125 | — |
+| Caching, every later request (read at 0.1×) | $0.010 | ≈ $10 |
+
+Roughly a **90% cut on the dominant cost**, and lower time to first token too, because the cached prefix is not
+recomputed. The break-even is two requests within the TTL: 1.25× + 0.1× = 1.35× versus 2× uncached.
 
 **Silent invalidators — the audit checklist:**
 
@@ -207,14 +261,58 @@ context_management={"edits": [
 `messages`. The `compaction` block is state the API needs next turn. Extracting only the text silently discards
 it and the conversation resets.
 
+**How compaction works, step by step.** When the input approaches the trigger threshold (150K tokens by default
+at the time of writing, configurable), the API summarises the earlier part of the conversation on the server and
+returns a `compaction` block in `response.content` alongside the normal answer. On your next request you send the
+history *including that block*; the API uses the summary in place of everything before it. A complete loop:
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()
+messages = []
+
+def chat(user_text: str) -> str:
+    messages.append({"role": "user", "content": user_text})
+    response = client.beta.messages.create(
+        model="claude-opus-5-5",
+        max_tokens=16000,
+        betas=["compact-2026-01-12"],
+        context_management={"edits": [{"type": "compact_20260112"}]},
+        messages=messages,
+    )
+    messages.append({"role": "assistant", "content": response.content})   # WHOLE list, incl. compaction block
+    return "".join(b.text for b in response.content if b.type == "text")
+```
+
+**Context editing, by contrast,** does not summarise anything: before the model sees the request, the API
+replaces old `tool_result` contents (and optionally the matching `tool_use` inputs, or old thinking blocks) with
+a short placeholder. A 30-step agent that ran `grep` twenty times keeps the *fact* that it ran those searches and
+its own conclusions, but not the 20 raw outputs it no longer needs.
+
 ### 8.3.3 The memory tool **[Claude-specific]**
 
 A **client-side** tool giving Claude a `/memories` file directory with `view`, `create`, `str_replace`,
 `insert`, `delete`, `rename`. Declared as `{"type": "memory_20250818", "name": "memory"}`; **you implement the
 storage backend**, so you own persistence, retention and access control.
 
+**How it works in practice.** Claude decides when to read and write; your code just executes file operations. At
+the start of a task Claude typically checks its memory directory, and as it learns something durable it writes
+it down. A tool call Claude might emit, and what your handler does with it:
+
+```json
+{"type": "tool_use", "name": "memory",
+ "input": {"command": "create", "path": "/memories/customer_acme.md",
+           "file_text": "- Prefers invoices in EUR\n- Billing contact changed 2026-11 to finance@acme.example\n"}}
+```
+
+Your handler maps `/memories/...` to *that user's* storage (e.g. `s3://memory/<user_id>/customer_acme.md`),
+rejects any path that escapes `/memories` (`../`), writes the file, and returns a `tool_result` such as
+`"File created"`. Next week, in a brand-new conversation, Claude runs `view /memories` and picks the preference
+back up — that is the "across sessions" column in the table above.
+
 Security requirements (these are the exam-relevant part): **never store secrets in memory files**; be careful
-with PII (GDPR/CCPA); and in multi-user systems implement **per-user memory directories and authentication in
+with PII ([GDPR](../ai-glossary.md#gdpr-general-data-protection-regulation) (General Data Protection Regulation) / CCPA (California Consumer Privacy Act)); and in multi-user systems implement **per-user memory directories and authentication in
 your handlers** — the reference implementations have no built-in access control.
 
 ### 8.3.4 Retrieval as context management
@@ -237,7 +335,7 @@ Retrieval is a context mechanism, not just a [RAG](../ai-glossary.md#rag-retriev
 
 | Cost | Detail |
 |---|---|
-| **Money** | 500K input tokens at Opus rates ≈ $2.50 **per request** before caching |
+| **Money** | 500K input tokens at $5 per million input tokens (Claude Opus 5 list price at the time of writing) ≈ $2.50 **per request** before caching; 1,000 such requests a day is $2,500/day |
 | **Latency** | Input processing is parallel but not free; time-to-first-token grows with context |
 | **Accuracy** | Context dilution and lost-in-the-middle — more irrelevant material means worse attention on the relevant |
 | **Operational** | Harder to trace *why* an answer was given when 500K tokens were in scope |
@@ -330,7 +428,7 @@ When work moves between agents — or across a compaction boundary, or across a 
   "handoff_id": "ho_01J...",
   "from_agent": "research-coordinator",
   "to_agent": "report-writer",
-  "goal": "Produce a 5-page competitive analysis of the EU RTB market",
+  "goal": "Produce a 5-page competitive analysis of the EU real-time-bidding (RTB) ad market",
   "acceptance_criteria": [
     "Covers the top 5 vendors by revenue",
     "Every market-share figure has a cited source from 2025 or later"
@@ -419,7 +517,7 @@ most effective reliability technique for long-horizon agents.
 - Budget every component explicitly and reserve output room.
 - Order for attention *and* cache: stable prefix first, **task last**, best evidence at the extremes.
 - Prompt caching is the highest-leverage optimisation: prefix match, `tools → system → messages`, 4 breakpoints,
-  ~1024-token minimum, verify with `cache_read_input_tokens`.
+  model-dependent minimum prefix (512–4,096 tokens), verify with `cache_read_input_tokens`.
 - **Compaction summarises; context editing prunes; memory persists across sessions.** Different features,
   different headers.
 - Append the **full `response.content`** when using compaction.
@@ -429,7 +527,8 @@ most effective reliability technique for long-horizon agents.
 
 ## Things to memorise
 
-- Render order `tools → system → messages`; 4 breakpoints; ~1024-token minimum; ~10% read / ~125% write.
+- Render order `tools → system → messages`; 4 breakpoints; model-dependent minimum prefix; ~10% read (lower on
+  some new models) / ~125% write for 5-minute TTL, 200% for 1-hour TTL.
 - The silent-invalidator list.
 - Compaction vs context editing vs memory (the three-column table).
 - Mid-conversation system message = change instructions without invalidating the cache.
