@@ -245,6 +245,8 @@ flowchart LR
 
 ## Navigation
 
-**Previous:** [AI governance and control plane](./04-ai-governance-and-control-plane.md)
+**Previous:** [AI governance and control plane](./04-ai-governance-and-control-plane.md) · **Next:** [LLMOps — release, evaluation and observability](./06-llmops-release-evaluation-and-observability.md)
+
+**More practice:** [Assessment question bank](./08-assessment-question-bank.md) — about 80 more questions in the real format (Conceptual, SJR and MCQ) with model answers and the 0–4 scoring rubric.
 
 **Related:** [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md) · [CCA-F decision trees](../cca-f-master-guide/23-decision-trees.md)

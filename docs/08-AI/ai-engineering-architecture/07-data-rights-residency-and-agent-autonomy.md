@@ -1,0 +1,276 @@
+# Data Rights, Residency and Agent Autonomy
+
+> **Before You Start**: Read [AI governance and control plane](./04-ai-governance-and-control-plane.md) first. That page covers the runtime gateway: PII redaction, injection defence and audit logs. This page covers the architect-level questions underneath it: **what data the model may learn from, where data and derived artefacts may live, and how much an agent may do on its own**.
+
+**Why this page exists**: the senior and architect assessment tracks ask high-stakes judgement questions. Examples: "the subsidiary's data licence is ambiguous but quality went up 8%", "serve the EU-trained model from a US region", "raise the agent's transfer limit 100×". The answers follow a few invariants. This page states them, explains why they hold, and shows how to enforce them in code rather than in policy documents.
+
+---
+
+## Table of Contents
+
+1. [Principle — Invariants Beat Policy Documents](#principle--invariants-beat-policy-documents)
+2. [Training-Data Lineage as Code](#training-data-lineage-as-code)
+3. [Weights Inherit the Data's Obligations](#weights-inherit-the-datas-obligations)
+4. [Residency Applies to Derived Data Too](#residency-applies-to-derived-data-too)
+5. [Jurisdiction-Aware Retrieval — Three Options](#jurisdiction-aware-retrieval--three-options)
+6. [Embedding and Store Decisions That Lock You In](#embedding-and-store-decisions-that-lock-you-in)
+7. [Agent Autonomy Envelopes](#agent-autonomy-envelopes)
+8. [Privilege Separation for Untrusted Content](#privilege-separation-for-untrusted-content)
+9. [Regulatory Artefacts — What Each One Is For](#regulatory-artefacts--what-each-one-is-for)
+10. [Anti-Patterns](#anti-patterns)
+11. [Interview Questions](#interview-questions)
+
+---
+
+## Principle — Invariants Beat Policy Documents
+
+**What**: a **technical invariant** is a rule the platform enforces automatically. Examples: "no training job starts without cleared licences", "no EU personal data leaves EU infrastructure", "no state-changing tool call above a threshold without human approval".
+
+**Why**: policy documents depend on every team reading, interpreting and remembering them. They drift, they don't scale across business units, and violations stay invisible until an audit. Invariants are **preventive, uniform and produce evidence by construction**.
+
+| Approach | Type | Weakness |
+|---|---|---|
+| Quarterly legal review of datasets | Detective, periodic | Misses everything between reviews |
+| Model card published by each team | Documentary | Says what *should* be true; doesn't enforce it |
+| Single curated dataset lake only | Restrictive | Blocks legitimate new data sources |
+| **Lineage manifest checked by the training orchestrator; job refused on failure; signed attestation stored** | **Preventive invariant** | Needs upfront metadata discipline |
+
+**On test day**: when an option says "machine-verifiable … enforced at the orchestrator, gateway or retrieval layer … with signed evidence", it is usually the best answer.
+
+---
+
+## Training-Data Lineage as Code
+
+**What**: every dataset (and every shard) carries a machine-readable manifest that answers four questions: **where did it come from, under what licence, with what consent scope, and from which jurisdiction**.
+
+```yaml
+dataset: subsidiary-expert-feedback-2026q4
+source: acquired-subsidiary/feedback-tool
+licence: UNRESOLVED            # <- the orchestrator refuses any job that includes this shard
+consent_scope: [service-delivery]   # "model improvement" not granted
+jurisdiction: EU
+pii_class: pseudonymised
+owner: data-governance@...
+```
+
+```mermaid
+flowchart LR
+    SRC["New data source"] --> TAG["Attach manifest<br/>source · licence · consent ·<br/>jurisdiction · PII class"]
+    TAG --> REG["Dataset registry"]
+    REG --> JOB["Training job requests<br/>dataset combination"]
+    JOB --> POL{"Policy engine:<br/>all shards cleared<br/>for this purpose + region?"}
+    POL -->|no| REF["Refuse job<br/>name the failing shard"]
+    POL -->|yes| TRAIN["Train"]
+    TRAIN --> ATT["Signed attestation<br/>manifest hash → model version"]
+    ATT --> MR["Model registry"]
+```
+
+**Why**: once data is in the weights you can't remove it selectively. Unlearning is unreliable, so the only reliable remedy is to retrain without the data. Prevention is far cheaper than contamination.
+
+**Scenario — an ambiguous licence produced a quality jump**: stop ingesting that data now, **quarantine checkpoints trained on it**, and get written licence clarification. Then prove the corpus is isolated and can be reproducibly removed, and re-baseline the evaluation on clean data. A metric gain never justifies unresolved rights.
+
+**Scenario — mixed licensed, scraped and client data**: the *first* control is provenance and licence enforcement **at ingestion**. Differential privacy and membership-inference tests are useful, but they are after-the-fact controls on data that should never have entered the pipeline.
+
+---
+
+## Weights Inherit the Data's Obligations
+
+**What**: fine-tuned models can **memorise** training examples, and those examples can be extracted with the right prompts. So the weights are a derivative of the training data.
+
+**Why it matters**: if you fine-tune on EU health claims data and then serve the model from a US region, you may effectively be moving personal health data across a border, even though no "data" moved.
+
+**How to handle it**:
+
+| Option | When to choose it |
+|---|---|
+| **Serve in the same region as the training data** | Default; simplest and most defensible |
+| Remove identifiers *before* training (masking or tokenisation) | Always, as a baseline |
+| **Differential privacy** during training | Statistically bounds memorisation; costs some quality |
+| **Membership-inference and extraction testing** before release | Evidence that residual personal data isn't retrievable |
+| Contractual data-processing addenda and documented residency controls | Required in addition to the technical controls, never instead of them |
+
+**Rule of thumb**: the model artefact gets the **strictest** classification of any data it was trained on.
+
+---
+
+## Residency Applies to Derived Data Too
+
+**What**: residency and transfer rules (GDPR, India's DPDP Act, HIPAA and sector regulators) apply to **embeddings, indexed chunks, caches, traces and fine-tuned weights**, not just the source documents.
+
+**Common traps**:
+- "Zero-retention mode on a US endpoint" does not mean the data didn't leave the EU. The data was still transferred and processed there.
+- "We encrypted the embeddings" doesn't change *where* they are.
+- "We only log for debugging" still puts personal data in the observability tool's region.
+
+**Pattern: redact in-region, then infer** (the balanced answer for EU data and a vendor model):
+
+```mermaid
+flowchart LR
+    IN["EU call transcript"] --> PRE["EU-resident preprocessing<br/>PII detection + redaction"]
+    PRE --> MAP[("Re-identification map<br/>EU vault · audited")]
+    PRE --> LLM["EU-region model endpoint<br/>redacted text only"]
+    LLM --> POST["EU post-processing<br/>re-insert names if authorised"]
+    MAP -.-> POST
+    POST --> OUT["Summary + audit log"]
+```
+
+This combines **residency** (every hop is in the EU), **data minimisation** (the model never sees raw identifiers) and **governance** (controlled, logged re-identification). That combination is what regulators and model-risk teams expect.
+
+**Before go-live for personal-data use cases**: complete a **DPIA** (Data Protection Impact Assessment). This is a documented assessment of risks to individuals and their mitigations, and GDPR requires it for high-risk processing. Then classify data at ingestion, mirror source-system entitlements in the vector store, pin regions, and audit-log retrievals.
+
+---
+
+## Jurisdiction-Aware Retrieval — Three Options
+
+| Option | How it works | Use when | Fails when |
+|---|---|---|---|
+| **A. Shared index + query-time ACL filter** | One index; metadata filter on caller's entitlements | Same jurisdiction; entitlement is the only concern | The rule says data may **not be co-resident** |
+| **B. Logical shards in one cluster** | Jurisdiction tag; orchestrator drops shards | Soft separation, operational simplicity | Data still co-resident; enforced *after* fan-out |
+| **C. Physically separate per-region indices + federation layer** | Policy check **before** fan-out; only permitted regions are queried | Residency or "never co-resident" obligations (GDPR, DPDP, sovereign cloud) | You must accept some recall loss on cross-region queries |
+
+**Why C is the architect answer under residency rules**: only physical separation satisfies "never co-resident, even transiently". Federation with **pre-fan-out policy enforcement** keeps reuse within each zone. The lost cross-region recall is a deliberate trade-off at the level of principle, not a defect to work around.
+
+**Why not output filtering**: if restricted content reaches the model's context, an output classifier is the last and leakiest line of defence. The context has already been exposed through summaries and paraphrases. **Enforce access at the retrieval boundary**: every node or chunk carries provenance and access labels, and the query is filtered by the caller's clearance and jurisdiction **before** anything enters the context.
+
+**Similar-name leak scenario**: if the RM assistant returns another client's data, **block the release**. The cause is missing per-client entitlement filtering at retrieval time. An output guardrail would not fix it.
+
+---
+
+## Embedding and Store Decisions That Lock You In
+
+**What**: some choices are cheap to change later, such as the reranker, top-k and the prompt. Others lock the whole corpus in.
+
+| Decision | Reversible? | Why |
+|---|---|---|
+| Embedding model and dimensionality | **Effectively no** at scale | Switching means re-embedding the full corpus and rebuilding provenance lineage |
+| Chunker version | Costly | Re-chunk + re-embed |
+| Reranker, top-k, prompt, generation model | Yes | Swapped behind config and evaluated |
+
+**How**: choose the embedding strategy for **portability and stability first**. That means multilingual coverage you can keep, a provider you can exit, and dimensionality that is stable across candidates. Quality, cost and latency can be tuned later; the embedding commitment can't. Always record `embedding_model` and `chunker_version` on every chunk.
+
+**Mixed refresh rates**: for sources that change every few minutes, weekly, or rarely-but-sensitive, use **per-source pipelines with their own cadence and their own namespace** in the shared store. This gives correct freshness per source, isolates failures, and lets you apply access controls per source. Avoid one nightly job for everything, and avoid streaming everything.
+
+**Streaming plus batch features**: when a real-time use case joins a store that is fed in batch, the **first** decision is the online/offline consistency model. Do the low-latency and batch layers share one write path and one set of feature definitions, or are they separate and reconciled? Throughput, schema registry and CDC choices all depend on this.
+
+**Why training-serving skew is worse for agents**: in a classic ML pipeline, a skewed feature degrades one score that a threshold or a human can catch. In an agentic memory layer, one stale or wrongly embedded chunk passes through multi-step reasoning into **autonomous actions**. The blast radius is open-ended and much harder to audit.
+
+---
+
+## Agent Autonomy Envelopes
+
+**What**: an autonomy envelope is the explicit boundary of what an agent may do without a human. It covers action types, monetary limits, data scope, rate, and the conditions under which the envelope shrinks or the agent stops.
+
+**Why**: "Raise the limit from 50k to 5M to hit the quarter" is a risk decision, not a configuration change. The envelope makes risk **calibrated, staged and reversible**.
+
+```mermaid
+flowchart TB
+    REQ["Business asks: raise agent<br/>transfer limit 50k → 5M"] --> GATE["Red-team certification at the<br/>new blast radius<br/>injection · tool abuse"]
+    GATE --> T1["Tier 1: 250k<br/>shadow eval + anomaly SLOs"]
+    T1 -->|stable for N weeks| T2["Tier 2: 1M"]
+    T2 -->|stable| T3["Tier 3: 5M"]
+    T1 & T2 & T3 -->|anomaly rate > threshold| PAUSE["Auto-pause<br/>revert to previous tier"]
+    subgraph ALWAYS["Always on"]
+        direction LR
+        HITL["Dual human approval<br/>above threshold"] ~~~ AUD["Signed, tamper-evident<br/>audit trail"] ~~~ KILL["Kill switch +<br/>rollback runbook"]
+    end
+```
+
+**How to calibrate per risk tier**:
+
+| Lever | Low-risk flows | High-risk flows |
+|---|---|---|
+| Model tier | Small, fast | Strongest model that passes the eval |
+| Decoding | Default | Low temperature, constrained output |
+| **Reasoning budget** | Small (save cost) | Larger (don't under-reason on liability) |
+| Human approval | None or sampled | Required above threshold; dual approval for the highest tier |
+| Logging | Standard trace | Full reconstructable trace, signed |
+
+**Why uniform settings fail**: a single temperature and reasoning budget for every transaction class **overspends on trivial flows and under-reasons on high-liability ones**. Settings should follow risk, user clearance and jurisdiction.
+
+**Production-readiness artefacts for an autonomous financial agent**: a decision record with **model and prompt version pinning**, an **evaluation report on representative labelled data with error rates broken down by subgroup** (fairness), and a **rollback plan tied to monitored metrics**. A red-team report is necessary but not sufficient on its own.
+
+---
+
+## Privilege Separation for Untrusted Content
+
+**What**: assume prompt injection will eventually succeed, and design so a hijacked agent **can't reach dangerous tools**.
+
+```mermaid
+flowchart LR
+    subgraph Q["Quarantined reader: no side-effect tools"]
+        WEB["Web pages · emails ·<br/>uploaded PDFs"] --> RD["Reader agent<br/>extracts typed fields only"]
+    end
+    RD -->|"typed, validated data<br/>(no free text instructions)"| PL["Planner agent"]
+    PL --> POL{"Policy layer:<br/>identity · allow-list ·<br/>argument limits · risk"}
+    POL -->|low risk| TOOL["Payments / refund /<br/>email tools"]
+    POL -->|above threshold| HUM["Human approval"] --> TOOL
+```
+
+**Controls, ranked by how much they shrink the blast radius**:
+1. **Least-privilege tool scopes bound to the end user's identity.** Typed input contracts: each specialist gets only the fields it needs.
+2. **A policy layer in front of every state-changing tool**: allow-lists, argument validation, user permissions, and human approval above a risk threshold.
+3. **Privilege separation**: no execution path that has processed untrusted content can reach the payments tool.
+4. Provenance tagging and instruction hierarchy (untrusted content is data, never instructions).
+5. Input classifiers and "ignore instructions in documents" prompts. These are **useful but bypassable** and never the primary control.
+
+**Red-team regression**: every successful attack becomes a permanent test case that gates future releases.
+
+---
+
+## Regulatory Artefacts — What Each One Is For
+
+| Artefact | Purpose | Enough on its own? |
+|---|---|---|
+| **Per-decision, tamper-evident audit trail** (model version, prompt, retrieved context, tool calls, user, human override) | Reconstruct and defend any individual decision | **The foundation** for high-risk systems; everything else depends on it |
+| DPIA | Assess privacy risk before processing personal data | Required for high-risk processing; not runtime evidence |
+| Model card / system card | Document intended use, data sources and limitations | Documentary; doesn't enforce anything |
+| Bias and fairness evaluation | Show error rates by subgroup | Periodic; needs the audit trail to investigate cases |
+| EU AI Act high-risk obligations | Logging, human oversight, accuracy and robustness, risk management | Implement them as **platform invariants** (mandatory logging, override hooks, eval gates) |
+| ISO/IEC 42001 | AI management system (organisational processes) | Proves the process exists; the platform supplies the evidence |
+
+---
+
+## Anti-Patterns
+
+- Training on data with unresolved licences "because quality improved".
+- Treating fine-tuned weights as free of the training data's residency obligations.
+- Assuming zero-retention or encryption solves residency.
+- One global vector index for multi-jurisdiction personal data.
+- Output filters as the main control against cross-tenant leakage.
+- Raising agent autonomy limits in one step to hit a business target.
+- Uniform decoding and reasoning settings across risk tiers.
+- Untrusted content and payment tools in the same agent context.
+- Model cards and policy PDFs presented as compliance evidence.
+
+---
+
+## Interview Questions
+
+1. Why is lineage-as-code enforced at the training orchestrator stronger than quarterly dataset reviews?
+2. A model was fine-tuned on EU health data. Can you serve it from a US region? What would you need to prove first?
+3. Compare a shared index with ACL filters against physically separate per-region indices. When is each acceptable?
+4. Why is the embedding model choice close to irreversible, and what does that imply for selection criteria?
+5. Walk through how you'd stage an agent's transaction limit increase from 50k to 5M.
+6. An agent browses the web and can call a payments API. What architecture stops a web page from triggering a payment?
+7. Which single artefact matters most for a high-risk clinical decision-support system under the EU AI Act, and why?
+
+---
+
+## Navigation
+
+**Previous:** [LLMOps — release, evaluation and observability](./06-llmops-release-evaluation-and-observability.md) · **Next:** [Assessment question bank](./08-assessment-question-bank.md)
+
+**Related:** [Governance and control plane](./04-ai-governance-and-control-plane.md) · [Document ingestion — permissions](./02-document-parsing-and-ingestion-architecture.md#permissions--security-trimmed-retrieval) · [IAM data perimeters](../../05-aws/iam/02-iam-advanced-cross-account-and-perimeters.md)
+
+---
+
+## Further reading
+
+- [EU AI Act — official text (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+- [European Data Protection Board — guidelines on DPIA](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines_en)
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)
+- [Extracting Training Data from Large Language Models (Carlini et al.)](https://arxiv.org/abs/2012.07805)
+- [Membership Inference Attacks against Machine Learning Models (Shokri et al.)](https://arxiv.org/abs/1610.05820)
+- [Simon Willison — The Dual LLM pattern for building AI assistants that can resist prompt injection](https://simonwillison.net/2023/Apr/25/dual-llm-pattern/)
+- [Google — Secure AI Framework (SAIF)](https://safety.google/cybersecurity-advancements/saif/)

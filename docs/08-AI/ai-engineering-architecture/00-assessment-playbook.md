@@ -108,7 +108,9 @@ pie showData
 | 4. Modern AI Patterns | [Tool use](../cca-f-master-guide/05-tool-use.md), [agent architecture](../cca-f-master-guide/09-agent-architecture.md), [evaluation](../cca-f-master-guide/11-evaluation.md) | [Architecture patterns](../cca-f-master-guide/15-architecture-patterns.md), [decision trees](../cca-f-master-guide/23-decision-trees.md) |
 | 5. AI Platform & Low-Code | [Amazon Bedrock](../../05-aws/ai/01-amazon-bedrock.md) | [AI platforms, low-code and build vs buy](./03-ai-platforms-low-code-build-vs-buy.md) |
 | 6. Risk & Governance | [LLM security](../cca-f-master-guide/13-security.md) | [Governance and control plane](./04-ai-governance-and-control-plane.md), [secure coding at scale](../../12-security/01-secure-coding-standards-at-scale.md) |
-| Practice | [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md) | [Timed scenario drills](./05-timed-scenario-drills.md) |
+| LLMOps (cuts across 1, 4 and 5) | [CCA-F evaluation](../cca-f-master-guide/11-evaluation.md) | [LLMOps — release, evaluation and observability](./06-llmops-release-evaluation-and-observability.md) |
+| Data rights and autonomy (cuts across 3 and 6) | [LLM security](../cca-f-master-guide/13-security.md) | [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md) |
+| Practice | [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md) | [Timed scenario drills](./05-timed-scenario-drills.md), [assessment question bank](./08-assessment-question-bank.md) |
 
 ---
 
