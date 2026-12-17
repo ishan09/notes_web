@@ -818,6 +818,61 @@ if draft["unresolved_fields"]:
     )
 ```
 
+#### Where does the confidence score come from?
+
+A cascade escalates "low-confidence" answers — but **the Claude API response contains no confidence score**. You
+get the content blocks, `stop_reason` and `usage` (token counts), and nothing that says how sure the model is.
+The Claude API also does not return **logprobs** (the probability the model gave each token it chose). Some
+OpenAI models do (`logprobs: true`), but OpenAI's reasoning models generally do not. So **you have to build the
+confidence signal yourself**. Common ways, from weakest to strongest:
+
+| Method | How it works | Reliability |
+|---|---|---|
+| **Self-reported** | Add a `confidence` field to the output schema and let the model fill it in | Weak on its own — models say "0.9" a lot. Must be calibrated (below) |
+| **Rule checks** | Schema valid? Required fields empty? Date in the future? Line items add up to the total? | Strong and cheap — catches format and logic errors |
+| **`unresolved_fields` list** | Ask the model to list what it could not find or was unsure about | Usually more honest than a single number |
+| **Self-consistency** | Run 3 times; all agree → trust it, disagree → escalate | Good, but costs 3× |
+| **Verifier / judge** | A second call checks the answer against the source ([ch. 11](./11-evaluation.md)) | Good, costs an extra call |
+| **Small classifier** | A trained classifier outputs a real probability | Well calibrated, but needs labelled training data |
+
+```python
+schema = {
+    "type": "object",
+    "properties": {
+        "category": {"type": "string", "enum": ["billing", "tech", "other"]},
+        "confidence": {"type": "number"},                    # the model's own estimate, 0-1
+        "unresolved_fields": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["category", "confidence", "unresolved_fields"],
+    "additionalProperties": False,
+}
+```
+
+**Calibration — the step people skip.** A self-reported "0.8" means nothing until you check it. Run the model on
+an eval set where you know the right answers and measure accuracy per confidence band:
+
+| Model said | Actually correct |
+|---|---|
+| ≥ 0.9 | 97% |
+| 0.7 – 0.9 | 81% |
+| < 0.7 | 52% |
+
+Choose the escalation threshold from **this measured table**, not from the raw number. That is what "a
+calibrated threshold" means, and it is the cure for the high-escalation trap above: a badly placed threshold
+escalates answers that were already right. More on calibration in [ch. 11 §11.3.3](./11-evaluation.md#1133-calibration-named-in-d5-as-confidence-calibration).
+
+**Combine signals.** In practice, escalate if **any** rule check fails, **or** `unresolved_fields` is non-empty,
+**or** calibrated confidence is below the threshold:
+
+```python
+def should_escalate(result: dict, threshold: float = 0.7) -> bool:
+    return (
+        not passes_rule_checks(result)                       # schema, ranges, totals
+        or bool(result["unresolved_fields"])
+        or result["confidence"] < threshold                  # threshold chosen from the calibration table
+    )
+```
+
 **[Claude-specific] server-side refusal fallback.** On the newer models whose safety classifiers can decline a
 request (for example Fable 5.x, Opus 5.5, Opus 5 and Sonnet 5.5) the API can re-run a refused request on a
 fallback model inside the same call:
