@@ -17,10 +17,11 @@
 4. [Hosted API vs Self-Hosted Open-Weight Models](#hosted-api-vs-self-hosted-open-weight-models)
 5. [Self-Hosting — How It Works](#self-hosting--how-it-works)
 6. [Topology Patterns — Routing, Cascades, Fallback](#topology-patterns--routing-cascades-fallback)
-7. [Prompt vs RAG vs Fine-Tuning](#prompt-vs-rag-vs-fine-tuning)
-8. [Cost Optimization Playbook](#cost-optimization-playbook)
-9. [Anti-Patterns](#anti-patterns)
-10. [Interview Questions](#interview-questions)
+7. [Small Classifiers — What, Why, When](#small-classifiers--what-why-when)
+8. [Prompt vs RAG vs Fine-Tuning](#prompt-vs-rag-vs-fine-tuning)
+9. [Cost Optimization Playbook](#cost-optimization-playbook)
+10. [Anti-Patterns](#anti-patterns)
+11. [Interview Questions](#interview-questions)
 
 ---
 
@@ -191,6 +192,63 @@ flowchart TD
 | **Ensemble / judge** | Second model checks or scores the first | Quality on high-stakes outputs | Doubles cost; use selectively |
 
 **How to implement**: put routing in an **AI gateway** (see [governance and control plane](./04-ai-governance-and-control-plane.md)) so applications call one endpoint and model choices are configuration, versioned and evaluated.
+
+---
+
+## Small Classifiers — What, Why, When
+
+**What**: a small classifier is a model that picks **one label from a fixed list** — e.g., `billing / technical / refund / other`, or `invoice / contract / ID`. It never writes free text. Three common forms:
+
+| Form | Example | Typical latency | Runs on |
+|---|---|---|---|
+| Classic ML | Logistic regression or gradient boosting on TF-IDF features or embeddings | Microseconds | CPU |
+| Small fine-tuned transformer | BERT / DeBERTa-sized model (~100M–400M parameters) trained on a few thousand labelled examples | ~5–20 ms | Modest GPU or CPU |
+| Small LLM with constrained output | 1B–8B model forced to output exactly one label | Tens of ms | Single GPU |
+
+**Why use one instead of a frontier LLM**:
+
+| | Frontier LLM | Small classifier |
+|---|---|---|
+| Latency | 500 ms – several seconds | 1–20 ms |
+| Cost per call | High (you pay per token) | Close to zero once it's running |
+| Output | Free text you have to validate | Always one valid label plus a confidence score |
+| Consistency | Can drift when the provider updates the model | Fixed weights that you version yourself |
+| Where it runs | Usually the vendor's cloud | Anywhere, including on-prem or in-region |
+
+On a **narrow task with labelled data**, a fine-tuned small model often matches or beats a big general model. Classification needs little reasoning; it needs *your* label definitions.
+
+**When to use one**:
+- The task is **high-volume, repetitive, with a fixed set of labels**: ticket routing, intent detection, document type, PII or toxicity flags, and the router itself in a model cascade.
+- You have strict **latency** (e.g., sub-200 ms p95) or **cost** targets.
+- You have labelled examples, or can create them by having a large LLM label a sample that humans then check (**distillation**).
+- Data must stay **on-prem or in-region**.
+
+**When not to use one**:
+- Labels change often or new categories keep appearing. Prompting an LLM adapts faster than retraining.
+- The decision needs real reasoning or long context, e.g., "does this contract clause breach our policy?"
+- Volume is low, so paying per call is cheaper than training and running your own model.
+
+**How — the confidence-triggered fallback pattern**:
+
+```mermaid
+flowchart LR
+    REQ["Request"] --> SC["Small classifier<br/>label + confidence"]
+    SC --> T{"Confidence ≥<br/>threshold?"}
+    T -->|"yes (~90% of traffic)"| USE["Use label"]
+    T -->|"no (~10%)"| LLM["Frontier LLM decides"]
+    LLM --> USE
+    LLM -.->|"human-checked labels"| DS[("Training data")]
+    DS -.->|"periodic retrain"| SC
+```
+
+1. **Set the threshold from eval data**, not by guessing: pick the confidence level at which the classifier's accuracy meets the task's bar, and check overall accuracy (classifier + escalations) still passes.
+2. **Log every escalation.** Have humans check a sample of the LLM's labels and feed them back as training data, so over time the classifier handles more traffic.
+3. **Watch the escalation rate.** A rising rate means traffic has drifted (new intents, new products) — retrain or add labels.
+4. **Version it like any model**: register it, evaluate per segment, and roll it out through shadow and canary (see [LLMOps release pipeline](./06-llmops-release-evaluation-and-observability.md#the-release-pipeline--ci-gate-shadow-canary-promote)).
+
+**Worked example**: 2M support tickets a month need routing into 12 queues with p95 under 200 ms. A frontier LLM meets the accuracy bar but costs ~25× more and misses the latency target. A fine-tuned DeBERTa classifier handles 90% of tickets above the confidence threshold in ~10 ms. The remaining 10% go to the LLM. Overall accuracy matches the LLM-only design at a fraction of the cost.
+
+**Interview line**: "Use the cheapest model that passes this task's eval, and escalate only the uncertain cases" — not "always small" or "always frontier".
 
 ---
 

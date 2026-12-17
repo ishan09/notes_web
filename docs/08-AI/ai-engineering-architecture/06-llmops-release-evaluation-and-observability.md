@@ -346,7 +346,7 @@ sequenceDiagram
 
 **Previous:** [Timed scenario drills](./05-timed-scenario-drills.md) · **Next:** [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md)
 
-**Related:** [CCA-F evaluation](../cca-f-master-guide/11-evaluation.md) · [Governance and control plane](./04-ai-governance-and-control-plane.md) · [Assessment question bank](./08-assessment-question-bank.md)
+**Related:** [Evals deep dive — tools and levers](./09-evals-deep-dive-tools-and-levers.md) · [CCA-F evaluation](../cca-f-master-guide/11-evaluation.md) · [Governance and control plane](./04-ai-governance-and-control-plane.md) · [Assessment question bank](./08-assessment-question-bank.md)
 
 ---
 

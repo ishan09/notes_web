@@ -419,7 +419,7 @@ flowchart LR
 - C. The small model only, mandated everywhere
 - D. Frontier + retries, accepting the miss
 
-**Answer: B.** It meets the SLO and the cap, keeps hard cases covered, and becomes a reusable pattern. C over-generalises.
+**Answer: B.** It meets the SLO and the cap, keeps hard cases covered, and becomes a reusable pattern. C over-generalises. See [small classifiers — what, why, when](./01-model-topology-and-inference-economics.md#small-classifiers--what-why-when).
 
 **4.16 [SJR · Arch]** A three-tier router sends too many easy queries to the mid-tier model. Lowering the threshold hurts long-tail quality. How do you resolve it?
 
@@ -804,6 +804,6 @@ flowchart LR
 
 ## Navigation
 
-**Previous:** [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md)
+**Previous:** [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md) · **Next:** [Evals deep dive — tools and levers](./09-evals-deep-dive-tools-and-levers.md)
 
 **Related:** [Assessment playbook](./00-assessment-playbook.md) · [Timed scenario drills](./05-timed-scenario-drills.md) · [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md)
