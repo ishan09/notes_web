@@ -372,6 +372,53 @@ These look similar — both produce a JSON object conforming to a schema. They a
 | Model's mental frame | "Format my answer" | "Take an action" |
 | Natural fit | Extraction, classification, transformation | Retrieval, side effects, computation |
 
+#### In plain words: output_config.format vs strict: true
+
+Both give you **guaranteed-valid JSON**, but at **two different points** in a response:
+
+- **`output_config.format`** shapes **what the model tells you** — its final answer. You find the JSON in the
+  `text` block (or `.parsed_output` with `client.messages.parse()`).
+- **`strict: true`** on a tool shapes **what the model asks your tool to do** — the arguments of that tool call.
+  You find the JSON in `tool_use.input`.
+
+Both use **constrained decoding**: while the model writes, any token that would break the schema is blocked. So
+it is a guarantee, not a "please return JSON" request in the prompt.
+
+```python
+# 1) The final answer must match a schema
+response = client.messages.create(
+    model="claude-opus-5-5", max_tokens=2000,
+    output_config={"format": {"type": "json_schema", "schema": {
+        "type": "object",
+        "properties": {"sentiment": {"type": "string", "enum": ["pos", "neg", "neutral"]},
+                       "summary": {"type": "string"}},
+        "required": ["sentiment", "summary"], "additionalProperties": False}}},
+    messages=[{"role": "user", "content": review_text}],
+)
+# response.content[0].text → '{"sentiment": "neg", "summary": "..."}'
+
+# 2) The tool's arguments must match the tool's schema
+tools = [{
+    "name": "issue_refund",
+    "description": "Refund an order.",
+    "strict": True,                          # top-level on the tool, not on tool_choice
+    "input_schema": {
+        "type": "object",
+        "properties": {"order_id": {"type": "string"}, "amount": {"type": "number"}},
+        "required": ["order_id", "amount"], "additionalProperties": False,
+    },
+}]
+# tool_use.input is guaranteed to look like {"order_id": "...", "amount": 42.5}
+```
+
+| Question | Use |
+|---|---|
+| "My code parses the model's answer" | `output_config.format` |
+| "A bad argument would break a real action (refund, DB write, API call)" | `strict: true` on that tool |
+| "The agent calls tools, then must hand back a structured result" | **Both** (see [§4.4.3](#443-combining-them)) |
+
+> **One-liner to remember:** `format` = the shape of the **answer**; `strict` = the shape of the **action**.
+
 ### 4.4.1 Decision rule
 
 ```
@@ -446,6 +493,37 @@ final = client.messages.create(
 together: the grammar applies only to Claude's final text answer, not to `tool_use` blocks or thinking, so each
 response is *either* tool calls *or* the schema-shaped JSON. Your loop must then check `stop_reason` and block
 types before parsing.
+
+**Single-request example — strict tools along the way, a schema-shaped final answer:**
+
+```
+user: "Investigate order 1042 and give me a case summary"
+  → tool_use  lookup_order {"order_id": "1042"}      ← strict: valid arguments
+  → tool_use  get_shipping {"tracking": "ZX9..."}    ← strict: valid arguments
+  → final text {"status": "lost", "refund_due": true, "next_step": "..."}  ← output_config.format
+```
+
+```python
+messages = [{"role": "user", "content": "Investigate order 1042 and give me a case summary"}]
+while True:
+    r = client.messages.create(
+        model="claude-opus-5-5", max_tokens=4096,
+        tools=STRICT_TOOLS,                                   # each tool has "strict": True
+        output_config={"format": {"type": "json_schema", "schema": CASE_SUMMARY_SCHEMA}},
+        messages=messages,
+    )
+    if r.stop_reason == "tool_use":                           # an action, not the answer yet
+        messages.append({"role": "assistant", "content": r.content})
+        messages.append({"role": "user", "content": run_tools(r.content)})   # tool_result blocks
+        continue
+    if r.stop_reason != "end_turn":                           # max_tokens or refusal: no valid JSON
+        raise RuntimeError(f"Unfinished response: {r.stop_reason}")
+    summary = json.loads(next(b.text for b in r.content if b.type == "text"))
+    break
+```
+
+Check `stop_reason` **before** parsing: the schema guarantee only covers a response that finished normally — a
+`max_tokens` cut-off or a `refusal` can still leave you without valid JSON.
 
 Why split into two phases anyway? It gives you a clean place to enforce grounding checks (reject an answer whose
 IDs never appeared in a tool result), lets you run the formatting step on a cheaper model, and keeps the gathering
