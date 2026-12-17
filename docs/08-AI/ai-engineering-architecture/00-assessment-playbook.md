@@ -1,0 +1,176 @@
+# AI Engineering Assessment Playbook — AI Engineer and AI Architect Tracks
+
+> **Before You Start**: This page turns a six-domain AI engineering assessment playbook into a study plan, with links to the right notes on this site. It focuses on two roles: **AI Software Engineer** (builds RAG pipelines and agent workflows) and **AI Architect** (designs scalable multi-agent enterprise blueprints).
+
+**In 3 sentences**:
+- These assessments test **applied judgment**, not theory: choosing a pattern under latency, cost and privacy constraints, designing end-to-end systems (data, evals, governance), and making trade-offs quickly without looking things up.
+- The six domains are the same for every role, but the **angle changes**: the engineer is tested on how to build it (schemas, chunking, evals), the architect on how it fits together at enterprise scale (model topology, orchestration, control plane).
+- Spend the most time on Modern AI Patterns (25%) and Data Tooling (20%), and practise timed scenario questions until "constraint first, simplest solution that works" is a reflex.
+
+---
+
+## Table of Contents
+
+1. [What the Assessment Tests](#what-the-assessment-tests)
+2. [The Six Domains by Role](#the-six-domains-by-role)
+3. [Study Effort Split](#study-effort-split)
+4. [Where to Study Each Domain on This Site](#where-to-study-each-domain-on-this-site)
+5. [Four-Stage Study Plan](#four-stage-study-plan)
+6. [Test-Day Decision Lens](#test-day-decision-lens)
+7. [Self-Check Before the Exam](#self-check-before-the-exam)
+
+---
+
+## What the Assessment Tests
+
+**What**: A proctored, timed assessment of scenario-based questions. Each question embeds a real enterprise bottleneck (cost blow-up, latency target, PII exposure, hallucinations, scale) and asks what you would do.
+
+**Why experienced engineers still stumble**: they prepare for the wrong test.
+
+| What people prepare for | What is actually tested |
+|---|---|
+| Model theory: transformer math, research papers | **Applied judgment**: picking a pattern under latency and cost limits |
+| Isolated demos: a single-prompt chatbot | **End-to-end systems**: data pipelines, evaluations, governance |
+| Deep knowledge of one framework | **Framework-neutral decisions**: timed trade-offs without searching |
+
+**How to respond**: study patterns and trade-offs, not APIs. For every technique, be able to say *when you would not use it*.
+
+---
+
+## The Six Domains by Role
+
+```mermaid
+flowchart TB
+    subgraph D1["1. Gen AI Foundations"]
+        direction LR
+        E1["Engineer: model & token sizing"] ~~~ A1["Architect: model topology"]
+    end
+    subgraph D2["2. Prompt Fluency"]
+        direction LR
+        E2["Engineer: structured schemas"] ~~~ A2["Architect: system guardrails"]
+    end
+    subgraph D3["3. Data Tooling & Automation"]
+        direction LR
+        E3["Engineer: chunking & pipelines"] ~~~ A3["Architect: ingestion architecture"]
+    end
+    subgraph D4["4. Modern AI Patterns"]
+        direction LR
+        E4["Engineer: RAG, agents & evals"] ~~~ A4["Architect: agent orchestration"]
+    end
+    subgraph D5["5. AI Platform & Low-Code"]
+        direction LR
+        E5["Engineer: rapid prototyping"] ~~~ A5["Architect: enterprise stack fit"]
+    end
+    subgraph D6["6. Risk & Governance"]
+        direction LR
+        E6["Engineer: PII & injection handling"] ~~~ A6["Architect: control plane design"]
+    end
+    D1 ~~~ D2 ~~~ D3 ~~~ D4 ~~~ D5 ~~~ D6
+```
+
+| Domain | AI Engineer is asked... | AI Architect is asked... |
+|---|---|---|
+| 1. Gen AI Foundations | Which model size fits? How many tokens will this cost? | Hosted or self-hosted? One model or a routed tier of models? |
+| 2. Prompt Fluency | How do you get reliable JSON out? | Where do guardrails sit in the system, and who owns them? |
+| 3. Data Tooling & Automation | How do you parse, chunk and embed these documents? | How does ingestion scale, stay fresh and respect permissions? |
+| 4. Modern AI Patterns | Build RAG, tool calling and an eval set | Orchestrate multiple agents with state, failure handling and cost limits |
+| 5. AI Platform & Low-Code | Prototype quickly with a platform or low-code tool | Does it fit the enterprise stack? Build or buy? |
+| 6. Risk & Governance | Redact PII, defend against prompt injection in code | Design the control plane: gateway, policy, audit, compliance |
+
+(The engineering manager track tests the same domains through inference economics, quality rubrics, data readiness, eval gates, build vs buy and compliance audits. Those topics appear on these pages too.)
+
+---
+
+## Study Effort Split
+
+```mermaid
+pie showData
+    title Recommended study effort (%)
+    "Modern AI Patterns (RAG, agents, evals)" : 25
+    "Data Tooling & Automation" : 20
+    "Gen AI Foundations" : 15
+    "Prompt Fluency" : 15
+    "Risk & Governance" : 15
+    "AI Platform & Low-Code" : 10
+```
+
+**Why this split**: patterns and data together are almost half the weight because most production failures (bad retrieval, stale data, unevaluated changes) happen there, not in the model.
+
+---
+
+## Where to Study Each Domain on This Site
+
+| Domain | Core notes | Architect-level notes |
+|---|---|---|
+| 1. Gen AI Foundations | [LLM foundations](../cca-f-master-guide/01-llm-and-claude-foundations.md), [performance and cost](../cca-f-master-guide/14-performance-and-cost.md) | [Model topology and inference economics](./01-model-topology-and-inference-economics.md) |
+| 2. Prompt Fluency | [Prompt engineering](../cca-f-master-guide/03-prompt-engineering.md), [structured outputs](../cca-f-master-guide/04-structured-outputs.md) | [Governance and control plane](./04-ai-governance-and-control-plane.md) (guardrail placement) |
+| 3. Data Tooling & Automation | [RAG and knowledge](../cca-f-master-guide/10-rag-and-knowledge.md) (chunking, embeddings) | [Document parsing and ingestion architecture](./02-document-parsing-and-ingestion-architecture.md) |
+| 4. Modern AI Patterns | [Tool use](../cca-f-master-guide/05-tool-use.md), [agent architecture](../cca-f-master-guide/09-agent-architecture.md), [evaluation](../cca-f-master-guide/11-evaluation.md) | [Architecture patterns](../cca-f-master-guide/15-architecture-patterns.md), [decision trees](../cca-f-master-guide/23-decision-trees.md) |
+| 5. AI Platform & Low-Code | [Amazon Bedrock](../../05-aws/ai/01-amazon-bedrock.md) | [AI platforms, low-code and build vs buy](./03-ai-platforms-low-code-build-vs-buy.md) |
+| 6. Risk & Governance | [LLM security](../cca-f-master-guide/13-security.md) | [Governance and control plane](./04-ai-governance-and-control-plane.md), [secure coding at scale](../../12-security/01-secure-coding-standards-at-scale.md) |
+| Practice | [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md) | [Timed scenario drills](./05-timed-scenario-drills.md) |
+
+---
+
+## Four-Stage Study Plan
+
+```mermaid
+flowchart LR
+    S1["Stage 1<br/>Foundations & prompts<br/>token economics,<br/>structured JSON contracts"] --> S2["Stage 2<br/>Data & tooling<br/>parsing, chunking,<br/>embeddings, ingestion"]
+    S2 --> S3["Stage 3<br/>RAG, agents & evals<br/>hybrid search, tool calling,<br/>eval metrics"]
+    S3 --> S4["Stage 4<br/>Platforms & governance<br/>low-code trade-offs, security,<br/>timed drills"]
+```
+
+Each stage is roughly a week if you study part-time. For each stage:
+
+1. **Read** the linked notes (what and why).
+2. **Build** a small piece (how). Suggested mini-projects:
+   - Stage 1: a script that estimates the monthly cost of a workload for three models, and returns schema-validated JSON with a retry loop.
+   - Stage 2: an ingestion job that parses PDFs (including a table), chunks them with metadata and re-indexes only changed files.
+   - Stage 3: hybrid search + reranking over that index, one agent with two tools, and a 30-question eval set with a pass threshold.
+   - Stage 4: put a gateway in front of it with PII redaction, rate limits, audit logs and a cost budget; then do the drills.
+3. **Drill**: answer 5–10 scenario questions against the clock and write down *why* the wrong options are wrong.
+
+---
+
+## Test-Day Decision Lens
+
+**Scenario first, theory second.** Every question hides an operational constraint. Solve that first.
+
+```mermaid
+flowchart TD
+    Q["Read the scenario"] --> C["1. Spot hidden constraints<br/>latency target? token cost? privacy/PII?<br/>scale? data freshness? regulation?"]
+    C --> S["2. Prefer the simplest fix<br/>prompt → RAG → tools/agent → fine-tune<br/>(only move right when the left fails)"]
+    S --> G["3. Check the governance angle<br/>PII masking, audit logs,<br/>hallucination controls, human review"]
+    G --> P["4. Protect pacing<br/>time-box, mark, move on"]
+```
+
+Rules of thumb that eliminate wrong answers fast:
+- **Reject over-engineering.** If better prompting or retrieval solves it, fine-tuning or a multi-agent system is wrong.
+- **Knowledge problem → RAG. Behaviour/format problem → prompting, then fine-tuning.**
+- **Measure before optimizing.** An answer that adds evaluation before changing models usually beats one that changes models blindly.
+- **Deterministic beats probabilistic for hard rules.** Permissions, PII redaction and spend limits belong in code or a gateway, not in a prompt.
+- **Cheapest model that passes the eval** — not the biggest model.
+
+---
+
+## Self-Check Before the Exam
+
+You are ready when you can answer these without notes:
+
+1. Estimate the monthly cost of 1M requests at 2,000 input and 300 output tokens on two different model tiers.
+2. Explain when you would self-host an open-weight model, and what it costs you operationally.
+3. Choose a chunking strategy for contracts vs FAQs vs code, and justify it.
+4. Design ingestion that keeps a vector index fresh and enforces document permissions.
+5. Pick RAG metrics (retrieval and generation) and set a release gate.
+6. Decide build vs buy for an internal assistant, and say what would change your mind.
+7. Draw an AI gateway / control plane and list what it enforces.
+8. Map a use case to EU AI Act risk levels and to the OWASP Top 10 for LLM applications.
+
+---
+
+## Navigation
+
+**Next:** [Model topology and inference economics](./01-model-topology-and-inference-economics.md)
+
+**Related:** [CCA-F Full Study Guide](../cca-f-master-guide/README.md) · [Free AI learning resources](../free-ai-courses.md)

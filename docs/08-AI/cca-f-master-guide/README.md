@@ -3,6 +3,8 @@
 A deep, first-principles engineering guide to the **Claude Certified Architect – Foundations (CCA-F)** exam,
 written for experienced software / backend / cloud engineers who are new to advanced LLM and agent architecture.
 
+> **Short on time?** The [CCA-F Quick Revision Notes](../claude-architect-exam/00-exam-overview.md) cover the same exam in condensed, cram-style form. Use this guide to learn, and those notes for final review.
+
 > **This is not exam-cram.** The goal is that you can reason your way through a scenario you have never seen,
 > because you understand *why* each architecture behaves the way it does — its failure modes, its cost curve,
 > its blast radius, and its evaluation story.

@@ -1,0 +1,234 @@
+# AI Platforms, Low-Code and Build vs Buy
+
+> **Before You Start**: Read [model topology and inference economics](./01-model-topology-and-inference-economics.md) and the [Amazon Bedrock](../../05-aws/ai/01-amazon-bedrock.md) page. This domain is about *where* AI solutions get built: SaaS products, low-code tools, cloud AI platforms or custom code — and how to choose.
+
+**In 3 sentences**:
+- There is a spectrum from **buy** (a SaaS AI product) through **low-code** (visual builders and workflow tools) and **managed cloud AI platforms** (Bedrock, Azure, Vertex) to **custom code** (your own services calling model APIs) — each step trades speed for control.
+- Low-code is excellent for prototypes and simple internal workflows, but breaks down on complex logic, testing, versioning, scale and governance; plan the "graduation path" before you start.
+- The architect's question is **enterprise stack fit**: identity, data location, network, security controls, observability, cost management and the team's skills — not which tool has the nicest demo.
+
+---
+
+## Table of Contents
+
+1. [The Build-to-Buy Spectrum](#the-build-to-buy-spectrum)
+2. [Build vs Buy — Decision Framework](#build-vs-buy--decision-framework)
+3. [Low-Code AI — What, Why, How](#low-code-ai--what-why-how)
+4. [Cloud AI Platforms Compared](#cloud-ai-platforms-compared)
+5. [Enterprise Stack Fit Checklist](#enterprise-stack-fit-checklist)
+6. [Rapid Prototyping Without Creating Debt](#rapid-prototyping-without-creating-debt)
+7. [Reference Architecture — Hybrid Approach](#reference-architecture--hybrid-approach)
+8. [Anti-Patterns](#anti-patterns)
+9. [Interview Questions](#interview-questions)
+
+---
+
+## The Build-to-Buy Spectrum
+
+```mermaid
+flowchart LR
+    BUY["Buy SaaS AI product<br/>(e.g. AI features in your<br/>CRM, helpdesk, office suite)"] --> LC["Low-code / no-code<br/>(visual agent builders,<br/>workflow automation)"]
+    LC --> PLAT["Managed cloud AI platform<br/>(model access + agents +<br/>knowledge bases + guardrails)"]
+    PLAT --> CUSTOM["Custom code<br/>(your services, open-source<br/>frameworks, any model)"]
+    BUY -. "fastest, least control" .- CUSTOM
+```
+
+| | Buy SaaS | Low-code | Managed platform | Custom |
+|---|---|---|---|---|
+| Time to value | Days | Days–weeks | Weeks | Weeks–months |
+| Differentiation | None (competitors have it too) | Low | Medium | High |
+| Control over quality | Low | Low–medium | Medium–high | Full |
+| Testing / CI/CD | Vendor's | Often weak | Good | Full |
+| Data stays where? | Vendor | Tool vendor / your tenant | Your cloud account | Your choice |
+| Who can build | Admins | Business + citizen developers | Engineers | Engineers |
+| Typical risk | Vendor lock-in, data terms | Sprawl, shadow AI, no tests | Platform lock-in | Maintenance burden |
+
+---
+
+## Build vs Buy — Decision Framework
+
+**What**: a structured way to decide, instead of defaulting to "engineers build everything" or "buy whatever sales pitched."
+
+**Why**: AI capabilities commoditize fast. Building something that becomes a standard SaaS feature next year wastes money; buying something that is your core differentiator gives it to competitors.
+
+```mermaid
+flowchart TD
+    A{"Is this capability a<br/>competitive differentiator?"} -- no --> B{"Does a product meet<br/>~80% of needs today?"}
+    B -- yes --> C{"Acceptable on data,<br/>security, compliance, cost?"}
+    C -- yes --> BUY["BUY<br/>(configure, integrate, measure)"]
+    C -- no --> PLAT
+    B -- no --> LC{"Simple workflow,<br/>low volume, internal?"}
+    LC -- yes --> LOW["LOW-CODE<br/>(with governance)"]
+    LC -- no --> PLAT["MANAGED PLATFORM<br/>or CUSTOM"]
+    A -- yes --> D{"Need deep control of<br/>models, data, UX, latency?"}
+    D -- yes --> BUILD["BUILD (custom)<br/>on a platform where useful"]
+    D -- no --> PLAT
+```
+
+**How to score options** (weight each 1–5 for your context):
+
+| Criterion | Questions |
+|---|---|
+| Strategic value | Differentiator or commodity? |
+| Fit | How much of the requirement is met without workarounds? |
+| Total cost of ownership | Licences per seat/usage vs engineering + hosting + maintenance + evals over 3 years |
+| Time to value | When does the business see results? |
+| Data and compliance | Residency, training on your data, retention, audit, certifications |
+| Integration | Identity (SSO), data sources, APIs, events |
+| Quality control | Can you evaluate it on your data? Can you change behaviour? |
+| Exit cost | Can you export data, prompts, configurations? |
+| Team skills | Can your team operate it? |
+
+**Build vs buy is rarely binary**: a common outcome is *buy* the commodity layer (e.g., meeting summaries in your office suite) and *build* the differentiating workflow on a platform.
+
+---
+
+## Low-Code AI — What, Why, How
+
+**What**: visual tools where you connect triggers, models, data sources and actions with little or no code. Examples include workflow automation tools (e.g., n8n, Zapier, Microsoft Power Automate), agent and chatbot builders (e.g., Microsoft Copilot Studio, the agent builders in cloud AI platforms) and open-source LLM app builders (e.g., Dify, Flowise, Langflow).
+
+**Why use it**:
+- Prototype an idea in days and show users something real.
+- Let domain experts automate their own simple workflows.
+- Connect many SaaS systems with ready-made connectors.
+
+**Where it breaks down**:
+
+| Limit | Symptom |
+|---|---|
+| Complex logic and state | Flows become unreadable "spaghetti"; branching and retries are hard |
+| Testing and evals | No unit tests, no eval gates, changes go live untested |
+| Versioning and review | Hard to diff, review or roll back |
+| Scale and performance | Per-run pricing, throttling, timeouts |
+| Governance | Many unmanaged bots ("shadow AI"), unclear data flows, credentials in flows |
+| Lock-in | Logic only exists in the tool's format |
+
+**How to use low-code responsibly**:
+1. **Govern the platform**: approved tools only, SSO, environment separation (dev/test/prod), data-loss-prevention policies on connectors.
+2. **Route model calls through the company AI gateway** so policies, logging and cost limits still apply.
+3. **Set graduation criteria** up front: e.g., more than N users, business-critical, needs complex logic or evals → rebuild as code.
+4. **Keep prompts and configuration exportable**.
+
+---
+
+## Cloud AI Platforms Compared
+
+**What**: managed services from cloud providers that bundle model access, agents, retrieval, guardrails, evaluation and monitoring inside your cloud account.
+
+| Capability | AWS | Microsoft Azure | Google Cloud |
+|---|---|---|---|
+| Model access | Amazon Bedrock (many model providers) | Azure AI Foundry (Azure OpenAI and other models) | Vertex AI (Gemini and Model Garden) |
+| Agents | Bedrock Agents, AgentCore | Foundry Agent Service | Vertex AI Agent Builder |
+| Managed RAG | Bedrock Knowledge Bases | Azure AI Search integration | Vertex AI Search / RAG Engine |
+| Guardrails / safety | Bedrock Guardrails | Azure AI Content Safety | Vertex AI safety filters |
+| Low-code | Partner and console builders | Copilot Studio, Power Platform | Agent Builder console |
+
+Product names and features change frequently; check current docs before relying on a specific feature.
+
+**Why pick a platform**: it inherits your cloud's identity, networking (private endpoints), logging, billing and compliance certifications — which is most of "enterprise stack fit." **Why not only a platform**: platform abstractions can lag the newest model features, and multi-cloud organizations may prefer a cloud-neutral layer (gateway + open-source frameworks).
+
+**How to choose**: usually the cloud where your data and identity already live. Moving data to the AI is harder than moving AI to the data.
+
+---
+
+## Enterprise Stack Fit Checklist
+
+| Area | Questions to answer |
+|---|---|
+| Identity | SSO with your IdP? Per-user permissions passed to data sources? Service identities for agents? |
+| Data | Where is data processed and stored? Retention? Used for training? Residency guarantees? |
+| Network | Private connectivity (no public internet)? Egress controls? |
+| Security | Encryption with your keys? Secrets management? Pen-test reports, certifications (SOC 2, ISO 27001)? |
+| Governance | Central policies, audit logs, model allow-lists, cost budgets? |
+| Observability | Traces, token/cost metrics, export to your monitoring stack? |
+| Evaluation | Can you run your own evals and gate releases? |
+| Integration | APIs, events, connectors to your systems? |
+| Operations | SLAs, quotas, regional availability, support? |
+| Exit | Export of data, prompts, configurations; migration path? |
+
+---
+
+## Rapid Prototyping Without Creating Debt
+
+**What**: building a working demo quickly to validate value with real users.
+
+**Why it often goes wrong**: the prototype becomes production by accident — no evals, no security review, hard-coded keys, no owner.
+
+**How to prototype well**:
+
+```mermaid
+flowchart LR
+    P1["1. Define success<br/>metric + 20-50 real<br/>test questions"] --> P2["2. Build the thinnest<br/>version (low-code or<br/>notebook + hosted model)"]
+    P2 --> P3["3. Evaluate on the<br/>test set + 5 real users"]
+    P3 --> D{"Meets the bar?"}
+    D -- no --> P2
+    D -- "no, after a few tries" --> STOP["Stop: document learnings"]
+    D -- yes --> P4["4. Production design:<br/>gateway, ingestion pipeline,<br/>evals in CI, security review"]
+```
+
+Keep these from day one even in a prototype: the evaluation set, use of the AI gateway (or at least no keys in code), synthetic or approved data only, and a named owner.
+
+---
+
+## Reference Architecture — Hybrid Approach
+
+```mermaid
+flowchart TB
+    subgraph Users
+        BU["Business users"]
+        DEV["Engineers"]
+    end
+    BU --> LCT["Low-code tools<br/>(approved, governed)"]
+    BU --> SAAS["Bought SaaS AI features"]
+    DEV --> APPS["Custom AI services<br/>(differentiating workflows)"]
+    LCT --> GW["Central AI gateway<br/>auth · routing · PII redaction ·<br/>quotas · audit · cost"]
+    APPS --> GW
+    GW --> M1["Hosted models<br/>(cloud platform)"]
+    GW --> M2["Self-hosted models"]
+    APPS --> KB[("Shared retrieval layer<br/>permission-aware indexes")]
+    LCT --> KB
+    SAAS -. "vendor-managed;<br/>governed by contract + DLP" .- GOV["AI governance board<br/>policies · risk reviews · inventory"]
+    GW -.-> GOV
+```
+
+The point: whatever is bought, built or low-coded, **model access, data access and policy enforcement go through shared, governed layers**.
+
+---
+
+## Anti-Patterns
+
+- Building a custom chatbot for a commodity need a licensed product already covers.
+- Buying a product for a core differentiator, then fighting its limits.
+- Letting low-code bots spread without inventory, SSO or connector policies.
+- Prototypes promoted to production without evals, security review or an owner.
+- Choosing a platform by demo instead of stack fit and evaluation on your data.
+- Ignoring exit costs: prompts, flows and data locked in one vendor's format.
+- Comparing licence cost against "free" in-house build (ignoring engineering, hosting, evals and maintenance).
+
+---
+
+## Interview Questions
+
+1. **The business wants an internal HR assistant in 4 weeks. Build or buy?** Check if existing HR/office SaaS AI features meet most needs with acceptable data terms; if not, a managed platform with knowledge bases and guardrails; build custom only if it is strategic or needs deep integration.
+2. **When does low-code stop being the right tool?** Complex logic or state, need for tests and eval gates, high volume, business-critical reliability, or strict governance — then graduate to code.
+3. **How do you prevent shadow AI from low-code tools?** Approved tool list, SSO, environment separation, connector DLP policies, mandatory use of the AI gateway, and an inventory of bots with owners.
+4. **How do you compare TCO of build vs buy?** Three-year view: licences/usage vs engineering, hosting, model costs, evals, maintenance, on-call and opportunity cost.
+5. **Which cloud AI platform would you choose?** Usually the one where your data and identity already live; then validate model availability, guardrails, private networking and eval support.
+
+---
+
+## Navigation
+
+**Previous:** [Document parsing and ingestion architecture](./02-document-parsing-and-ingestion-architecture.md) · **Next:** [AI governance and control plane](./04-ai-governance-and-control-plane.md)
+
+**Related:** [Amazon Bedrock](../../05-aws/ai/01-amazon-bedrock.md) · [Architecture decision records](../../03-architecture/system-design/15-architecture-decision-records.md)
+
+## Further reading
+
+- [What is Amazon Bedrock?](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html) (official docs)
+- [Azure AI Foundry documentation](https://learn.microsoft.com/en-us/azure/ai-foundry/) (official docs)
+- [Vertex AI documentation](https://cloud.google.com/vertex-ai/docs) (official docs)
+- [Microsoft Copilot Studio overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio) (official docs)
+- [n8n documentation](https://docs.n8n.io/) (workflow automation)
+- [Dify documentation](https://docs.dify.ai/) (open-source LLM app builder)
+- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (Anthropic — when simple workflows beat agents)
