@@ -63,6 +63,16 @@ PR ─▶ lint + unit ─▶ integration (replayed) ─▶ live smoke ─▶ SEC
    ─▶ rollback = config flag flip (not a redeploy)
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| integration (replayed) | Tests against recorded tool / API responses | [ch. 17 §17.3](./17-testing.md#173-integration-testing) |
+| SECURITY GATE (hard) | Blocking security test stage | [§18.3.3](./18-deployment-and-operations.md#1833-gate-design), [ch. 17 §17.6](./17-testing.md#176-security-testing) |
+| eval suite (threshold) | Quality gate on the golden set | [§18.3.2](./18-deployment-and-operations.md#1832-what-triggers-the-full-evaluation), [ch. 11 §11.7.2](./11-evaluation.md#1172-the-ci-gate) |
+| deploy canary 5% / ramp | Gradual rollout with monitoring | [ch. 11 §11.7.3](./11-evaluation.md#1173-progressive-rollout), [glossary](../ai-glossary.md#canary-release) |
+| rollback = config flag flip | Switch back by configuration, not redeploy | [§18.2](./18-deployment-and-operations.md#182-configuration), [§18.5](./18-deployment-and-operations.md#185-versioning) |
+
 ### 18.3.2 What triggers the full evaluation
 
 Any behaviour change: **prompt** edits, **model** version, `effort`/thinking settings, **tool** definitions and

@@ -66,6 +66,16 @@ OBSERVE ──▶ REASON/DECIDE ──▶ ACT ──▶ RECEIVE ────┘
                 └──▶ STOP (goal met | limit hit | error | escalate)
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| OBSERVE | Read the current context and last results | [§9.2.1](./09-agent-architecture.md#921-the-cycle) |
+| REASON/DECIDE | Choose the next tool, or decide it is done | [§9.2.1](./09-agent-architecture.md#921-the-cycle), [§9.4.1](./09-agent-architecture.md#941-four-strategies) |
+| ACT | Execute the tool call | [ch. 5 §5.1.5](./05-tool-use.md#515-the-execution-lifecycle) |
+| RECEIVE | Get the tool_result (maybe is_error) back into context | [ch. 5 §5.6.1](./05-tool-use.md#561-the-is_error-contract) |
+| STOP | Termination: goal met, limit hit, error or escalation | [§9.9](./09-agent-architecture.md#99-agent-termination-explicitly-tested) |
+
 **In Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) terms, the loop is driven entirely by `stop_reason`:**
 
 ```python
@@ -293,6 +303,15 @@ If your reason is "it seems more sophisticated" or "each agent has a nice person
         structured handoff ─────▶      ◀───── structured result
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| COORD / Coordinator | The hub agent: decomposes the goal, delegates, aggregates (supervisor, orchestrator) | [§9.6.2](./09-agent-architecture.md#962-hub-and-spoke--coordinatorsubagent--the-canonical-pattern) |
+| Researcher / Analyst / Writer | Spoke agents — subagents with their own context and tools (workers) | [§9.6.4](./09-agent-architecture.md#964-claude-code-specific-subagents-as-the-concrete-implementation) |
+| structured handoff | The task package passed to a spoke: goal, constraints, schema, budget | [ch. 8 §8.6.2](./08-context-engineering.md#862-the-structured-handoff-package-explicitly-named-in-d1d5) |
+| structured result | Uniform output schema each spoke returns | [ch. 8 §8.6.3](./08-context-engineering.md#863-error-propagation-across-handoffs-d5) |
+
 Properties:
 - **Spokes do not talk to each other.** All communication routes through the hub.
 - The coordinator owns the plan, the budget, aggregation, and the final answer.
@@ -435,6 +454,15 @@ stateDiagram-v2
     Done --> [*]
     Failed --> [*]
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Planning | Agent builds a plan (plan-then-execute) | [§9.4.2](./09-agent-architecture.md#942-plan-then-execute-is-the-safety-pattern) |
+| AwaitingApproval | Paused for a human decision on a risky step (HITL) | [§9.8.3](./09-agent-architecture.md#983-human-in-the-loop-as-a-first-class-state), [ch. 12 §12.6.2](./12-reliability-and-production.md#1262-approval-patterns) |
+| Executing / Verifying | Running approved steps, then checking results | [§9.4.2](./09-agent-architecture.md#942-plan-then-execute-is-the-safety-pattern) |
+| Failed / Done | Terminal states | [§9.9](./09-agent-architecture.md#99-agent-termination-explicitly-tested) |
 
 Design requirements people forget: approval requests must **persist** (the process may restart), must **time
 out** (a pending approval is not a permanent state), must carry **enough context for a human to decide in

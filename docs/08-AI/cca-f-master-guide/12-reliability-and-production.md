@@ -159,6 +159,14 @@ input ─▶│ INPUT GUARD  │─────▶│ Model │─────�
                                 rate limits
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| INPUT GUARD | Checks before the model: PII redaction, injection detection, limits, authorisation | [§12.5](./12-reliability-and-production.md#125-guardrails), [glossary](../ai-glossary.md#guardrail) |
+| TOOL GUARD | Checks before a tool runs: allow-list, argument validation, approval gate | [§12.5](./12-reliability-and-production.md#125-guardrails), [ch. 5 §5.5.2](./05-tool-use.md#552-controls) |
+| OUTPUT GUARD | Checks before the user sees it: schema, policy, PII scan, grounding, confidence | [§12.5](./12-reliability-and-production.md#125-guardrails), [§12.6.3](./12-reliability-and-production.md#1263-confidence-thresholds--do-the-work-first) |
+
 | Layer | Checks |
 |---|---|
 | **Input** | Authentication/authorisation, [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information) detection and redaction, injection heuristics, length caps, topic and abuse filters |
@@ -276,6 +284,15 @@ trace: session=abc123 task="fix failing test" total=42s cost=$0.31
 ├─ tool.run_tests     16.0s  ok
 └─ llm.call step=4     1.4s  in=8,000 out=120  stop=end_turn   ✔ verified
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| trace / session | One end-to-end record of an agent run | [§12.7.1](./12-reliability-and-production.md#1271-what-to-capture-per-request) |
+| llm.call … in / out / cache_read | A model call with input, output and cached tokens | [§12.7.1](./12-reliability-and-production.md#1271-what-to-capture-per-request), [ch. 14 §14.1.1](./14-performance-and-cost.md#1411-the-cost-equation) |
+| stop=tool_use / end_turn | Why each call stopped | [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-six-stop_reason-values) |
+| ERROR is_error=true | A tool failure returned to the model | [ch. 5 §5.6.1](./05-tool-use.md#561-the-is_error-contract) |
 
 **The span tree is the primary debugging artefact for agents.** Without it you are reading a transcript and
 guessing. Include token counts and cache hits on every model span — that is where cost regressions appear first.

@@ -34,6 +34,16 @@ employee ─▶ gateway ─▶ router ─▶ ┌ ACL-filtered hybrid retrieval �
                                                           traces, evals, cost/dept
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| SSO / IdP | Identity provider supplying the user groups | [Security](#security), [glossary](../ai-glossary.md#sso-single-sign-on) |
+| router | Chooses knowledge vs other paths | [Components](#components) |
+| ACL-filtered hybrid retrieval, vector + BM25 → reranker | Permission-trimmed hybrid search then reranking | [Components](#components), [ch. 10 §10.5.3](./10-rag-and-knowledge.md#1053-fusing-dense-and-keyword-results-rrf) |
+| ingestion (incremental, permission-aware) | Keeps index fresh and copies document ACLs | [Data flow](#data-flow) |
+| traces, evals, cost/dept | Observability and chargeback | [Evaluation](#evaluation) |
+
 ### Components
 Connector-based incremental ingestion carrying **source ACLs** into chunk metadata; contextual chunking
 (title > section > date prepended); hybrid retrieval; cross-encoder reranker; Claude Sonnet 5 with the
@@ -104,6 +114,16 @@ chat ─▶ [ session store ] ─▶ intent router (Haiku, structured output)
                  escalate_to_human tool  ─▶ agent queue (structured handoff)
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| session store | Conversation memory per customer | [Agent design](#agent-design) |
+| intent router (Haiku, structured output) | Cheap classifier choosing the path | [Agent design](#agent-design), [ch. 1 §1.3.3](./01-llm-and-claude-foundations.md#133-fallback-routing-and-cascading--three-different-things) |
+| KB answer (RAG) / order lookup (tools) / return-refund | The three paths | [Tool design](#tool-design) |
+| plan → policy gate → approval? | Plan-then-execute with HITL for refunds | [Security](#security-1), [ch. 9 §9.4.2](./09-agent-architecture.md#942-plan-then-execute-is-the-safety-pattern) |
+| escalate_to_human tool | Structured handoff to a human agent | [Failure handling](#failure-handling-1), [ch. 12 §12.6.4](./12-reliability-and-production.md#1264-escalation-design) |
+
 ### Agent design
 **Not a free-roaming agent.** A router plus three bounded flows. The refund flow is **plan-then-execute**:
 read-only investigation → structured plan with `amount_cents`, `reversible`, `policy_basis` → deterministic
@@ -169,6 +189,15 @@ ticket ─▶ [ Explore subagent ]──▶ summary ─▶ [ Plan (plan mode) ] 
                                    commit to branch ─▶ non-agentic step opens PR ─▶ human
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Explore subagent | Reads the codebase, returns a summary | [Agent design](#agent-design-1), [ch. 7 §7.9.1](./07-claude-code.md#791-what-a-subagent-is) |
+| Plan (plan mode) | Read-only planning phase for human approval | [ch. 7 §7.8.1](./07-claude-code.md#781-plan-mode) |
+| PostToolUse hook / Stop hook | Deterministic checks after edits; refuse to stop until tests pass | [ch. 7 §7.6.2](./07-claude-code.md#762-the-events-you-must-know) |
+| Review subagent, read-only | Independent review before commit | [Agent design](#agent-design-1) |
+
 ### Agent design
 **[Claude Code-specific]** Explore subagent for context isolation (reading 40 files stays out of the main
 context); plan mode for a reviewable plan before implementation; the implement agent with an externalised
@@ -226,6 +255,14 @@ question ─▶ [ schema retrieval: relevant tables/columns only ]
          ─▶ results ─▶ Claude explains + chart spec ─▶ answer with the SQL shown
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| schema retrieval | Fetch only relevant table/column definitions | [Tool design](#tool-design-2) |
+| deterministic validator | Code checks the generated SQL (SELECT-only, allowed views, LIMIT) | [Security](#security-3) |
+| read replica as the USER's role (RLS) | Runs with the user’s own row-level security | [Security](#security-3) |
+
 ### Why the SQL is shown
 **Verifiability.** The analyst can read the query. That single design choice converts an unverifiable answer
 into a checkable one, and it is the difference between a tool analysts trust and one they do not.
@@ -278,6 +315,16 @@ S3 ─▶ [ pre-checks: size, pages, OCR confidence ] ─▶ chunk into batch jo
                                   └─ fail ─▶ human review queue ─▶ feedback into evals
                                   └─ error ─▶ DLQ
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| pre-checks (OCR confidence) | Reject unreadable documents early | [Failure handling](#failure-handling-4), [glossary](../ai-glossary.md#ocr-optical-character-recognition) |
+| Batch API … custom_id | Bulk extraction; custom_id maps results back to documents | [Cost](#cost-3), [glossary](../ai-glossary.md#batch-api) |
+| deterministic validation | Schema, totals, vendor and PO checks in code | [Structured output design](#structured-output-design) |
+| GL mapping table | General-ledger category lookup before using the model | [Why this is a workflow, not an agent](#why-this-is-a-workflow-not-an-agent) |
+| human review queue / DLQ | Low-confidence items to people; errors to a dead-letter queue | [Failure handling](#failure-handling-4), [glossary](../ai-glossary.md#dlq-dead-letter-queue) |
 
 ### Why this is a workflow, not an agent
 Every step is known. The sentence "extract, validate, categorise, route" **is** the flowchart. Two model calls
@@ -390,6 +437,14 @@ O(n²) messages, unbounded, undebuggable.
                                   └────────┘ └─────────┘ └─────────┘
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| MCP GATEWAY | Central proxy for all MCP servers | [Why a gateway](#why-a-gateway), [ch. 6 §6.8.3](./06-mcp.md#683-shared--enterprise-mcp-infrastructure) |
+| authN (OAuth), authZ per user | Login and per-user permissions | [Security](#security-5), [glossary](../ai-glossary.md#oauth-open-authorization) |
+| curated catalogue | Approved list of servers and versions | [Governance](#governance) |
+
 ### Governance
 A **certification process** for servers: tool descriptions reviewed (they are prompt surface and a poisoning
 vector), schemas validated, credential scopes minimised, output size bounded, and a **re-review required on
@@ -446,6 +501,15 @@ request/alert ─▶ [ READER: read-only tools, NO credentials ]
         ▼                                              │  shows a diff preview)
    verify + audit + reversible record ◀────────────────┘
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| READER | Read-only agent with no credentials that proposes a ChangePlan | [Controls, layered](#controls-layered), [ch. 13 §13.2.3](./13-security.md#1323-capability-separation-concretely) |
+| ChangePlan schema | Structured, validated plan of intended changes | [Controls, layered](#controls-layered) |
+| deterministic policy gate | Code rules: allowed actions, row caps, ownership, change freeze | [Controls, layered](#controls-layered) |
+| human approval queue | HITL for anything not low-risk and reversible | [ch. 12 §12.6.2](./12-reliability-and-production.md#1262-approval-patterns) |
 
 ### Controls, layered
 - **Identity**: the agent acts **as the requesting user**, never as a superuser service account.

@@ -203,6 +203,15 @@ clients ─▶ [ API gateway: authn, per-tenant rate limit ]
               └─▶ [ async path ] ─▶ queue ─▶ batch workers ─▶ Batch API (50% cost)
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| API gateway | Front door: authentication and per-tenant rate limits | [§14.5.1](./14-performance-and-cost.md#1451-the-shape) |
+| sync path / async path | Interactive requests vs background work kept separate | [§14.5.1](./14-performance-and-cost.md#1451-the-shape) |
+| client-side limiter (token bucket) | Your own throttle below the provider quota | [§14.5.1](./14-performance-and-cost.md#1451-the-shape), [ch. 2 §2.6.6](./02-claude-api-fundamentals.md#266-rate-limits-and-throughput) |
+| Batch API | Asynchronous bulk processing at roughly half price | [§14.3](./14-performance-and-cost.md#143-cost-optimisation-playbook), [glossary](../ai-glossary.md#batch-api) |
+
 | Concern | Mechanism |
 |---|---|
 | **Rate limits** | Client-side token bucket **below** your quota, tracking requests/min *and* tokens/min |

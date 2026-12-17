@@ -43,6 +43,19 @@ flowchart LR
     PARSE -. failures .-> DLQ["Dead-letter queue<br/>+ alert"]
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Connectors (pull or webhook/CDC) | Code that reads each source system; CDC = change data capture | [Freshness — Incremental Ingestion and Deletes](#freshness--incremental-ingestion-and-deletes), [glossary](../ai-glossary.md#cdc-change-data-capture) |
+| Changed? (hash / version / mtime) | Change detection so only new or edited documents are re-processed (incremental ingestion) | [Freshness — Incremental Ingestion and Deletes](#freshness--incremental-ingestion-and-deletes) |
+| Parse | Extraction of text, layout, tables, OCR | [Parsing — Turning Files into Structured Text](#parsing--turning-files-into-structured-text) |
+| Clean | Normalisation: boilerplate removal, PII redaction | [10.2.1 Cleaning (normalisation)](../cca-f-master-guide/10-rag-and-knowledge.md#1021-cleaning-normalisation) |
+| Chunk | Splitting into retrievable pieces | [Chunking — Choosing a Strategy](#chunking--choosing-a-strategy) |
+| Enrich metadata | Attach source, section, ACL, dates (enrichment) | [Metadata and Enrichment](#metadata-and-enrichment) |
+| Embed / Index | Vectorise; store vectors + keyword index | [Embeddings and Indexing](#embeddings-and-indexing) |
+| Dead-letter queue | Where failed documents go for inspection | [glossary](../ai-glossary.md#dlq-dead-letter-queue) |
+
 **Why a pipeline, not a script**: enterprise corpora change daily, contain millions of files in many formats, and fail in partial ways. Each stage needs retries, a dead-letter queue, metrics (documents per stage, parse failures, embedding cost) and the ability to re-run one document.
 
 **How to make it robust**:

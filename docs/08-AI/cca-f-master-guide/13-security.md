@@ -101,6 +101,14 @@ prompt-level defence is wrong; one that separates capabilities or restricts egre
 └──────────────────────────────┘        └──────────────────────────────┘
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| READER AGENT | Reads untrusted content; has no credentials, no write tools (quarantined reader) | [§13.2.3](./13-security.md#1323-capability-separation-concretely), [§13.2.2](./13-security.md#1322-defences-ranked-by-effectiveness) |
+| ACTOR AGENT | Holds write tools and credentials; never sees raw untrusted text | [§13.2.3](./13-security.md#1323-capability-separation-concretely) |
+| schema only | The only channel between them is validated structured data | [ch. 4 §4.1.3](./04-structured-outputs.md#413-claude-specific-the-two-features) |
+
 The reader can be fully compromised by injected content and still cannot act: it holds no credentials, and the
 only thing it can pass forward is a **schema-validated object**, not prose. The actor never sees the hostile
 text. This is the strongest available structural defence and it is worth recognising on sight.

@@ -58,6 +58,16 @@ clients too.
    └──────────┘   └──────────┘   └───────────┘
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| HOST | The AI application (Claude Code, Claude Desktop, your app); owns the model, permissions and UI | [§6.1.2](./06-mcp.md#612-architecture-host-client-server) |
+| CLIENT | The connector inside the host that talks to exactly one server | [§6.1.2](./06-mcp.md#612-architecture-host-client-server) |
+| SERVER | A program exposing tools / resources / prompts (MCP server) | [§6.1.2](./06-mcp.md#612-architecture-host-client-server), [Server-provided primitives](#server-provided-primitives) |
+| stdio | Local transport: host starts the server as a subprocess | [§6.6.1](./06-mcp.md#661-the-transports), [glossary](../ai-glossary.md#stdio-standard-inputoutput) |
+| Streamable HTTP | Remote transport over HTTP (optionally streaming with SSE) | [§6.6.1](./06-mcp.md#661-the-transports), [glossary](../ai-glossary.md#sse-server-sent-events) |
+
 | Role | Responsibility |
 |---|---|
 | **Host** | The AI application. Owns the model, the conversation, the user, and **all permission decisions**. |
@@ -86,6 +96,15 @@ client ──tools/call──▶  ◀──result──
         ◀──notifications/tools/list_changed──
         ═══════════════ shutdown ════════════════
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| initialize / initialized | Handshake: agree protocol version and capabilities (lifecycle start) | [§6.1.3](./06-mcp.md#613-mcp-specific-base-protocol) |
+| tools/list, tools/call | JSON-RPC methods to discover and invoke tools | [§6.1.3](./06-mcp.md#613-mcp-specific-base-protocol), [glossary](../ai-glossary.md#json-rpc-json-remote-procedure-call) |
+| notifications/tools/list_changed | Server tells the client its tool list changed (no reply expected) | [Notifications](#notifications) |
+| operation / shutdown | Normal use phase, then closing the connection | [§6.6.5](./06-mcp.md#665-connection-lifecycle-and-resilience-claude-code-specific) |
 
 **Errors** use JSON-RPC error objects for *protocol* failures (method not found, invalid params). **Tool
 execution failures are different**: they return a successful JSON-RPC result whose payload carries
@@ -425,6 +444,15 @@ flowchart TD
     C --> G
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Tool poisoning | Malicious tool descriptions that steer the model | [§6.7.2](./06-mcp.md#672-specific-attack-classes) |
+| Malicious output | Prompt-injection payloads inside tool results or resources | [§6.7.2](./06-mcp.md#672-specific-attack-classes), [ch. 3 §3.6.2](./03-prompt-engineering.md#362-taxonomy) |
+| Credential theft / Data exfiltration | The server holds your tokens and sees what you send | [§6.7.2](./06-mcp.md#672-specific-attack-classes), [ch. 13 §13.3.1](./13-security.md#1331-data-flow-discipline) |
+| Supply chain | A trusted server version later turns malicious (rug pull) | [§6.7.2](./06-mcp.md#672-specific-attack-classes) |
+
 ### 6.7.2 Specific attack classes
 
 | Attack | Mechanism | Defence |
@@ -504,6 +532,15 @@ The normal case. Watch:
  │ server │  │ server  │  │ data API │
  └────────┘  └─────────┘  └──────────┘
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| MCP gateway | Central reverse proxy in front of all MCP servers: auth, audit, rate limits, allow-list | [§6.8.3](./06-mcp.md#683-shared--enterprise-mcp-infrastructure), [Case Study 7 — Enterprise MCP Platform](./19-enterprise-case-studies.md#case-study-7--enterprise-mcp-platform) |
+| authN/Z | Authentication (who are you) and authorisation (what may you do) | [§6.6.4](./06-mcp.md#664-authentication), [glossary](../ai-glossary.md#oauth-open-authorization) |
+| egress policy | Rules on which external hosts may be reached | [§6.7.3](./06-mcp.md#673-controls-in-the-order-you-should-apply-them) |
+| version pinning | Only approved server versions run (supply-chain control) | [§6.7.3](./06-mcp.md#673-controls-in-the-order-you-should-apply-them) |
 
 **Why an enterprise builds this instead of letting each team add servers:** centralised authN/Z and audit,
 one place to pin versions and revoke a compromised server, uniform rate limiting, egress control, and a curated

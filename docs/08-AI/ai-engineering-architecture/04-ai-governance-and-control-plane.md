@@ -73,6 +73,16 @@ flowchart LR
     EVAL -.-> REG
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Data plane | The apps and agents doing the actual work | [Why a Control Plane](#why-a-control-plane) |
+| AI gateway (enforcement point) | Single proxy every model call goes through | [Control Plane Architecture](#control-plane-architecture) |
+| Input / Output policies | Guardrails before and after the model | [Where Each Guardrail Belongs](#where-each-guardrail-belongs) |
+| Routing | Model allow-list, fallback, residency rules | [Topology Patterns — Routing, Cascades, Fallback](./01-model-topology-and-inference-economics.md#topology-patterns--routing-cascades-fallback) |
+| Control plane services | Policy store, inventory / model registry, evals, observability — they configure and watch the gateway | [Governance Process — From Idea to Production](#governance-process--from-idea-to-production), [Version Everything — the Release Manifest](./06-llmops-release-evaluation-and-observability.md#version-everything--the-release-manifest) |
+
 | Gateway function | What it enforces | Why at the gateway |
 |---|---|---|
 | Authentication | Which app/user is calling | No raw provider keys in apps |

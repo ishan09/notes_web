@@ -587,6 +587,14 @@ main context (yours)
    └──▶ continue with the summary
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| main context | Your conversation with Claude Code | [§7.1.2](./07-claude-code.md#712-the-loop-and-context-gathering) |
+| Explore subagent | A separate Claude instance with its own context that does the reading | [§7.9.1](./07-claude-code.md#791-what-a-subagent-is), [§7.9.2](./07-claude-code.md#792-definition) |
+| returns summary | Only the condensed result comes back — protects the main context | [§7.9.4](./07-claude-code.md#794-when-to-use-subagents), [ch. 8 §8.6.2](./08-context-engineering.md#862-the-structured-handoff-package-explicitly-named-in-d1d5) |
+
 **The primary benefit is context isolation, not parallelism.** Verbose exploration stays out of the main
 conversation, so the main agent keeps room for the actual work.
 

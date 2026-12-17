@@ -30,6 +30,16 @@ Every request has a fixed budget. Spend it deliberately:
                     the thing that kills agents
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| tools / system | Tool definitions and system prompt — stable, cacheable | [§8.2.2](./08-context-engineering.md#822-ordering--a-deliberate-design-decision), [§8.3.1](./08-context-engineering.md#831-prompt-caching--the-highest-leverage-optimisation) |
+| conversation history | All previous turns; grows every turn (context bloat) | [§8.3.2](./08-context-engineering.md#832-compaction-vs-context-editing-vs-memory--the-three-way-distinction) |
+| retrieved context | RAG results you choose to include | [§8.3.4](./08-context-engineering.md#834-retrieval-as-context-management), [§8.5](./08-context-engineering.md#85-context-vs-rag--the-decision) |
+| scratch | Agent working notes and tool results within a task | [§8.6.4](./08-context-engineering.md#864-scratchpad-and-working-memory) |
+| output room / max_tokens | Space reserved for the response | [ch. 2 §2.1.2](./02-claude-api-fundamentals.md#212-the-request), [glossary](../ai-glossary.md#context-window) |
+
 Two rules:
 
 1. **Reserve output room.** `max_tokens` must fit. A context filled to 99% leaves no room to answer.
@@ -297,6 +307,15 @@ were 200K, and treat the extra as headroom for surprises rather than as space to
 │ memory files, database records, user preferences          │
 └───────────────────────────────────────────────────────────┘
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Ephemeral | Exists for this turn only (fresh tool results, thinking) | [§8.6.1](./08-context-engineering.md#861-the-layers-of-agent-state) |
+| Session | This conversation: history, plan, budget spent | [§8.6.1](./08-context-engineering.md#861-the-layers-of-agent-state), [ch. 9 §9.3.2](./09-agent-architecture.md#932-session-resumption-explicitly-named-in-d1) |
+| Task | What must survive compaction; you maintain it explicitly (scratchpad / progress file) | [§8.6.4](./08-context-engineering.md#864-scratchpad-and-working-memory), [§8.3.2](./08-context-engineering.md#832-compaction-vs-context-editing-vs-memory--the-three-way-distinction) |
+| Durable | Survives sessions: memory files, databases | [§8.3.3](./08-context-engineering.md#833-the-memory-tool-claude-specific) |
 
 **The layer that matters most and is most often missing is "Task".** Message history is a *transcript*; it is
 verbose, it gets summarised, and it is a poor substitute for a structured record of where the work stands.

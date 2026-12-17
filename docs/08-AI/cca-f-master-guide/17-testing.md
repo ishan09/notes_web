@@ -26,6 +26,17 @@
                     ▼  fast, cheap, many
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Unit tests | Deterministic code: parsers, validators, rules | [§17.2](./17-testing.md#172-unit-testing) |
+| Integration tests | Tools, MCP, retrieval, API contracts | [§17.3](./17-testing.md#173-integration-testing) |
+| Eval suite | Quality on a golden set (prompt testing) | [§17.4](./17-testing.md#174-prompt-testing), [ch. 11 §11.7.2](./11-evaluation.md#1172-the-ci-gate) |
+| Agent / trajectory | Tool sequences, loops, termination | [§17.5](./17-testing.md#175-agent-testing), [ch. 11 §11.5](./11-evaluation.md#115-agent-evaluation) |
+| Security tests | Injection, leakage, authorisation bypass | [§17.6](./17-testing.md#176-security-testing) |
+| Load / cost tests | Concurrency, rate limits, budgets | [§17.7](./17-testing.md#177-load-and-cost-testing) |
+
 **The key insight:** the bottom two layers are ordinary software testing and cover most of your failure surface.
 Teams that skip them and jump to "let's evaluate the prompt" spend their time debugging model behaviour that was
 actually a bug in a validator.

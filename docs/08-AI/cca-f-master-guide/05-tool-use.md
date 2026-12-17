@@ -27,6 +27,15 @@ content block — a structured *request*. Your harness decides whether to honour
     │                            continues                        │
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| tools=[...] | Tool definitions sent with the request (name, description, input schema) | [§5.1.3](./05-tool-use.md#513-tool-definition-anatomy) |
+| tool_use{id, name, input} | The model asking you to run a tool (a tool call) | [§5.1.5](./05-tool-use.md#515-the-execution-lifecycle) |
+| validate / authorise / execute | Your execution wrapper: schema check, permission check, run | [§5.4.1](./05-tool-use.md#541-the-execution-wrapper), [§5.5.2](./05-tool-use.md#552-controls) |
+| tool_result{…, is_error?} | The result you send back; is_error marks a failure the model can react to | [§5.6.1](./05-tool-use.md#561-the-is_error-contract) |
+
 ### 5.1.2 Why tools are needed
 
 | Model limitation | Tool that fixes it |

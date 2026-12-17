@@ -131,6 +131,14 @@ User Query
 [Inject chunks into context] → Claude generates answer grounded in retrieved docs
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Embed query | Step 7 in the full RAG pipeline (query encoding) | [10.1.2 The architecture](../cca-f-master-guide/10-rag-and-knowledge.md#1012-the-architecture) |
+| Search vector DB / Top K | ANN search returning the k closest chunks (dense retrieval, top-k) | [10.5.1 How ANN search works at query time](../cca-f-master-guide/10-rag-and-knowledge.md#1051-how-ann-search-works-at-query-time), [glossary](../ai-glossary.md#k--top-k-and-top-n) |
+| Inject chunks into context | Context assembly (the "augmentation" in RAG) | [10.8.1 Context assembly](../cca-f-master-guide/10-rag-and-knowledge.md#1081-context-assembly) |
+
 ### When to use RAG:
 - Knowledge base > 10,000 words (won't fit in context)
 - Knowledge updates frequently (don't want to retrain)
@@ -159,6 +167,16 @@ User Query → [Embedder] → query vector → [Search] → Top K chunks
                                                            ↓
                                                     Claude → Answer
 ```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Chunker | Chunking step (splitting) | [10.3 Chunking](../cca-f-master-guide/10-rag-and-knowledge.md#103-chunking) |
+| Embedder | Embedding model (vectorise / encode) | [10.4 Embeddings](../cca-f-master-guide/10-rag-and-knowledge.md#104-embeddings-engineering-knowledge) |
+| Vector DB | Index / vector store | [10.5 Vector databases](../cca-f-master-guide/10-rag-and-knowledge.md#105-vector-databases) |
+| Search → Top K chunks | Retrieval; production systems add keyword search, fusion and reranking | [10.5.3 Fusing dense and keyword results (RRF)](../cca-f-master-guide/10-rag-and-knowledge.md#1053-fusing-dense-and-keyword-results-rrf), [10.7 Reranking](../cca-f-master-guide/10-rag-and-knowledge.md#107-reranking) |
+| Inject into prompt | Context assembly | [10.8.1 Context assembly](../cca-f-master-guide/10-rag-and-knowledge.md#1081-context-assembly) |
 
 ---
 

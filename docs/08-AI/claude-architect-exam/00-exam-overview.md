@@ -125,6 +125,15 @@ For agentic systems:
     └── [Aggregator] → Final Response
 ```
 
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Orchestrator Agent | Coordinator / supervisor / hub agent | [9.6.2 Hub-and-spoke / coordinator–subagent — the canonical pattern](../cca-f-master-guide/09-agent-architecture.md#962-hub-and-spoke--coordinatorsubagent--the-canonical-pattern) |
+| Planner | Breaks the goal into subtasks | [9.4.1 Four strategies](../cca-f-master-guide/09-agent-architecture.md#941-four-strategies) |
+| Worker Agent | Subagent / spoke doing one subtask with its own tools | [9.6.4  Subagents as the concrete implementation](../cca-f-master-guide/09-agent-architecture.md#964-claude-code-specific-subagents-as-the-concrete-implementation) |
+| Aggregator | Combines worker results into one answer | [9.6.2 Hub-and-spoke / coordinator–subagent — the canonical pattern](../cca-f-master-guide/09-agent-architecture.md#962-hub-and-spoke--coordinatorsubagent--the-canonical-pattern) |
+
 ---
 
 ## Quick Check
