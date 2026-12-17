@@ -649,3 +649,13 @@ PLUGINS:
 - [Claude Code hooks](https://docs.claude.com/en/docs/claude-code/hooks) (official docs)
 - [Claude Code plugins](https://docs.claude.com/en/docs/claude-code/plugins) (official docs)
 - [Claude Code subagents](https://docs.claude.com/en/docs/claude-code/sub-agents) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Claude Code settings and precedence](https://code.claude.com/docs/en/settings) — user / project / local / managed settings and which wins
+- [Extend Claude Code with skills](https://code.claude.com/docs/en/skills) — custom slash commands and skills
+- [Claude Code security](https://code.claude.com/docs/en/security) — permission model, prompt-injection protections and safe defaults
+- [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills) — packaging instructions + scripts as skills that load only when relevant (progressive disclosure)
+- [Making Claude Code safer with sandboxing](https://www.anthropic.com/research/claude-code-sandboxing) — filesystem and network isolation so an agent can run with fewer permission prompts

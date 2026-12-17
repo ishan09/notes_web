@@ -232,3 +232,21 @@ The point: whatever is bought, built or low-coded, **model access, data access a
 - [n8n documentation](https://docs.n8n.io/) (workflow automation)
 - [Dify documentation](https://docs.dify.ai/) (open-source LLM app builder)
 - [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (Anthropic — when simple workflows beat agents)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Building agents with the Claude Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk) — SDK (Software Development Kit): the gather-context → act → verify loop, sub-agents and compaction in the SDK
+- [Claude on Amazon Bedrock (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy) — calling Claude through a cloud provider for residency and procurement reasons
+
+**OpenAI — useful to compare approaches**
+
+- [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/) — OpenAI's take on when to build an agent, single vs multi-agent, and guardrails
+- [Agents (OpenAI docs)](https://developers.openai.com/api/docs/guides/agents) — building blocks for agents on the OpenAI platform
+
+**Independent practitioners, papers and standards**
+
+- [a16z — Emerging architectures for LLM applications](https://a16z.com/emerging-architectures-for-llm-applications/) — reference stack: data pipelines, embeddings, vector DBs, orchestration, caching, logging
+- [Martin Fowler site — Emerging patterns in building GenAI products](https://martinfowler.com/articles/gen-ai-patterns/) — RAG, guardrails, evals and fine-tuning described as engineering patterns
+- [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners

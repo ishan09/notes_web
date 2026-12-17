@@ -187,3 +187,16 @@ Options that add autonomy, agents, or model calls without a stated need are usua
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)
 - [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Building effective AI agents](https://www.anthropic.com/research/building-effective-agents) — workflows vs agents, and the five composable patterns (chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser)
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — treating the context window as a scarce budget: compaction, note-taking, just-in-time retrieval, sub-agents
+- [Models overview (Claude docs)](https://platform.claude.com/docs/en/models/overview) — current model families, context windows and pricing to compare tiers
+- [Claude Code best practices](https://code.claude.com/docs/en/best-practices) — CLAUDE.md, explore → plan → code → commit, and working with sub-agents
+
+**Independent practitioners, papers and standards**
+
+- [Latent Space — The rise of the AI engineer](https://latent.space/p/ai-engineer/) — what the AI-engineer role is and how it differs from ML engineering

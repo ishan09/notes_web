@@ -684,3 +684,22 @@ model. This is the general exam heuristic: **prefer the control that a determini
 - [Streaming messages (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/streaming) (official docs)
 - [Rate limits (Claude docs)](https://docs.claude.com/en/api/rate-limits) (official docs)
 - [Errors (Claude API)](https://docs.claude.com/en/api/errors) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Messages API reference (Claude docs)](https://platform.claude.com/docs/en/api/messages) — every request and response field
+- [Token counting (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/token-counting) — measuring a prompt before you send it, for budgets and routing
+- [Files API (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/files) — upload a document once and reference it in many requests
+
+**OpenAI — useful to compare approaches**
+
+- [Text generation (OpenAI docs)](https://developers.openai.com/api/docs/guides/text) — the basic request / response shape, for comparison with the Claude API
+- [Rate limits (OpenAI docs)](https://developers.openai.com/api/docs/guides/rate-limits) — RPM / TPM (requests / tokens per minute) limits and retrying with exponential back-off
+- [Error codes (OpenAI docs)](https://developers.openai.com/api/docs/guides/error-codes) — which errors to retry and which to fix
+- [Streaming API responses (OpenAI docs)](https://developers.openai.com/api/docs/guides/streaming-responses) — server-sent events and streamed tool-call deltas
+
+**Independent practitioners, papers and standards**
+
+- [Chip Huyen — Building LLM applications for production](https://huyenchip.com/2023/04/11/llm-engineering.html) — ambiguity, cost, latency and composing tasks — prototype-to-production problems

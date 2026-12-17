@@ -783,3 +783,20 @@ Variance comes from unbounded steps, unbounded context growth, and unbounded ret
 - [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)
 - [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) (paper)
 - [Claude Agent SDK overview](https://docs.claude.com/en/docs/agent-sdk/overview) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) — how to keep an agent productive across many context windows (progress files, tests as the source of truth)
+- [Building agents with the Claude Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk) — SDK (Software Development Kit): the gather-context → act → verify loop, sub-agents and compaction in the SDK
+
+**OpenAI — useful to compare approaches**
+
+- [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/) — OpenAI's take on when to build an agent, single vs multi-agent, and guardrails
+- [Agents (OpenAI docs)](https://developers.openai.com/api/docs/guides/agents) — building blocks for agents on the OpenAI platform
+
+**Independent practitioners, papers and standards**
+
+- [Lilian Weng — LLM powered autonomous agents](https://lilianweng.github.io/posts/2023-06-23-agent/) — planning, memory and tool use — the classic overview
+- [Chip Huyen — Agents](https://huyenchip.com/2025/01/07/agents.html) — tools, planning, reflection and agent failure modes

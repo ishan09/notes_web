@@ -362,3 +362,24 @@ sequenceDiagram
 - [MLflow — Model Registry](https://mlflow.org/docs/latest/model-registry.html)
 - [vLLM — Automatic prefix caching](https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html)
 - [Google — Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) — graders, transcripts vs final state, and harnesses for evaluating agents
+- [A statistical approach to model evaluations](https://www.anthropic.com/research/statistical-approach-to-model-evals) — error bars, clustered standard errors and paired comparisons for eval scores
+
+**OpenAI — useful to compare approaches**
+
+- [Evaluation best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/evaluation-best-practices) — eval design for tool selection, argument precision and multi-agent setups
+- [Evaluate agent workflows (OpenAI docs)](https://developers.openai.com/api/docs/guides/agent-evals) — trace grading and turning failures into regression tests
+- [API deployment checklist (OpenAI docs)](https://developers.openai.com/api/docs/guides/deployment-checklist) — a go-live checklist covering evals, safety, rate limits and monitoring
+- [Streaming API responses (OpenAI docs)](https://developers.openai.com/api/docs/guides/streaming-responses) — server-sent events and streamed tool-call deltas
+
+**Independent practitioners, papers and standards**
+
+- [Hamel Husain & Shreya Shankar — AI Evals FAQ](https://hamel.dev/blog/posts/evals-faq/) — practical answers: error analysis first, binary judgments, minimum viable eval setup
+- [Hamel Husain — Using LLM-as-a-judge](https://hamel.dev/blog/posts/llm-judge/) — building a judge you can trust by aligning it with a domain expert
+- [Martin Fowler site — Engineering practices for LLM application development](https://martinfowler.com/articles/engineering-practices-llm.html) — testing and delivery practices adapted for non-deterministic systems
+- [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners

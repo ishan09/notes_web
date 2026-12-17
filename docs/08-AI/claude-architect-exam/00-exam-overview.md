@@ -172,3 +172,12 @@ Before moving on, answer these from memory:
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)
 - [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Building effective AI agents](https://www.anthropic.com/research/building-effective-agents) — workflows vs agents, and the five composable patterns (chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser)
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — treating the context window as a scarce budget: compaction, note-taking, just-in-time retrieval, sub-agents
+- [Claude Code best practices](https://code.claude.com/docs/en/best-practices) — CLAUDE.md, explore → plan → code → commit, and working with sub-agents
+- [What is the Model Context Protocol?](https://modelcontextprotocol.io/docs/getting-started/intro) — official introduction to hosts, clients and servers

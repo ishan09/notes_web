@@ -334,3 +334,22 @@ response_key = hash(
 - [Redis — LLM semantic caching with RedisVL](https://redis.io/docs/latest/develop/ai/redisvl/user_guide/llmcache/)
 - [Cloudflare AI Gateway — Caching](https://developers.cloudflare.com/ai-gateway/features/caching/)
 - [GPTCache (GitHub)](https://github.com/zilliztech/GPTCache)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Prompt caching with Claude (announcement)](https://claude.com/resources/articles/prompt-caching) — use cases and the cost / latency numbers behind caching
+- [Token counting (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/token-counting) — measuring a prompt before you send it, for budgets and routing
+
+**OpenAI — useful to compare approaches**
+
+- [Prompt Caching 101 (OpenAI Cookbook)](https://developers.openai.com/cookbook/examples/prompt_caching101) — worked examples of structuring prompts for cache hits
+- [Prompt Caching 201 (OpenAI Cookbook)](https://developers.openai.com/cookbook/examples/prompt_caching_201) — routing, cache keys and measured TTFT (time to first token) gains
+- [Latency optimization (OpenAI docs)](https://developers.openai.com/api/docs/guides/latency-optimization) — seven principles: fewer tokens in and out, fewer requests, parallelise, stream
+
+**Independent practitioners, papers and standards**
+
+- [Google Cloud — Context caching overview](https://cloud.google.com/vertex-ai/generative-ai/docs/context-cache/context-cache-overview) — explicit, TTL-based caching — a different control model to compare
+- [Kwon et al. — PagedAttention / vLLM (paper)](https://arxiv.org/abs/2309.06180) — how KV-cache (key-value cache) memory management raises serving throughput
+- [Eugene Yan — Patterns for building LLM-based systems & products](https://eugeneyan.com/writing/llm-patterns/) — evals, RAG (retrieval-augmented generation), fine-tuning, caching, guardrails, defensive UX and feedback in one catalogue

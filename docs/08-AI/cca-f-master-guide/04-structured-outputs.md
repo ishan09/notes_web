@@ -600,3 +600,18 @@ pipeline still needs semantic evaluation.
 
 - [Tool use overview (Claude docs)](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview) (official docs)
 - [Prompt engineering overview (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Structured outputs (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) — guaranteeing JSON that matches a schema, for responses and tool inputs
+
+**OpenAI — useful to compare approaches**
+
+- [Structured model outputs (OpenAI docs)](https://developers.openai.com/api/docs/guides/structured-outputs) — strict JSON-schema outputs and how they differ from plain JSON mode
+- [Introducing Structured Outputs in the API](https://openai.com/index/introducing-structured-outputs-in-the-api/) — how constrained decoding guarantees schema-valid output, and its first-request cost
+
+**Independent practitioners, papers and standards**
+
+- [Eugene Yan — Patterns for building LLM-based systems & products](https://eugeneyan.com/writing/llm-patterns/) — evals, RAG (retrieval-augmented generation), fine-tuning, caching, guardrails, defensive UX and feedback in one catalogue

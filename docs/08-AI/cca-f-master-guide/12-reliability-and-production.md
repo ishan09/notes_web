@@ -518,3 +518,21 @@ appearing on a monthly invoice.
 - [Errors (Claude API)](https://docs.claude.com/en/api/errors) (official docs)
 - [Rate limits (Claude docs)](https://docs.claude.com/en/api/rate-limits) (official docs)
 - [Site Reliability Engineering (Google SRE book)](https://sre.google/sre-book/table-of-contents/) (book, free online)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Reduce hallucinations (Claude docs)](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) — allowing "I don't know", quoting sources first, and verification passes
+
+**OpenAI — useful to compare approaches**
+
+- [Production best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/production-best-practices) — scaling, keys, staging projects and cost control
+- [Rate limits (OpenAI docs)](https://developers.openai.com/api/docs/guides/rate-limits) — RPM / TPM (requests / tokens per minute) limits and retrying with exponential back-off
+- [Error codes (OpenAI docs)](https://developers.openai.com/api/docs/guides/error-codes) — which errors to retry and which to fix
+- [API deployment checklist (OpenAI docs)](https://developers.openai.com/api/docs/guides/deployment-checklist) — a go-live checklist covering evals, safety, rate limits and monitoring
+
+**Independent practitioners, papers and standards**
+
+- [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners
+- [Martin Fowler site — Engineering practices for LLM application development](https://martinfowler.com/articles/engineering-practices-llm.html) — testing and delivery practices adapted for non-deterministic systems

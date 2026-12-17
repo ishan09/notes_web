@@ -442,3 +442,22 @@ and everything is reversible and audited.**
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) (reference)
 - [Mitigate jailbreaks and prompt injections (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks) (official docs)
 - [Constitutional AI: Harmlessness from AI Feedback](https://arxiv.org/abs/2212.08073) (paper)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Mitigating prompt injections in browser use](https://www.anthropic.com/research/prompt-injection-defenses) — layered defences against injected instructions, and why none is 100%
+- [Constitutional Classifiers](https://www.anthropic.com/research/constitutional-classifiers) — input/output classifiers that block jailbreaks, and their over-refusal and cost trade-offs
+- [Making Claude Code safer with sandboxing](https://www.anthropic.com/research/claude-code-sandboxing) — filesystem and network isolation so an agent can run with fewer permission prompts
+
+**OpenAI — useful to compare approaches**
+
+- [Safety best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/safety-best-practices) — moderation, adversarial testing, human review and limiting inputs/outputs
+- [The Instruction Hierarchy](https://openai.com/index/the-instruction-hierarchy/) — training models to rank system > user > tool instructions, a defence against prompt injection
+
+**Independent practitioners, papers and standards**
+
+- [Simon Willison — Prompt injection attacks](https://simonwillison.net/2022/Sep/12/prompt-injection/) — the post that named prompt injection
+- [Simon Willison — The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) — private data + untrusted content + a way to send data out = exfiltration risk
+- [Lilian Weng — Adversarial attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) — jailbreaks and attack families, with defences

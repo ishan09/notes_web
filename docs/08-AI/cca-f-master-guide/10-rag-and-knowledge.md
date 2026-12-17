@@ -713,3 +713,23 @@ Layered response:
 - [Retrieval-Augmented Generation for Knowledge-Intensive NLP (Natural Language Processing) Tasks (Lewis et al.)](https://arxiv.org/abs/2005.11401) (paper)
 - [Introducing Contextual Retrieval (Anthropic)](https://www.anthropic.com/news/contextual-retrieval) (article)
 - [Embeddings (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/embeddings) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Citations (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/citations) — grounding answers in source passages so they can be checked
+
+**OpenAI — useful to compare approaches**
+
+- [Retrieval (OpenAI docs)](https://developers.openai.com/api/docs/guides/retrieval) — managed vector stores, chunking settings and attribute filters
+- [Vector embeddings (OpenAI docs)](https://developers.openai.com/api/docs/guides/embeddings) — what embeddings are, dimensions and similarity search
+
+**Independent practitioners, papers and standards**
+
+- [Pinecone — Chunking strategies for LLM applications](https://www.pinecone.io/learn/chunking-strategies/) — fixed, recursive, document-aware and semantic chunking compared
+- [Pinecone — HNSW explained](https://www.pinecone.io/learn/series/faiss/hnsw/) — how the most common ANN (approximate nearest neighbour) index works
+- [Pinecone — Hybrid search overview](https://docs.pinecone.io/guides/search/hybrid-search) — combining dense vectors with keyword (sparse) search
+- [MTEB leaderboard (Hugging Face)](https://huggingface.co/spaces/mteb/leaderboard) — compare embedding models by task and language
+- [Ragas documentation](https://docs.ragas.io/en/stable/) — RAG metrics such as faithfulness and context precision
+- [Liu et al. — Lost in the middle (paper)](https://arxiv.org/abs/2307.03172) — models use the start and end of long contexts better than the middle

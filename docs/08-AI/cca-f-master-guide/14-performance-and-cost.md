@@ -376,3 +376,22 @@ caching only after those, and only with the guards above.
 - [Prompt caching (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-caching) (official docs)
 - [Batch processing (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/batch-processing) (official docs)
 - [Streaming messages (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/streaming) (official docs)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Prompt caching with Claude (announcement)](https://claude.com/resources/articles/prompt-caching) — use cases and the cost / latency numbers behind caching
+- [Introducing the Message Batches API](https://claude.com/resources/articles/message-batches-api) — asynchronous bulk processing at a discount, and when it fits
+- [Reducing latency (Claude docs)](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency) — model choice, shorter prompts/outputs and streaming
+
+**OpenAI — useful to compare approaches**
+
+- [Latency optimization (OpenAI docs)](https://developers.openai.com/api/docs/guides/latency-optimization) — seven principles: fewer tokens in and out, fewer requests, parallelise, stream
+- [Prompt caching (OpenAI docs)](https://developers.openai.com/api/docs/guides/prompt-caching) — automatic prefix caching, prompt_cache_key and measuring hit rate
+- [Batch API (OpenAI docs)](https://developers.openai.com/api/docs/guides/batch) — asynchronous jobs at lower cost — the same idea as Message Batches
+
+**Independent practitioners, papers and standards**
+
+- [Hugging Face — Optimizing your LLM in production](https://huggingface.co/blog/optimize-llm) — quantisation, Flash Attention and KV-cache (key-value cache) tricks explained
+- [Leviathan et al. — Speculative decoding (paper)](https://arxiv.org/abs/2211.17192) — a small draft model speeds up a large one without changing outputs

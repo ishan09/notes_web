@@ -277,3 +277,23 @@ Before promising a RAG solution, check:
 - [What is Amazon Textract?](https://docs.aws.amazon.com/textract/latest/dg/what-is.html) (official docs)
 - [pgvector](https://github.com/pgvector/pgvector) (vector search in PostgreSQL)
 - [Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf) (RRF paper)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Citations (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/citations) — grounding answers in source passages so they can be checked
+- [Files API (Claude docs)](https://platform.claude.com/docs/en/build-with-claude/files) — upload a document once and reference it in many requests
+
+**OpenAI — useful to compare approaches**
+
+- [Retrieval (OpenAI docs)](https://developers.openai.com/api/docs/guides/retrieval) — managed vector stores, chunking settings and attribute filters
+- [Vector embeddings (OpenAI docs)](https://developers.openai.com/api/docs/guides/embeddings) — what embeddings are, dimensions and similarity search
+
+**Independent practitioners, papers and standards**
+
+- [Pinecone — Chunking strategies for LLM applications](https://www.pinecone.io/learn/chunking-strategies/) — fixed, recursive, document-aware and semantic chunking compared
+- [Unstructured — open-source overview](https://docs.unstructured.io/open-source/introduction/overview) — partitioning PDFs, HTML and Office files into elements for RAG
+- [Docling (GitHub)](https://github.com/docling-project/docling) — open-source layout-aware document conversion (tables, reading order)
+- [MTEB leaderboard (Hugging Face)](https://huggingface.co/spaces/mteb/leaderboard) — compare embedding models by task and language
+- [Simon Willison — Embeddings: what they are and why they matter](https://simonwillison.net/2023/Oct/23/embeddings/) — a beginner-friendly explanation with examples

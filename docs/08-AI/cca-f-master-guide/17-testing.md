@@ -321,3 +321,19 @@ Tests to add:
 
 - [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)
 - [Writing effective tools for agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents) (article)
+
+### More from Anthropic, OpenAI and independent writers
+
+**Anthropic (incl. Claude docs and MCP)**
+
+- [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) — graders, transcripts vs final state, and harnesses for evaluating agents
+
+**OpenAI — useful to compare approaches**
+
+- [Evaluation best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/evaluation-best-practices) — eval design for tool selection, argument precision and multi-agent setups
+
+**Independent practitioners, papers and standards**
+
+- [Hamel Husain — Your AI product needs evals](https://hamel.dev/blog/posts/evals/) — unit tests → human/model review → A/B tests, from a practitioner
+- [Martin Fowler site — Engineering practices for LLM application development](https://martinfowler.com/articles/engineering-practices-llm.html) — testing and delivery practices adapted for non-deterministic systems
+- [Eugene Yan — Task-specific LLM evals that do & don't work](https://eugeneyan.com/writing/evals/) — metrics for classification, summarisation, translation and more
