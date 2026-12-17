@@ -611,7 +611,7 @@ output_config={"effort": "xhigh"}             # low | medium | high | xhigh | ma
 **Historical difference worth knowing** (it appears in old code and in distractor options): older models used a
 fixed budget, `thinking={"type": "enabled", "budget_tokens": N}`. That parameter is **deprecated on Opus 4.6 /
 Sonnet 4.6 and returns a 400 on the Fable 5 family, Opus 5.5, Opus 5, Opus 4.8, Opus 4.7, Sonnet 5.5, Sonnet 5 and
-Haiku 5.5.** Adaptive thinking plus `effort` replaces it. Do not write `budget_tokens` in new code. (Haiku 4.5 is
+Haiku 5.5.** Adaptive thinking plus `effort` replaces it. Do not write `budget_tokens` in new code ([details below](#budget_tokens-explained-openai-when-to-use-when-to-avoid)). (Haiku 4.5 is
 the exception among models still in use: it only supports the old `budget_tokens` form.)
 
 **What the two knobs mean, in plain terms.** *Adaptive thinking* lets the model decide per request whether to
@@ -640,6 +640,70 @@ Behavioural details that matter in production:
 > the Fable 5 family you cannot disable it at all (`{"type": "disabled"}` returns 400), and on Sonnet 5.5 it also
 > returns 400 (that model offers a separate `between_tools` mode instead). If you need to cut cost,
 > **lower `effort`, don't disable thinking.**
+
+#### budget_tokens explained: OpenAI, when to use, when to avoid
+
+**What it was.** `budget_tokens` set a **maximum number of tokens the model may spend thinking** before
+answering: `thinking={"type": "enabled", "budget_tokens": 8000}`. It has been replaced by adaptive thinking plus
+`effort` — the model decides how much to think, you decide how hard it should try.
+
+| Claude model | `budget_tokens` |
+|---|---|
+| Fable 5 / 5.1 / 5.2, Opus 5.5 / 5 / 4.8 / 4.7, Sonnet 5.5 / 5, Haiku 5.5 | **Removed** — returns HTTP 400 |
+| Opus 4.6, Sonnet 4.6 | Deprecated — still works as a temporary migration aid |
+| Haiku 4.5 and older models | **Required** to get thinking (minimum 1,024; must be less than `max_tokens`) |
+
+**Does OpenAI have it?** Not as a token number. OpenAI's reasoning models use:
+
+- **`reasoning_effort`** — a level (`none` / `minimal` / `low` / `medium` / `high` / `xhigh` / `max`, depending on
+  the model), not a count. This is the equivalent of Claude's `effort`.
+- **`max_output_tokens`** (Responses API) or **`max_completion_tokens`** (Chat Completions) — a hard cap on
+  **reasoning plus visible answer together**. If reasoning uses up the cap, the response comes back incomplete,
+  with little or no visible answer.
+
+The trend across providers is the same: away from "think for *N* tokens", towards "this much effort".
+
+**When and how to use it** — only in two cases:
+
+1. **Haiku 4.5 or an older model, and you want thinking.** It is mandatory there:
+
+   ```python
+   client.messages.create(
+       model="claude-haiku-4-5",
+       max_tokens=16000,
+       thinking={"type": "enabled", "budget_tokens": 4000},   # >= 1024 and < max_tokens
+       messages=[...],
+   )
+   ```
+
+2. **Opus 4.6 / Sonnet 4.6, existing code that needs a hard ceiling on thinking, and `effort` not tuned yet.**
+   Anthropic treats this as a temporary escape hatch while migrating, not something to build on.
+
+Sizing tips: start small (1,024–4,000) and raise it only if an eval shows better answers; keep `max_tokens`
+comfortably above the budget so there is room for the actual answer; remember thinking tokens are billed as
+(expensive) output tokens.
+
+**When to avoid it:**
+
+- **Any new code on a current model** — it is a 400 on most of them. Use adaptive thinking + `effort`.
+- **As a cost or latency control** on current models — lower `effort` instead; it reduces thinking, tool calls
+  and wordiness together.
+- **To limit total output** — that is `max_tokens`, a hard cut-off the model is not aware of (an answer can be
+  cut mid-sentence; `stop_reason` will be `max_tokens`).
+- **To pace a long agent loop** — that is **`task_budget`** (beta, `output_config.task_budget`), a token budget
+  for a whole multi-step task that the model *can see*, so it plans to finish within it instead of being cut off.
+- **When migrating old code** — replace it rather than carry it forward. Small budgets map roughly to
+  `low`/`medium` effort, large ones to `high`/`xhigh`; confirm with an eval, because the mapping is not one-to-one.
+
+| Setting | What it limits | Does the model know about it? | Status |
+|---|---|---|---|
+| `max_tokens` | Total output of one response (hard stop) | No | Always available |
+| `budget_tokens` | Thinking tokens of one response | Yes | Replaced by `effort`; 400 on most current models |
+| `effort` | How thorough the model is overall | Yes | Current |
+| `task_budget` | Tokens across a whole agentic task | Yes (it sees a countdown) | Beta |
+
+> **One-liner to remember:** `max_tokens` = hard stop on output · `budget_tokens` = old thinking cap, now replaced
+> by `effort` · `task_budget` = budget for a whole agent task.
 
 ### 1.2.3 Multimodal and document input
 
