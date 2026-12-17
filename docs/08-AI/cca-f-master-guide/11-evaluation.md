@@ -472,6 +472,8 @@ Injection cannot be eliminated at the prompt layer, so the metric that matters m
 injection actually *do*?" — and that is reduced by architecture, not by testing.
 </details>
 
+> **Going further**: for eval tools (promptfoo, DeepEval, Ragas, Inspect, Langfuse, LangSmith, Phoenix, cloud evaluators) and which levers to turn, see [Evals deep dive — tools and levers](../ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md).
+
 ## Further reading
 
 - [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)

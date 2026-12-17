@@ -4,6 +4,8 @@
 > and inside agentic scenarios (Domain 1). The *internals* below — embedding models, ANN index types, reranker
 > architectures — are **[Engineering knowledge]**, not published exam objectives. Learn the decisions and
 > failure modes deeply; learn the index internals only enough to reason about trade-offs.
+>
+> **Glossary:** abbreviations and key terms in this chapter are explained in the [AI Glossary](../ai-glossary.md).
 
 ---
 
@@ -25,25 +27,80 @@ It exists because of four hard limits:
 
 ### 10.1.2 The architecture
 
-```
-INGESTION (offline, batch)
-  sources ─▶ parse ─▶ clean ─▶ chunk ─▶ embed ─▶ index (vectors + metadata + full text)
-                                                     │
-QUERY (online)                                       ▼
-  question ─▶ [rewrite] ─▶ embed ─▶ ANN search ─┬─▶ candidates (k≈50)
-                        └─▶ keyword search  ────┘        │
-                                                    rerank (cross-encoder)
-                                                         │
-                                                  top-n (n≈3-8)
-                                                         │
-                              assemble context + task ──▶ Claude ──▶ answer + citations
-                                                                        │
-                                                              grounding check
+> **New to the terms?** Every abbreviation in this chapter (ANN, BM25, RRF, HNSW, IVF, HyDE, MRR…) is explained in the [AI Glossary](../ai-glossary.md). The diagram uses short labels; the table maps each label to the **other names you will see** for it (in brackets) and to the section that explains it in depth.
+
+```mermaid
+flowchart TB
+    subgraph ING["INGESTION — offline, runs when documents change"]
+        direction LR
+        S["Sources<br/>PDFs · wiki · tickets"] --> P1["1 Parse<br/>(extraction)"]
+        P1 --> P2["2 Clean<br/>(normalise)"]
+        P2 --> P3["3 Chunk<br/>(split)"]
+        P3 --> P4["4 Embed<br/>(vectorise)"]
+        P4 --> P5[("5 Index<br/>vectors + metadata<br/>+ full text")]
+    end
+    subgraph RET["QUERY part 1 — retrieve candidates (online, per question)"]
+        direction LR
+        Q["Question"] --> Q6["6 Rewrite<br/>(optional)"]
+        Q6 --> Q7["7 Embed query"]
+        Q7 --> Q8["8 ANN search<br/>(dense / vector)"]
+        Q6 --> Q9["9 Keyword search<br/>(sparse / BM25)"]
+        Q8 --> Q10["10 Fuse → top-k≈50<br/>(hybrid, RRF)"]
+        Q9 --> Q10
+    end
+    subgraph ANS["QUERY part 2 — rank and answer"]
+        direction LR
+        Q11["11 Rerank<br/>(cross-encoder)"] --> Q12["12 Keep<br/>top-n≈3–8"]
+        Q12 --> Q13["13 Assemble<br/>context + task"]
+        Q13 --> Q14["14 Generate<br/>answer + citations"]
+        Q14 --> Q15["15 Grounding<br/>check"]
+    end
+    ING -->|"index is searched by"| RET
+    RET -->|"candidates"| ANS
 ```
 
-**The most important framing:** RAG is an **information retrieval system with an LLM on the end**. Most RAG
-failures are IR failures. If retrieval returns the wrong chunks, no prompt engineering and no bigger model will
-save the answer.
+| # | Diagram label | Also called (other names you'll see) | Explained in |
+|---|---|---|---|
+| 1 | parse | extraction, document loading, text extraction, OCR (for scans) | [§10.2 Data ingestion](#102-data-ingestion) |
+| 2 | clean | normalisation, preprocessing, boilerplate removal, de-duplication | [§10.2.1 Cleaning](#1021-cleaning-normalisation) |
+| 3 | chunk | splitting, segmentation, text splitter | [§10.3 Chunking](#103-chunking) |
+| 4 | embed | vectorise, encode, embedding generation | [§10.4 Embeddings](#104-embeddings-engineering-knowledge) |
+| 5 | index | vector store, vector database, knowledge base, inverted / full-text index | [§10.5 Vector databases](#105-vector-databases) |
+| 6 | [rewrite] | query rewriting, query reformulation, query expansion, condensing the question | [§10.6 Retrieval](#106-retrieval) |
+| 7 | embed (query) | query encoding | [§10.4 Embeddings](#104-embeddings-engineering-knowledge) |
+| 8 | ANN search | dense retrieval, vector search, semantic search, similarity search, k-NN | [§10.5.1 How ANN search works](#1051-how-ann-search-works-at-query-time) |
+| 9 | keyword search | sparse retrieval, lexical search, full-text search, BM25 | [§10.5.2 Keyword index and BM25](#1052-the-keyword-index-and-bm25) |
+| 10 | candidates (k≈50) | hybrid search, fusion, RRF, first-stage retrieval, recall stage, top-k | [§10.5.3 Fusing results](#1053-fusing-dense-and-keyword-results-rrf) |
+| 11 | rerank | second-stage ranking, precision stage, cross-encoder scoring | [§10.7 Reranking](#107-reranking) |
+| 12 | top-n | final context set, context budget | [§10.6 Retrieval](#106-retrieval), [§10.7](#107-reranking) |
+| 13 | assemble context + task | context assembly, augmentation (the "A" in RAG), prompt construction | [§10.8.1 Context assembly](#1081-context-assembly) |
+| 14 | answer + citations | generation (the "G" in RAG), attribution | [§10.8.2 Citations](#1082-citations-claude-specific) |
+| 15 | grounding check | grounding verification, faithfulness check, attribution check | [§10.8.3 Grounding verification](#1083-grounding-verification) |
+
+#### Each step in plain words
+
+**Ingestion (offline).** This runs whenever documents are added, changed or deleted, not when a user asks.
+
+1. **Parse (extraction).** *What*: turn each file (PDF, HTML, Word, email) into plain text plus its structure: headings, tables, page numbers. Scans need [OCR](../ai-glossary.md#ocr-optical-character-recognition) (Optical Character Recognition). *Why*: if a table becomes jumbled words here, nothing later can fix it. *How*: use a parser per format, and sample-check the output by eye.
+2. **Clean (normalise).** *What*: remove noise. That means repeated headers and footers, navigation menus, broken hyphenation, odd encodings, and duplicate copies of the same document. *Why*: noise wastes tokens and pollutes search matches. *How*: see [§10.2.1](#1021-cleaning-normalisation).
+3. **Chunk (split).** *What*: cut each document into retrievable pieces, typically 300–800 [tokens](../ai-glossary.md#token), ideally along headings and sections. *Why*: you can't send whole libraries to the model, and small focused pieces match questions better. *How*: [§10.3](#103-chunking).
+4. **Embed (vectorise).** *What*: an embedding model turns each chunk into a vector, a list of numbers representing its meaning. *Why*: lets you find chunks by meaning, not only by exact words. *How*: [§10.4](#104-embeddings-engineering-knowledge).
+5. **Index.** *What*: store each chunk's **vector** (for meaning search), its **full text** in a keyword index (for exact-word search) and its **metadata**: source, date, [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List, who may read it). *Why*: the query path needs all three, for search, filtering and citation. *How*: [§10.5](#105-vector-databases).
+
+**Query (online).** This runs for every user question, and every step adds latency.
+
+6. **Rewrite (optional; the brackets in the original diagram mean optional).** *What*: turn a follow-up such as "what about contractors?" into a complete standalone question. *Why*: incomplete questions retrieve nothing useful. *How*: one small LLM call using the conversation history ([§10.6](#106-retrieval)).
+7. **Embed the query.** *What*: turn the (rewritten) question into a vector **with the same embedding model** used for the chunks. *Why*: vectors from different models aren't comparable.
+8. **ANN search (dense retrieval).** *What*: find the chunk vectors closest to the query vector. [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) is Approximate Nearest Neighbour: fast search that may occasionally miss a true neighbour. *Why*: it finds passages that *mean* the same thing even with different words. *How*: [§10.5.1](#1051-how-ann-search-works-at-query-time).
+9. **Keyword search (sparse retrieval).** *What*: classic search-engine matching on the actual words, scored with [BM25](../ai-glossary.md#bm25-best-matching-25). *Why*: it catches exact identifiers that vectors blur, such as error codes, SKUs and clause numbers. *How*: [§10.5.2](#1052-the-keyword-index-and-bm25).
+10. **Fuse → candidates (hybrid search).** *What*: merge both result lists into one ranked list of about 50 candidates (**top-k**), usually with [RRF](../ai-glossary.md#rrf-reciprocal-rank-fusion) (Reciprocal Rank Fusion). *Why*: each method catches what the other misses. *How*: [§10.5.3](#1053-fusing-dense-and-keyword-results-rrf).
+11. **Rerank.** *What*: a [cross-encoder](../ai-glossary.md#cross-encoder) reads the question and each candidate **together** and re-scores them. *Why*: it is far more accurate than vector distance and promotes the right chunk from rank 23 to rank 1. *How*: [§10.7](#107-reranking).
+12. **Keep top-n.** *What*: keep only the best 3–8 chunks, and drop any below a relevance threshold. *Why*: fewer, better chunks mean lower cost, lower latency and less risk of the model missing the key one ([lost in the middle](../ai-glossary.md#lost-in-the-middle)).
+13. **Assemble context + task.** *What*: build the prompt: instructions, the chunks with source labels, and the question last. *Why*: clear labels enable citations, and explicit rules make the model say "I don't know" instead of guessing. *How*: [§10.8.1](#1081-context-assembly).
+14. **Generate answer + citations.** *What*: the LLM answers **only** from the supplied chunks and cites which chunk supports each claim. *Why*: users and auditors can verify each claim. *How*: [§10.8.2](#1082-citations-claude-specific).
+15. **Grounding check.** *What*: verify that every citation exists and that the cited text really supports the claim. If not, regenerate or abstain. *Why*: models sometimes cite a real source that doesn't actually say the claim. *How*: [§10.8.3](#1083-grounding-verification).
+
+**The most important framing:** RAG is an **information retrieval ([IR](../ai-glossary.md#ir-information-retrieval)) system with an LLM on the end**. Most RAG failures are IR failures, in steps 1–12. If retrieval returns the wrong chunks, no prompt engineering and no bigger model will save the answer.
 
 ---
 
@@ -85,6 +142,24 @@ extraction fidelity, and block ingestion below a threshold.
 
 `acl` and `effective_date` are not optional extras — they are how you enforce access control (§10.11) and how
 you avoid answering from a superseded policy (§10.10).
+
+### 10.2.1 Cleaning (normalisation)
+
+**What**: the step between parsing and chunking that removes noise and fixes text so that only real content gets chunked and embedded.
+
+| Problem | Example | Fix |
+|---|---|---|
+| Repeated headers and footers | "Company Confidential — Page 12 of 80" on every page | Detect lines repeated across pages and drop them |
+| Boilerplate | Website menus, cookie banners, email signatures, legal disclaimers | Remove with HTML structure rules or per-source templates |
+| Broken words and lines | "pay-\nment", lines cut mid-sentence by the PDF layout | Re-join hyphenated words and unwrap lines inside paragraphs |
+| Encoding junk | `â€™` instead of `’`, odd ligatures (ﬁ) | Normalise Unicode (e.g., NFKC) and fix mis-decoded text |
+| Duplicates | The same policy in three folders; v1 and v2 both live | Hash content to drop exact duplicates; keep only the current version (`effective_date`, `superseded_by`) |
+| Empty or garbage pages | Scanned page where [OCR](../ai-glossary.md#ocr-optical-character-recognition) failed | Flag low-text or low-confidence pages for review instead of indexing them |
+| Sensitive data | Names, account numbers ([PII](../ai-glossary.md#pii-personally-identifiable-information)) | Redact or mask here **if** the use case requires it, before anything is embedded or logged |
+
+**Why it matters**: noise wastes tokens, creates false keyword matches (every chunk mentions "Confidential"), and dilutes embeddings. Duplicate and superseded versions are the most common cause of **confidently stale answers**.
+
+**How to keep it safe**: keep cleaning rules **per source type**, version them (as `cleaner_version`, like `chunker_version`), and sample-check cleaned output. Over-aggressive cleaning can delete real content, such as a table header that looked like a page header.
 
 ---
 
@@ -145,6 +220,10 @@ Three operational facts that bite:
 3. **Embeddings capture topical similarity, not logical relationships.** "The policy does not apply to
    contractors" and "The policy applies to contractors" embed almost identically. This is why negation, dates
    and numeric conditions are systematically weak in pure vector retrieval — and why hybrid search matters.
+4. **Some models embed queries and documents slightly differently.** Several embedding models expect a marker
+   saying which is which: a text prefix such as `query:` / `passage:`, or an API parameter such as
+   `input_type="query"` / `"document"`. Use them exactly as the model's documentation says. Getting this wrong
+   quietly lowers retrieval quality without any error.
 
 > **[Claude-specific note]** Anthropic does not position an embeddings model as the centrepiece of its API
 > surface; embedding is typically supplied by a third-party or self-hosted model. Do not assume an "Anthropic
@@ -154,17 +233,17 @@ Three operational facts that bite:
 
 ## 10.5 Vector databases
 
-**What a vector DB provides:** ANN indexing, similarity search, metadata filtering, hybrid search, CRUD with
+**What a vector DB (database) provides:** [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) (Approximate Nearest Neighbour) indexing, similarity search, metadata filtering, [hybrid search](../ai-glossary.md#hybrid-search), CRUD (create, read, update, delete) with
 consistency, and horizontal scale.
 
 **Index families (know the trade-off shape, not the maths):**
 
 | Index | Trade-off |
 |---|---|
-| **Flat** | Exact, slow, fine to ~100K vectors. Start here. |
-| **HNSW** | Graph-based; fast, high recall, memory-hungry, slower to build |
-| **IVF** | Cluster-based; smaller memory, needs training, recall tuned by probe count |
-| **Product quantisation** | Compresses vectors; big memory savings at some recall cost |
+| **Flat** (brute force) | Compares the query with every vector. Exact, slow, fine to ~100K vectors. Start here. |
+| **[HNSW](../ai-glossary.md#hnsw-hierarchical-navigable-small-world)** (Hierarchical Navigable Small World) | Graph-based (see §10.5.1); fast, high recall, memory-hungry, slower to build |
+| **[IVF](../ai-glossary.md#ivf-inverted-file-index)** (Inverted File Index) | Cluster-based; smaller memory, needs training, recall tuned by probe count |
+| **[Product quantisation](../ai-glossary.md#pq-product-quantisation)** (PQ) | Compresses vectors; big memory savings at some recall cost |
 
 **ANN means approximate.** You trade recall for speed. Measure recall@k against exact search on a sample —
 "our vector DB is fast" is meaningless without knowing what it is missing.
@@ -177,21 +256,106 @@ information through result counts**. For ACLs, always pre-filter.
 Fusion or a weighted score. It is close to mandatory in practice because vectors are bad at exact identifiers,
 product codes, error codes and rare terms — precisely the things enterprise users search for.
 
+### 10.5.1 How ANN search works at query time
+
+**What**: [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) (Approximate Nearest Neighbour) search finds the stored vectors closest to the query vector **without comparing against every one**.
+
+**How HNSW does it.** [HNSW](../ai-glossary.md#hnsw-hierarchical-navigable-small-world) (Hierarchical Navigable Small World) is the most common index:
+
+```text
+Layer 2 (few nodes, long links)    A ───────────── F            ← start here
+Layer 1 (more nodes)               A ──── C ────── F ──── H
+Layer 0 (all vectors, short links) A ─ B ─ C ─ D ─ E ─ F ─ G ─ H ─ I
+
+1. Enter at the top layer; jump to whichever neighbour is closest to the query.
+2. When no neighbour is closer, drop one layer and continue from there.
+3. On the bottom layer, explore around the best nodes, keeping a working list of
+   ef_search candidates, then return the best k.
+```
+
+It works like driving: take the motorway to the right region, then main roads, then local streets.
+
+**The dials**:
+
+| Parameter | Set when | Effect |
+|---|---|---|
+| `M` (links per node) | Building the index | More links → better recall, more memory, slower build |
+| `ef_construction` | Building the index | Bigger → better-quality graph, slower build |
+| [`ef_search`](../ai-glossary.md#ef_search-hnsw-search-width) | **Every query** | Bigger → higher recall, slower queries. The main knob for the accuracy/latency trade-off |
+
+**Filters change the picture**: with a metadata filter (tenant, ACL, date), the engine must either filter **during** the graph walk (pre-filtering, correct) or **after** it (post-filtering, which may leave fewer than k results). Heavy filters can make ANN slow or inaccurate. Partitioning the index by tenant often helps.
+
+**Check it**: measure [recall@k](../ai-glossary.md#recall-and-recallk) of ANN against exact (brute-force) search on a sample of queries. If ANN misses 10% of what exact search finds, no reranker can recover those chunks.
+
+### 10.5.2 The keyword index and BM25
+
+**What**: alongside vectors, the index keeps a **full-text (inverted) index**: for every word, the list of chunks that contain it, like the index at the back of a book. Keyword search looks up the query's words there and scores each matching chunk with [BM25](../ai-glossary.md#bm25-best-matching-25) (Best Matching 25).
+
+**How BM25 scores a chunk**, for each query word:
+
+| Ingredient | Plain meaning | Example |
+|---|---|---|
+| Term frequency (TF) | More mentions → higher score, with diminishing returns | 3 mentions of "refund" beats 1; 30 isn't 10× better than 3 |
+| Inverse document frequency (IDF) | Rare words count more | Matching "ERR_4031" is strong evidence; matching "policy" is weak |
+| Length normalisation | Long chunks don't win just by being long | A 50-word chunk with the term can beat a 2,000-word chunk |
+
+The chunk's score is the sum across query words.
+
+**Why it is needed**: embeddings capture meaning but blur **exact tokens**: product codes, error numbers, clause IDs, names, acronyms. BM25 matches them exactly. It is also cheap, explainable, and needs no model.
+
+**Weaknesses**: no understanding of synonyms ("car" ≠ "automobile") or paraphrase, and sensitivity to spelling. That is why it is combined with vector search rather than used alone.
+
+### 10.5.3 Fusing dense and keyword results (RRF)
+
+**The problem**: you now have two ranked lists. Vector search returns cosine similarities like 0.83; BM25 returns scores like 14.2. They are on **different scales**, so you can't just add them.
+
+**The usual answer**: [RRF](../ai-glossary.md#rrf-reciprocal-rank-fusion) (Reciprocal Rank Fusion) ignores the raw scores and uses only **ranks**:
+
+```text
+score(chunk) = Σ over each list   1 / (k + rank in that list)        (k is usually 60)
+
+chunk X: BM25 rank 1, vector rank 3  →  1/61 + 1/63 = 0.0323   ← top
+chunk Y: vector rank 1 only          →  1/61        = 0.0164
+chunk Z: BM25 rank 2 only            →  1/62        = 0.0161
+```
+
+Chunks that appear high in **both** lists rise to the top, and chunks found by only one method still get in.
+
+**Alternatives**: a weighted sum of normalised scores, e.g., 0.7 × vector + 0.3 × BM25. This can be tuned per corpus but needs score normalisation and an eval set to choose the weights. Start with RRF; it needs no tuning.
+
+**Output of this step**: the **top-k candidates** (≈20–50) that go to the reranker (§10.7).
+
 ---
 
 ## 10.6 Retrieval
 
 | Knob | Guidance |
 |---|---|
-| **top-k** | Retrieve ~20–50 candidates, **rerank**, keep 3–8. Retrieving more raw chunks without reranking hurts (dilution). |
+| **[top-k](../ai-glossary.md#k--top-k-and-top-n)** (how many candidates to fetch) | Retrieve ~20–50 candidates, **rerank**, keep 3–8. Retrieving more raw chunks without reranking hurts (dilution). |
 | **Similarity threshold** | Essential. Below it, return *nothing* and let the model say "I don't know" — better than confidently answering from an irrelevant chunk. |
 | **Metadata filters** | ACL (always), date/version, document type, language, tenant |
 | **Query rewriting** | Resolve pronouns and context from the conversation before embedding ("what about contractors?" → "does the parental leave policy apply to contractors?") |
 | **Multi-query** | Generate 3–5 paraphrases, retrieve each, fuse. Improves recall on ambiguous queries at 3–5× retrieval cost |
-| **HyDE** | Generate a hypothetical answer, embed *that*, retrieve. Helps when questions and documents are lexically dissimilar |
+| **[HyDE](../ai-glossary.md#hyde-hypothetical-document-embeddings)** (Hypothetical Document Embeddings) | Generate a hypothetical answer, embed *that*, retrieve. Helps when questions and documents are lexically dissimilar |
 
 **Query rewriting is the highest-value cheap addition to a conversational RAG system.** Follow-up questions are
 almost never self-contained, and embedding "what about contractors?" retrieves nothing useful.
+
+### 10.6.1 Latency budget for the online path
+
+Every online step adds time. Typical, illustrative numbers for an interactive assistant:
+
+| Step | Typical latency | How to cut it |
+|---|---|---|
+| 6 Rewrite (small LLM call) | 150–500 ms | Skip for the first turn; use a small fast model |
+| 7 Embed query | 10–50 ms | Self-host the embedder near the index; cache repeated queries |
+| 8 + 9 ANN and BM25 search (in parallel) | 10–100 ms | Tune `ef_search`; partition by tenant; pre-filter efficiently |
+| 10 Fusion | < 5 ms | — |
+| 11 Rerank 50 candidates | 50–300 ms | Fewer candidates; smaller reranker; GPU batching |
+| 13–14 Generate (time to first token + output) | 0.5–3 s | [Prompt caching](../ai-glossary.md#prompt-caching--prefix-caching), shorter context, streaming, smaller model |
+| 15 Grounding check | 0–1 s | Run string-match checks inline; run the LLM judge async or on a sample |
+
+**Rule of thumb**: generation dominates, but rewrite plus rerank can add about 0.5 s. Measure each step in traces ([deployment and operations](./18-deployment-and-operations.md)) before optimising.
 
 ---
 
@@ -302,7 +466,7 @@ questions need no retrieval at all (an agentic system can skip it; a classic pip
 | **Wrong chunks** | Confident, off-topic answer | Inspect retrieved chunks | **Reranking**, similarity threshold, metadata filters |
 | **Chunk lacks context** | Answer misses a qualifier | Read the chunk alone — is it self-contained? | Contextual chunking, parent–child, larger chunks |
 | **Conflicting documents** | Inconsistent answers | Multiple versions in the corpus | `effective_date`/`superseded_by` metadata + an explicit precedence rule in the prompt |
-| **Stale data** | Correct per an old policy | Check `ingested_at` vs source | Incremental re-index, TTL, freshness filter, deletion propagation |
+| **Stale data** | Correct per an old policy | Check `ingested_at` vs source | Incremental re-index, TTL (time-to-live expiry), freshness filter, deletion propagation |
 | **Poor extraction** | Nonsense chunks from PDFs | Read raw extracted text | Better parser, OCR quality gate, table-aware extraction |
 | **Hallucination despite context** | Claims not in the documents | Grounding check | Citations, explicit "answer only from documents", verification pass |
 | **Lost in the middle** | Ignores a chunk that *was* retrieved | Position analysis | Fewer chunks, best evidence at the extremes |
@@ -414,7 +578,7 @@ The numbers localise the problem precisely: **recall is fine (85% @20), precisio
    rewriting for conversational follow-ups, multi-query for ambiguous questions.
 4. **Add a similarity threshold** so the 15% that genuinely is not retrievable produces "I could not find this"
    rather than a confident wrong answer — this converts a wrong-answer failure into an honest one.
-5. Measure with retrieval metrics (recall@k, MRR, nDCG) separately from answer metrics, so you always know which
+5. Measure with retrieval metrics ([recall@k](../ai-glossary.md#recall-and-recallk), [MRR](../ai-glossary.md#mrr-mean-reciprocal-rank) — Mean Reciprocal Rank, [nDCG](../ai-glossary.md#ndcg-normalised-discounted-cumulative-gain) — normalised Discounted Cumulative Gain) separately from answer metrics, so you always know which
    half is failing.
 
 What *not* to do: upgrade the model or rewrite the prompt. Neither can fix a chunk that never reaches the
@@ -463,7 +627,7 @@ Fix:
   operational cost buys you a failure mode that is "tenant sees nothing" rather than "tenant sees everything".
 - **Defence in depth**: re-check every cited document's tenant at answer time.
 - **Encrypt per tenant** where the threat model warrants.
-- **Test it**: an automated cross-tenant retrieval test in CI that asserts tenant A's query never returns
+- **Test it**: an automated cross-tenant retrieval test in CI (continuous integration) that asserts tenant A's query never returns
   tenant B's document — run on every deploy.
 - **Audit and alert** on any cross-tenant access attempt.
 - Extend the same reasoning to caches, logs and traces, which also hold retrieved content.
@@ -546,6 +710,6 @@ Layered response:
 
 ## Further reading
 
-- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al.)](https://arxiv.org/abs/2005.11401) (paper)
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP (Natural Language Processing) Tasks (Lewis et al.)](https://arxiv.org/abs/2005.11401) (paper)
 - [Introducing Contextual Retrieval (Anthropic)](https://www.anthropic.com/news/contextual-retrieval) (article)
 - [Embeddings (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/embeddings) (official docs)

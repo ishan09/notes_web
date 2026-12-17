@@ -221,6 +221,8 @@ cache**.
 
 ### 14.5.2 Caching beyond prompt caching
 
+> **Going further**: caching levels, provider comparison (Anthropic, OpenAI, Gemini, Bedrock, vLLM), what never to cache, and break-even maths are in [Caching for LLM systems](../ai-engineering-architecture/10-caching-for-llm-systems.md).
+
 | Layer | Caches | Hit rate | Risk |
 |---|---|---|---|
 | **Prompt cache** | The prefix's KV state | High if the prefix is stable | None |
