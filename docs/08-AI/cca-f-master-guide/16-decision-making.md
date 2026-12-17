@@ -459,7 +459,9 @@ confidence, (d) fine-tune a small model. Which, and why?
   less, and it splits a coherent extraction across calls that cannot see each other's decisions.
 - **(c)** is the right shape: a cheap model handles the bulk, and the uncertain tail escalates. Requires
   `confidence` and `unresolved_fields` in the schema, and a **calibrated** threshold — measure before choosing
-  the cut point. Cascading is only a win if the escalation rate is low (<10–15%), so validate that first.
+  the cut point. Cascading pays off only while the escalation rate stays low (rule of thumb <10–15%), so measure it
+  first — see [ch. 1, "When does cascading pay off?"](./01-llm-and-claude-foundations.md#when-does-cascading-pay-off) for
+  the arithmetic, the break-even points and the alternatives (routing, a middle tier, partial escalation).
 - **(d)** is premature: it needs thousands of labelled examples, cannot be updated quickly, adds an MLOps
   (machine-learning operations) burden, and structured outputs already give schema conformance. Revisit only if prompting demonstrably
   plateaus.

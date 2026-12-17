@@ -718,10 +718,105 @@ flowchart TD
 | Quality gate | Check that escalates to a bigger model on failure (cascading) | [§1.3.3](./01-llm-and-claude-foundations.md#133-fallback-routing-and-cascading--three-different-things) |
 | Fallback model | Used when the primary errors or is rate-limited (429 / 5xx) — availability, not quality | [§1.3.3](./01-llm-and-claude-foundations.md#133-fallback-routing-and-cascading--three-different-things), [ch. 2 §2.6.5](./02-claude-api-fundamentals.md#265-circuit-breakers-and-graceful-degradation) |
 
-**Cascading is only a win if the escalation rate is low.** Do the arithmetic: if a Haiku call costs *c* and an
-Opus call costs *10c*, and you escalate 40% of the time, you pay `c + 0.4×10c = 5c` — worse than routing well
-once, and with double the latency on escalated requests. **Cascade when escalation is rare (<10–15%) and the
-quality gate is cheap and reliable.**
+#### When does cascading pay off?
+
+**The trap in the arithmetic.** In a cascade every request goes to the cheap model first, and some are then
+*escalated* to the big model. Each escalated request is **paid for twice**: the cheap attempt you threw away,
+plus the big-model call. So the question is never "is the cascade cheaper than *always* using the big model?" —
+it almost always is. The question is **"is it cheaper and faster than the *other sensible designs*?"**
+
+Illustrative prices — Haiku = *c*, Sonnet = *3c*, Opus = *10c* per request:
+
+| Option | Cost per request | Latency |
+|---|---|---|
+| Always Opus | 10c | 1 call |
+| Cascade Haiku → Opus, **10%** escalate | c + 0.1 × 10c = **2c** | 1 call for 90% of users |
+| Cascade Haiku → Opus, **40%** escalate | c + 0.4 × 10c = **5c** | **2 calls in a row** for 40% of users |
+| Always Sonnet (middle tier) | **3c** | 1 call |
+| Route up front (40% → Opus, 60% → Haiku) | 0.6c + 4c ≈ **4.6c** + a tiny router cost | 1 call |
+
+Reading the table at 40% escalation:
+
+- **vs always-Opus:** the cascade still wins (5c vs 10c).
+- **vs always-Sonnet:** it loses (5c vs 3c) — and Sonnet is often good enough on its own.
+- **vs routing up front:** similar cost, but 40% of users wait for two model calls instead of one.
+- **Break-even points:** the cascade beats always-Opus until escalation reaches about **90%**, but stops beating
+  always-Sonnet at about **20%**.
+
+A high escalation rate is also a **warning sign**: either the cheap model is wrong for the task, or the quality
+gate is badly tuned (escalating answers that were actually fine).
+
+**Rule of thumb:** cascade when escalation is rare (**under 10–15%**) and the quality gate is cheap and reliable.
+Above that, a simpler design — a middle-tier model, or routing up front — is usually cheaper, faster, or both.
+
+**With current Claude prices the gaps are much wider.** Haiku 5.5 ($0.10 / $0.50 per million tokens, for prompts
+up to 100K tokens), Sonnet 5.5 ($2 / $10) and Opus 5.5 ($4 / $20) are roughly **1 : 20 : 40**. Then:
+
+| Comparison | Cascade cost (c = one Haiku call) | Break-even escalation rate |
+|---|---|---|
+| Haiku → Opus vs always Opus | c + r × 40c vs 40c | ~97% |
+| Haiku → Opus vs always Sonnet | c + r × 40c vs 20c | ~47% |
+| Haiku → Sonnet vs always Sonnet | c + r × 20c vs 20c | ~95% |
+
+So with today's prices, **cost alone rarely kills a cascade**. What does is **latency** (escalated users wait for
+two calls), an **unreliable quality gate** (bad answers that slip through, good answers escalated for nothing)
+and the **engineering cost** of running two paths. Prices change — redo this arithmetic with the numbers in
+[§1.2.1](#121-families-and-positioning) at the time you design.
+
+```mermaid
+flowchart TD
+    A["Escalation rate measured on an eval set"] --> B{"Rare: under 10-15 percent?"}
+    B -->|yes| C["Keep the cascade"]
+    B -->|no| D{"Can you spot hard requests up front?"}
+    D -->|yes| E["Route instead: send hard ones straight to the big model"]
+    D -->|no| F{"Does the middle tier pass the eval alone?"}
+    F -->|yes| G["Use the middle tier directly"]
+    F -->|no| H["Reduce escalations with the levers below, then re-measure"]
+```
+
+**Diagram label mapping**
+
+| Diagram label | Meaning in the text |
+|---|---|
+| Escalation rate | Share of requests the quality gate sends on to the bigger model |
+| Route instead | Routing: classify up front with rules or a small classifier, one model call per request |
+| Middle tier | Sonnet, between Haiku and Opus |
+| Levers below | The eight ways to lower the escalation rate listed next |
+
+**A better prompt is not the only fix.** Ways to lower the escalation rate, or its cost:
+
+1. **Route instead of cascade.** If hard requests can be spotted up front (long contract, unusual language, many
+   fields), send them straight to the big model and skip the wasted cheap call. Simple rules or a
+   [small classifier](../ai-engineering-architecture/01-model-topology-and-inference-economics.md#small-classifiers--what-why-when) are enough.
+2. **Escalate one tier at a time.** Haiku → Sonnet costs far less than Haiku → Opus, and Sonnet fixes most of what
+   Haiku misses.
+3. **Raise effort before changing model.** Retry on the same model at a higher `effort` — often enough, and
+   cheaper than a bigger model ([§1.2.2](#122-reasoning-adaptive-thinking-and-effort)).
+4. **Tune the quality gate.** Many escalations are false alarms: the cheap answer was right but its confidence was
+   low. On an eval set, measure how often escalated answers were *actually* wrong and move the threshold.
+5. **Escalate only the part that failed.** If 2 of 15 extracted fields are uncertain, ask the big model for those
+   2 fields only — or give it the cheap model's draft to *check* rather than redo, which needs far fewer output
+   tokens.
+6. **Make the cheap model succeed more often.** The prompt is one lever among several: few-shot examples,
+   structured outputs with enums ([ch. 4](./04-structured-outputs.md)), the missing context via RAG or tools,
+   and — once you have volume — fine-tuning or distilling a small model on the big model's answers.
+7. **Make escalated calls cheaper.** Prompt caching on the shared instructions, and the Batch API (~50% off) when
+   the work is not time-sensitive ([ch. 14](./14-performance-and-cost.md)).
+8. **Accept the result.** If escalation stays high after all this, the task is hard for small models: call the
+   middle or top tier directly and drop the cascade.
+
+```python
+# Lever 5: escalate only the uncertain fields, and give the big model the draft to check.
+draft = extract_with_haiku(contract)                       # returns {"fields": {...}, "unresolved_fields": [...]}
+if draft["unresolved_fields"]:
+    fixes = client.messages.create(
+        model="claude-sonnet-5-5",                          # one tier up, not straight to Opus
+        max_tokens=2000,
+        messages=[{"role": "user", "content":
+            f"<contract>{contract}</contract>\n<draft>{draft['fields']}</draft>\n"
+            f"Fill in or correct ONLY these fields: {draft['unresolved_fields']}. Return JSON."}],
+    )
+```
 
 **[Claude-specific] server-side refusal fallback.** On the newer models whose safety classifiers can decline a
 request (for example Fable 5.x, Opus 5.5, Opus 5 and Sonnet 5.5) the API can re-run a refused request on a
