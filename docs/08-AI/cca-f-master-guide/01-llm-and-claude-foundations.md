@@ -164,7 +164,7 @@ count = client.messages.count_tokens(
     tools=TOOLS,
     messages=messages,
 )
-print(count.input_tokens)   # exact, free, same tokenizer as the real request
+print(count.input_tokens)   # free; same tokenizer as the real request; a close estimate of the real count
 ```
 
 **[Claude-specific]** The tokenizer has changed across model generations (Opus 4.7 introduced a new tokenizer
@@ -174,6 +174,51 @@ a prompt that fit before may not fit now, and per-request cost can shift even at
 
 **Practical failure this causes.** Teams size their chunking, their context budget and their cost model on an
 estimate, ship, and discover a 30% cost overrun. Count tokens; do not estimate.
+
+#### Counting tokens: before the call vs after the call
+
+There are **two** places to get Claude token counts, and they answer different questions.
+
+**1. Before the call — the token counting endpoint.** `POST /v1/messages/count_tokens`
+(`client.messages.count_tokens(...)` in the SDK). You send the same body you would send to `messages.create`
+(model, system prompt, messages, tools, images, PDFs); the model generates nothing and you get back only
+`{"input_tokens": 48213}`.
+
+- **Use it to:** check that a large document fits the context window before sending it, estimate cost up
+  front, decide whether to chunk or use RAG, and check that a prefix is long enough to be prompt-cached.
+- **Pass the `model`:** counts belong to that model's tokenizer.
+- **Limits:** it counts **input only** — output tokens cannot be known until the model writes them, so you
+  cap them with `max_tokens`. Anthropic describes the result as an **estimate**: the real request can differ
+  by a small amount. It is free to call but has its own rate limit.
+
+**2. After the call — `usage` in every response.** Every `messages.create` response reports what was
+actually used, and this is what you are billed on:
+
+```python
+response = client.messages.create(model="claude-opus-5-5", max_tokens=2000, messages=messages)
+u = response.usage
+u.input_tokens                  # uncached input tokens
+u.cache_creation_input_tokens   # tokens written to the prompt cache
+u.cache_read_input_tokens       # tokens read from the cache (much cheaper)
+u.output_tokens                 # generated tokens, including thinking
+```
+
+When streaming, the same figures arrive in the `message_start` and `message_delta` events.
+
+| You want to know… | Use |
+|---|---|
+| "Will this fit, and roughly what will it cost?" — before sending | `count_tokens` endpoint |
+| "What did this call actually use?" | `response.usage` |
+| Cost dashboards, budgets, cache-hit monitoring | Log `response.usage` on every call |
+
+**Why not a third-party tokenizer such as `tiktoken`?**
+
+- **Different tokenizer.** `tiktoken` is OpenAI's; Claude splits text differently, so counts will not match.
+- **Claude's own tokenizer changed.** Opus 4.7 and later can use ~1.0–1.35× as many tokens as older Claude
+  models for the same text (see above), so even an old Claude-based estimate can be off by up to a third.
+- **Hidden tokens.** Tool definitions, images, PDFs and the API's own message formatting add tokens a plain
+  text tokenizer cannot see.
+
 
 ### 1.1.4 Context window, input tokens, output tokens
 
