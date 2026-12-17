@@ -1,0 +1,336 @@
+# Caching for LLM Systems — Levels, Limits and Control
+
+> **Before You Start**: [CCA-F context engineering](../cca-f-master-guide/08-context-engineering.md) covers the mechanics of Claude's prompt caching: breakpoints, TTL, the minimum prefix size, and what silently invalidates the cache. [CCA-F performance and cost](../cca-f-master-guide/14-performance-and-cost.md) covers the cost maths. This page is the **architect's map** of caching:
+> - every **level** caching can happen at
+> - **what** can and can't be cached at each level
+> - **how much control** you have at each level
+> - **when** caching pays off and **when** it hurts
+
+---
+
+## Table of Contents
+
+1. [The Caching Levels at a Glance](#the-caching-levels-at-a-glance)
+2. [Level 1 — Provider Prompt (Prefix) Caching](#level-1--provider-prompt-prefix-caching)
+3. [Provider Comparison — How Much Control You Get](#provider-comparison--how-much-control-you-get)
+4. [Level 2 — Self-Hosted KV and Prefix Caching](#level-2--self-hosted-kv-and-prefix-caching)
+5. [Level 3 — Response Caches (Exact and Semantic)](#level-3--response-caches-exact-and-semantic)
+6. [Level 4 — Retrieval, Embedding and Tool Caches](#level-4--retrieval-embedding-and-tool-caches)
+7. [Level 5 — Precompute and Batch](#level-5--precompute-and-batch)
+8. [What You Must Never Cache](#what-you-must-never-cache)
+9. [Control Matrix](#control-matrix)
+10. [When Caching Pays — Break-Even Maths](#when-caching-pays--break-even-maths)
+11. [Invalidation and Versioning](#invalidation-and-versioning)
+12. [Observability — Proving the Cache Works](#observability--proving-the-cache-works)
+13. [Anti-Patterns](#anti-patterns)
+14. [Interview Questions](#interview-questions)
+
+---
+
+## The Caching Levels at a Glance
+
+```mermaid
+flowchart TB
+    U["User request"] --> PC["Level 5 · Precomputed answer?<br/>FAQ, nightly batch output"]
+    PC -->|miss| RC["Level 3 · Response cache<br/>exact or semantic, at app / gateway"]
+    RC -->|miss| RET["Level 4 · Retrieval + embedding cache<br/>query → chunk IDs, text → vector"]
+    RET --> TOOL["Level 4 · Tool-result cache<br/>deterministic read-only tools"]
+    TOOL --> LLM{"Model call"}
+    LLM -->|hosted API| PPC["Level 1 · Provider prompt cache<br/>reuses processed prefix"]
+    LLM -->|self-hosted| KV["Level 2 · Serving-engine prefix / KV cache<br/>vLLM, SGLang"]
+    PPC --> OUT["Response"]
+    KV --> OUT
+```
+
+| Level | What is cached | Where it lives | Saves | Main risk |
+|---|---|---|---|---|
+| **1. Provider prompt cache** | The model's processed state for a **prompt prefix** (not the answer) | Provider infrastructure | Input cost and time-to-first-token | Almost none to correctness; wasted write cost if not reused |
+| **2. Self-hosted KV / prefix cache** | Attention key/value blocks for shared prefixes | GPU memory (and optionally CPU or disk) of your serving engine | GPU compute, TTFT, throughput | Memory pressure; routing complexity |
+| **3. Response cache** | The **final answer** for a request | Your app or AI gateway (Redis, etc.) | The whole model call | **Wrong, stale or leaked answers** |
+| **4. Retrieval / embedding / tool caches** | Query embeddings, document embeddings, search results, tool outputs | Your app, vector DB, Redis | Embedding cost, search latency, API calls | Staleness after re-index or data change |
+| **5. Precompute / batch** | Answers generated ahead of time | Database or CDN | Everything at request time | Staleness; only works for predictable questions |
+
+**Key distinction**: Levels 1 and 2 cache **computation**, not the answer. The model still generates a fresh response, so correctness is unchanged. Level 3 caches **the answer itself**, so correctness, freshness and permissions become your responsibility.
+
+---
+
+## Level 1 — Provider Prompt (Prefix) Caching
+
+**What**: when many requests start with the same tokens, the provider keeps the processed state of that **prefix** and reuses it. Examples of a shared prefix: the system prompt, tool definitions, few-shot examples, or a long document. You pay a reduced rate for cached input tokens, and time-to-first-token drops because the prefix isn't recomputed.
+
+**Why it works**: a model processes input left to right. If the first 12,000 tokens are byte-identical to an earlier request, the work for those tokens is identical too.
+
+**What can be cached** (the prefix, wherever it is byte-stable):
+- Tool and function definitions
+- System prompt, policies, output contract, few-shot examples
+- Long documents, images or files that many questions refer to (document Q&A)
+- Earlier conversation turns in chat and agent loops. History is stable once written, so each turn can reuse the previous turns.
+
+**What can't be cached**:
+- Anything **after the first changed byte**. A timestamp, request ID or user name early in the prompt breaks caching for everything after it.
+- Prefixes **below the provider's minimum size**, commonly around 1,024 tokens.
+- The **output**. Prompt caching never returns a stored answer.
+- Requests sent to a **different model**, or with settings that the provider includes in the cache key.
+
+**How to design for it**:
+
+```text
+┌─ stable for everyone ───────────────┐  ← cache this (tools, system, policies, examples)
+├─ stable per tenant / document ──────┤  ← cache this too (tenant config, the long doc)
+├─ stable per conversation ───────────┤  ← earlier turns (cache incrementally)
+└─ changes every request ─────────────┘  ← the question, timestamp, retrieved chunks
+```
+
+Order content from **most stable to least stable**. Put volatile values (time, user ID, trace ID) **at the end**, or in metadata instead of the prompt.
+
+**When to use**:
+- A large stable prefix (thousands of tokens) reused **within the cache lifetime** (minutes).
+- Multi-turn chat and agent loops, where the history grows every turn.
+- Many questions over the same long document or codebase.
+
+**When not to use, or when it won't help**:
+- One-off requests or very low traffic: the cache expires before reuse and you only pay the write premium (where there is one).
+- Short prompts below the minimum.
+- Prompts where the large part changes on every request, such as each request retrieving different chunks into the middle of the prompt.
+
+---
+
+## Provider Comparison — How Much Control You Get
+
+> Details change often. Check the provider's current docs before relying on numbers; the **shape** of the control is what matters for design questions.
+
+| Provider (typical behaviour) | Activation | What you control | What you don't control |
+|---|---|---|---|
+| **Anthropic Claude API** | **Explicit**: mark cache breakpoints with `cache_control` (up to 4), or use automatic top-level caching | Where the breakpoints go; TTL choice (5-minute default, 1-hour option at a higher write cost); verify with `cache_creation_input_tokens` / `cache_read_input_tokens` | Eviction, physical placement |
+| **OpenAI / Azure OpenAI** | **Automatic** for prompts above the minimum length; no code change | Prompt ordering; an optional cache-routing key hint on OpenAI; extended retention options on some models; verify with cached-token counts in usage | Whether a given request hits, exact retention, eviction |
+| **Google Gemini** | **Implicit** (automatic on supported models) **and explicit** context caching | Explicit caches: you create the cached content, **set its TTL** and pay **storage per token per hour**, then reference it by name | Implicit cache hits |
+| **Amazon Bedrock** | **Explicit** cache checkpoints on supported models (e.g., Claude, Nova) | Checkpoint placement; verify via usage metrics | Eviction; TTL beyond what the model supports |
+| **Self-hosted (vLLM, SGLang)** | Engine setting (e.g., vLLM automatic prefix caching, SGLang RadixAttention) | **Everything**: memory budget, eviction policy, CPU or disk offload, which replica gets which prefix | Nothing, beyond your hardware limits |
+
+**What this means for design**:
+- With **explicit** caching (Anthropic, Bedrock, Gemini explicit) you **decide** what is cached and can measure it precisely. Mistakes in placement silently cost money.
+- With **automatic** caching (OpenAI, Gemini implicit) you only control **prompt ordering**, so stable-first ordering is the whole game.
+- Provider caches are **scoped to your account or organisation**; other customers can't read them. You still shouldn't rely on the cache as a security boundary, and cached prefixes are processed data, so residency rules still apply to where the provider runs them.
+- **Fallback across providers loses the cache.** If you fail over to a second provider, expect a cold cache and higher TTFT and cost during the incident.
+
+---
+
+## Level 2 — Self-Hosted KV and Prefix Caching
+
+**What**: while generating, every model keeps a **KV cache**, the attention keys and values for tokens processed so far. Serving engines can **keep these blocks after a request ends** and reuse them for the next request with the same prefix. vLLM calls this automatic prefix caching; SGLang uses RadixAttention.
+
+**Why it matters**: on self-hosted GPUs, prefix reuse raises throughput and cuts TTFT, often dramatically for chat, agents and shared system prompts.
+
+**Levers you control**:
+
+| Lever | What it does | Trade-off |
+|---|---|---|
+| GPU memory fraction for KV | More room for cached prefixes | Less room for concurrent requests |
+| Eviction policy (LRU-style) | Which prefixes survive | Popular prefixes should stay warm |
+| **Prefix-aware routing** | Send requests with the same prefix to the same replica | Load imbalance if one prefix is very hot |
+| KV offload to CPU or disk (e.g., LMCache) | Larger effective cache | Slower than GPU hits |
+| Session stickiness | Keep a conversation on one replica | Harder autoscaling and failover |
+
+**When not to bother**: very diverse prompts with no shared prefix, or memory-bound deployments where every gigabyte is needed for batch size.
+
+---
+
+## Level 3 — Response Caches (Exact and Semantic)
+
+**What**: store the **final answer** and return it for a matching later request, skipping the model call entirely.
+
+| Type | Match rule | Hit rate | Correctness risk |
+|---|---|---|---|
+| **Exact** | Hash of the normalised request (model, prompt version, parameters, input) | Low for free text; high for repeated system calls | Low, if the key includes every input that affects the answer |
+| **Semantic** | Embedding similarity above a threshold | Medium | **High**: "refund policy for EU customers" ≈ "…for US customers" but the answers differ |
+
+**What can be cached**:
+- Non-personalised, slowly changing answers: product FAQs, public policy text, documentation Q&A.
+- Deterministic pipeline steps: classification of the same text, extraction from the same document.
+- Expensive summaries of documents that don't change.
+
+**What should not be cached**: see [What You Must Never Cache](#what-you-must-never-cache).
+
+**How to make it safe**:
+1. **The key must include everything that changes the answer**: tenant, user's permission scope, locale, model version, prompt version, index version, and normalised input.
+2. **Normalise before hashing**: strip whitespace, timestamps and request IDs. This is the classic low-hit-rate bug.
+3. **Semantic caches**: use a high similarity threshold and scope by tenant and locale. Exclude personalised, numeric or time-sensitive questions, and evaluate false-hit rate on real traffic before enabling it.
+4. **TTL that matches data freshness**, plus explicit invalidation when sources, prompts or models change.
+5. **Respect deletion and retention**: a cached answer is a copy of data, so erasure requests and retention limits apply.
+
+**Where to put it**: at the **AI gateway**, so every app gets consistent keys, scoping and invalidation. Gateway products and libraries (e.g., LiteLLM proxy caching, Cloudflare AI Gateway caching, Redis-based semantic caches) provide this, but the key design is still yours.
+
+---
+
+## Level 4 — Retrieval, Embedding and Tool Caches
+
+| Cache | Key | Value | Invalidate when |
+|---|---|---|---|
+| **Document embedding cache** | Content hash + embedding model version | Vector | Embedding model changes; content changes (new hash) |
+| **Query embedding cache** | Normalised query + embedding model version | Vector | Embedding model changes |
+| **Retrieval result cache** | Query + filters (**including the user's ACL scope**) + index version | Chunk IDs and scores | Index version changes; documents updated or deleted |
+| **Reranker score cache** | Query + chunk ID + reranker version | Score | Reranker or chunk changes |
+| **Tool-result cache** | Tool name + normalised arguments + caller scope | Result | TTL matching the source's freshness |
+
+**Why the content hash matters**: re-ingestion often re-processes unchanged documents. Keying embeddings on the content hash means only **changed** chunks are re-embedded. This is one of the biggest cost savers in ingestion pipelines.
+
+**Never cache write tools**: only **read-only, deterministic** tools are candidates. Caching `create_refund` would silently skip real actions or replay old results.
+
+---
+
+## Level 5 — Precompute and Batch
+
+**What**: generate answers **before** anyone asks, for example a nightly summary of every account or answers to the top 500 FAQs. Store them and serve them from the database or CDN.
+
+**When**: predictable questions, results that are acceptable if they are hours old, and non-interactive workloads. Batch APIs typically cost much less than real-time calls, often around half.
+
+**When not**: long-tail questions, real-time data, personalised answers that change with each interaction.
+
+---
+
+## What You Must Never Cache
+
+| Never cache… | Why | Instead |
+|---|---|---|
+| Answers **across permission boundaries** (key without tenant or ACL scope) | Leaks one user's data to another | Include tenant and entitlements in the key, or don't cache |
+| **Personalised** answers in a shared cache | Wrong user gets them | Per-user cache only, or none |
+| **Time-sensitive values**: balances, prices, stock, status | Stale answers are wrong answers | Live tool calls; short TTL only if the business accepts it |
+| **Side-effecting tool calls** (writes, payments, emails) | Skips or replays real actions | Idempotency keys, not caching |
+| **Safety-critical or regulated decisions** without full re-evaluation | Audit trail must reflect *this* decision's inputs | Recompute and log; cache only intermediate read-only steps |
+| Outputs where **variety** is the point (creative generation) | Users get the same answer repeatedly | No response cache |
+| Responses generated **before** a model, prompt or index change | Old behaviour leaks into the new release | Version everything in the key |
+| Data under **erasure or short retention** obligations, without a purge path | Compliance breach | Retention-aware cache with delete propagation |
+
+Provider prompt caching (Level 1) is generally **safe** for all of these, because it caches computation and not answers. The caveats are residency and the reminder not to put secrets in prompts.
+
+---
+
+## Control Matrix
+
+| Level | Who decides what's cached | Key | TTL | Eviction | Invalidation | Visibility |
+|---|---|---|---|---|---|---|
+| Provider prompt cache | You (explicit) or provider (automatic) | Exact byte prefix (+ model) | Provider-defined; some options | Provider | Change the prefix | Cached-token counts in usage |
+| Self-hosted KV / prefix | Engine, tuned by you | Token-block hashes | Memory-bound | **You configure** | Restart or evict; automatic on prefix change | Engine metrics (hit rate) |
+| Response cache | **You** | **You design it** | **You** | **You** | **You** (version bumps, events) | **You** instrument it |
+| Retrieval / embedding / tool | **You** | **You** (include versions and scope) | **You** | **You** | Re-index, data events | **You** |
+| Precompute | **You** | Question ID | Refresh schedule | — | Regenerate | **You** |
+
+**Summary**: going **down the stack** toward the provider, you get **less control but less correctness risk**. Going **up the stack** toward the app, you get **more control and more correctness risk**.
+
+---
+
+## When Caching Pays — Break-Even Maths
+
+**Provider prompt cache** with illustrative multipliers: a cache write costs 1.25× normal input and a cache read costs 0.1×.
+
+```text
+N uses of the same prefix (P tokens):
+
+  without cache:  N × P × 1.0
+  with cache:     P × 1.25 + (N − 1) × P × 0.1
+
+  N = 1  → 1.00 vs 1.25   (caching loses)
+  N = 2  → 2.00 vs 1.35   (caching wins)
+  N = 10 → 10.0 vs 2.15   (~78% saving)
+```
+
+With a longer-TTL option that has a higher write premium (e.g., 2×), break-even moves to about the **third** use. Choose a longer TTL only when reuse gaps are longer than the default lifetime.
+
+**Response cache**: worth it when `hit rate × cost per call` exceeds the cost of running the cache plus the **expected cost of wrong hits**. For semantic caches the second term often dominates.
+
+**Quick decision**:
+
+```mermaid
+flowchart TD
+    Q["Same large prefix reused<br/>within minutes?"] -->|yes| PCY["Use provider prompt cache<br/>stable-first ordering"]
+    Q -->|no| N1["Prompt cache won't pay"]
+    PCY --> R{"Same question, same answer<br/>for everyone, slow-changing?"}
+    N1 --> R
+    R -->|yes| RCY["Add exact response cache<br/>versioned + scoped key"]
+    R -->|"similar, not identical"| SEM{"False-hit cost low<br/>and measured?"}
+    SEM -->|yes| SC["Semantic cache, high threshold,<br/>tenant + locale scoped"]
+    SEM -->|no| NO["No response cache"]
+    R -->|no| NO
+```
+
+---
+
+## Invalidation and Versioning
+
+**The rule**: every cache key includes the **version of everything that produced the value**.
+
+```text
+response_key = hash(
+    tenant, permission_scope, locale,
+    model_id, prompt_version, index_version, tool_schema_version,
+    normalised_input
+)
+```
+
+- **Release = new key space.** Bumping any version naturally misses the old entries. Nothing stale leaks into the new release, and rollback finds the old entries still warm.
+- **Event-driven invalidation** for data changes, such as a document update or deletion: purge the affected retrieval and response entries.
+- **Cache poisoning**: a bad answer in a shared cache is served to everyone. Gate writes to the response cache behind validation and evaluation checks, and make it easy to purge by key prefix.
+
+---
+
+## Observability — Proving the Cache Works
+
+| Metric | Healthy signal | If it's wrong |
+|---|---|---|
+| Provider cached-token ratio (`cache_read` / total input) | High and stable for repeated prefixes | Something volatile in the prefix: diff two rendered prompts |
+| Cache write vs read counts | Reads ≫ writes | Low traffic or the TTL is too short; you're paying write premiums for nothing |
+| Response-cache hit rate | Matches the repetition seen in logs | Key includes volatile tokens |
+| **False-hit rate** (semantic) | Near zero on a sampled eval | Raise the threshold, narrow the scope, or disable |
+| Stale-hit rate | Within the business tolerance | TTL too long; missing invalidation events |
+| TTFT p50/p95 with vs without hit | Clear gap | The cache isn't on the hot path |
+
+---
+
+## Anti-Patterns
+
+- A timestamp or user ID at the top of the system prompt.
+- Tool definitions rebuilt in a different order on every request.
+- A semantic cache without a tenant or permission scope.
+- Caching answers that contain balances, prices or statuses.
+- No model, prompt or index version in the response-cache key.
+- Caching side-effecting tool calls.
+- Long-TTL prompt caching for traffic that never repeats.
+- Assuming the cache survives a provider failover.
+- Never checking cached-token usage fields: "we enabled caching" without proof.
+
+---
+
+## Interview Questions
+
+1. Prompt caching vs response caching: what does each store, and which one can make answers wrong?
+2. Your prompt cache hit rate is zero. What are the first three things you check?
+3. When does prompt caching cost more than it saves?
+4. Compare the control you have over caching with Anthropic, OpenAI, Gemini and self-hosted vLLM.
+5. Design a response-cache key for a multi-tenant RAG assistant.
+6. Why should a semantic cache be off by default for financial or account questions?
+7. How do you make sure a new prompt release never serves answers cached from the old one?
+8. Which tool calls can be cached, and which never?
+
+---
+
+## Navigation
+
+**Previous:** [Evals deep dive — tools and levers](./09-evals-deep-dive-tools-and-levers.md)
+
+**Related:** [CCA-F context engineering (prompt caching mechanics)](../cca-f-master-guide/08-context-engineering.md) · [CCA-F performance and cost](../cca-f-master-guide/14-performance-and-cost.md) · [LLMOps — caching that actually hits](./06-llmops-release-evaluation-and-observability.md#caching-that-actually-hits) · [Model topology and inference economics](./01-model-topology-and-inference-economics.md)
+
+---
+
+## Further reading
+
+- [Anthropic — Prompt caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)
+- [OpenAI — Prompt caching](https://platform.openai.com/docs/guides/prompt-caching)
+- [Azure OpenAI — Prompt caching](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/prompt-caching)
+- [Google Gemini — Context caching](https://ai.google.dev/gemini-api/docs/caching)
+- [Amazon Bedrock — Prompt caching](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html)
+- [vLLM — Automatic prefix caching](https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html)
+- [SGLang: Efficient Execution of Structured Language Model Programs (RadixAttention)](https://arxiv.org/abs/2312.07104)
+- [LMCache (GitHub)](https://github.com/LMCache/LMCache)
+- [Redis — LLM semantic caching with RedisVL](https://redis.io/docs/latest/develop/ai/redisvl/user_guide/llmcache/)
+- [Cloudflare AI Gateway — Caching](https://developers.cloudflare.com/ai-gateway/features/caching/)
+- [GPTCache (GitHub)](https://github.com/zilliztech/GPTCache)

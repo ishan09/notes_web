@@ -4,7 +4,7 @@
   "collapsed": true,
   "link": {
     "type": "generated-index",
-    "description": "Vendor-neutral AI engineering and architecture for production systems: model topology, inference economics, data ingestion, platforms and low-code, governance and control planes, LLMOps release and evaluation, an evals deep dive (tools and levers), data rights and agent autonomy, plus timed drills and an assessment question bank. Aligned to the six-domain AI engineering assessment playbook (AI Engineer and AI Architect tracks).",
+    "description": "Vendor-neutral AI engineering and architecture for production systems: model topology, inference economics, data ingestion, platforms and low-code, governance and control planes, LLMOps release and evaluation, an evals deep dive (tools and levers), caching across every level, data rights and agent autonomy, plus timed drills and an assessment question bank. Aligned to the six-domain AI engineering assessment playbook (AI Engineer and AI Architect tracks).",
     "slug": "/AI/ai-engineering"
   }
 }

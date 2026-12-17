@@ -290,7 +290,7 @@ flowchart LR
 
 ## Navigation
 
-**Previous:** [Assessment question bank](./08-assessment-question-bank.md)
+**Previous:** [Assessment question bank](./08-assessment-question-bank.md) · **Next:** [Caching for LLM systems](./10-caching-for-llm-systems.md)
 
 **Related:** [CCA-F evaluation](../cca-f-master-guide/11-evaluation.md) · [LLMOps — release, evaluation and observability](./06-llmops-release-evaluation-and-observability.md) · [Model topology and small classifiers](./01-model-topology-and-inference-economics.md#small-classifiers--what-why-when)
 

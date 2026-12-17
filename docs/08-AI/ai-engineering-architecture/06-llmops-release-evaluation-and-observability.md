@@ -294,6 +294,8 @@ sequenceDiagram
 
 **Security note**: never serve a cached answer across permission boundaries. Include the tenant and entitlement scope in the key.
 
+**Full map** of every caching level, provider differences, control and break-even maths: [Caching for LLM systems](./10-caching-for-llm-systems.md).
+
 ---
 
 ## AI-Assisted Code — Reviewing Copilot Output
