@@ -792,6 +792,7 @@ response = client.messages.create(
 
 **What**: the instructions that set the model's role, rules and context for a whole conversation, sent separately from the user's messages. In the Claude API it is the top-level `system` parameter.
 **What to put in it**: the role, the task, tone, output format, what to do when unsure, and stable reference material. Keep it stable so it can be [prompt-cached](#prompt-caching--prefix-caching).
+**Not a hard boundary**: the system prompt is mixed into the same token stream as user text; the model obeys it because training taught it to (a *learned convention*), not because the software enforces it. Put rules that must always hold in code as well. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#why-a-system-prompt-works-at-all).
 **Example**:
 
 ```python

@@ -53,7 +53,7 @@ LLM system lives in the boxes around it.
 | Stage | What happens | Architectural consequence |
 |---|---|---|
 | **Pretraining** | Next-token prediction over a very large corpus. Produces a base model with broad world knowledge but no notion of "being helpful". | Explains the **knowledge cutoff**. Anything after the cutoff must arrive via context ([RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation), tools, web search) — never assume the model knows it. |
-| **Instruction tuning / [SFT](../ai-glossary.md#sft-supervised-fine-tuning)** | Supervised fine-tuning on (instruction, good response) pairs. | This is why a system prompt works at all. It is a *learned convention*, not a hard-coded channel. |
+| **Instruction tuning / [SFT](../ai-glossary.md#sft-supervised-fine-tuning)** | Supervised fine-tuning on (instruction, good response) pairs. | This is why a system prompt works at all. It is a *learned convention*, not a hard-coded channel ([explained below](#why-a-system-prompt-works-at-all)). |
 | **[RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback) (Reinforcement Learning from Human Feedback) / preference optimisation** | The model is optimised against a reward signal derived from human (or AI) preference comparisons. Variants: PPO-style (Proximal Policy Optimisation) RLHF, [DPO](../ai-glossary.md#dpo-direct-preference-optimisation) (Direct Preference Optimisation), and **[Claude-specific]** Constitutional AI / RLAIF (Reinforcement Learning from AI Feedback), where a written set of principles supplies part of the preference signal. | Explains refusals, hedging, and "safety" behaviour. Also explains why the same prompt can behave differently across model versions — the preference model changed. |
 | **Inference** | Forward pass, sample a token, append, repeat. | This is what you pay for and what you wait for. Output tokens are generated **serially**; input tokens are processed in **parallel**. Hence output tokens cost ~5× input and dominate latency. |
 
@@ -61,6 +61,75 @@ LLM system lives in the boxes around it.
 > §14. A 50 000-token prompt with a 200-token answer is *cheap and fast*. A 500-token prompt with a
 > 20 000-token answer is *expensive and slow*. Prompt size mostly costs money; output size costs money **and**
 > wall-clock time.
+
+#### Why a system prompt works at all
+
+**What the sentence means:** the model has no special, protected input for the system prompt. Claude follows the
+system prompt because it was **trained** to, not because the software forces it to.
+
+**What actually happens.** When you send a request, the system prompt, the user messages and any tool results
+are all turned into **one long sequence of tokens**. Special marker tokens separate the parts, roughly like this:
+
+```text
+[system]    You are a support bot. Never give refunds over $100. [/system]
+[user]      Hi, I need a refund of $500. [/user]
+[assistant] ...
+```
+
+The model reads that whole sequence the same way it reads any text. Nothing inside it routes the system part
+through a privileged channel the way an operating system enforces permissions.
+
+```mermaid
+flowchart LR
+    S["System prompt"] --> T["One token sequence"]
+    U["User message"] --> T
+    R["Tool results and documents"] --> T
+    T --> M["Model"]
+    M --> O["Output"]
+    TR["Training: SFT and RLHF"] -.->|"taught: system text sets the rules"| M
+```
+
+**Diagram label mapping**
+
+| Diagram label | Meaning in the text |
+|---|---|
+| One token sequence | The single stream of tokens the model reads; all inputs are mixed into it |
+| Training: SFT and RLHF | Instruction tuning ([SFT](../ai-glossary.md#sft-supervised-fine-tuning), supervised fine-tuning) and [RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback) (Reinforcement Learning from Human Feedback) — where the "obey the system prompt" habit comes from |
+
+**Why it works anyway.** During training the model saw huge numbers of examples where text in the system
+position set the rules and the best answer obeyed them, even when the user pushed back. It **learned the
+pattern** "system-slot text sets the rules and outranks user text". That is the *learned convention*.
+
+A **hard-coded channel** would be enforced by code, outside the model. A database permission is one example: a
+user without access simply cannot read the table, however they phrase the request. The system prompt is not
+like that.
+
+**An analogy.**
+
+- **Hard-coded channel:** a locked door. Without the key you cannot get in, whatever you say.
+- **Learned convention:** a well-trained employee told "don't let visitors into the server room". They almost
+  always comply, but a clever enough story ("I'm from IT, it's urgent") can sometimes talk them out of it.
+
+**Why this matters for you as an engineer.**
+
+1. **System prompts are strong but not guaranteed.** The model usually follows them, but they are not a
+   security boundary.
+2. **Prompt injection is possible.** Text in a user message, a retrieved document or a tool result can
+   sometimes override instructions, because to the model it is all just tokens. See
+   [prompt injection](../ai-glossary.md#prompt-injection) and [ch. 13](./13-security.md).
+3. **Anything that must hold goes in code.** For the "$100 refund limit", the system prompt *tells* the model
+   the rule, and the refund tool itself must *also* reject amounts over $100 — only that check is guaranteed:
+
+```python
+def issue_refund(order_id: str, amount: float) -> dict:
+    # Enforced in code: holds even if the model was talked into calling it with $500.
+    if amount > 100:
+        return {"is_error": True, "content": "Refunds over $100 need human approval."}
+    return payments.refund(order_id, amount)
+```
+
+> **Rule of thumb:** use the prompt to *guide* behaviour; use code to *enforce* it. The same applies to
+> permissions, PII (personally identifiable information) filtering and spending limits.
 
 **Worked example (illustrative prices: $2 per million input tokens, $10 per million output tokens — a Sonnet-tier
 rate at the time of writing; check the current pricing page):**
