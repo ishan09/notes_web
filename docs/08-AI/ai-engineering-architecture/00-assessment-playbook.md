@@ -1,5 +1,7 @@
 # AI Engineering Assessment Playbook — AI Engineer and AI Architect Tracks
 
+> **New to the vocabulary?** Abbreviations and key terms (RAG, ANN, BM25, RRF, TTFT, PII…) are explained in the [AI Glossary](../ai-glossary.md).
+
 > **Before You Start**: This page turns a six-domain AI engineering assessment playbook into a study plan, with links to the right notes on this site. It focuses on two roles: **AI Software Engineer** (builds RAG pipelines and agent workflows) and **AI Architect** (designs scalable multi-agent enterprise blueprints).
 
 **In 3 sentences**:

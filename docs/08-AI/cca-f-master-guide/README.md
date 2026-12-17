@@ -1,5 +1,7 @@
 # CCA-F Master Study Guide
 
+> **New to the vocabulary?** Abbreviations and key terms (RAG, ANN, BM25, RRF, TTFT, PII…) are explained in the [AI Glossary](../ai-glossary.md).
+
 A deep, first-principles engineering guide to the **Claude Certified Architect – Foundations (CCA-F)** exam,
 written for experienced software / backend / cloud engineers who are new to advanced LLM and agent architecture.
 

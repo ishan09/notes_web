@@ -1,5 +1,7 @@
 # Document Parsing and Ingestion Architecture
 
+> **New to the vocabulary?** Abbreviations and key terms (RAG, ANN, BM25, RRF, TTFT, PII…) are explained in the [AI Glossary](../ai-glossary.md).
+
 > **Before You Start**: Read [RAG and knowledge](../cca-f-master-guide/10-rag-and-knowledge.md) for chunking, embeddings, retrieval and reranking basics. This page covers what happens *before* retrieval: turning messy enterprise documents into a fresh, permission-aware index — the part that decides most RAG quality.
 
 **In 3 sentences**:
