@@ -14,7 +14,8 @@
 ### 10.1.1 What RAG is and why it exists
 
 **Retrieval-Augmented Generation**: fetch relevant information at query time and place it in the model's context
-so the answer is *grounded* in that information rather than in parametric memory.
+so the answer is *[grounded](../ai-glossary.md#grounding)* in that information rather than in parametric memory
+(what the model memorised during training).
 
 It exists because of four hard limits:
 
@@ -468,6 +469,9 @@ Then **order for attention**: place rank 1 first and rank 2 last, with the rest 
 ---
 
 ## 10.8 Generation, grounding and citation
+
+> **Grounding** = making the model answer from the sources you supplied, not from memory. New to the term? See
+> the [glossary entry](../ai-glossary.md#grounding) for a plain-language explanation and a before/after example.
 
 ### 10.8.1 Context assembly
 
