@@ -134,12 +134,12 @@ OpenAI fine-tuning and distillation docs, already linked in that page's further 
 #### 4. Staff-level AI leadership: strategy, platform, design docs, eval culture
 **File:** `06-leadership/06-leading-ai-engineering-at-staff-level.md`, linked from `08-AI`
 
-- [ ] **AI design doc / RFC template** with a filled-in example: problem, success metrics, eval plan, data rights, cost model, risks, rollout, kill switch.
-- [ ] **AI platform strategy**: the paved road (shared gateway, eval harness, prompt registry, golden-path templates); adoption OKRs; build vs buy for each layer.
-- [ ] **Creating an eval culture across teams**: shared datasets, review rituals, "no launch without an eval".
-- [ ] **AI incident postmortems**: what is different (non-determinism, silent quality drift, model upgrades); a template.
-- [ ] Communicating model risk and uncertainty to executives; saying no to bad AI projects.
-- [ ] Interview talking points and STAR prompts specific to AI leadership.
+- [x] **AI design doc / RFC template** with a filled-in example: problem, success metrics, eval plan, data rights, cost model, risks, rollout, kill switch.
+- [x] **AI platform strategy**: the paved road (shared gateway, eval harness, prompt registry, golden-path templates); adoption OKRs; build vs buy for each layer.
+- [x] **Creating an eval culture across teams**: shared datasets, review rituals, "no launch without an eval".
+- [x] **AI incident postmortems**: what is different (non-determinism, silent quality drift, model upgrades); a template.
+- [x] Communicating model risk and uncertainty to executives; saying no to bad AI projects.
+- [x] Interview talking points and STAR prompts specific to AI leadership.
 
 **Read first:** [Will Larson: How should you adopt LLMs?](https://lethain.com/llm-adoption-strategy/) ·
 [InfoQ: Platform engineering playbook for production LLMs](https://www.infoq.com/articles/platform-engineering-playbook-production-llms/) ·
@@ -217,12 +217,13 @@ vLLM docs (verify current URL).
 | 2026-12-19 | Item 1: Design 6 — item 1 done | Voice assistant (airline contact centre, 1M calls/month): voice-to-voice latency budget (~800–1,050 ms by stage), cost per call (≈ $0.12 with a small model; speech + telephony dominate), cascaded vs speech-to-speech, streaming overlap, endpointing, barge-in with history truncation, fillers + prefetch for tool latency, writing for the ear, confirm-before-change, no voice-only auth, ASR confidence; simulated-caller evals. Glossary: Barge-in, Containment rate, Endpointing, STT/ASR, TTS, VAD, WER. Next: item 2 |
 | 2026-12-19 | Item 2 done | `12-online-evals-experiments-and-feedback-loops.md`: offline vs online, product/model/guardrail metrics, OEC, leading vs lagging, instrumentation schema with trace IDs, explicit vs implicit feedback, sampled online judging (code), A/B testing issues for LLM features, worked sample-size example with design effect (code), canary vs A/B vs interleaving vs bandits, data flywheel diagram (CharacterFlywheel example), signals vs ground truth. Glossary: A/B test, Data flywheel, Design effect/ICC, Interleaving, OEC, Statistical power. Next: item 3 |
 | 2026-12-19 | Item 3 done | `13-fine-tuning-distillation-and-synthetic-data.md`: decision ladder (diagram), methods table (full FT, SFT, LoRA, QLoRA, DPO, RLHF, RL fine-tuning), LoRA parameter/memory maths + TRL code, distillation with Batch-API teacher labels (code) and terms/licence checks, worked distil-vs-Haiku cost comparison, synthetic-data pipeline (diagram) and risks, embedding fine-tuning with hard negatives (code), labelling workflow, evaluating vs prompted baseline, provider options Dec 2026 (no Claude self-serve FT; OpenAI self-serve FT shut down 15 Dec 2026; Bedrock Nova/Llama + Claude 3 Haiku; Gemini SFT/preference/RL). Glossary: Catastrophic forgetting, Distillation, Hard negatives, Synthetic data; Fine-tuning entry updated. Next: item 4 |
+| 2026-12-19 | Item 4 done | `06-leadership/06-leading-ai-engineering-at-staff-level.md`: what changes with AI (table), AI design doc template + filled example, paved-road platform (diagram), build vs buy per layer, adoption OKRs, eval culture practices + maturity levels, AI incidents (differences, severities, postmortem template), communicating model risk to executives, saying no (warning signs + script), STAR prompts. Linked from 05-leading-ai-augmented-development and the walkthroughs page. Next: item 5 |
 
 ---
 
 ## 6. Notes for the next session
 
-- **Items 1–3 are done** (`11-ai-system-design-walkthroughs.md`, `12-online-evals-experiments-and-feedback-loops.md`, `13-fine-tuning-distillation-and-synthetic-data.md`). Next is **item 4: Staff-level AI leadership** (`06-leadership/06-leading-ai-engineering-at-staff-level.md`). Item 5 (voice and multimodal) can build on Design 6 instead of repeating it. Consider splitting the walkthroughs page into a folder if it keeps growing (~1,700 lines).
+- **Items 1–4 are done** (`11-ai-system-design-walkthroughs.md`, `12-online-evals-…`, `13-fine-tuning-…`, `06-leadership/06-leading-ai-engineering-at-staff-level.md`). Next is **item 5: Real-time voice and multimodal systems** (`14-voice-and-multimodal-systems.md`); build on Design 6 (link to it for the worked design) and add depth: speech-to-speech vs cascaded, per-stage latency with vendor numbers marked directional, turn-taking details, image/PDF/video pipelines and image-token cost, voice evals.
 - Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
 - Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
 - Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.
