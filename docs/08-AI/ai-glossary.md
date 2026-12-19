@@ -736,6 +736,12 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 
 **What**: software you use over the internet on a subscription, run by the vendor, rather than installing and operating it yourself.
 
+### Sandbox / microVM
+
+**What**: an isolated, throwaway environment where an agent can run commands and edit files without being able to harm anything else. A **microVM** (micro virtual machine) is a very small virtual machine that starts in a fraction of a second, such as Firecracker; it gives stronger isolation than a normal container because it does not share the host's kernel.
+**Why**: a coding agent runs shell commands chosen by a model that can be manipulated, so the blast radius must be contained: no secrets inside, limited network access, destroyed after the task.
+**Example**: each agent task gets a fresh microVM with the repository checked out; it is deleted when the PR opens. See [Design 3](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-3-coding-agent-platform).
+
 ### SDK (Software Development Kit)
 
 **What**: a library that wraps an API so it is easier to use from a programming language, e.g., the `anthropic` Python SDK.
@@ -842,6 +848,11 @@ response = client.messages.create(
 **Why it matters**: noisy work such as searching 200 files or reading long logs stays out of the main agent's context; independent sub-tasks can run in parallel; and each subagent gets only the permissions it needs.
 **In Claude Code**: subagents are defined as Markdown files with front matter (name, description, allowed tools) in `.claude/agents/`, and the main agent hands work to them when a task matches.
 **Example**: asked to "find why checkout is slow", the main agent starts three subagents: one reads database slow-query logs, one profiles the API code, one checks recent deploys. Each returns a five-line summary, and the main agent combines them, instead of holding all three investigations' raw output in one context.
+
+### SWE-bench
+
+**What**: a public benchmark of real GitHub issues from open-source Python projects. The agent gets the issue and the code from before the fix, and is scored by whether the tests from the real fix pass.
+**Why it matters**: it is the standard way coding agents are compared. Teams build an **internal version from their own merged fixes** to evaluate agents on their own code. See [Design 3, eval plan](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-3-coding-agent-platform).
 
 ### System prompt
 
