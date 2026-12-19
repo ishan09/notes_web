@@ -59,6 +59,11 @@ sidebar_position: 5
 
 ## B
 
+### Barge-in
+
+**What**: the caller starting to speak while a voice agent is still talking. A good agent stops its audio within about 200 ms and listens.
+**Detail that matters**: the stored conversation history must be cut to the words the caller actually heard, or the model will assume they heard the rest. Short sounds like "mm-hm" (backchannels) should not count as barge-in. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+
 ### Batch API
 
 **What**: an API mode where you submit many requests together and get results later (minutes to hours), usually at a large discount.
@@ -164,6 +169,11 @@ sidebar_position: 5
 **Why calibrate**: models' self-reported confidence is usually over-confident. Measure accuracy per confidence band on an eval set, then set thresholds (for example, when to escalate to a bigger model or a human) from those measurements.
 **Example**: the model says ≥0.9 → 97% correct on the eval set; 0.7–0.9 → 81%; below 0.7 → 52%. Escalating everything below 0.7 sends the risky half-right answers to review and keeps the reliable ones. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#where-does-the-confidence-score-come-from).
 
+### Containment rate
+
+**What**: in voice and chat support, the share of conversations the AI resolves **without handing over to a human**. It is the voice-channel name for [deflection rate](#deflection-rate--resolution-rate).
+**Watch out**: a "contained" caller who rings back the next day was not helped; track repeat contacts alongside it. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+
 ### Context engineering
 
 **What**: deciding **what goes into the context window at each step** of an LLM application: the system prompt, tool definitions, retrieved documents, conversation history, memory and examples. It is the broader successor to "prompt engineering" for agents that run for many turns.
@@ -247,6 +257,11 @@ sidebar_position: 5
 **What**: a list of numbers (a vector) that represents the meaning of a piece of text, so that similar meanings produce nearby vectors.
 **Example**: "reset my password" and "I forgot my login" produce nearby vectors even though they share no words.
 **Rules**: queries and documents must be embedded by the **same model**. Changing the model means re-embedding everything.
+
+### Endpointing
+
+**What**: deciding that a speaker has **finished their turn**, not just paused. It usually combines a silence threshold (about 200–300 ms) with a check on whether the words so far sound complete.
+**Trade-off**: too eager and the agent cuts people off; too slow and every turn has dead air. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
 
 ### Eval / Evaluation
 
@@ -860,6 +875,11 @@ response = client.messages.create(
 # The text block contains: {"name": "Asha", "email": "asha@acme.io", "plan": "Pro"}
 ```
 
+### STT / ASR (Speech-To-Text / Automatic Speech Recognition)
+
+**What**: turning spoken audio into text. Streaming STT returns words while the person is still talking, usually with a **confidence score per word**.
+**Example**: low confidence on a spoken booking code → ask the caller to spell it. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+
 ### Subagent
 
 **What**: a separate model instance that a main agent **delegates a sub-task to**. It runs with its own [context window](#context-window), its own instructions and often a restricted set of tools, and returns only a short result to the main agent.
@@ -970,6 +990,10 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 
 ## U
 
+### TTS (Text-To-Speech)
+
+**What**: turning text into spoken audio. Streaming TTS starts playing the first sentence while the rest is still being generated, which is essential for voice latency; it is usually priced per character. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+
 ### UAT (User Acceptance Testing)
 
 **What**: testing by business users before go-live to confirm a system meets their needs. For AI, UAT should include faithfulness checks, not just "the answers look plausible".
@@ -981,6 +1005,10 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 ---
 
 ## V
+
+### VAD (Voice Activity Detection)
+
+**What**: detecting when someone is speaking in an audio stream, as opposed to silence or background noise. It feeds [endpointing](#endpointing) and [barge-in](#barge-in) detection. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
 
 ### Vector database / Vector index
 
@@ -994,6 +1022,11 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 ---
 
 ## X
+
+### WER (Word Error Rate)
+
+**What**: the standard accuracy measure for speech-to-text: (words substituted + deleted + inserted) ÷ words actually spoken.
+**Example**: the caller says 10 words; the transcript gets one wrong and misses one → WER = 2 ÷ 10 = 20%. Measure it separately on the words that matter, such as names and codes. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
 
 ### XML (Extensible Markup Language)
 

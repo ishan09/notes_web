@@ -74,8 +74,8 @@ Priority order. Tier 1 first.
 - [x] **Design 3: Coding agent platform** (sandboxing, tool permissions, long-running tasks, evals on real repos, cost per task).
 - [x] **Design 4: Document-processing / extraction pipeline** at batch scale (Batch API, caching, cascades, human review queue).
 - [x] **Design 5: Multi-tenant AI gateway / internal LLM platform** (routing, quotas, PII scanning, audit, cost attribution, fallbacks).
-- [ ] **Design 6 (stretch): Voice assistant**, linking to item 5.
-- [ ] Each design: a Mermaid architecture diagram, a cost table, an eval plan, a "staff-level trade-offs" box, and 3 follow-up questions an interviewer would ask, with answers.
+- [x] **Design 6 (stretch): Voice assistant**, linking to item 5.
+- [x] Each design: a Mermaid architecture diagram, a cost table, an eval plan, a "staff-level trade-offs" box, and 3 follow-up questions an interviewer would ask, with answers.
 
 **Read first:** [myengineeringpath GenAI system design](https://myengineeringpath.dev/genai-engineer/system-design-interview/) ·
 [DataTalks.Club LLM system design wiki](https://datatalks.club/wiki/llm-system-design-interview) ·
@@ -86,7 +86,7 @@ Priority order. Tier 1 first.
 real-world case studies: [LLMs in production (curated company blogs)](https://github.com/primaprashant/llms-in-production), [650+ ML system design case studies](https://github.com/mallahyari/ml-practical-usecases) ·
 company posts to locate and verify: Uber GenAI gateway / QueryGPT, Pinterest text-to-SQL (reported first-shot acceptance 20% → 40%+, verify), LinkedIn "Musings on building a generative AI product", DoorDash GenAI platform (InfoQ above).
 
-**Done when:** a reader can run any of the five designs as a mock interview using only the page.
+**Done when:** a reader can run any of the six designs as a mock interview using only the page.
 
 #### 2. Online evaluation, experiments and feedback loops
 **File:** `08-AI/ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md`
@@ -214,12 +214,13 @@ vLLM docs (verify current URL).
 | 2026-12-19 | Item 1: Design 3 | Coding-agent platform: cost per task with growing context (≈ $0.70 cached vs $2.94 uncached on Sonnet), concurrency and rate limits, microVM sandbox, egress allowlist, budgets, verification and test-tampering checks, internal SWE-bench-style benchmark, 10× (capacity, warm pools, review limits). Next: Design 4 |
 | 2026-12-19 | Item 1: Design 4 | Document-extraction pipeline: Batch API costs (Haiku→Sonnet cascade ≈ $3.2K/month for 2M docs) vs human review (≈ $60K/month) — review dominates; validation rules as escalation signal instead of confidence; review-screen design; audit sampling for silent errors; shadow rollout; 10× (review cost, ERP write limits). Glossary: STP. Next: Design 5 |
 | 2026-12-19 | Item 1: Design 5 | Internal AI gateway: 60M requests/month, ~900 concurrent streams, ~$780K/month flowing through vs ~$10K gateway cost; native passthrough vs unified API, virtual keys, token/dollar quotas with priorities, versioned model aliases, same-model failover, data-class routing, per-app scan modes, metadata-vs-body logging, cost from usage fields incl. cache tokens, fail-open/closed per control, build vs buy; 10× (distributed quotas, regional gateways, self-hosting). Glossary: AI gateway, Showback/Chargeback. Next: Design 6 |
+| 2026-12-19 | Item 1: Design 6 — item 1 done | Voice assistant (airline contact centre, 1M calls/month): voice-to-voice latency budget (~800–1,050 ms by stage), cost per call (≈ $0.12 with a small model; speech + telephony dominate), cascaded vs speech-to-speech, streaming overlap, endpointing, barge-in with history truncation, fillers + prefetch for tool latency, writing for the ear, confirm-before-change, no voice-only auth, ASR confidence; simulated-caller evals. Glossary: Barge-in, Containment rate, Endpointing, STT/ASR, TTS, VAD, WER. Next: item 2 |
 
 ---
 
 ## 6. Notes for the next session
 
-- Item 1 is in progress: framework + Designs 1–5 are done in `08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md`. Continue with **Design 6** (voice assistant: latency budget, turn-taking, interruptions), following the same nine steps and the Design 1 structure (numbers table, architecture diagram + label mapping, eval plan, rollout, failure modes, 10×, trade-off table, 3 follow-up Q&As). Remove it from the "planned" list on that page when done.
+- **Item 1 is done**: framework + all six designs are in `08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md`. Next is **item 2: Online evaluation, experiments and feedback loops** (`12-online-evals-experiments-and-feedback-loops.md`). Item 5 (voice and multimodal) can build on Design 6 instead of repeating it. Consider splitting the walkthroughs page into a folder if it keeps growing (it is ~1,700 lines).
 - Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
 - Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
 - Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.
