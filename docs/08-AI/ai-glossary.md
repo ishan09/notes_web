@@ -817,6 +817,12 @@ description: Write release notes from merged PRs in our house format. Use when a
 
 **Example**: a JSON extractor that ignores `stop_reason` will crash on a `max_tokens` response, because the JSON is truncated halfway through an object.
 
+### STP (Straight-Through Processing)
+
+**What**: the share of items (documents, claims, payments) that go from start to finish with **no human touch**.
+**Why it matters**: in automation projects it is usually the number that drives the business case, because the remaining items go to people and human time costs far more than model calls.
+**Example**: of 2M invoices a month, 1.94M pass every check and are written to the finance system automatically: STP is 97%. See [Design 4](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-4-document-extraction-pipeline).
+
 ### Structured output
 
 **What**: forcing the model to return data matching a schema, such as JSON with required fields, instead of free text.
