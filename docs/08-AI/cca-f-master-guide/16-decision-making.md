@@ -596,7 +596,7 @@ the plumbing"* — customers usually want consistent insight, not a system that 
 **OpenAI — useful to compare approaches**
 
 - [Model optimization (OpenAI docs)](https://developers.openai.com/api/docs/guides/model-optimization) — the eval → prompt → fine-tune loop and when each step pays off
-- [Fine-tuning best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/fine-tuning-best-practices) — data quality, how many examples, and when fine-tuning beats prompting
+- [Fine-tuning best practices (OpenAI docs)](https://developers.openai.com/api/docs/guides/fine-tuning-best-practices) — data quality, how many examples, and when fine-tuning beats prompting (concepts still apply; OpenAI's self-serve fine-tuning API shut down on 15 December 2026)
 
 **Independent practitioners, papers and standards**
 

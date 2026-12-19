@@ -113,14 +113,14 @@ company posts to locate and verify: Uber GenAI gateway / QueryGPT, Pinterest tex
 #### 3. Model customization: fine-tuning, distillation, synthetic data
 **File:** `08-AI/ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md`
 
-- [ ] Decision ladder: prompt → RAG → fine-tune → distill. Fine-tune for **behaviour, format, tone or cost**, not for missing facts. Rule-of-thumb data needs (hundreds to thousands of good examples); verify current guidance.
-- [ ] Methods in plain words: SFT (supervised fine-tuning), LoRA/QLoRA adapters, preference tuning (DPO, RLHF), what each needs and costs.
-- [ ] **Distillation**: train a small model on a large model's outputs for a narrow task; cost and latency maths; licence and terms-of-use checks for using a provider's outputs.
-- [ ] **Synthetic data**: seed → generate → filter → dedupe → human spot-check; risks (model collapse, leaking eval data, homogeneity); use it as augmentation.
-- [ ] **Embedding and reranker fine-tuning**: when domain vocabulary breaks retrieval; hard-negative mining; measuring recall@k before and after.
-- [ ] Data curation and labelling workflow: guidelines, inter-annotator agreement (link to Cohen's kappa in the evals page), versioned datasets.
-- [ ] Evaluating a fine-tuned model against the prompted baseline; regression on general ability.
-- [ ] Current provider fine-tuning options: verify at writing time (Anthropic, OpenAI, cloud platforms, open-weight).
+- [x] Decision ladder: prompt → RAG → fine-tune → distill. Fine-tune for **behaviour, format, tone or cost**, not for missing facts. Rule-of-thumb data needs (hundreds to thousands of good examples); verify current guidance.
+- [x] Methods in plain words: SFT (supervised fine-tuning), LoRA/QLoRA adapters, preference tuning (DPO, RLHF), what each needs and costs.
+- [x] **Distillation**: train a small model on a large model's outputs for a narrow task; cost and latency maths; licence and terms-of-use checks for using a provider's outputs.
+- [x] **Synthetic data**: seed → generate → filter → dedupe → human spot-check; risks (model collapse, leaking eval data, homogeneity); use it as augmentation.
+- [x] **Embedding and reranker fine-tuning**: when domain vocabulary breaks retrieval; hard-negative mining; measuring recall@k before and after.
+- [x] Data curation and labelling workflow: guidelines, inter-annotator agreement (link to Cohen's kappa in the evals page), versioned datasets.
+- [x] Evaluating a fine-tuned model against the prompted baseline; regression on general ability.
+- [x] Current provider fine-tuning options: verify at writing time (Anthropic, OpenAI, cloud platforms, open-weight).
 
 **Read first:** [BigData Boutique: Fine-tuning LLMs when RAG isn't enough](https://bigdataboutique.com/blog/fine-tuning-llms-when-rag-isnt-enough) ·
 [Little Giants: synthesizing embedding data at scale (arXiv 2410.18634)](https://arxiv.org/abs/2410.18634) ·
@@ -216,12 +216,13 @@ vLLM docs (verify current URL).
 | 2026-12-19 | Item 1: Design 5 | Internal AI gateway: 60M requests/month, ~900 concurrent streams, ~$780K/month flowing through vs ~$10K gateway cost; native passthrough vs unified API, virtual keys, token/dollar quotas with priorities, versioned model aliases, same-model failover, data-class routing, per-app scan modes, metadata-vs-body logging, cost from usage fields incl. cache tokens, fail-open/closed per control, build vs buy; 10× (distributed quotas, regional gateways, self-hosting). Glossary: AI gateway, Showback/Chargeback. Next: Design 6 |
 | 2026-12-19 | Item 1: Design 6 — item 1 done | Voice assistant (airline contact centre, 1M calls/month): voice-to-voice latency budget (~800–1,050 ms by stage), cost per call (≈ $0.12 with a small model; speech + telephony dominate), cascaded vs speech-to-speech, streaming overlap, endpointing, barge-in with history truncation, fillers + prefetch for tool latency, writing for the ear, confirm-before-change, no voice-only auth, ASR confidence; simulated-caller evals. Glossary: Barge-in, Containment rate, Endpointing, STT/ASR, TTS, VAD, WER. Next: item 2 |
 | 2026-12-19 | Item 2 done | `12-online-evals-experiments-and-feedback-loops.md`: offline vs online, product/model/guardrail metrics, OEC, leading vs lagging, instrumentation schema with trace IDs, explicit vs implicit feedback, sampled online judging (code), A/B testing issues for LLM features, worked sample-size example with design effect (code), canary vs A/B vs interleaving vs bandits, data flywheel diagram (CharacterFlywheel example), signals vs ground truth. Glossary: A/B test, Data flywheel, Design effect/ICC, Interleaving, OEC, Statistical power. Next: item 3 |
+| 2026-12-19 | Item 3 done | `13-fine-tuning-distillation-and-synthetic-data.md`: decision ladder (diagram), methods table (full FT, SFT, LoRA, QLoRA, DPO, RLHF, RL fine-tuning), LoRA parameter/memory maths + TRL code, distillation with Batch-API teacher labels (code) and terms/licence checks, worked distil-vs-Haiku cost comparison, synthetic-data pipeline (diagram) and risks, embedding fine-tuning with hard negatives (code), labelling workflow, evaluating vs prompted baseline, provider options Dec 2026 (no Claude self-serve FT; OpenAI self-serve FT shut down 15 Dec 2026; Bedrock Nova/Llama + Claude 3 Haiku; Gemini SFT/preference/RL). Glossary: Catastrophic forgetting, Distillation, Hard negatives, Synthetic data; Fine-tuning entry updated. Next: item 4 |
 
 ---
 
 ## 6. Notes for the next session
 
-- **Items 1–2 are done** (`11-ai-system-design-walkthroughs.md`, `12-online-evals-experiments-and-feedback-loops.md`). Next is **item 3: Model customization** (`13-fine-tuning-distillation-and-synthetic-data.md`). Item 5 (voice and multimodal) can build on Design 6 instead of repeating it. Consider splitting the walkthroughs page into a folder if it keeps growing (~1,700 lines).
+- **Items 1–3 are done** (`11-ai-system-design-walkthroughs.md`, `12-online-evals-experiments-and-feedback-loops.md`, `13-fine-tuning-distillation-and-synthetic-data.md`). Next is **item 4: Staff-level AI leadership** (`06-leadership/06-leading-ai-engineering-at-staff-level.md`). Item 5 (voice and multimodal) can build on Design 6 instead of repeating it. Consider splitting the walkthroughs page into a folder if it keeps growing (~1,700 lines).
 - Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
 - Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
 - Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.

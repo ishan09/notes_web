@@ -423,6 +423,8 @@ flowchart TD
 - Casual tone → **behaviour** problem → system prompt with tone rules and two or three example replies; fine-tune only if that still fails on the eval.
 - Fine-tuning the policy text in would be wrong: the next policy change means retraining, and the model cannot show where an answer came from.
 
+**Going deeper**: methods, distillation maths, synthetic data and current provider options are on [Fine-tuning, distillation and synthetic data](./13-fine-tuning-distillation-and-synthetic-data.md).
+
 ---
 
 ## Cost Optimization Playbook
@@ -491,7 +493,7 @@ flowchart TD
 
 - [Reasoning models (OpenAI docs)](https://developers.openai.com/api/docs/guides/reasoning) — reasoning effort, token costs and when a reasoning model is worth it
 - [Latency optimization (OpenAI docs)](https://developers.openai.com/api/docs/guides/latency-optimization) — seven principles: fewer tokens in and out, fewer requests, parallelise, stream
-- [Supervised fine-tuning and distillation (OpenAI docs)](https://developers.openai.com/api/docs/guides/distillation) — teaching a small model from a large one — how small classifiers are often built
+- [Supervised fine-tuning and distillation (OpenAI docs)](https://developers.openai.com/api/docs/guides/distillation) — teaching a small model from a large one — how small classifiers are often built (note: OpenAI's self-serve fine-tuning API shut down on 15 December 2026; see [fine-tuning options](./13-fine-tuning-distillation-and-synthetic-data.md#provider-options-at-the-time-of-writing))
 - [Moderation (OpenAI docs)](https://developers.openai.com/api/docs/guides/moderation) — a classifier endpoint for harmful content — an example of a small guard model
 
 **Independent practitioners, papers and standards**
