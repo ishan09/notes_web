@@ -91,13 +91,13 @@ company posts to locate and verify: Uber GenAI gateway / QueryGPT, Pinterest tex
 #### 2. Online evaluation, experiments and feedback loops
 **File:** `08-AI/ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md`
 
-- [ ] Offline vs online evaluation, and why offline scores do not predict production.
-- [ ] Product metrics vs model metrics: task success, deflection, acceptance/edit rate, time saved, CSAT; leading vs lagging indicators; guardrail metrics (cost, latency, safety).
-- [ ] **A/B testing LLM features**: unit of randomisation, power analysis with noisy outputs, novelty effects, interleaving, canary vs A/B. Worked sample-size example.
-- [ ] **Feedback capture**: explicit (thumbs, ratings) vs implicit (regenerate, copy, edit distance, abandonment, escalation); why explicit feedback is sparse and biased.
-- [ ] **The data flywheel**: production traces → sampled online scoring → failure clustering → new eval cases and fine-tuning data → release. Mermaid loop diagram.
-- [ ] Instrumentation from day 1: trace IDs, prompt/model versions, cohort, feedback events joined together.
-- [ ] Treat production labels as signals, not ground truth; LLM-as-judge to focus human review.
+- [x] Offline vs online evaluation, and why offline scores do not predict production.
+- [x] Product metrics vs model metrics: task success, deflection, acceptance/edit rate, time saved, CSAT; leading vs lagging indicators; guardrail metrics (cost, latency, safety).
+- [x] **A/B testing LLM features**: unit of randomisation, power analysis with noisy outputs, novelty effects, interleaving, canary vs A/B. Worked sample-size example.
+- [x] **Feedback capture**: explicit (thumbs, ratings) vs implicit (regenerate, copy, edit distance, abandonment, escalation); why explicit feedback is sparse and biased.
+- [x] **The data flywheel**: production traces → sampled online scoring → failure clustering → new eval cases and fine-tuning data → release. Mermaid loop diagram.
+- [x] Instrumentation from day 1: trace IDs, prompt/model versions, cohort, feedback events joined together.
+- [x] Treat production labels as signals, not ground truth; LLM-as-judge to focus human review.
 
 **Read first:** [Statsig: LLM optimisation through online experimentation](https://statsig.com/blog/llm-optimization-online-experimentation) ·
 [Kinde: Online evals and A/B for AI features](https://kinde.com/learn/ai-for-software-engineering/ai-devops/online-evals-ab-for-ai-features-safely-ship-prompt-changes/) ·
@@ -215,12 +215,13 @@ vLLM docs (verify current URL).
 | 2026-12-19 | Item 1: Design 4 | Document-extraction pipeline: Batch API costs (Haiku→Sonnet cascade ≈ $3.2K/month for 2M docs) vs human review (≈ $60K/month) — review dominates; validation rules as escalation signal instead of confidence; review-screen design; audit sampling for silent errors; shadow rollout; 10× (review cost, ERP write limits). Glossary: STP. Next: Design 5 |
 | 2026-12-19 | Item 1: Design 5 | Internal AI gateway: 60M requests/month, ~900 concurrent streams, ~$780K/month flowing through vs ~$10K gateway cost; native passthrough vs unified API, virtual keys, token/dollar quotas with priorities, versioned model aliases, same-model failover, data-class routing, per-app scan modes, metadata-vs-body logging, cost from usage fields incl. cache tokens, fail-open/closed per control, build vs buy; 10× (distributed quotas, regional gateways, self-hosting). Glossary: AI gateway, Showback/Chargeback. Next: Design 6 |
 | 2026-12-19 | Item 1: Design 6 — item 1 done | Voice assistant (airline contact centre, 1M calls/month): voice-to-voice latency budget (~800–1,050 ms by stage), cost per call (≈ $0.12 with a small model; speech + telephony dominate), cascaded vs speech-to-speech, streaming overlap, endpointing, barge-in with history truncation, fillers + prefetch for tool latency, writing for the ear, confirm-before-change, no voice-only auth, ASR confidence; simulated-caller evals. Glossary: Barge-in, Containment rate, Endpointing, STT/ASR, TTS, VAD, WER. Next: item 2 |
+| 2026-12-19 | Item 2 done | `12-online-evals-experiments-and-feedback-loops.md`: offline vs online, product/model/guardrail metrics, OEC, leading vs lagging, instrumentation schema with trace IDs, explicit vs implicit feedback, sampled online judging (code), A/B testing issues for LLM features, worked sample-size example with design effect (code), canary vs A/B vs interleaving vs bandits, data flywheel diagram (CharacterFlywheel example), signals vs ground truth. Glossary: A/B test, Data flywheel, Design effect/ICC, Interleaving, OEC, Statistical power. Next: item 3 |
 
 ---
 
 ## 6. Notes for the next session
 
-- **Item 1 is done**: framework + all six designs are in `08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md`. Next is **item 2: Online evaluation, experiments and feedback loops** (`12-online-evals-experiments-and-feedback-loops.md`). Item 5 (voice and multimodal) can build on Design 6 instead of repeating it. Consider splitting the walkthroughs page into a folder if it keeps growing (it is ~1,700 lines).
+- **Items 1–2 are done** (`11-ai-system-design-walkthroughs.md`, `12-online-evals-experiments-and-feedback-loops.md`). Next is **item 3: Model customization** (`13-fine-tuning-distillation-and-synthetic-data.md`). Item 5 (voice and multimodal) can build on Design 6 instead of repeating it. Consider splitting the walkthroughs page into a folder if it keeps growing (~1,700 lines).
 - Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
 - Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
 - Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.
