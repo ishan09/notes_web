@@ -32,6 +32,12 @@ sidebar_position: 5
 **What**: RAG where retrieval is a **tool** the model can call repeatedly. It searches, reads, decides what is missing, and searches again.
 **When**: open-ended research questions. Classic single-shot RAG is cheaper and more predictable for simple Q&A.
 
+### AI gateway (LLM gateway)
+
+**What**: a proxy that every model call in a company goes through. It sits between apps and model providers and handles the shared concerns: per-app keys, quotas, routing and failover, sensitive-data scanning, logging and cost attribution.
+**Why**: without one, each team holds its own provider keys, nobody knows total spend, and data rules are enforced only on paper.
+**Example**: an app calls the alias `chat-default@2026-10` with its own gateway key; the gateway checks its quota, routes to Claude on the Anthropic API (or the same model on a cloud platform if that is down) and records the tokens and cost against the app's team. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-5-internal-ai-gateway).
+
 ### ANN (Approximate Nearest Neighbour)
 
 **What**: a family of search algorithms that find the vectors **closest** to a query vector **without comparing against every vector**. "Approximate" means it may occasionally miss a true nearest neighbour in exchange for being much faster.
@@ -758,6 +764,12 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 ### Shadow deployment
 
 **What**: running a new version on a copy of live traffic **without showing its output to users**, then comparing it with the current version.
+
+### Showback / Chargeback
+
+**What**: two ways of reporting shared costs to the teams that cause them. **Showback** shows each team what it spent; **chargeback** actually bills that amount to the team's budget.
+**Why**: teams that see their AI spend start to optimise it; chargeback makes the cost part of their own planning.
+**Example**: the gateway's usage log shows the search team spent $42K on model calls last month, 70% of it on one batch job. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-5-internal-ai-gateway).
 
 ### SJR (Situational Judgement Response)
 
