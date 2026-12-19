@@ -71,7 +71,7 @@ Priority order. Tier 1 first.
 - [x] **Framework page section**: a 45-minute plan for the interview: restate product (user, task, risk, source of truth) → requirements and non-goals → back-of-envelope (QPS, tokens per request, $/month, latency budget) → architecture → **eval plan** → rollout (shadow, canary) → failure modes → "what breaks at 10×" → trade-off summary.
 - [x] **Design 1: Customer-support copilot / chatbot** for a SaaS company (answer only from docs; citations; handoff to human; 10M users).
 - [x] **Design 2: Enterprise search / document Q&A** over complex PDFs (tables, scans, charts) with per-user ACLs and multi-tenancy.
-- [ ] **Design 3: Coding agent platform** (sandboxing, tool permissions, long-running tasks, evals on real repos, cost per task).
+- [x] **Design 3: Coding agent platform** (sandboxing, tool permissions, long-running tasks, evals on real repos, cost per task).
 - [ ] **Design 4: Document-processing / extraction pipeline** at batch scale (Batch API, caching, cascades, human review queue).
 - [ ] **Design 5: Multi-tenant AI gateway / internal LLM platform** (routing, quotas, PII scanning, audit, cost attribution, fallbacks).
 - [ ] **Design 6 (stretch): Voice assistant**, linking to item 5.
@@ -211,12 +211,13 @@ vLLM docs (verify current URL).
 | 2026-12-19 | Gap analysis + research | Created this plan; no content pages yet |
 | 2026-12-19 | Item 1 started | `11-ai-system-design-walkthroughs.md`: framework, back-of-envelope maths, staff vs senior table, Design 1 (support copilot) with all nine steps; glossary: Deflection rate. Next: Design 2 |
 | 2026-12-19 | Item 1: Design 2 | Enterprise document Q&A: corpus and query maths (360M chunks, routed Haiku/Sonnet ≈ $141K/month), ingestion + query diagrams, ACL pre-filter, revocation path, tenancy, canary leak evals, 10× re-indexing. Next: Design 3 |
+| 2026-12-19 | Item 1: Design 3 | Coding-agent platform: cost per task with growing context (≈ $0.70 cached vs $2.94 uncached on Sonnet), concurrency and rate limits, microVM sandbox, egress allowlist, budgets, verification and test-tampering checks, internal SWE-bench-style benchmark, 10× (capacity, warm pools, review limits). Next: Design 4 |
 
 ---
 
 ## 6. Notes for the next session
 
-- Item 1 is in progress: framework + Designs 1–2 are done in `08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md`. Continue with **Design 3** (coding-agent platform), following the same nine steps and the Design 1 structure (numbers table, architecture diagram + label mapping, eval plan, rollout, failure modes, 10×, trade-off table, 3 follow-up Q&As). Remove it from the "planned" list on that page when done.
+- Item 1 is in progress: framework + Designs 1–3 are done in `08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md`. Continue with **Design 4** (document-extraction pipeline at batch scale), following the same nine steps and the Design 1 structure (numbers table, architecture diagram + label mapping, eval plan, rollout, failure modes, 10×, trade-off table, 3 follow-up Q&As). Remove it from the "planned" list on that page when done.
 - Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
 - Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
 - Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.
