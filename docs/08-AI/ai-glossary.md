@@ -519,6 +519,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 
 **What**: the international standard for an **AI management system**. It covers organisational processes for responsible AI: risk assessment, roles, controls, monitoring and improvement. It is certifiable, like ISO 27001 is for information security.
 
+### ITL (Inter-Token Latency)
+
+**What**: the time between consecutive streamed tokens in a response; also called time per output token. 50 ms ITL is 20 tokens per second, faster than people read.
+**Why it matters**: it sets how smooth streaming feels, and it rises as more requests share a GPU. See [Inference capacity planning](./ai-engineering-architecture/15-inference-capacity-planning.md#latency-targets-that-match-user-experience).
+
 ### IVF (Inverted File Index)
 
 **What**: an [ANN](#ann-approximate-nearest-neighbour) index that first **clusters** vectors into buckets. A search looks only in the few buckets nearest the query.
@@ -561,6 +566,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 ---
 
 ## L
+
+### Little's law
+
+**What**: average items in a system = arrival rate × average time each item spends in it.
+**Use in AI**: converts a server's safe number of concurrent requests into a number of users. If each request takes 12.5 s and a user sends one every 120 s, each user keeps about 0.1 requests in flight, so 96 concurrent requests serve about 920 active users. See the [worked example](./ai-engineering-architecture/15-inference-capacity-planning.md#worked-example-users-per-gpu-server).
 
 ### LLM-as-judge
 
@@ -626,6 +636,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 ### MMLU (Massive Multitask Language Understanding)
 
 **What**: a widely used public benchmark of multiple-choice questions across 57 subjects, used to compare models' general knowledge.
+
+### MoE (Mixture of Experts)
+
+**What**: a model architecture where each token is processed by only a few of many "expert" sub-networks, chosen by a router.
+**Trade-off**: compute per token is lower than a dense model of the same total size, but all experts must still fit in memory. See [Choosing an open-weight model](./ai-engineering-architecture/15-inference-capacity-planning.md#choosing-an-open-weight-model).
 
 ### MRR (Mean Reciprocal Rank)
 
@@ -707,6 +722,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 
 **What**: a compression technique that stores each vector in a few bytes instead of thousands. It splits the vector into pieces and replaces each piece with the ID of its nearest "codebook" entry.
 **Trade-off**: large memory savings with some loss of recall. Often paired with [IVF](#ivf-inverted-file-index).
+
+### Prefill / Decode
+
+**What**: the two phases of generating a response. **Prefill** reads the whole prompt at once and fills the KV cache (compute-bound; sets time to first token). **Decode** generates one token at a time (memory-bandwidth-bound; sets inter-token latency).
+**Why it matters**: long prompts and long answers stress a server differently, so capacity plans must use real length distributions. See [Inference capacity planning](./ai-engineering-architecture/15-inference-capacity-planning.md#the-two-phases-of-inference-prefill-and-decode).
 
 ### Prompt caching / Prefix caching
 
@@ -974,6 +994,11 @@ response = client.messages.create(
 **Example**: for invoice extraction you want the same answer every run, so older guidance was "temperature 0". For brainstorming product names, a higher temperature gives more variety between runs.
 **Easy to remember**: *"the creativity dial"* — higher = more varied and creative; lower = more predictable, sticking to the most likely answer. Low temperature makes answers **consistent**, not more **true**: if the model's top answer is wrong, temperature 0 repeats the same wrong answer.
 **Note on Claude**: the newest Claude models no longer accept `temperature`, `top_p` or `top_k` (the API returns an error), and newer API versions reject them on all models; you steer consistency with clear instructions, examples, [structured output](#structured-output) and the effort setting instead. Many other providers' APIs and older Claude models still accept them, so check the docs for the model you use. Even at temperature 0, outputs are not guaranteed to be identical between runs. OpenAI's reasoning models (o-series, GPT-5.x/6.x reasoning) likewise reject non-default values and use `reasoning_effort` instead. [Full explanation, provider table and the levers you still have](./cca-f-master-guide/01-llm-and-claude-foundations.md#116-sampling-temperature-top-p-determinism).
+
+### Tensor parallelism
+
+**What**: splitting each layer of one model across several GPUs so a model too big for one GPU can run, and run faster.
+**Watch out**: every step waits for the slowest GPU, so one throttled GPU slows the whole server. See [Why GPU utilization misleads](./ai-engineering-architecture/15-inference-capacity-planning.md#why-gpu-utilization-misleads).
 
 ### Token
 
