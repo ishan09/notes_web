@@ -113,6 +113,11 @@ sidebar_position: 5
 **What**: sending a small share of live traffic (e.g., 1–5%) to a new version, watching metrics, and ramping up only if it stays healthy.
 **AI-specific**: gate on **quality** metrics, not only errors and latency.
 
+### Catastrophic forgetting
+
+**What**: a fine-tuned model getting worse at things it used to do well, because training on a narrow task overwrote general abilities.
+**Control**: run a general-ability and safety suite alongside the task eval; use LoRA, lower learning rates and some general data in the training mix. See [Evaluating a fine-tuned model](./ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md#evaluating-a-fine-tuned-model).
+
 ### CCA-F (Claude Certified Architect — Foundations)
 
 **What**: Anthropic's certification exam for designing and building production systems with Claude. The CCA-F pages on this site are the study material for it.
@@ -238,6 +243,11 @@ sidebar_position: 5
 **What**: when observations come in groups (several conversations per user), they are not independent. The **ICC** measures how alike items in one group are; the **design effect** 1 + (m − 1) × ICC says how much bigger the sample must be, where m is the group size.
 **Example**: 5 conversations per user and ICC 0.1 → design effect 1.4 → 40% more conversations needed. See the [worked example](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#worked-example-sample-size-for-an-ab-test).
 
+### Distillation
+
+**What**: training a small "student" model to imitate a large "teacher" model on one narrow task, using the teacher's checked outputs as training data.
+**When it pays**: very high volume, tight latency, or data that must stay on-premises, **and** no cheaper hosted model already meets the quality bar. Check the provider's terms before training on its outputs. See [Distillation](./ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md#distillation).
+
 ### DLP (Data Loss Prevention)
 
 **What**: policies and tools that stop sensitive data leaving where it should stay, for example blocking an agent from sending customer data to an external connector.
@@ -346,6 +356,7 @@ Message: My card was declined but the order still shipped. →
 
 **What**: further training a pre-trained model on your own examples so it learns a behaviour: format, style, or a narrow task.
 **When not to**: for facts that change. Use RAG for those. Fine-tuned knowledge goes stale and can't be cited.
+**At the time of writing**: current Claude models have no self-serve fine-tuning, and OpenAI's self-serve fine-tuning API shut down on 15 December 2026; fine-tuning is now mostly done on open-weight and small models. See [Fine-tuning, distillation and synthetic data](./ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md).
 **Example**: a team fine-tunes a small open-weight model on 5,000 pairs of "raw call transcript → summary in our 4-heading house format". The model learns the format reliably. It would be the wrong tool for teaching it this quarter's price list, which belongs in a retrievable document.
 
 ### Full-text index / Inverted index
@@ -422,6 +433,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 **Why it happens**: a language model generates the most plausible next [tokens](#token); it has no built-in check that a statement is true. When it lacks the fact, a plausible-sounding guess is often what comes out.
 **Example**: asked "What is clause 14.3 of our vendor contract?" without the contract in context, a model may invent a reasonable-looking clause about termination notice. With the contract retrieved and an instruction to quote it, the answer can be checked.
 **Mitigations**: ground answers in retrieved sources ([RAG](#rag-retrieval-augmented-generation)), ask for citations or direct quotes, explicitly allow "I don't know", and measure [faithfulness](#faithfulness--groundedness) in your evals.
+
+### Hard negatives
+
+**What**: training examples that **look** relevant to a query but are not, such as a passage about refunds for a different product. Used when fine-tuning embedding models and rerankers.
+**Why**: easy negatives teach little; hard ones teach the fine distinctions that fix retrieval mistakes. See [Fine-tuning embedding models](./ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md#fine-tuning-embedding-models-and-rerankers).
 
 ### HELM (Holistic Evaluation of Language Models)
 
@@ -921,6 +937,11 @@ response = client.messages.create(
 
 **What**: a public benchmark of real GitHub issues from open-source Python projects. The agent gets the issue and the code from before the fix, and is scored by whether the tests from the real fix pass.
 **Why it matters**: it is the standard way coding agents are compared. Teams build an **internal version from their own merged fixes** to evaluate agents on their own code. See [Design 3, eval plan](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-3-coding-agent-platform).
+
+### Synthetic data
+
+**What**: training or test data generated by a model rather than collected from users.
+**Safe use**: seed with real examples, vary generation, filter, deduplicate, remove anything close to the eval set, and have humans spot-check a sample. Use it to **augment** real data, not replace it. See [Synthetic data](./ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md#synthetic-data).
 
 ### System prompt
 
