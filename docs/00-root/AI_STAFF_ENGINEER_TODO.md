@@ -1,0 +1,222 @@
+# Staff AI Engineer Gap TODO
+
+**Purpose.** A working plan for taking the AI section (`docs/08-AI`) from "strong on Claude, RAG and evals" to
+"covers what a **staff-level AI engineer** is expected to know and do". Each item lists the target file, the
+scope, the sources to read **before** writing, and what "done" means. Future sessions should pick the next
+unchecked item, research it fresh (sources move fast), write it, and tick it here.
+
+Started 2026-12-19. Companion to [`JD_GAP_TODO.md`](./JD_GAP_TODO.md).
+
+---
+
+## 1. What the market expects (research summary, Dec 2026)
+
+Signals from staff-level job postings and interview guides. These are **samples, not a survey**. Re-check them
+when starting a new item.
+
+| Signal | Evidence |
+|---|---|
+| **Evaluation ownership is the core of the role**: eval sets, rubrics, regression measurement for non-deterministic outputs, and using that evidence to choose prompting vs RAG vs fine-tuning vs agents | Staff AI Engineer postings seen via search snippets, Dec 2026 (Perform AI, now removed: `employmenthero.com/jobs/position/perform-ai-staff-ai-engineer-exyg8/`; Factored, blocks automated checks: `moaijobs.com/job/staff-ai-engineer-factored-2334`); [KORE1 AI engineer JD template 2026](https://www.kore1.com/ai-engineer-job-description/) |
+| **Agent evaluation and quality gates**: test suites for non-determinism, red-teaming, golden datasets, CI/CD quality gates, eval pipelines at scale | ID.me "Staff Software Engineer – AI Agent Evaluations" (posting now closed; seen via search snippet: `job-boards.greenhouse.io/idme/jobs/7766372003`) |
+| **Setting technical direction and the AI roadmap across teams**, best practices, design reviews, mentoring | [Xometry Staff ML Engineer – Generative AI](https://builtin.com/job/staff-machine-learning-engineer-generative-ai/7111644); Adobe Sr/Staff MLE and Uber Staff MLE Applied AI (owns foundation-model strategy across Search, Recommendations, Conversational AI) — Uber page blocks automated checks: `jobs.uber.com/en/jobs/145860/` |
+| **Multimodal document processing / structured extraction** | Xometry posting (text + images + 3D data) |
+| **Tooling named in postings**: LangSmith / Langfuse, LangGraph / LangChain / LlamaIndex | Staff AI Engineer postings above |
+| **Interview format**: GenAI system design rounds (chatbot, document Q&A / RAG, coding agent, voice assistant); staff candidates are judged on **leading the trade-off analysis**, especially cost per token, latency, risk, RAG vs fine-tuning | [GenAI system design interview: worked examples](https://myengineeringpath.dev/genai-engineer/system-design-interview/), [DataTalks.Club LLM system design interview wiki](https://datatalks.club/wiki/llm-system-design-interview), igotanoffer GenAI system design guide (blocks automated checks: `igotanoffer.com/en/advice/generative-ai-system-design-interview`) |
+| **Platform thinking**: "make the governed path easier than the ungoverned one", golden-path templates, gateways, adoption OKRs | [Chip Huyen: Building a generative AI platform](https://huyenchip.com/2024/07/25/genai-platform.html), [InfoQ: Platform engineering playbook for production LLMs](https://www.infoq.com/articles/platform-engineering-playbook-production-llms/), [InfoQ: DoorDash GenAI platform architecture](https://www.infoq.com/presentations/doordash-genai-platform-architecture/), [Will Larson: How should you adopt LLMs?](https://lethain.com/llm-adoption-strategy/) |
+
+**Takeaway for the site.** We cover the *components* well. We under-cover (a) **end-to-end designs** with
+trade-offs, (b) **production measurement** (online evals, experiments, feedback loops), (c) **model
+customization** beyond prompting, and (d) **staff behaviours** applied to AI: strategy, platform, design docs,
+eval culture.
+
+---
+
+## 2. Already covered (do not duplicate; link to these)
+
+- [x] Claude API, prompting, structured outputs, tool use, MCP, Claude Code, agents: `08-AI/cca-f-master-guide/01–09`, `08-AI/claude-architect-exam/*`
+- [x] RAG end to end, including BM25, reranking and metadata cards: [`10-rag-and-knowledge.md`](../08-AI/cca-f-master-guide/10-rag-and-knowledge.md)
+- [x] Offline evals, LLM-as-judge, statistics: [`09-evals-deep-dive-tools-and-levers.md`](../08-AI/ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md), [`11-evaluation.md`](../08-AI/cca-f-master-guide/11-evaluation.md)
+- [x] LLMOps, release gates, observability: [`06-llmops-release-evaluation-and-observability.md`](../08-AI/ai-engineering-architecture/06-llmops-release-evaluation-and-observability.md)
+- [x] Cost, latency, caching, routing and cascades, self-hosting basics: [`01-model-topology-and-inference-economics.md`](../08-AI/ai-engineering-architecture/01-model-topology-and-inference-economics.md), [`10-caching-for-llm-systems.md`](../08-AI/ai-engineering-architecture/10-caching-for-llm-systems.md)
+- [x] Governance, data rights, residency, autonomy: `08-AI/ai-engineering-architecture/04`, `07`
+- [x] General leadership, strategy, mentoring, AI adoption in teams: `06-leadership/*`
+
+---
+
+## 3. Conventions for every new page
+
+Match the rest of the AI section:
+
+- [ ] Plain Markdown (`markdown.format: 'md'`): no MDX/JSX. No front matter in `ai-engineering-architecture/` (it reorders the sidebar).
+- [ ] What / Why / When / When not / How / Alternatives explanations; the reader is **new to AI**.
+- [ ] Spell out every abbreviation on first use and link the [glossary](../08-AI/ai-glossary.md); add missing glossary entries.
+- [ ] At least one Mermaid diagram per page, plus a **Diagram label mapping** table.
+- [ ] Worked numbers (cost, latency, sample sizes) and small runnable code (Python, `anthropic` SDK, current model IDs from the `claude-api` skill).
+- [ ] Interview questions with answers at the end; `## Further reading` + `### More from Anthropic, OpenAI and independent writers`.
+- [ ] Verify volatile facts (prices, limits, model support) at writing time; phrase as "at the time of writing".
+- [ ] Check every external link with `curl -sL -A 'Mozilla/5.0…' -w '%{http_code} %{url_effective}'` (GitHub: `git ls-remote`).
+- [ ] `npm run build` must print `[SUCCESS]` (strict links/anchors); render-check Mermaid with the Playwright script.
+
+---
+
+## 4. Work plan
+
+Priority order. Tier 1 first.
+
+### Tier 1: high interview and role impact, no coverage today
+
+#### 1. AI system design walkthroughs
+**File:** `08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md` (split into a folder if it gets too long)
+
+- [x] **Framework page section**: a 45-minute plan for the interview: restate product (user, task, risk, source of truth) → requirements and non-goals → back-of-envelope (QPS, tokens per request, $/month, latency budget) → architecture → **eval plan** → rollout (shadow, canary) → failure modes → "what breaks at 10×" → trade-off summary.
+- [x] **Design 1: Customer-support copilot / chatbot** for a SaaS company (answer only from docs; citations; handoff to human; 10M users).
+- [x] **Design 2: Enterprise search / document Q&A** over complex PDFs (tables, scans, charts) with per-user ACLs and multi-tenancy.
+- [ ] **Design 3: Coding agent platform** (sandboxing, tool permissions, long-running tasks, evals on real repos, cost per task).
+- [ ] **Design 4: Document-processing / extraction pipeline** at batch scale (Batch API, caching, cascades, human review queue).
+- [ ] **Design 5: Multi-tenant AI gateway / internal LLM platform** (routing, quotas, PII scanning, audit, cost attribution, fallbacks).
+- [ ] **Design 6 (stretch): Voice assistant**, linking to item 5.
+- [ ] Each design: a Mermaid architecture diagram, a cost table, an eval plan, a "staff-level trade-offs" box, and 3 follow-up questions an interviewer would ask, with answers.
+
+**Read first:** [myengineeringpath GenAI system design](https://myengineeringpath.dev/genai-engineer/system-design-interview/) ·
+[DataTalks.Club LLM system design wiki](https://datatalks.club/wiki/llm-system-design-interview) ·
+[Chip Huyen: GenAI platform](https://huyenchip.com/2024/07/25/genai-platform.html) ·
+[Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents) ·
+[Eugene Yan: Patterns for LLM systems](https://eugeneyan.com/writing/llm-patterns/) ·
+[a16z: Emerging architectures for LLM applications](https://a16z.com/emerging-architectures-for-llm-applications/) ·
+real-world case studies: [LLMs in production (curated company blogs)](https://github.com/primaprashant/llms-in-production), [650+ ML system design case studies](https://github.com/mallahyari/ml-practical-usecases) ·
+company posts to locate and verify: Uber GenAI gateway / QueryGPT, Pinterest text-to-SQL (reported first-shot acceptance 20% → 40%+, verify), LinkedIn "Musings on building a generative AI product", DoorDash GenAI platform (InfoQ above).
+
+**Done when:** a reader can run any of the five designs as a mock interview using only the page.
+
+#### 2. Online evaluation, experiments and feedback loops
+**File:** `08-AI/ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md`
+
+- [ ] Offline vs online evaluation, and why offline scores do not predict production.
+- [ ] Product metrics vs model metrics: task success, deflection, acceptance/edit rate, time saved, CSAT; leading vs lagging indicators; guardrail metrics (cost, latency, safety).
+- [ ] **A/B testing LLM features**: unit of randomisation, power analysis with noisy outputs, novelty effects, interleaving, canary vs A/B. Worked sample-size example.
+- [ ] **Feedback capture**: explicit (thumbs, ratings) vs implicit (regenerate, copy, edit distance, abandonment, escalation); why explicit feedback is sparse and biased.
+- [ ] **The data flywheel**: production traces → sampled online scoring → failure clustering → new eval cases and fine-tuning data → release. Mermaid loop diagram.
+- [ ] Instrumentation from day 1: trace IDs, prompt/model versions, cohort, feedback events joined together.
+- [ ] Treat production labels as signals, not ground truth; LLM-as-judge to focus human review.
+
+**Read first:** [Statsig: LLM optimisation through online experimentation](https://statsig.com/blog/llm-optimization-online-experimentation) ·
+[Kinde: Online evals and A/B for AI features](https://kinde.com/learn/ai-for-software-engineering/ai-devops/online-evals-ab-for-ai-features-safely-ship-prompt-changes/) ·
+[GitHub Blog: How to evaluate LLMs before production](https://blog.github.com/ai-and-ml/llms/how-to-evaluate-llms-before-production/) ·
+[CharacterFlywheel (Meta et al., arXiv 2603.01973)](https://arxiv.org/abs/2603.01973) ·
+[Hamel Husain: Your AI product needs evals](https://hamel.dev/blog/posts/evals/) ·
+[Hamel Husain: Evals FAQ](https://hamel.dev/blog/posts/evals-faq/) ·
+[applied-llms.org](https://applied-llms.org/) ·
+[Anthropic: Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents).
+
+**Done when:** the page answers "how do we know this feature helped the business, and how does production make it better?"
+
+#### 3. Model customization: fine-tuning, distillation, synthetic data
+**File:** `08-AI/ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md`
+
+- [ ] Decision ladder: prompt → RAG → fine-tune → distill. Fine-tune for **behaviour, format, tone or cost**, not for missing facts. Rule-of-thumb data needs (hundreds to thousands of good examples); verify current guidance.
+- [ ] Methods in plain words: SFT (supervised fine-tuning), LoRA/QLoRA adapters, preference tuning (DPO, RLHF), what each needs and costs.
+- [ ] **Distillation**: train a small model on a large model's outputs for a narrow task; cost and latency maths; licence and terms-of-use checks for using a provider's outputs.
+- [ ] **Synthetic data**: seed → generate → filter → dedupe → human spot-check; risks (model collapse, leaking eval data, homogeneity); use it as augmentation.
+- [ ] **Embedding and reranker fine-tuning**: when domain vocabulary breaks retrieval; hard-negative mining; measuring recall@k before and after.
+- [ ] Data curation and labelling workflow: guidelines, inter-annotator agreement (link to Cohen's kappa in the evals page), versioned datasets.
+- [ ] Evaluating a fine-tuned model against the prompted baseline; regression on general ability.
+- [ ] Current provider fine-tuning options: verify at writing time (Anthropic, OpenAI, cloud platforms, open-weight).
+
+**Read first:** [BigData Boutique: Fine-tuning LLMs when RAG isn't enough](https://bigdataboutique.com/blog/fine-tuning-llms-when-rag-isnt-enough) ·
+[Little Giants: synthesizing embedding data at scale (arXiv 2410.18634)](https://arxiv.org/abs/2410.18634) ·
+existing site page [Prompt vs RAG vs Fine-Tuning](../08-AI/ai-engineering-architecture/01-model-topology-and-inference-economics.md#prompt-vs-rag-vs-fine-tuning) ·
+OpenAI fine-tuning and distillation docs, already linked in that page's further reading (re-verify URLs).
+
+**Done when:** a reader can justify, scope and evaluate a fine-tuning or distillation project, or argue against one.
+
+### Tier 2: expected at staff level, partly covered
+
+#### 4. Staff-level AI leadership: strategy, platform, design docs, eval culture
+**File:** `06-leadership/06-leading-ai-engineering-at-staff-level.md`, linked from `08-AI`
+
+- [ ] **AI design doc / RFC template** with a filled-in example: problem, success metrics, eval plan, data rights, cost model, risks, rollout, kill switch.
+- [ ] **AI platform strategy**: the paved road (shared gateway, eval harness, prompt registry, golden-path templates); adoption OKRs; build vs buy for each layer.
+- [ ] **Creating an eval culture across teams**: shared datasets, review rituals, "no launch without an eval".
+- [ ] **AI incident postmortems**: what is different (non-determinism, silent quality drift, model upgrades); a template.
+- [ ] Communicating model risk and uncertainty to executives; saying no to bad AI projects.
+- [ ] Interview talking points and STAR prompts specific to AI leadership.
+
+**Read first:** [Will Larson: How should you adopt LLMs?](https://lethain.com/llm-adoption-strategy/) ·
+[InfoQ: Platform engineering playbook for production LLMs](https://www.infoq.com/articles/platform-engineering-playbook-production-llms/) ·
+[InfoQ: DoorDash GenAI platform](https://www.infoq.com/presentations/doordash-genai-platform-architecture/) ·
+[Chip Huyen: GenAI platform](https://huyenchip.com/2024/07/25/genai-platform.html) ·
+[Martin Fowler: Engineering practices for LLM application development](https://martinfowler.com/articles/engineering-practices-llm.html) ·
+existing `06-leadership/04-strategy-to-technical-vision.md` and `05-leading-ai-augmented-development.md`.
+
+#### 5. Real-time voice and multimodal systems
+**File:** `08-AI/ai-engineering-architecture/14-voice-and-multimodal-systems.md`
+
+- [ ] Cascaded (speech-to-text → LLM → text-to-speech) vs speech-to-speech models; why cascaded stays the default when guardrails matter (a text checkpoint before speaking).
+- [ ] **Latency budget** ("mouth-to-ear" turn gap) per stage, with vendor benchmark targets labelled as directional; tool calls as the hidden latency killer.
+- [ ] Turn-taking: endpointing / end-of-turn detection, barge-in (interruptions), keeping interrupted partial replies in history, acknowledgements during slow reasoning.
+- [ ] Image, PDF and video pipelines: when to use vision vs OCR and parsing; cost of image tokens.
+- [ ] Eval for voice: word error rate, task success, latency percentiles.
+
+**Read first:** [Twilio: Core latency in AI voice agents](https://www.twilio.com/en-us/blog/developers/best-practices/guide-core-latency-ai-voice-agents) ·
+[Picovoice: Voice UX, latency, turn-taking and barge-in](https://picovoice.ai/guide/voice-agents/voice-ux-latency-turn-taking/) ·
+[Deepgram: Voice agent architecture (STT, LLM, TTS pipeline)](https://deepgram.com/learn/voice-agent-architecture-stt-llm-tts-pipeline-design) ·
+[AWS Builder Center: Five rules for a voice agent's latency budget](https://builder.aws.com/content/3JDEQi9AVukeX7JbxagjF0eROCf/five-rules-that-keep-a-voice-agent-inside-its-latency-budget).
+Most numbers come from vendors; present them as directional.
+
+#### 6. Self-hosting and inference capacity planning (deep dive)
+**File:** extend `01-model-topology-and-inference-economics.md` or add `15-inference-capacity-planning.md`
+
+- [ ] Throughput vs latency vs batch size; why throughput plateaus (batch ~64–256 in one vLLM study); input/output length effects.
+- [ ] Capacity maths: users per GPU under a p95 latency SLO; why the practical ceiling is below raw GPU utilisation; non-linear scaling across GPU types.
+- [ ] Offline (batch) vs online (serving) benchmarks; how to run a load test.
+- [ ] Autoscaling on queue depth and KV-cache usage; multi-region failover; choosing an open-weight model; self-hosted $/1M tokens vs API.
+
+**Read first:** [VMware: How many users can your LLM server really handle?](https://blogs.vmware.com/cloud-foundation/2026/04/30/how-many-users-can-your-llm-server-really-handle/) ·
+[Impact of hyperparameters on LLM inference (vLLM vs HF, arXiv 2408.01050)](https://arxiv.org/abs/2408.01050) ·
+vLLM docs (verify current URL).
+
+#### 7. Responsible AI and red teaming in practice
+**File:** extend `08-AI/cca-f-master-guide/13-security.md` or add `16-red-teaming-and-responsible-ai.md`
+
+- [ ] Red-teaming method: threat model → manual exploration → automated probes at scale → measure **attack success rate** per category → CI gate → regression suite.
+- [ ] Tools and what each is for: Promptfoo (config-driven, CI), garak (probe scanner), PyRIT (programmable multi-turn campaigns). Verify current features.
+- [ ] Bias and fairness testing on real outputs (counterfactual prompts, slice metrics); model and system cards; abuse monitoring.
+
+**Read first:** [Promptfoo: How to red team LLM applications](https://promptfoo.dev/docs/guides/llm-redteaming) ·
+[garak (NVIDIA)](https://github.com/NVIDIA/garak) · [PyRIT (Microsoft)](https://github.com/Azure/PyRIT) ·
+[OWASP Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/) ·
+[NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) ·
+[Lilian Weng: Adversarial attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) ·
+[Simon Willison: The lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/).
+
+### Tier 3: rounding out
+
+#### 8. Agent memory design
+- [ ] Write–manage–read loop; working memory (context) vs long-term stores (vector, structured, archive); consolidation (episodic → semantic) and forgetting; privacy and deletion; shared vs per-agent memory; recall vs tokens/latency trade-off. Link to the Claude memory tool and context engineering pages.
+- **Read first:** [Memory for autonomous LLM agents (survey, arXiv 2603.07670)](https://arxiv.org/abs/2603.07670) · [Redis: Long-term memory architectures for AI agents](https://redis.io/blog/long-term-memory-architectures-ai-agents/) · [Lilian Weng: LLM-powered autonomous agents](https://lilianweng.github.io/posts/2023-06-23-agent/) · [Anthropic: Effective context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
+
+#### 9. Classic ML basics for AI engineers
+- [ ] Precision/recall curves, ROC-AUC (receiver operating characteristic, area under the curve), calibration; training–serving skew; feature stores; when gradient-boosted trees beat an LLM. Extend the existing small-classifiers section rather than duplicating it.
+
+#### 10. Portfolio projects and staying current
+- [ ] 2–3 project blueprints that show staff-level judgement: an eval harness with CI gates, a RAG system with an eval dashboard and feedback loop, an agent with guardrails and red-team suite. Expand the weekend project in `free-ai-courses.md`.
+- [ ] A "how to stay current" routine: provider changelogs, a short list of practitioner blogs (Eugene Yan, Hamel Husain, Chip Huyen, Simon Willison, Lilian Weng), conference talks (AI Engineer), papers.
+
+---
+
+## 5. Session log
+
+| Date | Session | Done |
+|---|---|---|
+| 2026-12-19 | Gap analysis + research | Created this plan; no content pages yet |
+| 2026-12-19 | Item 1 started | `11-ai-system-design-walkthroughs.md`: framework, back-of-envelope maths, staff vs senior table, Design 1 (support copilot) with all nine steps; glossary: Deflection rate. Next: Design 2 |
+| 2026-12-19 | Item 1: Design 2 | Enterprise document Q&A: corpus and query maths (360M chunks, routed Haiku/Sonnet ≈ $141K/month), ingestion + query diagrams, ACL pre-filter, revocation path, tenancy, canary leak evals, 10× re-indexing. Next: Design 3 |
+
+---
+
+## 6. Notes for the next session
+
+- Item 1 is in progress: framework + Designs 1–2 are done in `08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md`. Continue with **Design 3** (coding-agent platform), following the same nine steps and the Design 1 structure (numbers table, architecture diagram + label mapping, eval plan, rollout, failure modes, 10×, trade-off table, 3 follow-up Q&As). Remove it from the "planned" list on that page when done.
+- Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
+- Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
+- Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.
