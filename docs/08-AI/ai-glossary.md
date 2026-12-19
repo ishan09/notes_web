@@ -32,6 +32,12 @@ sidebar_position: 5
 **What**: RAG where retrieval is a **tool** the model can call repeatedly. It searches, reads, decides what is missing, and searches again.
 **When**: open-ended research questions. Classic single-shot RAG is cheaper and more predictable for simple Q&A.
 
+### AI gateway (LLM gateway)
+
+**What**: a proxy that every model call in a company goes through. It sits between apps and model providers and handles the shared concerns: per-app keys, quotas, routing and failover, sensitive-data scanning, logging and cost attribution.
+**Why**: without one, each team holds its own provider keys, nobody knows total spend, and data rules are enforced only on paper.
+**Example**: an app calls the alias `chat-default@2026-10` with its own gateway key; the gateway checks its quota, routes to Claude on the Anthropic API (or the same model on a cloud platform if that is down) and records the tokens and cost against the app's team. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-5-internal-ai-gateway).
+
 ### ANN (Approximate Nearest Neighbour)
 
 **What**: a family of search algorithms that find the vectors **closest** to a query vector **without comparing against every vector**. "Approximate" means it may occasionally miss a true nearest neighbour in exchange for being much faster.
@@ -759,6 +765,12 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 
 **What**: running a new version on a copy of live traffic **without showing its output to users**, then comparing it with the current version.
 
+### Showback / Chargeback
+
+**What**: two ways of reporting shared costs to the teams that cause them. **Showback** shows each team what it spent; **chargeback** actually bills that amount to the team's budget.
+**Why**: teams that see their AI spend start to optimise it; chargeback makes the cost part of their own planning.
+**Example**: the gateway's usage log shows the search team spent $42K on model calls last month, 70% of it on one batch job. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-5-internal-ai-gateway).
+
 ### SJR (Situational Judgement Response)
 
 **What**: an assessment format that describes a realistic scenario and asks what you would do and why, answered in 2–3 sentences and scored on a rubric.
@@ -816,6 +828,12 @@ description: Write release notes from merged PRs in our house format. Use when a
 - `refusal`: the model declined for safety reasons.
 
 **Example**: a JSON extractor that ignores `stop_reason` will crash on a `max_tokens` response, because the JSON is truncated halfway through an object.
+
+### STP (Straight-Through Processing)
+
+**What**: the share of items (documents, claims, payments) that go from start to finish with **no human touch**.
+**Why it matters**: in automation projects it is usually the number that drives the business case, because the remaining items go to people and human time costs far more than model calls.
+**Example**: of 2M invoices a month, 1.94M pass every check and are written to the finance system automatically: STP is 97%. See [Design 4](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-4-document-extraction-pipeline).
 
 ### Structured output
 
