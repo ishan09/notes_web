@@ -396,6 +396,8 @@ Picking the threshold: on the eval set, compute accuracy for predictions above e
 
 **Interview line**: "Use the cheapest model that passes this task's eval, and escalate only the uncertain cases" — not "always small" or "always frontier".
 
+**Going deeper**: precision, recall, ROC and PR curves, choosing thresholds, calibration, training–serving skew and when gradient-boosted trees beat an LLM are on [Classic ML basics for AI engineers](./18-classic-ml-basics-for-ai-engineers.md).
+
 ---
 
 ## Prompt vs RAG vs Fine-Tuning

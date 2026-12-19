@@ -346,6 +346,11 @@ for block in response.content:
 
 **What**: an engineer who works directly with customers to design and ship solutions on a platform, combining engineering with solution architecture and consulting.
 
+### Feature store
+
+**What**: a system that stores feature definitions and values, serving the same features to training (historical, point-in-time correct) and to production (low-latency lookups).
+**Why**: prevents training–serving skew and lets teams reuse features. Not needed for a single batch model with simple features. See [Drift and feature stores](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md#drift-and-feature-stores).
+
 ### Few-shot prompting
 
 **What**: putting a few **worked examples** of input and desired output in the prompt so the model copies the pattern. "Zero-shot" means no examples; "one-shot" means one.
@@ -402,6 +407,11 @@ Message: My card was declined but the order still shipped. →
 
 **What**: a processor with thousands of small cores that run in parallel. It is the hardware that trains and serves most LLMs.
 **Why it matters**: GPU memory limits how big a model and how much [KV cache](#kv-cache-keyvalue-cache) you can serve, and GPU cost dominates self-hosting.
+
+### Gradient-boosted trees
+
+**What**: an ensemble of small decision trees, each correcting the errors of the previous ones (XGBoost, LightGBM, CatBoost, scikit-learn HistGradientBoosting).
+**When**: the default strong baseline for **tabular** data: fraud, churn, risk, demand. Fast, cheap and explainable compared with an LLM. See [When gradient-boosted trees beat an LLM](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md#when-gradient-boosted-trees-beat-an-llm).
 
 ### Graph RAG
 
@@ -748,6 +758,11 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 **What**: a compression technique that stores each vector in a few bytes instead of thousands. It splits the vector into pieces and replaces each piece with the ID of its nearest "codebook" entry.
 **Trade-off**: large memory savings with some loss of recall. Often paired with [IVF](#ivf-inverted-file-index).
 
+### Precision (classification)
+
+**What**: of the items a model flagged as positive, the share that really were: TP ÷ (TP + FP). It is paired with **recall**: of the real positives, the share the model caught.
+**Example**: 150 transactions flagged, 80 really fraud → precision 53%. See [The confusion matrix and its metrics](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md#the-confusion-matrix-and-its-metrics).
+
 ### Prefill / Decode
 
 **What**: the two phases of generating a response. **Prefill** reads the whole prompt at once and fills the KV cache (compute-bound; sets time to first token). **Decode** generates one token at a time (memory-bandwidth-bound; sets inter-token latency).
@@ -832,6 +847,11 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 ### RLHF (Reinforcement Learning from Human Feedback)
 
 **What**: a training method where humans rank model answers, a reward model learns those preferences, and the LLM is then trained to produce answers the reward model scores highly. It is a key step in making models helpful and safe.
+
+### ROC-AUC (Receiver Operating Characteristic / Area Under the Curve)
+
+**What**: the area under the curve of true positive rate vs false positive rate across all thresholds; equivalently, the chance that a random positive scores higher than a random negative. 0.5 is random, 1.0 is perfect ranking.
+**Watch out**: on imbalanced data it can look strong while precision at a useful recall is poor; use the precision–recall curve (PR-AUC) too. See [Thresholds, PR curves and ROC curves](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md#thresholds-pr-curves-and-roc-curves).
 
 ### RRF (Reciprocal Rank Fusion)
 
@@ -1077,6 +1097,11 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 **Easy to remember**: top-**p** = **percentage** of probability kept; top-**k** = **count** of candidates kept. "Temperature reshapes the odds; top-p and top-k shrink the menu."
 **Example**: with `Paris 0.90, Lyon 0.05, a 0.03, the 0.02`, `top_p=0.95` keeps Paris and Lyon; `top_k=1` keeps only Paris.
 **Note**: like temperature, these are rejected by the newest Claude models and by most OpenAI reasoning models — see [Temperature](#temperature).
+
+### Training–serving skew
+
+**What**: features computed differently during training than in production, so the live model sees inputs unlike its training data, and offline scores do not hold.
+**Example**: training uses end-of-day balances, serving uses balances at request time. **Fix**: one shared feature definition, point-in-time training data, and tests comparing feature distributions. See [Splits, leakage and training–serving skew](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md#splits-leakage-and-trainingserving-skew).
 
 ### Transformer
 
