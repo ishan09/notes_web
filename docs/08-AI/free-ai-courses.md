@@ -137,6 +137,7 @@ This site's [Python deep learning notes](../02-python/06-deep-learning/01-deep-l
   - *A [guardrail](./ai-glossary.md#guardrail)*: `request_refund` rejects orders that don't belong to the logged-in customer and refunds above $100, whatever the model asks for.
   - *An evaluation set*: 30 test conversations (normal questions, an unknown order ID, a refund for someone else's order, a [prompt injection](./ai-glossary.md#prompt-injection) attempt) with a pass/fail check for each, run with one command.
   - *What to say in an interview*: which tests failed first, what you changed, and how the pass rate moved. That story shows the skills employers screen for.
+  - *Next step*: three larger projects that show staff-level judgement (an eval harness with CI gates, a RAG system with a feedback loop, an agent with a red-team suite) are on [Portfolio projects and staying current](./ai-engineering-architecture/19-portfolio-projects-and-staying-current.md).
 - **Prefer depth over count.** Two finished courses with a project beat twenty started ones.
 - **Map courses to interview topics.** Agents → [agent architecture](./cca-f-master-guide/09-agent-architecture.md); RAG → [RAG and knowledge](./cca-f-master-guide/10-rag-and-knowledge.md); production → [reliability](./cca-f-master-guide/12-reliability-and-production.md) and [security](./cca-f-master-guide/13-security.md).
 - **Re-check prices** on NVIDIA courses; their free and paid lists change.

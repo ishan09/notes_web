@@ -199,8 +199,8 @@ vLLM docs (verify current URL).
 - [x] Precision/recall curves, ROC-AUC (receiver operating characteristic, area under the curve), calibration; training–serving skew; feature stores; when gradient-boosted trees beat an LLM. Extend the existing small-classifiers section rather than duplicating it.
 
 #### 10. Portfolio projects and staying current
-- [ ] 2–3 project blueprints that show staff-level judgement: an eval harness with CI gates, a RAG system with an eval dashboard and feedback loop, an agent with guardrails and red-team suite. Expand the weekend project in `free-ai-courses.md`.
-- [ ] A "how to stay current" routine: provider changelogs, a short list of practitioner blogs (Eugene Yan, Hamel Husain, Chip Huyen, Simon Willison, Lilian Weng), conference talks (AI Engineer), papers.
+- [x] 2–3 project blueprints that show staff-level judgement: an eval harness with CI gates, a RAG system with an eval dashboard and feedback loop, an agent with guardrails and red-team suite. Expand the weekend project in `free-ai-courses.md`.
+- [x] A "how to stay current" routine: provider changelogs, a short list of practitioner blogs (Eugene Yan, Hamel Husain, Chip Huyen, Simon Willison, Lilian Weng), conference talks (AI Engineer), papers.
 
 ---
 
@@ -223,12 +223,13 @@ vLLM docs (verify current URL).
 | 2026-12-19 | Item 7 done | `16-red-teaming-and-responsible-ai.md`: what red teaming is/isn't, method loop (diagram), OWASP LLM Top 10 (2025, verified) mapped to attacks and controls, tools (Promptfoo plugins/strategies + config, garak, PyRIT, safety classifiers), ASR with Wilson intervals (code) and severity gates, counterfactual bias testing (code) and slice metrics, model/system cards, abuse monitoring, NIST AI RMF / OWASP / MITRE ATLAS / EU AI Act. Glossary: ASR (attack success rate), Jailbreak, Model card/System card, Red teaming. Linked from CCA-F security. Next: item 8 |
 | 2026-12-19 | Item 8 done | `17-agent-memory-design.md`: why/when memory, four memory types and stores, write–manage–read loop (diagram), what/when to write + extraction code with structured output, consolidation/dedup/conflicts/forgetting, recall ranking (relevance + recency + importance), worked cost example (400K-token history ≈ $0.80/turn vs ≈ $0.004 with profile + top-5), shared vs per-agent memory, privacy/deletion, memory poisoning, tested Claude memory-tool handler with path-traversal protection, memory evals (LoCoMo, LongMemEval). Glossary: Agent memory, Memory poisoning. Linked from CCA-F context engineering. Next: item 9 |
 | 2026-12-19 | Item 9 done | `18-classic-ml-basics-for-ai-engineers.md` (linked from the small-classifiers section): confusion matrix and metrics, 99%-accuracy worked example, thresholds with PR vs ROC (diagram), calibration (reliability diagram, Brier, Platt/isotonic; LLM self-confidence caveat), runnable scikit-learn 1.10 example (ROC-AUC 0.89 vs PR-AUC 0.61, precision 0.20 at 80% recall; calibration no gain), splits and leakage, training–serving skew table, drift and feature stores, when boosted trees beat an LLM. Glossary: Feature store, Gradient-boosted trees, Precision, ROC-AUC, Training–serving skew. Next: item 10 |
+| 2026-12-19 | Item 10 done — plan complete | `19-portfolio-projects-and-staying-current.md` (linked from the weekend project in `free-ai-courses.md`): staff-level signals, three project blueprints (eval harness + CI gate with tested runner code and GitHub Actions workflow; RAG + dashboard + feedback loop with experiment table; agent + guardrails + red-team suite), README structure, weekly/monthly/quarterly staying-current routine with verified changelog and practitioner links, checklist for judging new releases. All 10 items done. |
 
 ---
 
 ## 6. Notes for the next session
 
-- **Items 1–9 are done** (pages `11`–`18` in `08-AI/ai-engineering-architecture/`, plus `06-leadership/06-leading-ai-engineering-at-staff-level.md`). Next is **item 10: Portfolio projects and staying current**: expand the weekend project in `08-AI/free-ai-courses.md` or add a new page, with 2–3 project blueprints and a staying-current routine.
+- **All 10 items are done** (pages `11`–`19` in `08-AI/ai-engineering-architecture/`, plus `06-leadership/06-leading-ai-engineering-at-staff-level.md`). Suggested next work: (1) split `11-ai-system-design-walkthroughs.md` (~1,700 lines) into one page per design; (2) quarterly refresh of volatile facts (prices, model parameters, fine-tuning availability, OWASP list); (3) re-run the job-posting research to see whether new skills have appeared.
 - Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
 - Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
 - Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.
