@@ -56,6 +56,11 @@ sidebar_position: 5
 
 ---
 
+### ASR (Attack Success Rate)
+
+**What**: in red teaming, successful attacks ÷ attempts, measured per category with a pre-agreed definition of "success". Not to be confused with ASR as automatic speech recognition ([STT / ASR](#stt--asr-speech-to-text--automatic-speech-recognition)).
+**Report it with an interval**: 0 successes in 300 attempts still allows a true rate up to about 1.3%. See [Measuring attack success rate](./ai-engineering-architecture/16-red-teaming-and-responsible-ai.md#measuring-attack-success-rate).
+
 ### Attention / Self-attention
 
 **What**: the mechanism inside a [transformer](#transformer) that lets each token look at the other tokens and pull in information from the relevant ones. Each token makes a *query* ("what am I looking for?"), every token offers a *key* ("what do I contain?") and a *value* ("what I hand over"); query–key similarity decides how much of each value is blended in.
@@ -533,6 +538,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 
 ## J
 
+### Jailbreak
+
+**What**: a prompt designed to get a model to ignore its safety rules or instructions, for example through role-play, encoding tricks or many examples in a long context. Different from [prompt injection](#prompt-injection), where untrusted **content** (a document, a web page) carries instructions into an application.
+See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teaming-and-responsible-ai.md).
+
 ### JSON (JavaScript Object Notation)
 
 **What**: a plain-text data format of keys and values, e.g., `{"name": "Asha", "age": 31}`. It is the standard way to exchange structured data between programs and the format of most structured LLM output.
@@ -636,6 +646,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 ### MMLU (Massive Multitask Language Understanding)
 
 **What**: a widely used public benchmark of multiple-choice questions across 57 subjects, used to compare models' general knowledge.
+
+### Model card / System card
+
+**What**: a **model card** documents a model: intended use, training data overview, evaluation results, limitations. A **system card** does the same for a whole AI system: purpose, models used, data, safety evaluations and red-team results, oversight, and how to report problems.
+**Who reads them**: auditors, enterprise customers, leadership and on-call engineers. See [Model cards and system cards](./ai-engineering-architecture/16-red-teaming-and-responsible-ai.md#model-cards-system-cards-and-abuse-monitoring).
 
 ### MoE (Mixture of Experts)
 
@@ -788,6 +803,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 **What**: recall is the share of all relevant items that were found. **Recall@k** asks whether the relevant chunk appears in the top `k` results, averaged over test queries.
 **Example**: recall@10 = 0.9 means that for 90% of questions the right chunk is somewhere in the top 10.
 **Precision@k** is the opposite view: what fraction of the top `k` results are relevant.
+
+### Red teaming
+
+**What**: deliberately attacking your own AI system (jailbreaks, prompt injection, data leakage, unauthorised actions, harmful output) to find failures before attackers or users do.
+**How**: threat model → manual exploration → automated probes → attack success rate per category → fixes → every successful attack becomes a regression test in CI. See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teaming-and-responsible-ai.md#the-red-teaming-method).
 
 ### Reranker / Reranking
 

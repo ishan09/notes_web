@@ -178,9 +178,9 @@ vLLM docs (verify current URL).
 #### 7. Responsible AI and red teaming in practice
 **File:** extend `08-AI/cca-f-master-guide/13-security.md` or add `16-red-teaming-and-responsible-ai.md`
 
-- [ ] Red-teaming method: threat model → manual exploration → automated probes at scale → measure **attack success rate** per category → CI gate → regression suite.
-- [ ] Tools and what each is for: Promptfoo (config-driven, CI), garak (probe scanner), PyRIT (programmable multi-turn campaigns). Verify current features.
-- [ ] Bias and fairness testing on real outputs (counterfactual prompts, slice metrics); model and system cards; abuse monitoring.
+- [x] Red-teaming method: threat model → manual exploration → automated probes at scale → measure **attack success rate** per category → CI gate → regression suite.
+- [x] Tools and what each is for: Promptfoo (config-driven, CI), garak (probe scanner), PyRIT (programmable multi-turn campaigns). Verify current features.
+- [x] Bias and fairness testing on real outputs (counterfactual prompts, slice metrics); model and system cards; abuse monitoring.
 
 **Read first:** [Promptfoo: How to red team LLM applications](https://promptfoo.dev/docs/guides/llm-redteaming) ·
 [garak (NVIDIA)](https://github.com/NVIDIA/garak) · [PyRIT (Microsoft)](https://github.com/Azure/PyRIT) ·
@@ -220,12 +220,13 @@ vLLM docs (verify current URL).
 | 2026-12-19 | Item 4 done | `06-leadership/06-leading-ai-engineering-at-staff-level.md`: what changes with AI (table), AI design doc template + filled example, paved-road platform (diagram), build vs buy per layer, adoption OKRs, eval culture practices + maturity levels, AI incidents (differences, severities, postmortem template), communicating model risk to executives, saying no (warning signs + script), STAR prompts. Linked from 05-leading-ai-augmented-development and the walkthroughs page. Next: item 5 |
 | 2026-12-19 | Item 5 done | `14-voice-and-multimodal-systems.md`: cascaded vs speech-to-speech vs hybrid (diagram), Twilio mouth-to-ear benchmarks (STT 350, TTFT 375, TTS 100 ms, ≈1.1 s total; directional) and levers ranked, endpointing approaches, barge-in state diagram + history truncation code, telephony/WebRTC/frameworks, vision vs OCR table, Claude image/PDF code, verified visual-token rule (⌈w/28⌉×⌈h/28⌉, standard-tier cap ≈1,560; PDF page = 1.5–3K text + ≤1,568 visual tokens), cost examples (10K PDF pages, 1 min video), voice/multimodal evals with WER code. Next: item 6 |
 | 2026-12-19 | Item 6 done | `15-inference-capacity-planning.md`: prefill vs decode, chunked prefill, throughput–latency–batch trade-off (diagram), SLOs per product, worked users-per-server example (load-test table → Little's law → fleet size, code), why GPU utilization misleads (VMware study: ~37% SM active at ceiling, ~10% KV use, 4×H100 300 users vs 2×H200 85 = 3.5× non-linear), offline vs online benchmarks + `vllm bench serve`, autoscaling signals, cold starts, failover, open-weight model checklist, self-hosted $/request vs hosted small model at utilization levels. Glossary: ITL, Little's law, MoE, Prefill/Decode, Tensor parallelism. Note: the '64–256 batch plateau' claim was not verified, so the page cites the irregular-peaks finding instead. Next: item 7 |
+| 2026-12-19 | Item 7 done | `16-red-teaming-and-responsible-ai.md`: what red teaming is/isn't, method loop (diagram), OWASP LLM Top 10 (2025, verified) mapped to attacks and controls, tools (Promptfoo plugins/strategies + config, garak, PyRIT, safety classifiers), ASR with Wilson intervals (code) and severity gates, counterfactual bias testing (code) and slice metrics, model/system cards, abuse monitoring, NIST AI RMF / OWASP / MITRE ATLAS / EU AI Act. Glossary: ASR (attack success rate), Jailbreak, Model card/System card, Red teaming. Linked from CCA-F security. Next: item 8 |
 
 ---
 
 ## 6. Notes for the next session
 
-- **Items 1–6 are done** (pages `11`–`15` in `08-AI/ai-engineering-architecture/`, plus `06-leadership/06-leading-ai-engineering-at-staff-level.md`). Next is **item 7: Responsible AI and red teaming** (new page `16-red-teaming-and-responsible-ai.md`, linked from `cca-f-master-guide/13-security.md`).
+- **Items 1–7 (Tiers 1–2) are done** (pages `11`–`16` in `08-AI/ai-engineering-architecture/`, plus `06-leadership/06-leading-ai-engineering-at-staff-level.md`). Next is **Tier 3, item 8: Agent memory design** (new page `17-agent-memory-design.md`; link to the Claude memory tool and context-engineering pages).
 - Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
 - Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
 - Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.

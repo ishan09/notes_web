@@ -343,6 +343,8 @@ Standard controls, with AI-specific notes:
 
 ---
 
+**Testing these defences**: the red-teaming method, tools (Promptfoo, garak, PyRIT), attack-success-rate statistics and bias testing are on [Red teaming and responsible AI](../ai-engineering-architecture/16-red-teaming-and-responsible-ai.md).
+
 ## Key takeaways
 
 - You cannot make the model safe; you make the **consequences bounded**. Security is capability management.
