@@ -124,6 +124,9 @@ $ per call      = uncached input × input price + cached input × cache-read pri
 | Describes the system | Summarises **the trade-offs made and what would change their mind** |
 | Thinks about this team | Thinks about **reuse**: "the retrieval service and eval harness become a platform for the next three assistants" |
 
+The leadership side of the role (AI design docs, the paved-road platform, eval culture, AI incidents, saying no) is on
+[Leading AI engineering at staff level](../../06-leadership/06-leading-ai-engineering-at-staff-level.md).
+
 ---
 
 ## Design 1: Customer-support copilot

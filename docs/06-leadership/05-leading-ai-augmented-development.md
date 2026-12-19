@@ -1,6 +1,6 @@
 # Leading AI-Augmented Development and Cultural Change
 
-Introducing AI coding tools and agentic workflows is a change-management problem as much as a tooling one. For related technical detail see the `08-AI` section (Claude Code workflows, MCP, agent architecture, security).
+Introducing AI coding tools and agentic workflows is a change-management problem as much as a tooling one. For related technical detail see the `08-AI` section (Claude Code workflows, MCP, agent architecture, security). For leading the **building** of AI products (design docs, platform, eval culture, incidents), see [Leading AI engineering at staff level](./06-leading-ai-engineering-at-staff-level.md).
 
 ## Goals
 
