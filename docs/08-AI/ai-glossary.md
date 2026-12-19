@@ -15,6 +15,11 @@ sidebar_position: 5
 
 ## A
 
+### A/B test (controlled experiment)
+
+**What**: split users at random into a control group (A, current version) and a treatment group (B, new version) and compare a pre-agreed metric. Random assignment is what lets you say B **caused** the difference.
+**For AI features**: randomise by user or account, not by request; run at least 1–2 full weeks to see past novelty effects; treat cost and latency as guardrails. See [A/B testing LLM features](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#ab-testing-llm-features).
+
 ### ACL (Access Control List)
 
 **What**: a list attached to a resource saying who may access it, e.g., `["group:hr", "region:emea"]`.
@@ -212,6 +217,11 @@ sidebar_position: 5
 
 ## D
 
+### Data flywheel
+
+**What**: a loop in which production use improves the system: traces → sampled scoring → human review → failure categories → new eval cases, fixes and training data → a better, gated release → more traces.
+**Why**: each real failure becomes a regression test, so quality ratchets up instead of drifting. See [The data flywheel](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#the-data-flywheel).
+
 ### Deflection rate / Resolution rate
 
 **What**: the share of support conversations an AI assistant resolves **without a human**. A trustworthy version counts a conversation as resolved only if there is no handoff, no new ticket and no reopen within a set window (for example 7 days); otherwise "the user gave up" looks like success.
@@ -222,6 +232,11 @@ sidebar_position: 5
 **Dense**: retrieval with [embeddings](#embedding). Every text becomes a vector of a few hundred to a few thousand numbers, almost all non-zero. Dense retrieval matches **meaning**.
 **Sparse**: retrieval with keyword-weight vectors where most entries are zero, one entry per vocabulary word ([BM25](#bm25-best-matching-25), SPLADE). Sparse retrieval matches **exact terms**.
 **Hybrid** uses both.
+
+### Design effect / ICC (Intra-Cluster Correlation)
+
+**What**: when observations come in groups (several conversations per user), they are not independent. The **ICC** measures how alike items in one group are; the **design effect** 1 + (m − 1) × ICC says how much bigger the sample must be, where m is the group size.
+**Example**: 5 conversations per user and ICC 0.1 → design effect 1.4 → 40% more conversations needed. See the [worked example](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#worked-example-sample-size-for-an-ab-test).
 
 ### DLP (Data Loss Prevention)
 
@@ -474,6 +489,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 **What**: a security bug where a user can access someone else's data by changing an ID in a request (e.g., `/invoices/1002` → `/invoices/1003`) because the server doesn't check ownership.
 **In AI**: agents calling tools with IDs taken from model output must have ownership checks enforced by the tool, not the prompt.
 
+### Interleaving
+
+**What**: an experiment for ranking systems: results from version A and version B are mixed into one list, and clicks show which version users prefer.
+**Why**: needs far less traffic than an A/B test for search and retrieval changes, because each user compares both directly. See [Canary, A/B, interleaving and bandits](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#canary-ab-interleaving-and-bandits).
+
 ### IR (Information Retrieval)
 
 **What**: the field of finding relevant documents for a query. It includes search engines, ranking and relevance metrics.
@@ -634,6 +654,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 
 **What**: converting images of text (scanned PDFs, photos) into machine-readable text.
 **Why it matters**: if OCR quality is poor, everything downstream is poor. Measure it per source.
+
+### OEC (Overall Evaluation Criterion)
+
+**What**: the single primary metric that decides an experiment, agreed **before** it starts. Guardrail metrics can veto a win but cannot create one.
+**Example**: for a support bot, resolution without a human and with no repeat contact within 7 days. See [Which metrics](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#which-metrics-product-model-and-guardrail).
 
 ### OWASP (Open Worldwide Application Security Project)
 
@@ -826,6 +851,11 @@ description: Write release notes from merged PRs in our house format. Use when a
 ### SSO (Single Sign-On)
 
 **What**: logging in once with a company identity provider (e.g., Okta, Entra ID) and getting access to many apps without separate passwords.
+
+### Statistical power
+
+**What**: the probability that an experiment detects an effect **if it is real**. 80% is the usual target. Higher power, smaller effects and noisier metrics all need bigger samples.
+**Example**: detecting 60% → 63% task success at 80% power and α = 0.05 needs about 4,100 conversations per arm. See the [worked example](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#worked-example-sample-size-for-an-ab-test).
 
 ### stdio (standard input/output)
 
