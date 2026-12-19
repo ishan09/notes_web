@@ -373,6 +373,56 @@ The chunk's score is the sum across query words.
 
 **Weaknesses**: no understanding of synonyms ("car" ≠ "automobile") or paraphrase, and sensitivity to spelling. That is why it is combined with vector search rather than used alone.
 
+#### BM25 card: what, why, when, how, alternatives
+
+| | |
+|---|---|
+| **What** | A keyword-ranking formula over an inverted index: scores chunks by how often the query's words appear, how rare those words are, and how long the chunk is. |
+| **Why** | Embeddings blur exact tokens. BM25 matches them exactly — error codes, SKUs, clause numbers, names, acronyms — and it is cheap, fast, explainable and needs no model or GPU. |
+| **When to use** | Almost always, **alongside** vector search (hybrid). Use it **on its own** when queries are mostly exact lookups: logs, code search, product catalogues, legal or standards documents searched by clause ID. |
+| **When not to** | As the *only* retriever for conversational, paraphrase-heavy questions ("can I take time off when my baby arrives?" shares no words with "parental leave policy"), or for cross-language search. |
+| **How** | Index the chunk text in a full-text engine, run the query's words against it in parallel with the vector search, then fuse the two lists with RRF (§10.5.3). |
+| **Alternatives** | Learned sparse retrieval (e.g. SPLADE), vector-only search, or LLM query expansion feeding BM25 (below). |
+
+**The two tuning settings.** BM25 has two parameters; the common defaults (`k1 ≈ 1.2`, `b = 0.75`) are fine
+for most corpora, but you should know what they do:
+
+- **`k1` — how fast repetition stops helping.** The term-frequency contribution is roughly
+  `tf × (k1 + 1) / (tf + k1 × length_factor)`. With `k1 = 1.2` and an average-length chunk, a word that appears
+  1, 3 and 30 times contributes about **1.0, 1.6 and 2.1** — thirty mentions are barely better than three. A
+  higher `k1` lets repetition count for more.
+- **`b` — how much long chunks are penalised** (0 = not at all, 1 = fully). Lower it when long chunks are
+  genuinely more informative; raise it when long boilerplate-heavy chunks win too often.
+
+Tune these only with an eval set (recall@k on real queries, see [ch. 11 §11.4](./11-evaluation.md#114-rag-evaluation)) — and
+usually only after chunking and hybrid fusion are right.
+
+**Where BM25 actually runs.**
+
+| Option | Notes |
+|---|---|
+| Elasticsearch / OpenSearch | BM25 is the default scoring; mature filters, analysers (stemming, synonyms) and hybrid search |
+| Vector databases with built-in hybrid search | Many store a sparse or full-text index next to the vectors and fuse for you |
+| PostgreSQL | Built-in full-text search (`tsvector`, `ts_rank`) is keyword ranking but **not** true BM25; extensions add BM25 |
+| An in-process library (e.g. `rank_bm25` in Python) | Fine for prototypes and small corpora; no persistence or filtering |
+
+**Alternatives in more detail.**
+
+- **Learned sparse retrieval (e.g. SPLADE).** A model writes a *weighted keyword list* for each chunk, including
+  related words that are not in the text ("automobile" gets weight on "car"). You keep exact matching and an
+  inverted index, but gain some synonym understanding. Costs: a model at indexing and query time.
+- **Query expansion.** Ask a small LLM to add synonyms or likely phrasings to the query before BM25
+  ("time off baby" → "parental leave, maternity, paternity"). Cheap way to cover BM25's synonym blind spot.
+- **Vector-only.** Simpler to run, acceptable when users never search by codes or names — measure first, because
+  the failures (exact identifiers) are exactly the queries enterprise users care about.
+
+**Worked example — why hybrid beats either alone:**
+
+| Query | Vector search top hit | BM25 top hit |
+|---|---|---|
+| "error ERR_4031 on checkout" | A general "checkout problems" page | ✅ The runbook that mentions `ERR_4031` |
+| "can I take time off when my baby arrives?" | ✅ "Parental leave policy" | A page that happens to say "time off" and "arrives" |
+
 ### 10.5.3 Fusing dense and keyword results (RRF)
 
 **The problem**: you now have two ranked lists. Vector search returns cosine similarities like 0.83; BM25 returns scores like 14.2. They are on **different scales**, so you can't just add them.
@@ -425,6 +475,103 @@ Every online step adds time. Typical, illustrative numbers for an interactive as
 
 **Rule of thumb**: generation dominates, but rewrite plus rerank can add about 0.5 s. Measure each step in traces ([deployment and operations](./18-deployment-and-operations.md)) before optimising.
 
+### 10.6.2 Metadata card: what, why, when, how, alternatives
+
+| | |
+|---|---|
+| **What** | Structured fields stored next to each chunk: source, title, section path, page, dates, version, document type, language, tenant, ACL (who may see it). See the field list in §10.2. |
+| **Why** | It turns "similar text" into "the *right* text for *this* user, *now*": permissions, freshness, scope, citations and debugging all depend on it. |
+| **When to use** | Always capture it. **Filter** on it for access control (always), tenant, version/date and explicit scope in the question ("in the 2025 EMEA handbook"). |
+| **When not to** | Don't filter on fields that are often missing or unreliable — the filter silently removes the right answer. Don't let an LLM decide security filters. |
+| **How** | Capture at ingestion → index as filterable fields → apply filters during search (pre-filter) → use it again for boosting, prompts and citations. |
+| **Alternatives** | Separate indexes per tenant or per document set, routing to different indexes, or putting the metadata into the chunk text instead of filtering. |
+
+**Where metadata comes from.**
+
+| Source | Example | Reliability |
+|---|---|---|
+| The source system | SharePoint permissions, CMS publish date, ticket status | Highest — copy it, don't re-derive it |
+| Parsing the document | Title, headings → `section_path`, page numbers | Good, if parsing is good |
+| Rules on the path or name | `/policies/emea/…` → `region: emea` | Good for well-organised stores |
+| LLM tagging at ingestion | `doc_type`, `topic`, `product` from the text | Useful, but check a sample — never for ACLs |
+
+**Five ways metadata is used — not only filtering.**
+
+1. **Hard filters (must match).** ACL and tenant on every query, built from the *authenticated user*, never
+   from the question text. Pre-filter for correctness (§10.5).
+2. **Soft boosts (prefer, don't exclude).** Nudge the ranking instead of cutting results, e.g. prefer newer
+   versions:
+
+   ```python
+   from datetime import date
+   def boosted(score: float, effective: date, today: date) -> float:
+       age_years = (today - effective).days / 365
+       return score + 0.1 * max(0.0, 1 - age_years / 3)     # up to +0.1 for new docs, fading over 3 years
+   ```
+
+3. **Self-query: turn the question into filters.** A small LLM extracts scope from the question into a strict
+   schema; your code validates the values and adds the security filters itself:
+
+   ```python
+   FILTER_SCHEMA = {"type": "object", "properties": {
+       "year":   {"type": ["integer", "null"]},
+       "region": {"type": ["string", "null"], "enum": ["emea", "amer", "apac", None]},
+       "doc_type": {"type": ["string", "null"], "enum": ["policy", "faq", "contract", None]}},
+       "required": ["year", "region", "doc_type"], "additionalProperties": False}
+
+   # "What was the 2025 travel policy in EMEA?" → {"year": 2025, "region": "emea", "doc_type": "policy"}
+   filters = extract_filters(question)                        # Claude call with output_config.format
+   filters["acl"] = user.groups                               # ALWAYS from auth, never from the model
+   ```
+
+4. **Context for the model.** Put title, section and date in front of each retrieved chunk in the prompt, so the
+   model can prefer the current version and cite precisely:
+   `<chunk source="HR Handbook 2026" section="Leave > Parental" effective="2026-01-01">…</chunk>`.
+5. **Citations and debugging.** `source_uri`, `page` and `chunk_id` let you show users where an answer came from
+   and let engineers trace a bad answer back to the exact chunk.
+
+**When metadata hurts — example.** A user asks *"What's our 2025 expense limit?"* Self-query adds
+`year = 2025`, but the current policy was published in 2024 and is still in force, so the filter removes it
+and the answer is "I don't know". Fixes: filter on an **effective date range** (`effective_date ≤ 2025-12-31`
+and not superseded) instead of a publication year; fall back to an unfiltered search when a filtered search
+returns nothing (except for ACL and tenant filters, which never relax).
+
+**Alternatives in more detail.**
+
+| Option | When it fits | Trade-off |
+|---|---|---|
+| **One shared index + metadata filters** | Many tenants, shared content, moderate isolation needs | Cheapest to run; one missing filter is a cross-tenant leak (§10.11.2) |
+| **Separate index per tenant** | Regulated or high-isolation customers | Strongest isolation; more indexes to operate and re-index |
+| **Routing to different indexes** | Clearly different collections (HR vs engineering docs) | Smaller, cleaner searches; needs a reliable router |
+| **Metadata in the chunk text** (e.g. title and section prepended before embedding) | Improves *ranking* for scoped questions | Helps similarity, but is not a guarantee — never a substitute for ACL filters |
+
+### 10.6.3 Decision: do I need BM25, a reranker, metadata filters?
+
+```mermaid
+flowchart TD
+    A["Users search for codes, IDs or names?"] -->|yes| B["Add BM25: hybrid search"]
+    A -->|no| C["Vector search may be enough: confirm with an eval"]
+    B --> D["recall@50 high but recall@5 low?"]
+    C --> D
+    D -->|yes| E["Add a reranker"]
+    D -->|no, recall@50 also low| F["Fix chunking, rewriting or hybrid search first"]
+    D -->|no, both high| G["Skip the reranker for now"]
+    E --> H["Multi-user, versioned or permissioned content?"]
+    F --> H
+    G --> H
+    H -->|yes| I["Metadata filters: ACL and tenant always, dates and versions"]
+    H -->|no| J["Capture metadata anyway, for citations and debugging"]
+```
+
+**Diagram label mapping**
+
+| Diagram label | Meaning in the text |
+|---|---|
+| Hybrid search | BM25 keyword search plus vector search, fused with RRF (§10.5.2–10.5.3) |
+| recall@50 / recall@5 | Share of eval questions whose correct chunk appears in the top 50 / top 5 results ([ch. 11 §11.4](./11-evaluation.md#114-rag-evaluation)) |
+| Reranker | Second-stage scorer over the shortlist (§10.7) |
+| Metadata filters | Hard constraints applied during search (§10.6.2) |
+
 ---
 
 ## 10.7 Reranking
@@ -465,6 +612,64 @@ Hosted rerank APIs (from several search and embedding vendors) do the same job w
 yourself.
 
 Then **order for attention**: place rank 1 first and rank 2 last, with the rest between (§8.2.2).
+
+#### Reranking card: what, why, when, how, alternatives
+
+| | |
+|---|---|
+| **What** | A second, slower and more accurate scoring pass over the shortlist from first-stage retrieval. Usually a cross-encoder that reads the question and each chunk *together*. |
+| **Why** | First-stage retrieval is tuned for recall (find it somewhere in the top 50); the model only sees the top 3–8. Reranking moves the right chunk from rank 23 into the top 5. |
+| **When to use** | Most production RAG over more than a few hundred documents; whenever evals show the right chunk is *retrieved* (recall@50 is high) but not *ranked* high enough (recall@5 is low). |
+| **When not to** | Tiny corpora where everything fits in context anyway; strict latency budgets where 50–300 ms matters more than precision; or when evals show recall@5 ≈ recall@50 already (nothing to move up). |
+| **How** | Retrieve ~20–50 candidates with hybrid search → score each (question, chunk) pair → sort → keep the top 3–8 above a score threshold → order them for attention (§8.2.2). |
+| **Alternatives** | An LLM as reranker, late-interaction models (ColBERT-style), hosted rerank APIs, MMR for diversity, or simply better first-stage retrieval. |
+
+**Deciding whether you need it — measure, don't guess.** On your eval set, compute recall at two depths:
+
+| Metric | Result | Meaning | Action |
+|---|---|---|---|
+| recall@50 | 0.95 | The right chunk is almost always *somewhere* in the shortlist | — |
+| recall@5 | 0.62 | …but often not in the part the model sees | **Add a reranker** — this gap is exactly what it closes |
+| recall@50 | 0.60 | The right chunk often is not retrieved at all | A reranker **cannot** help; fix chunking, hybrid search or query rewriting first |
+
+**Tuning knobs.**
+
+- **Candidate count** — more candidates raise the ceiling but cost latency linearly (50 candidates = 50 model
+  passes). 20–50 is the usual range; measure where recall stops improving.
+- **Threshold** — keep only chunks above a score cut-off, so a question with no good answer gets *no* context and
+  the model can say "I don't know". Calibrate the cut-off on the eval set; raw scores are not probabilities.
+- **Keep count** — 3–8 chunks; more dilutes attention (§1.1.5).
+
+**Alternatives in more detail.**
+
+| Option | How it works | Trade-off |
+|---|---|---|
+| **Cross-encoder (self-hosted)** | Small open model scores each pair | Good accuracy, 50–300 ms, you run the model |
+| **Hosted rerank API** | Vendor runs the reranker (several search and embedding vendors offer one) | No infrastructure; per-call cost; data leaves your network |
+| **LLM as reranker** | Ask a fast LLM to score or order the candidates | Very good at subtle relevance; slower and pricier — 50 candidates × ~300 tokens ≈ 15K input tokens per query |
+| **Late interaction (ColBERT-style)** | Stores one vector per *token* and matches token-by-token at query time | Between bi-encoder and cross-encoder in accuracy and cost; bigger index |
+| **MMR (Maximal Marginal Relevance)** | Picks chunks that are relevant **and** different from ones already chosen | Fixes "top 5 are near-duplicates"; does not improve relevance itself — often applied after reranking |
+| **No reranker, better retrieval** | Contextual chunking, hybrid search, query rewriting | Cheaper; may be enough when recall@5 is already high |
+
+**Example — an LLM reranker with a strict output schema:**
+
+```python
+def llm_rerank(question: str, chunks: list[str], keep: int = 5) -> list[str]:
+    listing = "\n".join(f'<chunk id="{i}">{c}</chunk>' for i, c in enumerate(chunks))
+    r = client.messages.create(
+        model="claude-haiku-5-5", max_tokens=500,
+        output_config={"format": {"type": "json_schema", "schema": {
+            "type": "object",
+            "properties": {"ranked_ids": {"type": "array", "items": {"type": "integer"}}},
+            "required": ["ranked_ids"], "additionalProperties": False}}},
+        messages=[{"role": "user", "content":
+            f"Question: {question}\n\n{listing}\n\n"
+            f"Return the ids of the chunks that help answer the question, most useful first. "
+            f"Leave out chunks that do not help."}],
+    )
+    ids = json.loads(r.content[0].text)["ranked_ids"]
+    return [chunks[i] for i in ids if 0 <= i < len(chunks)][:keep]   # guard against bad ids
+```
 
 ---
 

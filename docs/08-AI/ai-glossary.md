@@ -81,6 +81,7 @@ sidebar_position: 5
 **Why it matters in RAG**: embeddings blur exact tokens like error codes, product SKUs, clause numbers and names. BM25 matches them exactly. Combining the two is called [hybrid search](#hybrid-search).
 
 ---
+**Full card (what, why, when, when not, how, alternatives)**: [RAG chapter](./cca-f-master-guide/10-rag-and-knowledge.md#bm25-card-what-why-when-how-alternatives).
 
 ### budget_tokens
 
@@ -554,6 +555,7 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 **What**: restricting search results by fields such as ACL, date, tenant or language.
 - **Pre-filter**: apply the filter **during** the search. Correct, and always use it for permissions.
 - **Post-filter**: search first, then drop rows. Faster, but it can return fewer than `k` results, or none, and can leak through result counts.
+**Full card (what, why, when, when not, how, alternatives)**: [RAG chapter](./cca-f-master-guide/10-rag-and-knowledge.md#1062-metadata-card-what-why-when-how-alternatives).
 
 ### ML (Machine Learning)
 
@@ -704,6 +706,7 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 
 **What**: a second-stage model, usually a [cross-encoder](#cross-encoder), that re-scores the top-k candidates against the query and reorders them, keeping the best top-n.
 **Why**: often the single biggest quality gain in RAG. The right chunk retrieved at rank 23 gets promoted into the prompt.
+**Full card (what, why, when, when not, how, alternatives)**: [RAG chapter](./cca-f-master-guide/10-rag-and-knowledge.md#reranking-card-what-why-when-how-alternatives).
 
 ### REST (Representational State Transfer)
 
