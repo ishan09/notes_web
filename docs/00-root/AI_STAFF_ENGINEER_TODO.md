@@ -166,10 +166,10 @@ Most numbers come from vendors; present them as directional.
 #### 6. Self-hosting and inference capacity planning (deep dive)
 **File:** extend `01-model-topology-and-inference-economics.md` or add `15-inference-capacity-planning.md`
 
-- [ ] Throughput vs latency vs batch size; why throughput plateaus (batch ~64–256 in one vLLM study); input/output length effects.
-- [ ] Capacity maths: users per GPU under a p95 latency SLO; why the practical ceiling is below raw GPU utilisation; non-linear scaling across GPU types.
-- [ ] Offline (batch) vs online (serving) benchmarks; how to run a load test.
-- [ ] Autoscaling on queue depth and KV-cache usage; multi-region failover; choosing an open-weight model; self-hosted $/1M tokens vs API.
+- [x] Throughput vs latency vs batch size; why throughput plateaus (batch ~64–256 in one vLLM study); input/output length effects.
+- [x] Capacity maths: users per GPU under a p95 latency SLO; why the practical ceiling is below raw GPU utilisation; non-linear scaling across GPU types.
+- [x] Offline (batch) vs online (serving) benchmarks; how to run a load test.
+- [x] Autoscaling on queue depth and KV-cache usage; multi-region failover; choosing an open-weight model; self-hosted $/1M tokens vs API.
 
 **Read first:** [VMware: How many users can your LLM server really handle?](https://blogs.vmware.com/cloud-foundation/2026/04/30/how-many-users-can-your-llm-server-really-handle/) ·
 [Impact of hyperparameters on LLM inference (vLLM vs HF, arXiv 2408.01050)](https://arxiv.org/abs/2408.01050) ·
@@ -219,12 +219,13 @@ vLLM docs (verify current URL).
 | 2026-12-19 | Item 3 done | `13-fine-tuning-distillation-and-synthetic-data.md`: decision ladder (diagram), methods table (full FT, SFT, LoRA, QLoRA, DPO, RLHF, RL fine-tuning), LoRA parameter/memory maths + TRL code, distillation with Batch-API teacher labels (code) and terms/licence checks, worked distil-vs-Haiku cost comparison, synthetic-data pipeline (diagram) and risks, embedding fine-tuning with hard negatives (code), labelling workflow, evaluating vs prompted baseline, provider options Dec 2026 (no Claude self-serve FT; OpenAI self-serve FT shut down 15 Dec 2026; Bedrock Nova/Llama + Claude 3 Haiku; Gemini SFT/preference/RL). Glossary: Catastrophic forgetting, Distillation, Hard negatives, Synthetic data; Fine-tuning entry updated. Next: item 4 |
 | 2026-12-19 | Item 4 done | `06-leadership/06-leading-ai-engineering-at-staff-level.md`: what changes with AI (table), AI design doc template + filled example, paved-road platform (diagram), build vs buy per layer, adoption OKRs, eval culture practices + maturity levels, AI incidents (differences, severities, postmortem template), communicating model risk to executives, saying no (warning signs + script), STAR prompts. Linked from 05-leading-ai-augmented-development and the walkthroughs page. Next: item 5 |
 | 2026-12-19 | Item 5 done | `14-voice-and-multimodal-systems.md`: cascaded vs speech-to-speech vs hybrid (diagram), Twilio mouth-to-ear benchmarks (STT 350, TTFT 375, TTS 100 ms, ≈1.1 s total; directional) and levers ranked, endpointing approaches, barge-in state diagram + history truncation code, telephony/WebRTC/frameworks, vision vs OCR table, Claude image/PDF code, verified visual-token rule (⌈w/28⌉×⌈h/28⌉, standard-tier cap ≈1,560; PDF page = 1.5–3K text + ≤1,568 visual tokens), cost examples (10K PDF pages, 1 min video), voice/multimodal evals with WER code. Next: item 6 |
+| 2026-12-19 | Item 6 done | `15-inference-capacity-planning.md`: prefill vs decode, chunked prefill, throughput–latency–batch trade-off (diagram), SLOs per product, worked users-per-server example (load-test table → Little's law → fleet size, code), why GPU utilization misleads (VMware study: ~37% SM active at ceiling, ~10% KV use, 4×H100 300 users vs 2×H200 85 = 3.5× non-linear), offline vs online benchmarks + `vllm bench serve`, autoscaling signals, cold starts, failover, open-weight model checklist, self-hosted $/request vs hosted small model at utilization levels. Glossary: ITL, Little's law, MoE, Prefill/Decode, Tensor parallelism. Note: the '64–256 batch plateau' claim was not verified, so the page cites the irregular-peaks finding instead. Next: item 7 |
 
 ---
 
 ## 6. Notes for the next session
 
-- **Items 1–5 are done** (pages `11`–`14` in `08-AI/ai-engineering-architecture/`, plus `06-leadership/06-leading-ai-engineering-at-staff-level.md`). Next is **item 6: Self-hosting and inference capacity planning** (new page `15-inference-capacity-planning.md`, linked from `01-model-topology-and-inference-economics.md`).
+- **Items 1–6 are done** (pages `11`–`15` in `08-AI/ai-engineering-architecture/`, plus `06-leadership/06-leading-ai-engineering-at-staff-level.md`). Next is **item 7: Responsible AI and red teaming** (new page `16-red-teaming-and-responsible-ai.md`, linked from `cca-f-master-guide/13-security.md`).
 - Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
 - Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
 - Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.

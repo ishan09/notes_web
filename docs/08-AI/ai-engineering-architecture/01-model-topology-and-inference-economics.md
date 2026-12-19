@@ -246,6 +246,8 @@ Inference servers matter because they implement **continuous batching** (many re
 
 **Hidden costs**: idle GPUs at night, capacity reservations, model upgrade testing, safety filtering you now own, and on-call.
 
+**Going deeper**: throughput vs latency, users per GPU under a latency target, load testing, autoscaling and self-hosted cost per million tokens are on [Inference capacity planning](./15-inference-capacity-planning.md).
+
 ---
 
 ## Topology Patterns — Routing, Cascades, Fallback
