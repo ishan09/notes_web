@@ -151,11 +151,11 @@ existing `06-leadership/04-strategy-to-technical-vision.md` and `05-leading-ai-a
 #### 5. Real-time voice and multimodal systems
 **File:** `08-AI/ai-engineering-architecture/14-voice-and-multimodal-systems.md`
 
-- [ ] Cascaded (speech-to-text → LLM → text-to-speech) vs speech-to-speech models; why cascaded stays the default when guardrails matter (a text checkpoint before speaking).
-- [ ] **Latency budget** ("mouth-to-ear" turn gap) per stage, with vendor benchmark targets labelled as directional; tool calls as the hidden latency killer.
-- [ ] Turn-taking: endpointing / end-of-turn detection, barge-in (interruptions), keeping interrupted partial replies in history, acknowledgements during slow reasoning.
-- [ ] Image, PDF and video pipelines: when to use vision vs OCR and parsing; cost of image tokens.
-- [ ] Eval for voice: word error rate, task success, latency percentiles.
+- [x] Cascaded (speech-to-text → LLM → text-to-speech) vs speech-to-speech models; why cascaded stays the default when guardrails matter (a text checkpoint before speaking).
+- [x] **Latency budget** ("mouth-to-ear" turn gap) per stage, with vendor benchmark targets labelled as directional; tool calls as the hidden latency killer.
+- [x] Turn-taking: endpointing / end-of-turn detection, barge-in (interruptions), keeping interrupted partial replies in history, acknowledgements during slow reasoning.
+- [x] Image, PDF and video pipelines: when to use vision vs OCR and parsing; cost of image tokens.
+- [x] Eval for voice: word error rate, task success, latency percentiles.
 
 **Read first:** [Twilio: Core latency in AI voice agents](https://www.twilio.com/en-us/blog/developers/best-practices/guide-core-latency-ai-voice-agents) ·
 [Picovoice: Voice UX, latency, turn-taking and barge-in](https://picovoice.ai/guide/voice-agents/voice-ux-latency-turn-taking/) ·
@@ -218,12 +218,13 @@ vLLM docs (verify current URL).
 | 2026-12-19 | Item 2 done | `12-online-evals-experiments-and-feedback-loops.md`: offline vs online, product/model/guardrail metrics, OEC, leading vs lagging, instrumentation schema with trace IDs, explicit vs implicit feedback, sampled online judging (code), A/B testing issues for LLM features, worked sample-size example with design effect (code), canary vs A/B vs interleaving vs bandits, data flywheel diagram (CharacterFlywheel example), signals vs ground truth. Glossary: A/B test, Data flywheel, Design effect/ICC, Interleaving, OEC, Statistical power. Next: item 3 |
 | 2026-12-19 | Item 3 done | `13-fine-tuning-distillation-and-synthetic-data.md`: decision ladder (diagram), methods table (full FT, SFT, LoRA, QLoRA, DPO, RLHF, RL fine-tuning), LoRA parameter/memory maths + TRL code, distillation with Batch-API teacher labels (code) and terms/licence checks, worked distil-vs-Haiku cost comparison, synthetic-data pipeline (diagram) and risks, embedding fine-tuning with hard negatives (code), labelling workflow, evaluating vs prompted baseline, provider options Dec 2026 (no Claude self-serve FT; OpenAI self-serve FT shut down 15 Dec 2026; Bedrock Nova/Llama + Claude 3 Haiku; Gemini SFT/preference/RL). Glossary: Catastrophic forgetting, Distillation, Hard negatives, Synthetic data; Fine-tuning entry updated. Next: item 4 |
 | 2026-12-19 | Item 4 done | `06-leadership/06-leading-ai-engineering-at-staff-level.md`: what changes with AI (table), AI design doc template + filled example, paved-road platform (diagram), build vs buy per layer, adoption OKRs, eval culture practices + maturity levels, AI incidents (differences, severities, postmortem template), communicating model risk to executives, saying no (warning signs + script), STAR prompts. Linked from 05-leading-ai-augmented-development and the walkthroughs page. Next: item 5 |
+| 2026-12-19 | Item 5 done | `14-voice-and-multimodal-systems.md`: cascaded vs speech-to-speech vs hybrid (diagram), Twilio mouth-to-ear benchmarks (STT 350, TTFT 375, TTS 100 ms, ≈1.1 s total; directional) and levers ranked, endpointing approaches, barge-in state diagram + history truncation code, telephony/WebRTC/frameworks, vision vs OCR table, Claude image/PDF code, verified visual-token rule (⌈w/28⌉×⌈h/28⌉, standard-tier cap ≈1,560; PDF page = 1.5–3K text + ≤1,568 visual tokens), cost examples (10K PDF pages, 1 min video), voice/multimodal evals with WER code. Next: item 6 |
 
 ---
 
 ## 6. Notes for the next session
 
-- **Items 1–4 are done** (`11-ai-system-design-walkthroughs.md`, `12-online-evals-…`, `13-fine-tuning-…`, `06-leadership/06-leading-ai-engineering-at-staff-level.md`). Next is **item 5: Real-time voice and multimodal systems** (`14-voice-and-multimodal-systems.md`); build on Design 6 (link to it for the worked design) and add depth: speech-to-speech vs cascaded, per-stage latency with vendor numbers marked directional, turn-taking details, image/PDF/video pipelines and image-token cost, voice evals.
+- **Items 1–5 are done** (pages `11`–`14` in `08-AI/ai-engineering-architecture/`, plus `06-leadership/06-leading-ai-engineering-at-staff-level.md`). Next is **item 6: Self-hosting and inference capacity planning** (new page `15-inference-capacity-planning.md`, linked from `01-model-topology-and-inference-economics.md`).
 - Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
 - Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
 - Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.
