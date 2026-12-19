@@ -68,8 +68,8 @@ Priority order. Tier 1 first.
 #### 1. AI system design walkthroughs
 **File:** `08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md` (split into a folder if it gets too long)
 
-- [ ] **Framework page section**: a 45-minute plan for the interview: restate product (user, task, risk, source of truth) → requirements and non-goals → back-of-envelope (QPS, tokens per request, $/month, latency budget) → architecture → **eval plan** → rollout (shadow, canary) → failure modes → "what breaks at 10×" → trade-off summary.
-- [ ] **Design 1: Customer-support copilot / chatbot** for a SaaS company (answer only from docs; citations; handoff to human; 10M users).
+- [x] **Framework page section**: a 45-minute plan for the interview: restate product (user, task, risk, source of truth) → requirements and non-goals → back-of-envelope (QPS, tokens per request, $/month, latency budget) → architecture → **eval plan** → rollout (shadow, canary) → failure modes → "what breaks at 10×" → trade-off summary.
+- [x] **Design 1: Customer-support copilot / chatbot** for a SaaS company (answer only from docs; citations; handoff to human; 10M users).
 - [ ] **Design 2: Enterprise search / document Q&A** over complex PDFs (tables, scans, charts) with per-user ACLs and multi-tenancy.
 - [ ] **Design 3: Coding agent platform** (sandboxing, tool permissions, long-running tasks, evals on real repos, cost per task).
 - [ ] **Design 4: Document-processing / extraction pipeline** at batch scale (Batch API, caching, cascades, human review queue).
@@ -209,12 +209,13 @@ vLLM docs (verify current URL).
 | Date | Session | Done |
 |---|---|---|
 | 2026-12-19 | Gap analysis + research | Created this plan; no content pages yet |
+| 2026-12-19 | Item 1 started | `11-ai-system-design-walkthroughs.md`: framework, back-of-envelope maths, staff vs senior table, Design 1 (support copilot) with all nine steps; glossary: Deflection rate. Next: Design 2 |
 
 ---
 
 ## 6. Notes for the next session
 
-- Start with **item 1** (system design walkthroughs). Write the framework section first, then one design per PR.
+- Item 1 is in progress: framework + Design 1 are done in `08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md`. Continue with **Design 2**, following the same nine steps and the Design 1 structure (numbers table, architecture diagram + label mapping, eval plan, rollout, failure modes, 10×, trade-off table, 3 follow-up Q&As). Remove it from the "planned" list on that page when done.
 - Many sources above are vendor blogs or prep sites. Prefer company engineering blogs and primary docs where you can find them, and mark vendor numbers as directional.
 - Re-run the job-posting search when starting a new tier; postings close quickly (the ID.me one already has).
 - Search terms that worked: `"Staff AI Engineer" job description LLM evaluation RAG agents`, `GenAI system design interview staff`, `online evaluation A/B testing LLM implicit feedback flywheel`, `voice agent latency budget turn-taking`, `LLM red teaming promptfoo garak PyRIT`, `vLLM capacity planning batch size throughput`.

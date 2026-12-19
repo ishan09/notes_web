@@ -196,6 +196,11 @@ sidebar_position: 5
 
 ## D
 
+### Deflection rate / Resolution rate
+
+**What**: the share of support conversations an AI assistant resolves **without a human**. A trustworthy version counts a conversation as resolved only if there is no handoff, no new ticket and no reopen within a set window (for example 7 days); otherwise "the user gave up" looks like success.
+**Why it matters**: it is usually the main business metric for a support assistant, because each deflected conversation saves the cost of a human-handled ticket. Track it next to CSAT and reopen rate, and against a holdout group, so you measure the real change. [Worked example](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#step-5--eval-plan).
+
 ### Dense vs sparse retrieval
 
 **Dense**: retrieval with [embeddings](#embedding). Every text becomes a vector of a few hundred to a few thousand numbers, almost all non-zero. Dense retrieval matches **meaning**.
