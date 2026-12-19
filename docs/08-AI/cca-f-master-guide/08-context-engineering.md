@@ -315,6 +315,8 @@ Security requirements (these are the exam-relevant part): **never store secrets 
 with PII ([GDPR](../ai-glossary.md#gdpr-general-data-protection-regulation) (General Data Protection Regulation) / CCPA (California Consumer Privacy Act)); and in multi-user systems implement **per-user memory directories and authentication in
 your handlers** — the reference implementations have no built-in access control.
 
+**Designing memory beyond the tool** (what to store, consolidation and forgetting, recall ranking, shared vs per-agent memory, memory poisoning, evaluation): see [Agent memory design](../ai-engineering-architecture/17-agent-memory-design.md).
+
 ### 8.3.4 Retrieval as context management
 
 Retrieval is a context mechanism, not just a [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) technique: instead of carrying knowledge in the window, carry a

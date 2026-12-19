@@ -32,6 +32,11 @@ sidebar_position: 5
 **How it works**: your code sends the task plus a list of [tool definitions](#tool-use--function-calling). The model replies either with a final answer or with a tool call. Your code runs the tool, sends the result back, and the loop repeats until the model stops asking for tools (on the Claude API, until `stop_reason` is no longer `"tool_use"`; see [stop reason](#stop-reason-stop_reason)).
 **Example**: "Refund order 1042 if it arrived damaged." The agent calls `get_order(1042)`, then `get_delivery_photos(1042)`, judges that the item is damaged, and calls `issue_refund(1042)`. A workflow would hard-code those three steps in your code; an agent chooses them at run time, which is why the refund tool itself must still check limits and permissions.
 
+### Agent memory (working, episodic, semantic, procedural)
+
+**What**: what an agent keeps beyond the current request. **Working**: the current task, in the context window. **Episodic**: past events and conversations. **Semantic**: stable facts and preferences. **Procedural**: how-to rules and instructions.
+**Design rule**: facts in structured storage, events in a searchable archive, procedures in versioned instruction files; only a small, relevant selection goes into each prompt. See [Agent memory design](./ai-engineering-architecture/17-agent-memory-design.md).
+
 ### Agentic RAG
 
 **What**: RAG where retrieval is a **tool** the model can call repeatedly. It searches, reads, decides what is missing, and searches again.
@@ -631,6 +636,11 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 ### MCQ (Multiple-Choice Question)
 
 **What**: an exam question with options A–D where you pick the best one.
+
+### Memory poisoning
+
+**What**: a prompt injection that persists: an attacker plants an instruction in content the agent reads (a web page, an email), the agent saves it to memory, and it comes back in every later session.
+**Controls**: store only user-stated or trusted information, as data rather than instructions; keep the source of every memory; red-team it. See [Privacy, deletion and memory poisoning](./ai-engineering-architecture/17-agent-memory-design.md#privacy-deletion-and-memory-poisoning).
 
 ### Metadata filtering (pre-filter vs post-filter)
 
