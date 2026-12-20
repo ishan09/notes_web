@@ -7,6 +7,30 @@
 
 ---
 
+**Chapter map** — this is a long chapter, so jump to the part you need:
+
+| Section | What it covers |
+|---|---|
+| [1.1 Large language model fundamentals](#11-large-language-model-fundamentals-general-llm) | How a large language model works, from training to tokens, context, attention and sampling, at the depth an architect needs. |
+| [1.2 Claude model fundamentals](#12-claude-model-fundamentals-claude-specific) | The Claude model families and their features: adaptive thinking, documents and images, tools, streaming and versioning. |
+| [1.3 Model selection](#13-model-selection-architecture--claude-specific) | How to choose a model, the difference between fallback, routing and cascading, and when not to use an LLM at all. |
+| [1.4 LLM failure modes](#14-llm-failure-modes-general-llm-with-claude-specific-notes) | The ways LLMs fail, mapped from symptom to cause to fix, with the three that dominate agent scenarios. |
+
+**Quick lookup: I need to…**
+
+| I need to… | Go to |
+|---|---|
+| Understand tokens, context windows and why output costs more | [§1.1.3](#113-tokens-and-tokenisation) |
+| Explain temperature and why the same prompt gives different answers | [§1.1.6](#116-sampling-temperature-top-p-determinism) |
+| Choose between Opus, Sonnet and Haiku | [§1.3.1](#131-the-selection-axes) |
+| Tell fallback, routing and cascading apart | [§1.3.3](#133-fallback-routing-and-cascading--three-different-things) |
+| Use adaptive thinking and effort | [§1.2.2](#122-reasoning-adaptive-thinking-and-effort) |
+| Decide when not to use an LLM at all | [§1.3.5](#135-when-not-to-use-an-llm-at-all) |
+
+After the last numbered section, the chapter ends with key takeaways, things to memorise, common mistakes and scenario questions for revision.
+
+---
+
 ## 1.1 Large language model fundamentals **[General LLM]**
 
 *In this section*: how a large language model works, from training to tokens, context, attention and sampling, at the depth an architect needs.

@@ -13,6 +13,36 @@
 
 ---
 
+**Chapter map** — this is a long chapter, so jump to the part you need:
+
+| Section | What it covers |
+|---|---|
+| [7.1 Fundamentals](#71-fundamentals) | What Claude Code is, how its loop gathers context, and what loads when a session starts. |
+| [7.2 Claude Code context](#72-claude-code-context) | Which directories and files Claude Code can see and act on. |
+| [7.3 CLAUDE.md and `.claude/rules/` — persistent project context](#73-claudemd-and-clauderules--persistent-project-context) | The CLAUDE.md hierarchy, what belongs in it, rules files, imports, auto memory and what survives `/compact`. |
+| [7.4 Tools](#74-tools) | The built-in tools and which of them prompt for permission. |
+| [7.5 Permissions](#75-permissions-explicitly-tested) | Permission modes, how allow and deny rules are evaluated, settings precedence and sandboxing. |
+| [7.6 Hooks — the enforcement layer](#76-hooks--the-enforcement-layer-explicitly-tested-incl-as-d1-orchestration-layer-safeguards) | Hooks: shell commands that run at fixed points, their events and contract, a worked policy gate, and hook security. |
+| [7.7 MCP integration in Claude Code](#77-mcp-integration-in-claude-code) | The Claude Code specifics of using MCP servers. |
+| [7.8 Workflows](#78-workflows-explicitly-tested-plan-mode-slash-commands-iterative-refinement-cicd) | Plan mode, the standard workflow, slash commands, skills, and running Claude Code headless in CI/CD. |
+| [7.9 Agentic patterns: subagents](#79-agentic-patterns-subagents-d1--d3) | Subagents: what they are, how to define them, what they inherit, and when to use them. |
+| [7.10 Context management commands](#710-context-management-commands-d5) | The commands that manage the context window, such as `/clear` and `/compact`, and when to use each. |
+
+**Quick lookup: I need to…**
+
+| I need to… | Go to |
+|---|---|
+| Know which CLAUDE.md file wins | [§7.3.1](#731-the-hierarchy-explicitly-tested) |
+| Understand why a CLAUDE.md rule can still be ignored (and what enforces it) | [§7.3.3](#733-the-critical-caveat-commonly-tested) |
+| Work out whether a permission rule allows or denies | [§7.5.2](#752-rule-evaluation--memorise-this) |
+| Block an action deterministically with a hook | [§7.6.4](#764-worked-example-a-deterministic-policy-gate) |
+| Run Claude Code in CI/CD (continuous integration and delivery) | [§7.8.5](#785-headless-mode-and-cicd-explicitly-tested) |
+| Decide whether to use a subagent | [§7.9.4](#794-when-to-use-subagents) |
+
+After the last numbered section, the chapter ends with key takeaways, things to memorise, common mistakes and scenario questions for revision.
+
+---
+
 ## 7.1 Fundamentals
 
 *In this section*: what Claude Code is, how its loop gathers context, and what loads when a session starts.
@@ -266,7 +296,7 @@ exactly the kind of thing Domain 3 tests.
 
 ## 7.4 Tools
 
-*In this section*: the built-in tools and how to add more.
+*In this section*: the built-in tools and which of them prompt for permission.
 
 Built-in: `Read`, `Write`, `Edit`, `Glob`, `Grep`, `Bash`, `WebFetch`, `WebSearch`, `Agent` (subagents),
 `Skill`, `TaskCreate`/`TaskUpdate`, `NotebookEdit`, plus MCP tools as `mcp__server__tool`.

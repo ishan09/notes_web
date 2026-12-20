@@ -115,7 +115,8 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
   - 17: the test pyramid for LLM apps.
   - 18: the deploy and rollback flow.
   *Progress*: done. Re-check showed chapters 05, 08, 13, 14, 15, 17, 18 and 19 already had text diagrams (tool loop, context layers, trust boundaries, scalable shape, pattern architectures, test pyramid, CI/CD pipeline, case-study architectures), each with a "Reading this diagram" table. Added Mermaid diagrams with mappings where none existed: 04 (validation retry loop), 11 (eval ladder, replacing a text list) and 20 (business-to-architecture translation chain). Render check: 3 diagrams, 0 bad.
-- [ ] **11. Split or map the longest CCA-F chapters** (01, 07, 10, 25). Option A: split into sub-pages like the walkthroughs (changes URLs; remap anchors). Option B: add a "chapter map" box and a symptom → section lookup at the top. **Ask the user before choosing A.**
+- [x] **11. Split or map the longest CCA-F chapters** (01, 07, 10, 25). Option A: split into sub-pages like the walkthroughs (changes URLs; remap anchors). Option B: add a "chapter map" box and a symptom → section lookup at the top. **Ask the user before choosing A.**
+  *Progress*: done with option B (no URL changes). Chapters 01, 07 and 10 have a "Chapter map" table (each section with its *In this section* note) and a 6-row "Quick lookup: I need to…" table linking to sub-sections. Chapter 25 (practice exam) already had section links; added jump links to each domain's questions and explanations. Option A (splitting into sub-pages) remains available if wanted.
 - [ ] **12. De-duplicate overlapping explanations**: golden sets and judges (06 vs 09 vs CCA-F 11), caching (10 vs CCA-F 08 and 14), RAG retrieval (02 vs CCA-F 10). Keep one canonical explanation and link to it from the others with a one-line "Deeper:" pointer (as done for 06 in PR #44).
 - [ ] **13. Section intros for the Quick Revision Notes** (10 pages): one line per H2 only, to keep them short. Spell out `DAIR`, `ACME` and the other flagged terms.
 - [ ] **14. Freshness pass on Claude facts**: model IDs in CCA-F 01 (lineup table and code at 01:672) and CCA-F 14:30; prices; feature names. Check against `platform.claude.com/docs/en/about-claude/models/overview`. Repeat quarterly; this merges with item (2) in the Staff AI Engineer TODO notes.
@@ -151,3 +152,4 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 | 2026-12-20 | Item 8 | Further reading grouped on 12–18 with Practice items; 4 docs.anthropic.com links replaced. |
 | 2026-12-20 | Item 9 | 335 section intros on all 27 CCA-F chapters and the guide README. |
 | 2026-12-20 | Item 10 | Mermaid diagrams with "Reading this diagram" tables on CCA-F 04, 11 and 20; the other listed chapters already had diagrams. |
+| 2026-12-20 | Item 11 | Option B: chapter maps and quick lookups on CCA-F 01, 07, 10; domain jump links on 25. |

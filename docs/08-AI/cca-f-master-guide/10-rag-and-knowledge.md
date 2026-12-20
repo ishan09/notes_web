@@ -9,6 +9,37 @@
 
 ---
 
+**Chapter map** — this is a long chapter, so jump to the part you need:
+
+| Section | What it covers |
+|---|---|
+| [10.1 RAG fundamentals](#101-rag-fundamentals) | What RAG (retrieval-augmented generation) is, why it exists, and the full pipeline from ingestion to grounded answer. |
+| [10.2 Data ingestion](#102-data-ingestion) | Turning raw documents into clean text, where most RAG quality is won or lost. |
+| [10.3 Chunking](#103-chunking) | The trade-off in chunk size, practical defaults, and when overlap helps. |
+| [10.4 Embeddings](#104-embeddings-engineering-knowledge) | What embeddings are, how similarity is measured, and how to choose an embedding model. |
+| [10.5 Vector databases](#105-vector-databases) | How vector databases find similar chunks, how keyword search (BM25) works, and how to fuse the two with RRF (reciprocal rank fusion). |
+| [10.6 Retrieval](#106-retrieval) | Query rewriting, the latency budget, metadata filters, and deciding whether you need keyword search or a reranker. |
+| [10.7 Reranking](#107-reranking) | How a cross-encoder reranker reorders candidates, and when it is worth its latency. |
+| [10.8 Generation, grounding and citation](#108-generation-grounding-and-citation) | Assembling context, citations on Claude, and checking that the answer is supported by the sources. |
+| [10.9 Advanced RAG](#109-advanced-rag) | Advanced techniques, and when agentic RAG beats a fixed retrieve-then-answer pipeline. |
+| [10.10 RAG failure modes](#1010-rag-failure-modes) | How RAG fails, and why you inspect the retrieved chunks before blaming the model. |
+| [10.11 RAG security](#1011-rag-security-high-value) | Access-controlled retrieval, tenant isolation, sensitive data, and injection through documents. |
+
+**Quick lookup: I need to…**
+
+| I need to… | Go to |
+|---|---|
+| See the whole RAG pipeline at once | [§10.1.2](#1012-the-architecture) |
+| Pick a chunk size | [§10.3.2](#1032-practical-defaults) |
+| Combine vector and keyword search | [§10.5.3](#1053-fusing-dense-and-keyword-results-rrf) |
+| Decide if I need BM25, a reranker or metadata filters | [§10.6.3](#1063-decision-do-i-need-bm25-a-reranker-metadata-filters) |
+| Add citations on Claude | [§10.8.2](#1082-citations-claude-specific) |
+| Stop users seeing documents they may not read | [§10.11.1](#10111-access-controlled-retrieval) |
+
+After the last numbered section, the chapter ends with key takeaways, things to memorise, common mistakes and scenario questions for revision.
+
+---
+
 ## 10.1 RAG fundamentals
 
 *In this section*: what RAG (retrieval-augmented generation) is, why it exists, and the full pipeline from ingestion to grounded answer.

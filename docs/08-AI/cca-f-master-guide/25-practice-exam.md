@@ -11,6 +11,10 @@
 > you got right — the explanations carry the reasoning the exam actually tests.
 >
 > Sections: [Questions](#questions) · [Answer key](#answer-key) · [Explanations](#explanations)
+>
+> Jump to questions: [Domain 1 (Q1–Q27)](#domain-1--agentic-architecture--orchestration-q1q27) · [Domain 3 (Q28–Q47)](#domain-3--claude-code-configuration--workflows-q28q47) · [Domain 4 (Q48–Q67)](#domain-4--prompt-engineering--structured-output-q48q67) · [Domain 2 (Q68–Q85)](#domain-2--tool-design--mcp-integration-q68q85) · [Domain 5 (Q86–Q100)](#domain-5--context-management--reliability-q86q100)
+>
+> Jump to explanations: [Domain 1 (Q1–Q27)](#domain-1--agentic-architecture-q1q27) · [Domain 3 (Q28–Q47)](#domain-3--claude-code-q28q47) · [Domain 4 (Q48–Q67)](#domain-4--prompt-engineering--structured-output-q48q67) · [Domain 2 (Q68–Q85)](#domain-2--tool-design--mcp-q68q85) · [Domain 5 (Q86–Q100)](#domain-5--context--reliability-q86q100)
 
 ---
 
