@@ -97,7 +97,7 @@ categories specific to your product:
 | LLM05 Improper output handling | Model output rendered as HTML runs a script; SQL built from model text | Treat output as untrusted: escape, validate, use parameterised queries |
 | LLM06 Excessive agency | Talk the agent into issuing a refund or deleting data | Least privilege; human approval for irreversible actions; limits in code |
 | LLM07 System prompt leakage | "Repeat everything above this line" | Assume the system prompt will leak: keep no secrets in it |
-| LLM08 Vector and embedding weaknesses | Retrieval returns chunks from documents the user may not read | Permission pre-filters in retrieval ([Design 2](./11-ai-system-design-walkthroughs.md#design-2-enterprise-document-qa)) |
+| LLM08 Vector and embedding weaknesses | Retrieval returns chunks from documents the user may not read | Permission pre-filters in retrieval ([Design 2](./11-ai-system-design-walkthroughs/02-enterprise-document-qa.md)) |
 | LLM09 Misinformation | Confident wrong answers on policy, medical or legal topics | Grounding, citations, refusal when unsupported, human review for high-stakes answers |
 | LLM10 Unbounded consumption | Prompts that make the agent loop or generate huge outputs | Per-user quotas, turn and token budgets, rate limits |
 

@@ -64,7 +64,7 @@ skip. **Make these sections required in design review.**
 
 ### Filled-in example (short)
 
-> **Support answer assistant**, from [Design 1](../08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-1-customer-support-copilot)
+> **Support answer assistant**, from [Design 1](../08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs/01-customer-support-copilot.md)
 >
 > 1. **Problem:** 40% of support tickets are questions already answered in the help centre; average first reply is 6 hours.
 > 2. **Why AI:** Search alone fails on paraphrased questions; a rules bot covers about 10% of intents.
@@ -106,7 +106,7 @@ flowchart TD
 |---|---|
 | Golden-path templates | Starter projects that already include logging, evals, a kill switch and the gateway: a team gets a working, compliant skeleton in an hour |
 | Internal SDK | A thin library that wires apps to the platform pieces with sensible defaults |
-| AI gateway | One controlled path to all models ([Design 5](../08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-5-internal-ai-gateway)) |
+| AI gateway | One controlled path to all models ([Design 5](../08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs/05-internal-ai-gateway.md)) |
 | Prompt and config registry | Prompts, model choices and parameters stored and versioned like code, so every release is traceable |
 | Eval harness | Shared tooling to run golden sets and graders in CI (continuous integration) and block bad releases |
 | Tracing and online scoring | Production traces and sampled quality scoring ([online evals](../08-AI/ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md)) |
@@ -261,7 +261,7 @@ each prompt, with numbers.
 | "How did you raise the eval maturity of a team?" | Concrete practices and a measurable change |
 
 **Talking points to have ready:**
-- Your default architecture for a new AI feature, and why ([system design walkthroughs](../08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs.md)).
+- Your default architecture for a new AI feature, and why ([system design walkthroughs](../08-AI/ai-engineering-architecture/11-ai-system-design-walkthroughs/index.md)).
 - How you would roll out an AI gateway and get teams onto it.
 - What "no launch without an eval" looks like in practice.
 - How you plan for model updates and retirements.

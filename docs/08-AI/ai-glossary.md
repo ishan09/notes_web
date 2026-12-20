@@ -46,7 +46,7 @@ sidebar_position: 5
 
 **What**: a proxy that every model call in a company goes through. It sits between apps and model providers and handles the shared concerns: per-app keys, quotas, routing and failover, sensitive-data scanning, logging and cost attribution.
 **Why**: without one, each team holds its own provider keys, nobody knows total spend, and data rules are enforced only on paper.
-**Example**: an app calls the alias `chat-default@2026-10` with its own gateway key; the gateway checks its quota, routes to Claude on the Anthropic API (or the same model on a cloud platform if that is down) and records the tokens and cost against the app's team. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-5-internal-ai-gateway).
+**Example**: an app calls the alias `chat-default@2026-10` with its own gateway key; the gateway checks its quota, routes to Claude on the Anthropic API (or the same model on a cloud platform if that is down) and records the tokens and cost against the app's team. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs/05-internal-ai-gateway.md).
 
 ### ANN (Approximate Nearest Neighbour)
 
@@ -77,7 +77,7 @@ sidebar_position: 5
 ### Barge-in
 
 **What**: the caller starting to speak while a voice agent is still talking. A good agent stops its audio within about 200 ms and listens.
-**Detail that matters**: the stored conversation history must be cut to the words the caller actually heard, or the model will assume they heard the rest. Short sounds like "mm-hm" (backchannels) should not count as barge-in. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+**Detail that matters**: the stored conversation history must be cut to the words the caller actually heard, or the model will assume they heard the rest. Short sounds like "mm-hm" (backchannels) should not count as barge-in. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
 
 ### Batch API
 
@@ -192,7 +192,7 @@ sidebar_position: 5
 ### Containment rate
 
 **What**: in voice and chat support, the share of conversations the AI resolves **without handing over to a human**. It is the voice-channel name for [deflection rate](#deflection-rate--resolution-rate).
-**Watch out**: a "contained" caller who rings back the next day was not helped; track repeat contacts alongside it. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+**Watch out**: a "contained" caller who rings back the next day was not helped; track repeat contacts alongside it. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
 
 ### Context engineering
 
@@ -240,7 +240,7 @@ sidebar_position: 5
 ### Deflection rate / Resolution rate
 
 **What**: the share of support conversations an AI assistant resolves **without a human**. A trustworthy version counts a conversation as resolved only if there is no handoff, no new ticket and no reopen within a set window (for example 7 days); otherwise "the user gave up" looks like success.
-**Why it matters**: it is usually the main business metric for a support assistant, because each deflected conversation saves the cost of a human-handled ticket. Track it next to CSAT and reopen rate, and against a holdout group, so you measure the real change. [Worked example](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#step-5--eval-plan).
+**Why it matters**: it is usually the main business metric for a support assistant, because each deflected conversation saves the cost of a human-handled ticket. Track it next to CSAT and reopen rate, and against a holdout group, so you measure the real change. [Worked example](./ai-engineering-architecture/11-ai-system-design-walkthroughs/01-customer-support-copilot.md#step-5--eval-plan).
 
 ### Dense vs sparse retrieval
 
@@ -296,7 +296,7 @@ sidebar_position: 5
 ### Endpointing
 
 **What**: deciding that a speaker has **finished their turn**, not just paused. It usually combines a silence threshold (about 200–300 ms) with a check on whether the words so far sound complete.
-**Trade-off**: too eager and the agent cuts people off; too slow and every turn has dead air. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+**Trade-off**: too eager and the agent cuts people off; too slow and every turn has dead air. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
 
 ### Eval / Evaluation
 
@@ -872,7 +872,7 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 
 **What**: an isolated, throwaway environment where an agent can run commands and edit files without being able to harm anything else. A **microVM** (micro virtual machine) is a very small virtual machine that starts in a fraction of a second, such as Firecracker; it gives stronger isolation than a normal container because it does not share the host's kernel.
 **Why**: a coding agent runs shell commands chosen by a model that can be manipulated, so the blast radius must be contained: no secrets inside, limited network access, destroyed after the task.
-**Example**: each agent task gets a fresh microVM with the repository checked out; it is deleted when the PR opens. See [Design 3](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-3-coding-agent-platform).
+**Example**: each agent task gets a fresh microVM with the repository checked out; it is deleted when the PR opens. See [Design 3](./ai-engineering-architecture/11-ai-system-design-walkthroughs/03-coding-agent-platform.md).
 
 ### SDK (Software Development Kit)
 
@@ -895,7 +895,7 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 
 **What**: two ways of reporting shared costs to the teams that cause them. **Showback** shows each team what it spent; **chargeback** actually bills that amount to the team's budget.
 **Why**: teams that see their AI spend start to optimise it; chargeback makes the cost part of their own planning.
-**Example**: the gateway's usage log shows the search team spent $42K on model calls last month, 70% of it on one batch job. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-5-internal-ai-gateway).
+**Example**: the gateway's usage log shows the search team spent $42K on model calls last month, 70% of it on one batch job. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs/05-internal-ai-gateway.md).
 
 ### SJR (Situational Judgement Response)
 
@@ -964,7 +964,7 @@ description: Write release notes from merged PRs in our house format. Use when a
 
 **What**: the share of items (documents, claims, payments) that go from start to finish with **no human touch**.
 **Why it matters**: in automation projects it is usually the number that drives the business case, because the remaining items go to people and human time costs far more than model calls.
-**Example**: of 2M invoices a month, 1.94M pass every check and are written to the finance system automatically: STP is 97%. See [Design 4](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-4-document-extraction-pipeline).
+**Example**: of 2M invoices a month, 1.94M pass every check and are written to the finance system automatically: STP is 97%. See [Design 4](./ai-engineering-architecture/11-ai-system-design-walkthroughs/04-document-extraction-pipeline.md).
 
 ### Structured output
 
@@ -994,7 +994,7 @@ response = client.messages.create(
 ### STT / ASR (Speech-To-Text / Automatic Speech Recognition)
 
 **What**: turning spoken audio into text. Streaming STT returns words while the person is still talking, usually with a **confidence score per word**.
-**Example**: low confidence on a spoken booking code → ask the caller to spell it. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+**Example**: low confidence on a spoken booking code → ask the caller to spell it. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
 
 ### Subagent
 
@@ -1006,7 +1006,7 @@ response = client.messages.create(
 ### SWE-bench
 
 **What**: a public benchmark of real GitHub issues from open-source Python projects. The agent gets the issue and the code from before the fix, and is scored by whether the tests from the real fix pass.
-**Why it matters**: it is the standard way coding agents are compared. Teams build an **internal version from their own merged fixes** to evaluate agents on their own code. See [Design 3, eval plan](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-3-coding-agent-platform).
+**Why it matters**: it is the standard way coding agents are compared. Teams build an **internal version from their own merged fixes** to evaluate agents on their own code. See [Design 3, eval plan](./ai-engineering-architecture/11-ai-system-design-walkthroughs/03-coding-agent-platform.md).
 
 ### Synthetic data
 
@@ -1123,7 +1123,7 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 
 ### TTS (Text-To-Speech)
 
-**What**: turning text into spoken audio. Streaming TTS starts playing the first sentence while the rest is still being generated, which is essential for voice latency; it is usually priced per character. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+**What**: turning text into spoken audio. Streaming TTS starts playing the first sentence while the rest is still being generated, which is essential for voice latency; it is usually priced per character. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
 
 ### UAT (User Acceptance Testing)
 
@@ -1139,7 +1139,7 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 
 ### VAD (Voice Activity Detection)
 
-**What**: detecting when someone is speaking in an audio stream, as opposed to silence or background noise. It feeds [endpointing](#endpointing) and [barge-in](#barge-in) detection. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+**What**: detecting when someone is speaking in an audio stream, as opposed to silence or background noise. It feeds [endpointing](#endpointing) and [barge-in](#barge-in) detection. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
 
 ### Vector database / Vector index
 
@@ -1157,7 +1157,7 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 ### WER (Word Error Rate)
 
 **What**: the standard accuracy measure for speech-to-text: (words substituted + deleted + inserted) ÷ words actually spoken.
-**Example**: the caller says 10 words; the transcript gets one wrong and misses one → WER = 2 ÷ 10 = 20%. Measure it separately on the words that matter, such as names and codes. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+**Example**: the caller says 10 words; the transcript gets one wrong and misses one → WER = 2 ÷ 10 = 20%. Measure it separately on the words that matter, such as names and codes. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
 
 ### XML (Extensible Markup Language)
 
