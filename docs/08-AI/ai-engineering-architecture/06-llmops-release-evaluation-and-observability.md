@@ -77,6 +77,8 @@ eval_report:      evals/2026.12.3/report.json   # must exist and pass before pro
 
 ## Golden Sets Done Right
 
+> **Deeper**: building and maintaining the dataset step by step, with a worked example, is in [Evals deep dive — Step 2](./09-evals-deep-dive-tools-and-levers.md#step-2--build-the-dataset). This section focuses on golden sets for a **shared platform**.
+
 **What**: a golden set is a curated list of inputs with known-good outputs or pass criteria. It is the regression test suite for an LLM system.
 
 **Why it matters more on a shared platform**: when many teams depend on one prompt or model, an upgrade can silently break consumers you never talk to. A central golden suite catches it once, before release, instead of six teams finding it in production.
@@ -140,6 +142,8 @@ The `segment` and `tenant` fields let you report pass rates per product instead 
 ---
 
 ## LLM-as-Judge with Rubrics
+
+> **Deeper**: calibrating a judge against experts (Cohen's kappa, FAIL recall, bias levers) is in [Evals deep dive — Step 4](./09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy). This section covers rubric design in the release pipeline.
 
 **What**: a second model scores outputs that are too long or open-ended for exact match, such as summaries and explanations.
 
@@ -524,7 +528,7 @@ The first test raises coverage but would stay green after a refactor that silent
 
 **Previous:** [Timed scenario drills](./05-timed-scenario-drills.md) · **Next:** [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md)
 
-**Related:** [Evals deep dive — tools and levers](./09-evals-deep-dive-tools-and-levers.md) · [CCA-F evaluation](../cca-f-master-guide/11-evaluation.md) · [Governance and control plane](./04-ai-governance-and-control-plane.md) · [Assessment question bank](./08-assessment-question-bank.md)
+**Related:** [Evals deep dive — the eval loop and its levers](./09-evals-deep-dive-tools-and-levers.md) · [CCA-F evaluation](../cca-f-master-guide/11-evaluation.md) · [Governance and control plane](./04-ai-governance-and-control-plane.md) · [Assessment question bank](./08-assessment-question-bank.md)
 
 ---
 

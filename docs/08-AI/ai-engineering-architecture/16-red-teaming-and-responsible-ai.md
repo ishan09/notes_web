@@ -333,7 +333,7 @@ See [governance frameworks](./04-ai-governance-and-control-plane.md#frameworks-a
 
 **Previous:** [Inference capacity planning](./15-inference-capacity-planning.md)
 
-**Related:** [CCA-F security](../cca-f-master-guide/13-security.md) · [Governance and control plane](./04-ai-governance-and-control-plane.md) · [Evals deep dive: red-teaming tools](./09-evals-deep-dive-tools-and-levers.md#red-teaming-and-safety) · [AI glossary](../ai-glossary.md)
+**Related:** [CCA-F security](../cca-f-master-guide/13-security.md) · [Governance and control plane](./04-ai-governance-and-control-plane.md) · [Evals deep dive: red-teaming tools](./09-evals-tools-landscape.md#red-teaming-and-safety) · [AI glossary](../ai-glossary.md)
 
 ---
 

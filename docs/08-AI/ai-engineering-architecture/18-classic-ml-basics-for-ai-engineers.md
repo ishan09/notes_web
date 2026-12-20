@@ -328,7 +328,7 @@ language parts, and let the eval decide."
 
 **Previous:** [Agent memory design](./17-agent-memory-design.md)
 
-**Related:** [Small classifiers](./01-model-topology-and-inference-economics.md#small-classifiers--what-why-when) · [Evals deep dive: statistics](./09-evals-deep-dive-tools-and-levers.md#statistics--how-many-cases-is-enough) · [Online evals and experiments](./12-online-evals-experiments-and-feedback-loops.md) · [AI glossary](../ai-glossary.md)
+**Related:** [Small classifiers](./01-model-topology-and-inference-economics.md#small-classifiers--what-why-when) · [Evals deep dive: statistics](./09-evals-deep-dive-tools-and-levers.md#step-5--read-the-numbers-honestly) · [Online evals and experiments](./12-online-evals-experiments-and-feedback-loops.md) · [AI glossary](../ai-glossary.md)
 
 ---
 

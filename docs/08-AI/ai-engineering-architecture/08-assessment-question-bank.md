@@ -804,7 +804,7 @@ flowchart LR
 
 ## Navigation
 
-**Previous:** [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md) · **Next:** [Evals deep dive — tools and levers](./09-evals-deep-dive-tools-and-levers.md)
+**Previous:** [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md) · **Next:** [Evals deep dive — the eval loop and its levers](./09-evals-deep-dive-tools-and-levers.md)
 
 **Related:** [Assessment playbook](./00-assessment-playbook.md) · [Timed scenario drills](./05-timed-scenario-drills.md) · [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md)
 

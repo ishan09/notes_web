@@ -374,7 +374,7 @@ response_key = hash(
 
 ## Navigation
 
-**Previous:** [Evals deep dive — tools and levers](./09-evals-deep-dive-tools-and-levers.md)
+**Previous:** [Eval tools landscape](./09-evals-tools-landscape.md)
 
 **Related:** [CCA-F context engineering (prompt caching mechanics)](../cca-f-master-guide/08-context-engineering.md) · [CCA-F performance and cost](../cca-f-master-guide/14-performance-and-cost.md) · [LLMOps — caching that actually hits](./06-llmops-release-evaluation-and-observability.md#caching-that-actually-hits) · [Model topology and inference economics](./01-model-topology-and-inference-economics.md)
 
