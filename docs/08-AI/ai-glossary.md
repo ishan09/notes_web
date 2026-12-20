@@ -54,6 +54,12 @@ sidebar_position: 5
 **Why it matters**: exact search over millions of vectors is too slow for interactive use. ANN indexes such as [HNSW](#hnsw-hierarchical-navigable-small-world) and [IVF](#ivf-inverted-file-index) make vector search take milliseconds.
 **Trade-off**: speed versus [recall](#recall-and-recallk). You tune it with parameters such as `ef_search`.
 
+### Annoy (Approximate Nearest Neighbors Oh Yeah)
+
+**What**: an open-source [ANN](#ann-approximate-nearest-neighbour) library from Spotify (2013) that builds a **forest of random-projection trees**: each tree splits the space in half again and again, and a search checks the leaves the query falls into.
+**Strength / limit**: produces small read-only index files that many processes can share; vectors cannot be added after the index is built.
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
+
 ### API (Application Programming Interface)
 
 **What**: a defined way for one program to call another, e.g., sending an HTTP request to a model provider and getting a JSON response back.
@@ -90,6 +96,11 @@ sidebar_position: 5
 
 **What**: a model that turns the query and each document into vectors **separately**. Similarity is then a cheap vector comparison. Embedding models are bi-encoders.
 **Contrast**: a [cross-encoder](#cross-encoder) reads the query and document **together**, which is more accurate but much slower. That is why bi-encoders retrieve and cross-encoders [rerank](#reranker--reranking).
+
+### Binary quantisation
+
+**What**: compressing a vector by keeping **one bit per number** (its sign), making it 32× smaller than float32. Search scans the bits cheaply, then **rescores** a shortlist with the full vectors to recover accuracy.
+**Trade-off**: biggest memory saving of the quantisation options, biggest recall loss. See [scalar quantisation](#scalar-quantisation), [PQ](#pq-product-quantisation) and the [worked example](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
 
 ### BLEU (Bilingual Evaluation Understudy)
 
@@ -370,6 +381,12 @@ for block in response.content:
 **What**: a single score combining **precision** (how many flagged items are correct) and **recall** (how many correct items were found). It is their harmonic mean: `2 × P × R / (P + R)`.
 **When**: classification and extraction evals where both false positives and false negatives matter. TP, FP and FN stand for true positives, false positives and false negatives.
 
+### FAISS (Facebook AI Similarity Search)
+
+**What**: Meta's open-source library for vector search, offering exact (flat), [IVF](#ivf-inverted-file-index), [PQ](#pq-product-quantisation), [HNSW](#hnsw-hierarchical-navigable-small-world) and [LSH](#lsh-locality-sensitive-hashing) indexes on CPU and GPU (Johnson, Douze and Jégou, 2017).
+**Why it matters**: the reference toolkit; many vector databases use it or copy its index designs.
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
+
 ### Faithfulness / Groundedness
 
 **What**: whether every claim in an answer is **supported by the retrieved sources**. This is different from being *true*: a true fact that isn't in the sources is still ungrounded.
@@ -525,6 +542,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 **How a search works**: start at the top layer, greedily move to the neighbour closest to the query, drop down a layer when no neighbour is closer, and repeat until the bottom layer. Then return the best `k` found.
 **Trade-offs**: fast with high recall, but uses lots of memory and is slow to build. Tune it with `M` (links per node, set at build time) and [`ef_search`](#ef_search-hnsw-search-width) (set at query time).
 
+### Hnswlib
+
+**What**: a small open-source C++ library (with Python bindings) implementing only the [HNSW](#hnsw-hierarchical-navigable-small-world) graph index, from the authors of the HNSW paper (Malkov and Yashunin, 2016).
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
+
 ### Hooks (Claude Code)
 
 **What**: shell commands (or other handlers) that Claude Code runs **automatically at fixed points in its lifecycle**, configured in a `settings.json` file. Common events: `PreToolUse` (before a tool runs), `PostToolUse` (after it succeeds), `UserPromptSubmit`, `SessionStart` and `Stop`.
@@ -622,6 +644,12 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 ## K
 
+### k-NN (k-Nearest Neighbours)
+
+**What**: finding the *k* stored vectors most similar to a query. **Exact** k-NN scores the query against every vector, ranks them and returns the top *k*: precise but slow, since cost grows with the number of vectors times their dimensions. [ANN](#ann-approximate-nearest-neighbour) indexes approximate it much faster.
+**When**: exact k-NN for small datasets (up to roughly 100K vectors) and as the ground truth for measuring an ANN index's [recall](#recall-and-recallk).
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
+
 ### KB (Knowledge Base)
 
 **What**: the collection of documents an assistant can search, often the indexed corpus behind RAG. Amazon Bedrock calls its managed RAG feature "Knowledge Bases".
@@ -686,6 +714,12 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: the observed tendency of models to use information at the **start and end** of a long context better than information in the middle.
 **Mitigation**: rerank and keep few chunks; place the best evidence first (and last).
+
+### LSH (Locality-Sensitive Hashing)
+
+**What**: an [ANN](#ann-approximate-nearest-neighbour) method that hashes vectors so that **similar vectors tend to get the same hash** (for example, the signs of a few random projections). A search only checks vectors in the query's hash buckets; several hash tables reduce misses.
+**Trade-off**: simple and needs no training, but needs many tables for good recall on dense embeddings, so graph ([HNSW](#hnsw-hierarchical-navigable-small-world)) and cluster ([IVF](#ivf-inverted-file-index)) indexes usually win.
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
 
 ### LSP (Language Server Protocol)
 
@@ -991,6 +1025,16 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **What**: an isolated, throwaway environment where an agent can run commands and edit files without being able to harm anything else. A **microVM** (micro virtual machine) is a very small virtual machine that starts in a fraction of a second, such as Firecracker; it gives stronger isolation than a normal container because it does not share the host's kernel.
 **Why**: a coding agent runs shell commands chosen by a model that can be manipulated, so the blast radius must be contained: no secrets inside, limited network access, destroyed after the task.
 **Example**: each agent task gets a fresh microVM with the repository checked out; it is deleted when the PR opens. See [Design 3](./ai-engineering-architecture/11-ai-system-design-walkthroughs/03-coding-agent-platform.md).
+
+### Scalar quantisation
+
+**What**: compressing each number in a vector from 32-bit float to a smaller type, usually 8-bit integer (int8), making vectors 4× smaller. Often combined with rescoring the top results using the full vectors.
+**Trade-off**: small recall loss for a large memory saving. See [binary quantisation](#binary-quantisation) and [PQ](#pq-product-quantisation).
+
+### ScaNN (Scalable Nearest Neighbors)
+
+**What**: Google Research's open-source vector search library (2020). It partitions vectors into buckets and uses *anisotropic* quantisation, which keeps the compression error that most affects inner-product ranking small.
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
 
 ### SDK (Software Development Kit)
 
