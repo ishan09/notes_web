@@ -499,6 +499,7 @@ On the biggest reasons documents reach review. Group review reasons by check and
 
 ### Real-world write-ups
 
+- [Uber: Advancing invoice document processing using GenAI](https://www.uber.com/blog/advancing-invoice-document-processing-using-genai/) — the original post
 - [InfoQ: Uber's GenAI-powered invoice processing](https://www.infoq.com/news/2025/04/uber-genai-document-processing/) — a summary of Uber's "Advancing invoice document processing using GenAI" post: the TextSense platform, 25+ languages, scanned and handwritten documents, and human-in-the-loop review
 - [ZenML LLMOps database: Uber invoice processing](https://www.zenml.io/llmops-database/genai-powered-invoice-document-processing-and-automation) — notes that a smaller model did well on header fields but struggled on line items, where a large model did much better: a reason to report accuracy per field type
 
