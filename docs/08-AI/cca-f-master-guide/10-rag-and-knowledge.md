@@ -15,10 +15,10 @@
 |---|---|
 | [10.1 RAG fundamentals](#101-rag-fundamentals) | What RAG (retrieval-augmented generation) is, why it exists, and the full pipeline from ingestion to grounded answer. |
 | [10.2 Data ingestion](#102-data-ingestion) | Turning raw documents into clean text, where most RAG quality is won or lost. |
-| [10.3 Chunking](#103-chunking) | The trade-off in chunk size, practical defaults, and when overlap helps. |
+| [10.3 Chunking](#103-chunking) | The trade-off in chunk size, practical defaults, when overlap helps, and augmenting chunks (tags, extracted terms, questions they answer, generated context). |
 | [10.4 Embeddings](#104-embeddings-engineering-knowledge) | What embeddings are, how similarity is measured, and how to choose an embedding model. |
 | [10.5 Vector databases](#105-vector-databases) | How vector databases find similar chunks, how keyword search (BM25) works, how to fuse the two with RRF (reciprocal rank fusion), and the vector search algorithms and libraries (k-NN, IVF, LSH, trees, HNSW, quantisation; FAISS, ScaNN, Annoy, Hnswlib). |
-| [10.6 Retrieval](#106-retrieval) | Query rewriting, the latency budget, metadata filters, and deciding whether you need keyword search or a reranker. |
+| [10.6 Retrieval](#106-retrieval) | Query rewriting (in depth, with identity resolution), the latency budget, metadata filters, and deciding whether you need keyword search or a reranker. |
 | [10.7 Reranking](#107-reranking) | How a cross-encoder reranker reorders candidates, and when it is worth its latency. |
 | [10.8 Generation, grounding and citation](#108-generation-grounding-and-citation) | Assembling context, citations on Claude, and checking that the answer is supported by the sources. |
 | [10.9 Advanced RAG](#109-advanced-rag) | Advanced techniques, and when agentic RAG beats a fixed retrieve-then-answer pipeline. |
@@ -31,6 +31,9 @@
 |---|---|
 | See the whole RAG pipeline at once | [§10.1.2](#1012-the-architecture) |
 | Pick a chunk size | [§10.3.2](#1032-practical-defaults) |
+| Make chunks findable by the words users actually type | [§10.3.4](#1034-chunk-augmentation-making-chunks-easier-to-find) |
+| Compare vector databases or search services | [§10.5.5](#1055-choosing-a-retrieval-solution) |
+| Rewrite follow-up questions safely | [§10.6.4](#1064-query-rewriting-in-depth) |
 | Combine vector and keyword search | [§10.5.3](#1053-fusing-dense-and-keyword-results-rrf) |
 | Decide between keyword-then-vector and parallel hybrid search | [§10.5.3](#sequential-or-parallel-two-ways-to-combine-keyword-and-vector-search) |
 | Choose a vector index or library (FAISS, ScaNN, Annoy, Hnswlib) | [§10.5.4](#1054-vector-search-algorithms-and-libraries) |
@@ -205,7 +208,7 @@ you avoid answering from a superseded policy (§10.10).
 
 ## 10.3 Chunking
 
-*In this section*: the trade-off in chunk size, practical defaults, and when overlap helps.
+*In this section*: the trade-off in chunk size, practical defaults, when overlap helps, and how to augment chunks so they are easier to find.
 
 > **Deeper**: a decision flow for picking a chunking strategy and a runnable fixed-size vs structure-aware comparison are in [Chunking — choosing a strategy](../ai-engineering-architecture/02-document-parsing-and-ingestion-architecture.md#chunking--choosing-a-strategy).
 
@@ -288,6 +291,133 @@ matches the chunk lexically and semantically.
 Overlap prevents an answer that straddles a boundary from being lost. 10–20% is typical. Costs: storage,
 duplicate retrieval results (dedupe by document + position before assembling context), and diluted embeddings.
 
+### 10.3.4 Chunk augmentation: making chunks easier to find
+
+*In this section*: the ways to add text or fields to a chunk so the retriever can find it (tags, extracted terms, questions it answers, descriptions, captions, generated context), the contextual retrieval pipeline as a diagram, and a runnable example where augmentation fixes two failed searches.
+
+**What**: chunk augmentation (also called *contextual retrieval* or *document expansion*) means adding extra text or fields to each chunk **at ingestion time** so that it matches the way people will search for it. The chunk you show the model can stay the same; what changes is what gets indexed.
+
+**Why**: a chunk is often written in different words from the questions it answers. "Reset credentials" never says "I can't log in"; a log excerpt about a bind failure may never name the error code users paste in. Retrieval can only find what the index contains.
+
+| Technique | What you add | Example | Best for | Watch out for |
+|---|---|---|---|---|
+| **Tags and keywords** | Topic, product, category fields | `product: billing`, `topic: invoices` | Filtering and boosting (§10.6.2) | Tags must come from a controlled list, or they drift |
+| **Extracted terms (entities)** | Exact identifiers found in the chunk: error codes, part numbers, names, ticket IDs | `EADDRNOTAVAIL`, `errno 99` | Keyword (BM25) search on exact strings, which embeddings blur (§10.4) | Extract with rules (regular expressions) where you can; check model-extracted values |
+| **Questions it answers** ([doc2query](../ai-glossary.md#doc2query-question-augmentation)) | 3–10 questions a user might ask that this chunk answers | "I forgot my password", "I can't log in" | Support articles, FAQs, policies: anywhere users ask in their own words | Generated questions can promise more than the chunk says; review a sample |
+| **Descriptions and reviews** | Text that describes an item in customers' words | A product's description and review snippets | E-commerce and catalogue search | Reviews add noise and can be stale; weight them lower |
+| **Titles and captions** | A text description of non-text content | An image caption, a video title and transcript | Searching images, video, audio and diagrams | Caption quality sets the ceiling on retrieval quality |
+| **Generated context** (Anthropic's *Contextual Retrieval*) | 50–100 tokens that place the chunk in its document | "From ACME Corp's Q2 2026 filing, results section…" | Chunks that make no sense alone ("Revenue grew 3%") | One model call per chunk at ingestion; cache the document (§10.3.2) |
+
+**A useful observation from practice**: teams often report that retrieval works best when the knowledge base is written in a **question-and-answer** format. Adding questions to each chunk gets you some of that benefit without rewriting the source.
+
+**How Anthropic's contextual retrieval fits together** (the code is in [§10.3.2](#going-further-llm-generated-chunk-context-anthropics-contextual-retrieval)):
+
+```mermaid
+flowchart LR
+    D[Whole document] --> C1[Chunk 1]
+    D --> C2[Chunk 2]
+    D --> CX[Chunk X]
+    C1 --> P["Prompt per chunk:<br/>situate it in the document"]
+    C2 --> P
+    CX --> P
+    D -.->|cached| P
+    P --> A["Context + chunk<br/>50-100 tokens prepended"]
+    A --> E[Embedding model]
+    A --> T["Keyword index<br/>TF-IDF or BM25"]
+    E --> V[Vector database]
+    V --> F[Hybrid retrieval]
+    T --> F
+    Q[User query] --> F
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Whole document → Chunk 1…X | The document split into chunks | [§10.3](#103-chunking) |
+| Prompt per chunk | One model call per chunk asking for a short context that situates it in the document | [§10.3.2](#going-further-llm-generated-chunk-context-anthropics-contextual-retrieval) |
+| cached (dotted line) | The whole document is sent with every chunk's prompt, so it is marked for prompt caching and later chunks pay mostly cache-read prices | [Caching for LLM systems](../ai-engineering-architecture/10-caching-for-llm-systems.md) |
+| Context + chunk | The augmented chunk: generated context prepended to the original text; this is what gets indexed | This section |
+| Embedding model → Vector database | Dense (semantic) indexing of the augmented chunk | [§10.4](#104-embeddings-engineering-knowledge), [§10.5](#105-vector-databases) |
+| Keyword index (TF-IDF or BM25) | Sparse (lexical) indexing of the same augmented text. Anthropic's figure says TF-IDF; their published experiments used BM25 | Note below, [§10.5.2](#1052-the-keyword-index-and-bm25) |
+| Hybrid retrieval | Both indexes searched and the results fused with RRF | [§10.5.3](#1053-fusing-dense-and-keyword-results-rrf) |
+
+**TF-IDF or BM25?** [TF-IDF](../ai-glossary.md#tf-idf-term-frequencyinverse-document-frequency) (term frequency–inverse document frequency) scores a chunk by how often a word appears in it, times how rare that word is across all chunks. BM25 is its refined successor: it adds **diminishing returns** for repeated words (`k1`) and **length normalisation** (`b`). Same idea, better behaved; use BM25 unless a tool only offers TF-IDF.
+
+#### Worked example: augmentation fixes two failed keyword searches
+
+Three help articles, searched with a small BM25 written from scratch (no libraries). Each search runs once over the plain chunks and once over the chunks with added questions and extracted terms.
+
+```python
+"""Does augmenting chunks help keyword retrieval? A tiny BM25, no libraries.
+Run: python chunk_augment.py"""
+import math, re
+
+def tokens(text):
+    return re.findall(r"[a-z0-9_]+", text.lower())
+
+def bm25_rank(query, docs, k1=1.2, b=0.75):
+    toks = {d: tokens(t) for d, t in docs.items()}
+    avg = sum(len(t) for t in toks.values()) / len(toks)
+    n = len(docs)
+    def idf(w):
+        df = sum(w in t for t in toks.values())
+        return math.log(1 + (n - df + 0.5) / (df + 0.5))
+    scores = {}
+    for d, t in toks.items():
+        s = 0.0
+        for w in set(tokens(query)):
+            tf = t.count(w)
+            s += idf(w) * tf * (k1 + 1) / (tf + k1 * (1 - b + b * len(t) / avg)) if tf else 0
+        scores[d] = round(s, 2)
+    return sorted(scores.items(), key=lambda x: -x[1])
+
+chunks = {
+    "reset":   "To change your credentials, open Settings, choose Security and select "
+               "Reset credentials. A link is emailed to you.",
+    "billing": "Invoices are emailed monthly. You can log in to the billing portal to "
+               "download past invoices.",
+    "network": "If the server cannot bind to the configured address, check that the "
+               "interface is up and the IP is assigned to this host.",
+}
+# Augmentation, written once at ingestion time (by a person or a model).
+extra = {
+    "reset":   {"questions": "How do I reset my password? I forgot my password. "
+                             "I can't log in. Help, I can't find my account."},
+    "billing": {"questions": "Where are my invoices? How do I download an invoice?"},
+    "network": {"entities":  "EADDRNOTAVAIL errno 99 address not available bind error"},
+}
+augmented = {d: t + " " + " ".join(extra[d].values()) for d, t in chunks.items()}
+
+for q in ["I can't log in to my account", "EADDRNOTAVAIL 99"]:
+    print(f"Query: {q!r}")
+    print("  plain chunks    :", bm25_rank(q, chunks))
+    print("  augmented chunks:", bm25_rank(q, augmented))
+```
+
+Output:
+
+```text
+Query: "I can't log in to my account"
+  plain chunks    : [('billing', 3.34), ('reset', 0.19), ('network', 0.17)]
+  augmented chunks: [('reset', 5.26), ('billing', 2.75), ('network', 0.19)]
+Query: 'EADDRNOTAVAIL 99'
+  plain chunks    : [('reset', 0.0), ('billing', 0.0), ('network', 0.0)]
+  augmented chunks: [('network', 2.0), ('reset', 0.0), ('billing', 0.0)]
+```
+
+**How to read it**:
+
+- **"I can't log in to my account"**: on the plain chunks, the **billing** article wins (it contains "log in"), and the password-reset article scores only 0.19 because it says "credentials", not "log in" or "account". After adding the questions it answers, **reset** ranks first with 5.26.
+- **"EADDRNOTAVAIL 99"**: on the plain chunks **nothing** matches (every score is 0.0), because the network article describes the problem without naming the code. With the extracted terms added, it is the only match.
+- The same augmented text should also be **embedded**, so vector search benefits too. Then measure: retrieval recall@k on your eval set, before and after.
+
+| | |
+|---|---|
+| **When to use** | Users phrase questions differently from the documents; identifiers matter; chunks lack context; non-text content must be searchable. |
+| **When not to** | Small, well-written Q&A corpora that already retrieve well; when ingestion cost or time is tight (generated context and questions cost one model call per chunk). |
+| **Alternatives** | Query-side fixes instead of document-side: query rewriting (§10.6.4), multi-query, HyDE (§10.6); a better chunking strategy; a reranker (§10.7). |
+
 ---
 
 ## 10.4 Embeddings **[Engineering knowledge]**
@@ -346,7 +476,7 @@ why many vector databases ask you to normalise and then use "dot product" as the
 
 ## 10.5 Vector databases
 
-*In this section*: how vector databases find similar chunks, how keyword search (BM25) works, how to fuse the two with RRF (reciprocal rank fusion), and the main vector search algorithms and libraries.
+*In this section*: how vector databases find similar chunks, how keyword search (BM25) works, how to fuse the two with RRF (reciprocal rank fusion), the main vector search algorithms and libraries, and how to choose a retrieval solution.
 
 **What a vector DB (database) provides:** [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) (Approximate Nearest Neighbour) indexing, similarity search, metadata filtering, [hybrid search](../ai-glossary.md#hybrid-search), CRUD (create, read, update, delete) with
 consistency, and horizontal scale.
@@ -859,11 +989,39 @@ One bit per number keeps only the sign of each value, so the ranking is rough (r
 For offline or batch work on a fixed dataset (de-duplication, clustering, evaluation) or a prototype, where you do not need updates, metadata filtering, replication or access control. Once documents change and permissions matter, use a database.
 </details>
 
+### 10.5.5 Choosing a retrieval solution
+
+*In this section*: the questions to ask when comparing vector databases or search services, why each matters, and how to check it yourself instead of trusting a feature list.
+
+**Why a checklist**: every product claims to be fast and scalable. These questions turn claims into things you can measure on your own data, and they cover the costs that only show up later (re-indexing time, pricing at scale, enterprise controls).
+
+| Question | Why it matters | How to check |
+|---|---|---|
+| **Which retrieval methods does it support? Hybrid search?** | You will almost certainly need keyword plus vector search (§10.5.3) | Run a hybrid query with RRF in a trial; see [§10.5.3 In production](#in-production-built-in-or-wired-by-hand) |
+| **Which embedding models and index types?** | Decides recall, memory and whether you can change models later | Check support for your model's dimensions, for HNSW / IVF / quantisation ([§10.5.4](#1054-vector-search-algorithms-and-libraries)), and for built-in or bring-your-own embeddings |
+| **How does it scale, for storage and for query traffic?** | Data grows steadily; traffic arrives in peaks | Load-test with your expected vector count and peak queries per second, not the vendor's benchmark |
+| **How long does indexing take? How much can you add or delete in bulk?** | Changing the embedding model means re-embedding and re-indexing **everything** (§10.4); deletes matter for "right to be forgotten" requests | Time a full rebuild of a realistic sample; test bulk upsert and delete, and how soon deleted items stop appearing |
+| **What is the query latency for each retrieval method?** | Retrieval is only part of the latency budget (§10.6.1) | Measure p50 and p95 for vector, keyword, hybrid and filtered queries separately; filters often change latency the most |
+| **If managed, how is it priced: by stored vectors, by queries, or both?** | A large, rarely queried archive and a small, busy index cost very differently | Model your monthly bill at today's size and at 10×, for both storage and query volume |
+| **Does recall hold up with filters?** | Filtered ANN search can return fewer than *k* results or miss documents (§10.5.1) | Measure recall@k with your real ACL and tenant filters applied |
+
+**Enterprise requirements** (not about retrieval quality, but often decisive):
+
+| Requirement | What to ask |
+|---|---|
+| **Access control** | Can it filter by user permissions on every query (document-level security), and are those filters applied before the search? (§10.11.1) |
+| **Tenant isolation** | Separate indexes, namespaces or collections per customer? (§10.11.2) |
+| **Compliance** | Certifications you need (e.g. SOC 2, HIPAA), data residency regions, encryption with your own keys (KMS), audit logs |
+| **Data plane and control plane separation** | Can your data (vectors, documents, queries) stay in your own cloud account or region while the vendor runs only the management layer? |
+| **Operations** | Backups and restore, upgrades without downtime, monitoring, and a support SLA (service level agreement) |
+
+**Rule of thumb**: shortlist two or three options from the feature tables, then decide with a **one-week trial on your own data**: recall@k, p95 latency and projected cost, measured the same way for each.
+
 ---
 
 ## 10.6 Retrieval
 
-*In this section*: query rewriting, the latency budget, metadata filters, and deciding whether you need keyword search or a reranker.
+*In this section*: query rewriting (with an in-depth look in §10.6.4), the latency budget, metadata filters, and deciding whether you need keyword search or a reranker.
 
 | Knob | Guidance |
 |---|---|
@@ -989,6 +1147,140 @@ flowchart TD
 | recall@50 / recall@5 | Share of eval questions whose correct chunk appears in the top 50 / top 5 results ([ch. 11 §11.4](./11-evaluation.md#114-rag-evaluation)) |
 | Reranker | Second-stage scorer over the shortlist (§10.7) |
 | Metadata filters | Hard constraints applied during search (§10.6.2) |
+
+### 10.6.4 Query rewriting in depth
+
+*In this section*: what query rewriting is, a reusable rewrite prompt, how to resolve people and things the user refers to, and how to say "I can't resolve that" instead of guessing.
+
+**What**: [query rewriting](../ai-glossary.md#query-rewriting) (also called query reformulation, query normalisation, or sometimes query expansion) turns the user's latest message into a **standalone** query that makes sense without the conversation.
+
+```text
+User: When was the last time John Doe bought something from us?
+AI:   John last bought a Fruity Fedora hat from us two weeks ago, on January 3, 2030.
+User: How about Emily Doe?
+                       ↓ rewrite
+      "When was the last time Emily Doe bought something from us?"
+```
+
+Searching for "How about Emily Doe?" as written retrieves nothing useful; the rewritten query retrieves her orders.
+
+**How it is done**:
+
+| Approach | How | Good for | Limits |
+|---|---|---|---|
+| **Rules (heuristics)** | Spelling fixes, synonym and alias lists, expanding abbreviations | Classic search engines; cheap, predictable | Cannot resolve "she", "that one", "how about…" |
+| **A language model** | A small model reads the conversation and writes the standalone query | Conversational assistants | Adds a model call (latency, cost) on every turn; can invent details |
+| **Model + lookups** | Look up the people or things mentioned in your own database **first**, then give those facts to the model | Questions about relationships ("his wife", "their manager", "my last order") | Needs access to the data; adds a lookup step |
+
+**The hard part: identity resolution and not guessing.** "How about **his wife**?" can't be rewritten from the conversation alone: you first need to query your database to find out who John Doe's wife is. If you don't have that information, the rewriter must say the question **can't be resolved**, so the system asks the user, instead of inventing a name and confidently answering about the wrong person.
+
+#### Worked example: rewrite with lookups and a "cannot resolve" path
+
+The script builds the rewrite prompt, looks up the people mentioned in a small customer table, and checks the model's answer before searching. So it runs without an API key, the two model replies are **canned** examples of good behaviour; set `USE_CLAUDE=1` to call Claude instead. The lookups and checks around the model are real.
+
+```python
+"""Query rewriting with identity resolution and a 'cannot resolve' path.
+Run offline: python query_rewrite.py            (canned model replies)
+Run with Claude: USE_CLAUDE=1 python query_rewrite.py (needs ANTHROPIC_API_KEY)"""
+import json, os
+
+REWRITE_PROMPT = """Given the conversation and the known facts, rewrite the last user
+message as one standalone search query that makes sense on its own.
+Use only names and facts that appear in the conversation or the known facts.
+If the question refers to someone or something you cannot identify from them,
+do not guess. Reply with JSON only:
+{{"resolvable": true, "query": "..."}} or {{"resolvable": false, "missing": "..."}}
+
+<known_facts>
+{facts}
+</known_facts>
+<conversation>
+{conversation}
+</conversation>"""
+
+CRM = {"John Doe": {"spouse": None}, "Emily Doe": {"spouse": "Mark Doe"}}
+
+def known_facts(conversation: str) -> str:
+    """Identity resolution: look up people named in the chat BEFORE rewriting."""
+    facts = []
+    for name, rec in CRM.items():
+        if name in conversation:
+            spouse = rec["spouse"] or "not on record"
+            facts.append(f"{name}'s spouse: {spouse}")
+    return "\n".join(facts) or "none"
+
+def call_claude(prompt: str) -> str:
+    import anthropic
+    response = anthropic.Anthropic().messages.create(
+        model="claude-haiku-5-5", max_tokens=200,      # small, fast model: runs on every turn
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return next(b.text for b in response.content if b.type == "text")
+
+CANNED = {  # what a well-behaved model returns for these two conversations
+    "Emily": '{"resolvable": true, "query": "When was the last time Emily Doe bought something from us?"}',
+    "wife":  '{"resolvable": false, "missing": "John Doe\'s wife is not on record"}',
+}
+
+def rewrite(conversation: str) -> dict:
+    prompt = REWRITE_PROMPT.format(facts=known_facts(conversation), conversation=conversation)
+    if os.getenv("USE_CLAUDE"):
+        raw = call_claude(prompt)
+    else:
+        raw = CANNED["wife" if "his wife" in conversation else "Emily"]
+    result = json.loads(raw)
+    # Guard: a rewritten query may only name people we actually know about.
+    if result.get("resolvable"):
+        named = [n for n in CRM if n in result["query"]]
+        if not named:
+            return {"resolvable": False, "missing": "rewrite named nobody we know"}
+    return result
+
+base = ("User: When was the last time John Doe bought something from us?\n"
+        "AI: John last bought a Fruity Fedora hat from us two weeks ago, on January 3, 2030.\n")
+for follow_up in ["User: How about Emily Doe?", "User: How about his wife?"]:
+    convo = base + follow_up
+    print(follow_up)
+    print("  facts  :", known_facts(convo).replace("\n", " | "))
+    r = rewrite(convo)
+    print("  result :", r)
+    print("  action :", f"search for {r['query']!r}" if r["resolvable"]
+          else f"ask the user / say so: {r['missing']}")
+```
+
+Output:
+
+```text
+User: How about Emily Doe?
+  facts  : John Doe's spouse: not on record | Emily Doe's spouse: Mark Doe
+  result : {'resolvable': True, 'query': 'When was the last time Emily Doe bought something from us?'}
+  action : search for 'When was the last time Emily Doe bought something from us?'
+User: How about his wife?
+  facts  : John Doe's spouse: not on record
+  result : {'resolvable': False, 'missing': "John Doe's wife is not on record"}
+  action : ask the user / say so: John Doe's wife is not on record
+```
+
+**How to read it**:
+
+- **Emily Doe**: the lookup finds her in the customer table, the rewrite is a complete question, and the guard confirms it names a known person, so the system searches.
+- **His wife**: the lookup knows who "his" is (John Doe) but finds no spouse on record. The prompt allows only known facts, so the model answers `resolvable: false`, and the system asks the user instead of searching for a made-up name.
+- **The guard is code, not prompt**: even if a model does invent a name, the check rejects any rewrite that names nobody in your data. Don't rely on the prompt alone.
+
+**Rules for a safe rewriter**:
+
+1. Give it the recent conversation **and** facts from your own lookups; tell it to use only those.
+2. Ask for structured output with an explicit "cannot resolve" option, as in the prompt above.
+3. Validate the result in code (known entities, length, no new filters on security fields) before searching.
+4. Keep the original message too: log both, and if the rewrite fails, search with the original.
+5. Use a small, fast model; this step runs on every conversational turn and sits in the latency budget (§10.6.1).
+6. Evaluate it: a set of conversations with expected rewrites, including ones that must return "cannot resolve".
+
+| | |
+|---|---|
+| **When to use** | Any multi-turn assistant with retrieval; follow-up questions are almost never standalone. |
+| **When not to** | Single-shot search boxes, where the query is already standalone; latency budgets with no room for a model call (use rules instead). |
+| **Alternatives** | Rules and alias lists; multi-query and HyDE (table above); agentic retrieval, where the model decides what to search for (§10.9). |
 
 ---
 
@@ -1365,6 +1657,7 @@ also hold write credentials or arbitrary network access.
 - top-k ~20–50 candidates → rerank → 3–8 final.
 - Query and document embeddings must use the same model; changing it means re-embedding everything.
 - Pre-filter for ACLs; post-filtering leaks.
+- Augment chunks at ingestion (extracted terms, questions they answer, generated context); rewrite queries at search time, and return "cannot resolve" rather than guess.
 - Keyword → vector in sequence is cheap but drops documents that use another name for the term; parallel + RRF keeps both, then rerank.
 - Exact k-NN = score all, rank, take top k; ANN indexes are buckets (IVF, LSH), trees (Annoy), graphs (HNSW) or compression (PQ, int8 4×, binary 32×). Libraries: FAISS (Meta), ScaNN (Google), Annoy (Spotify), Hnswlib (HNSW).
 - Contextual chunking and the metadata field list.
