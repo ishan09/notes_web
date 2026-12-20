@@ -301,6 +301,6 @@ launch post.
 
 ## Navigation
 
-**Previous:** [Classic ML basics for AI engineers](./18-classic-ml-basics-for-ai-engineers.md)
+**Previous:** [Classic ML basics for AI engineers](./18-classic-ml-basics-for-ai-engineers.md) · **Next:** [Prompting techniques catalogue](./20-prompting-techniques-catalogue.md)
 
 **Related:** [Free AI learning resources](../free-ai-courses.md) · [AI system design walkthroughs](./11-ai-system-design-walkthroughs/index.md) · [Leading AI engineering at staff level](../../06-leadership/06-leading-ai-engineering-at-staff-level.md) · [AI glossary](../ai-glossary.md)
