@@ -6,6 +6,8 @@
 
 ## What Is Claude Code?
 
+*In this section*: what Claude Code is and what it can do.
+
 Claude Code is Anthropic's AI coding assistant that operates as a [CLI](../ai-glossary.md#cli-command-line-interface) (Command-Line Interface) tool with deep codebase integration. For architects, it's a **platform** for automating engineering workflows, not just a coding helper.
 
 **Analogy**: Think of Claude Code like a senior engineer you can give a GitHub repo and say "implement this feature, write tests, open a PR." The architect's job is to configure the environment so this engineer can work autonomously and safely.
@@ -13,6 +15,8 @@ Claude Code is Anthropic's AI coding assistant that operates as a [CLI](../ai-gl
 ---
 
 ## CLAUDE.md — The Configuration System
+
+*In this section*: the CLAUDE.md file, its three levels and what goes in it.
 
 ### What is CLAUDE.md?
 
@@ -113,6 +117,8 @@ With this in `.claude/settings.json`, every teammate can run tests without a pro
 
 ## Custom Slash Commands & Skills
 
+*In this section*: slash commands, skills and subagents.
+
 ### What are slash commands?
 
 Custom slash commands let you define reusable workflows that Claude executes on demand.
@@ -182,6 +188,8 @@ Only `name` and `description` are required. Claude picks a subagent by matching 
 
 ## Plan Mode
 
+*In this section*: separating planning from editing.
+
 **Plan mode** separates the planning and execution phases:
 
 1. Claude analyzes the task and writes a detailed plan
@@ -215,6 +223,8 @@ claude -p --permission-mode acceptEdits "Implement the plan in plan.md. Run the 
 ---
 
 ## Headless Mode — CI/CD Integration
+
+*In this section*: running Claude Code without a person, in pipelines.
 
 Headless mode runs Claude Code non-interactively, making it suitable for automation pipelines.
 
@@ -278,6 +288,8 @@ Post comment to PR / Block merge if critical issues
 
 ## Batch Processing for Parallelization
 
+*In this section*: running many requests at half price with the Message Batches API.
+
 Batch processing lets you run many Claude requests in parallel at half price. Be precise about what it is: the **Message Batches API** is a feature of the Claude API (plain Messages requests), **not** a way to run Claude Code instances. A batched request cannot open files, run tests or loop over tools on your machine — you send it the text (e.g. a diff) and get text back. To run many *Claude Code* agents at once you use headless mode plus worktrees (below).
 
 **Use case**: Review 50 PR diffs overnight, or generate documentation for 200 functions whose source you paste into each request.
@@ -321,6 +333,8 @@ for item in client.messages.batches.results(batch.id):
 
 ## Worktree Isolation for Parallel Agents
 
+*In this section*: stopping parallel agents from editing the same files.
+
 **Problem**: Multiple Claude Code agents working on the same repo simultaneously can conflict on file changes.
 
 **Solution**: Git worktrees — each agent gets its own isolated filesystem copy of the repo.
@@ -352,6 +366,8 @@ A **git worktree** is a second (third, fourth...) checkout of the same repositor
 ---
 
 ## Automated PR Creation Workflows
+
+*In this section*: a full ticket-to-pull-request workflow.
 
 **Full autonomous workflow**:
 ```
@@ -385,6 +401,8 @@ Include test coverage in the PR
 ---
 
 ## GitLab / GitHub Actions Integration
+
+*In this section*: running Claude Code in CI with GitHub Actions or GitLab.
 
 ### GitHub Actions example:
 ```yaml
@@ -428,6 +446,8 @@ Things to notice: the runner does not have Claude Code preinstalled, so the job 
 
 ## 🧠 Decision Framework
 
+*In this section*: how to choose between the options in this domain.
+
 | Situation | Use |
 |---|---|
 | One-time project config | CLAUDE.md at project root |
@@ -452,6 +472,8 @@ Things to notice: the runner does not have Claude Code preinstalled, so the job 
 
 ## 🔍 Failure Modes & Debugging
 
+*In this section*: what goes wrong in this domain and how to find the cause.
+
 | Failure | Root Cause | Fix |
 |---|---|---|
 | Agent ignores CLAUDE.md | File not found or malformed | Check hierarchy, validate markdown |
@@ -465,6 +487,8 @@ Things to notice: the runner does not have Claude Code preinstalled, so the job 
 
 ## ⚖️ Trade-offs
 
+*In this section*: the main trade-offs in this domain, side by side.
+
 | Choice | Latency | Cost | Control | Complexity |
 |---|---|---|---|---|
 | Interactive Claude Code | Manual | Per token | High | Low |
@@ -476,6 +500,8 @@ Things to notice: the runner does not have Claude Code preinstalled, so the job 
 ---
 
 ## 📊 Evaluation & Metrics
+
+*In this section*: what to measure to know this part of the system works.
 
 | Metric | Target |
 |---|---|
@@ -489,6 +515,8 @@ Things to notice: the runner does not have Claude Code preinstalled, so the job 
 
 ## 🔗 Cross-domain Connections
 
+*In this section*: how this domain links to the others.
+
 - **→ Agentic Architecture**: Headless mode + worktrees = agentic multi-agent pattern
 - **→ Prompt Engineering**: CLAUDE.md is a system prompt at infrastructure level
 - **→ Context Management**: Long CI pipelines can hit context limits — use summarization
@@ -497,6 +525,8 @@ Things to notice: the runner does not have Claude Code preinstalled, so the job 
 ---
 
 ## Claude Code in Large Codebases — The Seven-Layer Harness
+
+*In this section*: the seven layers that make Claude Code work in a large codebase.
 
 > Source: [Anthropic blog — How Claude Code Works in Large Codebases](https://claude.com/blog/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start)
 
@@ -555,6 +585,8 @@ This reframes the architect's job: less about prompt quality, more about **infra
 
 ## Quick Check
 
+*In this section*: questions to answer from memory before you move on.
+
 1. Where does a global CLAUDE.md go? (`~/.claude/CLAUDE.md`)
 2. What flag runs Claude Code non-interactively? (`-p`)
 3. What's the cost advantage of Batch API? (50% cheaper, but up to 24h delay)
@@ -564,6 +596,8 @@ This reframes the architect's job: less about prompt quality, more about **infra
 ---
 
 ## Interview / Exam Questions
+
+*In this section*: exam-style questions with answers.
 
 **Q: You want to run Claude Code reviews on 500 PRs overnight. What's the best approach?**
 A: Use the Batch API — 50% cost reduction, async processing. Set up the batch before end of day, poll for results in the morning. Don't use synchronous calls (cost inefficient) or sequential processing (too slow). Caveat: a batched request only sees what you put in it (the diff, relevant files), so this suits single-pass reviews. If each review needs Claude to explore the repo and run tests, you need headless Claude Code runs (in parallel worktrees) instead, at normal prices.
@@ -577,6 +611,8 @@ A: Add it to the project's CLAUDE.md: "All commit messages must include a Jira t
 ---
 
 ## ⚡ Cheat Sheet
+
+*In this section*: this page on one screen, for last-minute revision.
 
 ```
 CLAUDE.md HIERARCHY:
@@ -608,6 +644,9 @@ KEY METRICS:
 ---
 
 ## Related Topics
+
+*In this section*: what to read before and after this page.
+
 - **Prerequisite**: Git basics, CI/CD concepts, Claude API
 - **Previous**: `01-agentic-architecture.md`
 - **Next**: `03-prompt-engineering.md`
@@ -615,6 +654,8 @@ KEY METRICS:
 - **Deep dive**: `09-hooks-and-plugins.md` (hooks lifecycle, all 5 handler types, plugin creation step-by-step)
 
 ## Further reading
+
+*In this section*: links to go deeper, starting with the official docs.
 
 - [Claude Code overview](https://docs.claude.com/en/docs/claude-code/overview) (official docs)
 - [Claude Code memory (CLAUDE.md)](https://docs.claude.com/en/docs/claude-code/memory) (official docs)

@@ -6,6 +6,8 @@
 
 ## How the Exam Uses Scenarios
 
+*In this section*: how scenarios turn into questions.
+
 The exam presents 4 of these 6 scenarios (randomly selected). Each scenario spawns multiple questions across different domains. The scenario gives you context; questions test specific architectural decisions within that context.
 
 **Time pressure tip**: You have ~2 minutes per question. Eliminate 2 wrong answers in 30 seconds, pick between the remaining 2 in 90 seconds.
@@ -13,6 +15,8 @@ The exam presents 4 of these 6 scenarios (randomly selected). Each scenario spaw
 ---
 
 ## Scenario 1: Customer Support Agent
+
+*In this section*: a worked scenario with its architecture, key decisions and sample questions.
 
 ### Setup
 A fintech company wants to automate Tier 1 customer support. They receive 5,000 support requests/day. Topics: account issues, transaction disputes, password resets, feature questions. 15% of issues require human intervention (Tier 2).
@@ -70,6 +74,8 @@ D) Keep the session in memory with a very long timeout
 ---
 
 ## Scenario 2: Code Generation Pipeline
+
+*In this section*: a worked scenario with its architecture, key decisions and sample questions.
 
 ### Setup
 A software company wants to automate feature implementation from JIRA tickets. Engineers write JIRA issues; Claude should read the issue, implement code, write tests, and open a PR. The repo is a Java 21 Spring Boot application with 200k lines of code.
@@ -130,6 +136,8 @@ D) Add a mutex lock to the CLAUDE.md file
 
 ## Scenario 3: Multi-Agent Research System
 
+*In this section*: a worked scenario with its architecture and sample questions.
+
 ### Setup
 A consulting firm needs to generate research reports on companies. A report requires: recent news (web), financial data (database), competitor analysis (web + db), risk assessment (synthesis). Reports take 45 minutes manually; target is 10 minutes automated.
 
@@ -180,6 +188,8 @@ D) Increase the competitor agent's max_tokens
 
 ## Scenario 4: Developer Productivity Tooling
 
+*In this section*: a worked scenario with sample questions.
+
 ### Setup
 An engineering team of 50 wants to use Claude Code daily. They need: consistent code style enforcement, PR review automation, documentation generation, and on-call runbook creation. The team uses GitHub + Java + PostgreSQL.
 
@@ -220,6 +230,8 @@ D) An always-on Claude Code instance watches for incident closures
 ---
 
 ## Scenario 5: CI/CD Automation
+
+*In this section*: a worked scenario with sample questions.
 
 ### Setup
 A DevOps team wants to automate code reviews, security scanning, and deployment validation using Claude. They process 200 PRs/day. Some checks are blocking (security issues), others are advisory (style suggestions). Target: <5 min review per PR.
@@ -262,6 +274,8 @@ D) Use extended thinking mode for security reviews
 
 ## Scenario 6: Data Extraction & Transformation
 
+*In this section*: a worked scenario with sample questions.
+
 ### Setup
 A healthcare company needs to extract structured data from unstructured clinical notes (PDFs). Output: [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) records that feed a compliance reporting database. Volume: 10,000 documents/day. Accuracy requirement: 99.5%.
 
@@ -303,6 +317,8 @@ D) A multi-agent system with 10 worker agents
 
 ## Time Pressure Strategy
 
+*In this section*: how to eliminate options when unsure.
+
 When unsure, apply this elimination framework:
 
 **Eliminate first**:
@@ -321,6 +337,8 @@ When unsure, apply this elimination framework:
 
 ## Cross-Scenario Patterns
 
+*In this section*: patterns that recur across all six scenarios.
+
 These patterns appear across multiple scenarios — learn them well:
 
 | Pattern | Appears In |
@@ -337,12 +355,17 @@ These patterns appear across multiple scenarios — learn them well:
 ---
 
 ## Related Topics
+
+*In this section*: what to read before and after this page.
+
 - **Previous**: `05-context-management.md`
 - **Next**: `07-decision-frameworks.md`
 - **All domain notes**: `01` through `05`
 - **Last-day review**: `08-cheat-sheet.md`
 
 ## Further reading
+
+*In this section*: links to go deeper, starting with the official docs.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)

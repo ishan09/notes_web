@@ -119,7 +119,8 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
   *Progress*: done with option B (no URL changes). Chapters 01, 07 and 10 have a "Chapter map" table (each section with its *In this section* note) and a 6-row "Quick lookup: I need to…" table linking to sub-sections. Chapter 25 (practice exam) already had section links; added jump links to each domain's questions and explanations. Option A (splitting into sub-pages) remains available if wanted.
 - [x] **12. De-duplicate overlapping explanations**: golden sets and judges (06 vs 09 vs CCA-F 11), caching (10 vs CCA-F 08 and 14), RAG retrieval (02 vs CCA-F 10). Keep one canonical explanation and link to it from the others with a one-line "Deeper:" pointer (as done for 06 in PR #44).
   *Progress*: done with pointers, no content deleted. Canonical homes: evals → Evals deep dive (CCA-F 11.2.2 and 11.6 now point there); caching → Caching page for levels and providers, CCA-F 8.3.1 for Claude mechanics (pointers both ways); RAG → CCA-F 10 for retrieval, page 02 for ingestion operations (pointers both ways from 10.2, 10.3 and the 02 chunking section).
-- [ ] **13. Section intros for the Quick Revision Notes** (10 pages): one line per H2 only, to keep them short. Spell out `DAIR`, `ACME` and the other flagged terms.
+- [x] **13. Section intros for the Quick Revision Notes** (10 pages): one line per H2 only, to keep them short. Spell out `DAIR`, `ACME` and the other flagged terms.
+  *Progress*: done. One-line *In this section* notes on all 155 H2s across the 10 pages (shared notes for the repeated Decision framework / Failure modes / Trade-offs / Cheat sheet sections). DAIR.AI explained (item 4); ACME and 10-Q explained in quick notes 05.
 - [ ] **14. Freshness pass on Claude facts**: model IDs in CCA-F 01 (lineup table and code at 01:672) and CCA-F 14:30; prices; feature names. Check against `platform.claude.com/docs/en/about-claude/models/overview`. Repeat quarterly; this merges with item (2) in the Staff AI Engineer TODO notes.
 
 ---
@@ -155,3 +156,4 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 | 2026-12-20 | Item 10 | Mermaid diagrams with "Reading this diagram" tables on CCA-F 04, 11 and 20; the other listed chapters already had diagrams. |
 | 2026-12-20 | Item 11 | Option B: chapter maps and quick lookups on CCA-F 01, 07, 10; domain jump links on 25. |
 | 2026-12-20 | Item 12 | Deeper / Basics pointers between overlapping evals, caching and RAG sections. |
+| 2026-12-20 | Item 13 | Section intros on all Quick Revision Notes pages; ACME and 10-Q explained. |

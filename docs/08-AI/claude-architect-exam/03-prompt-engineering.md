@@ -6,6 +6,8 @@
 
 ## The Production Prompt Engineering Mindset
 
+*In this section*: how production prompting differs from casual prompting.
+
 Amateur prompting: "write a good summary"
 Expert prompting: "write a 3-bullet executive summary targeting a non-technical VP. Each bullet ≤ 25 words. Focus on business impact, not technical details."
 
@@ -14,6 +16,8 @@ Expert prompting: "write a 3-bullet executive summary targeting a non-technical 
 ---
 
 ## XML Tag Structuring
+
+*In this section*: using XML tags to separate instructions from data.
 
 ### Why XML tags?
 
@@ -72,6 +76,8 @@ In API terms, the role/rules/format part goes in the `system` parameter and the 
 
 ## System Prompt Layering
 
+*In this section*: what goes in the system prompt, the user turn and examples.
+
 **Three prompt positions, different purposes:**
 
 | Position | Who writes it | What it contains | Visibility |
@@ -103,6 +109,8 @@ Plan: {user_context.plan_tier}
 ---
 
 ## Few-Shot Prompting
+
+*In this section*: when and how to add examples.
 
 **When to use**: When the desired output format or decision pattern is complex and hard to describe explicitly.
 
@@ -152,6 +160,8 @@ Input: {{ user_message }}
 ---
 
 ## JSON Schema for Structured Output
+
+*In this section*: three ways to get reliable JSON, from least to most reliable.
 
 **Goal**: Get reliable, parseable [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) from Claude every time.
 
@@ -242,6 +252,8 @@ The Python SDK also has `client.messages.parse(..., output_format=MyPydanticMode
 
 ## Validation and Retry Loop Design
 
+*In this section*: checking output and retrying when it fails.
+
 **Pattern**: Never trust output without validation. Design retry loops for when Claude's output fails validation.
 
 ```python
@@ -321,6 +333,8 @@ Note how the retry message is *specific* ("sum to 412.50 but total is 421.50"), 
 
 ## Message Batches API for Scale
 
+*In this section*: processing large volumes asynchronously at lower cost.
+
 For processing large volumes of prompts (>100):
 
 ```python
@@ -356,6 +370,8 @@ batch = client.messages.batches.create(requests=batch_requests)   # GA, no beta 
 
 ## Multi-Pass Review Architecture
 
+*In this section*: several passes for high-stakes output.
+
 For high-stakes outputs (legal, medical, financial), use multiple Claude passes:
 
 ```
@@ -389,6 +405,8 @@ Improve this legal summary based on the critique:
 ---
 
 ## Extended Thinking Mode
+
+*In this section*: when extended thinking helps and when it does not.
 
 Claude's extended thinking enables deeper reasoning for complex problems.
 
@@ -432,6 +450,8 @@ for block in response.content:
 
 ## Token-Efficient Prompting (Anthropic Priority)
 
+*In this section*: cutting tokens without cutting quality.
+
 Every unnecessary token costs money and adds latency. Anthropic specifically optimizes for token efficiency.
 
 **Techniques**:
@@ -462,6 +482,8 @@ response = client.messages.create(
 
 ## 🧠 Decision Framework
 
+*In this section*: how to choose between the options in this domain.
+
 | Situation | Best Approach |
 |---|---|
 | Preventing data injection | XML tags to separate data from instructions (plus least-privilege tools) |
@@ -488,6 +510,8 @@ response = client.messages.create(
 
 ## 🔍 Failure Modes & Debugging
 
+*In this section*: what goes wrong in this domain and how to find the cause.
+
 | Failure | Root Cause | Fix |
 |---|---|---|
 | Claude ignores format | Vague output instructions | Use tool use with schema or XML format block |
@@ -502,6 +526,8 @@ response = client.messages.create(
 
 ## ⚖️ Trade-offs
 
+*In this section*: the main trade-offs in this domain, side by side.
+
 | Approach | Latency | Cost | Accuracy | Complexity |
 |---|---|---|---|---|
 | Simple prompt | Low | Low | Medium | Low |
@@ -514,6 +540,8 @@ response = client.messages.create(
 ---
 
 ## 📊 Evaluation & Metrics
+
+*In this section*: what to measure to know this part of the system works.
 
 | Metric | What it tells you |
 |---|---|
@@ -529,6 +557,8 @@ response = client.messages.create(
 
 ## 🔗 Cross-domain Connections
 
+*In this section*: how this domain links to the others.
+
 - **→ Agentic Architecture**: Prompts define agent reasoning quality
 - **→ Tool Design**: Tool descriptions are prompts — same principles apply
 - **→ Context Management**: Token-efficient prompting reduces context pressure
@@ -537,6 +567,8 @@ response = client.messages.create(
 ---
 
 ## Quick Check
+
+*In this section*: questions to answer from memory before you move on.
 
 1. What problem do XML tags solve? (Instruction leakage / separating data from instructions)
 2. When is multi-pass review worth the cost? (High-stakes outputs, accuracy > latency)
@@ -547,6 +579,8 @@ response = client.messages.create(
 ---
 
 ## Interview / Exam Questions
+
+*In this section*: exam-style questions with answers.
 
 **Q: A production system returns malformed JSON 15% of the time. What's the best fix?**
 A: Switch from prompt-described JSON to structured outputs — strict tool use (`"strict": true`) or `output_config.format` with a JSON schema. The API then constrains generation to the schema, eliminating parse failures. Plain (non-strict) tool use would cut the failure rate sharply but not guarantee zero.
@@ -563,6 +597,8 @@ A: Compartmentalize system prompts per tenant. Use XML tags to mark confidential
 ---
 
 ## ⚡ Cheat Sheet
+
+*In this section*: this page on one screen, for last-minute revision.
 
 ```
 XML TAGS: Use to separate instructions from data (injection prevention)
@@ -593,12 +629,17 @@ TOKEN EFFICIENCY:
 ---
 
 ## Related Topics
+
+*In this section*: what to read before and after this page.
+
 - **Previous**: `02-claude-code-workflows.md`
 - **Next**: `04-tool-design-and-mcp.md`
 - **Related**: `05-context-management.md` (token efficiency, caching)
 - **Decision guide**: `07-decision-frameworks.md`
 
 ## Further reading
+
+*In this section*: links to go deeper, starting with the official docs.
 
 - [Prompt engineering overview (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview) (official docs)
 - [Chain-of-Thought Prompting Elicits Reasoning in LLMs](https://arxiv.org/abs/2201.11903) (paper)
