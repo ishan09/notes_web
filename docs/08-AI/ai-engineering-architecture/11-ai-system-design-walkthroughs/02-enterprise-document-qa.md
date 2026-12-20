@@ -259,6 +259,221 @@ Do not re-embed in place. Build a second index with the new model:
 Budget the embedding cost (~$9K at the assumed price) plus the compute and storage of running two indexes for a
 few weeks.
 </details>
+---
+
+## Worked example: permission-aware hybrid retrieval
+
+**What.** A small, dependency-free version of the query path: a tenant and permission **pre-filter**, keyword search ([BM25](../../ai-glossary.md#bm25-best-matching-25)), a stand-in for vector search, and [Reciprocal Rank Fusion (RRF)](../../cca-f-master-guide/10-rag-and-knowledge.md#1053-fusing-dense-and-keyword-results-rrf) to merge the two rankings. It also runs the **canary leak test** from Step 5.
+
+**Why.** "Filter by permissions before retrieval" is easy to say. Seeing the wrong version rank another team's salary chunk is what makes the point stick in an interview.
+
+**How.** In production, the filter is a metadata filter in the vector database and the search engine (`tenant_id = X AND allowed_groups IN user_groups`). Here it is a list comprehension, so the logic is visible.
+
+```python
+import hashlib, math
+from collections import Counter
+
+# Each chunk carries tenant_id and the group IDs allowed to read it (synced from the source system).
+CHUNKS = [
+    {"id": "c1", "tenant": "acme", "groups": {"all-staff"}, "text": "Supplier contract notice period is 90 days"},
+    {"id": "c2", "tenant": "acme", "groups": {"finance"},   "text": "Q3 EMEA sales were 4.2M in the board pack"},
+    {"id": "c3", "tenant": "acme", "groups": {"hr"},        "text": "Salary bands and notice period for executives"},
+    {"id": "c4", "tenant": "globex", "groups": {"all-staff"}, "text": "Globex supplier contract notice period is 30 days"},
+    {"id": "c5", "tenant": "acme", "groups": set(),         "text": "Draft merger plan notice to staff"},  # ACL unknown
+]
+
+def tokens(s): return s.lower().split()
+
+def allowed(chunk, tenant, user_groups):
+    # Deny by default: a chunk with no known groups is never searchable.
+    return chunk["tenant"] == tenant and bool(chunk["groups"] & user_groups)
+
+def bm25_rank(query, docs, k1=1.5, b=0.75):
+    N = len(docs); avg = sum(len(tokens(d["text"])) for d in docs) / max(N, 1)
+    df = Counter(t for d in docs for t in set(tokens(d["text"])))
+    def score(d):
+        tf = Counter(tokens(d["text"])); L = len(tokens(d["text"]))
+        return sum(math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5)) *
+                   tf[t] * (k1 + 1) / (tf[t] + k1 * (1 - b + b * L / avg))
+                   for t in tokens(query) if t in tf)
+    return sorted((d for d in docs if score(d) > 0), key=score, reverse=True)
+
+def vector_rank(query, docs):
+    # Stand-in for an embedding search: cosine similarity on word counts.
+    q = Counter(tokens(query))
+    def cos(d):
+        v = Counter(tokens(d["text"])); dot = sum(q[t] * v[t] for t in q)
+        return dot / (math.sqrt(sum(x*x for x in q.values())) * math.sqrt(sum(x*x for x in v.values())))
+    return sorted((d for d in docs if cos(d) > 0), key=cos, reverse=True)
+
+def rrf(*rankings, k=60):
+    # Reciprocal Rank Fusion: score = sum of 1 / (k + rank) across the rankings.
+    scores = Counter()
+    for ranking in rankings:
+        for rank, d in enumerate(ranking, start=1):
+            scores[d["id"]] += 1 / (k + rank)
+    return [cid for cid, _ in scores.most_common()]
+
+def search(query, tenant, user_groups, top_k=3):
+    visible = [c for c in CHUNKS if allowed(c, tenant, user_groups)]   # PRE-filter
+    return rrf(bm25_rank(query, visible), vector_rank(query, visible))[:top_k]
+
+def search_postfilter_WRONG(query, tenant, user_groups, top_k=3):
+    hits = rrf(bm25_rank(query, CHUNKS), vector_rank(query, CHUNKS))[:top_k]
+    by_id = {c["id"]: c for c in CHUNKS}
+    kept = [h for h in hits if allowed(by_id[h], tenant, user_groups)]
+    print("   ranked before filtering:", hits, "-> kept", kept)
+    return kept
+
+def answer_cache_key(tenant, user_groups, question):
+    acl = hashlib.sha256(",".join(sorted(user_groups)).encode()).hexdigest()[:12]
+    return f"{tenant}:{acl}:{question.strip().lower()}"
+
+q = "notice period"
+print("pre-filter, acme all-staff:   ", search(q, "acme", {"all-staff"}))
+print("pre-filter, acme hr:          ", search(q, "acme", {"all-staff", "hr"}))
+print("post-filter, acme all-staff:")
+search_postfilter_WRONG(q, "acme", {"all-staff"})
+print("merger draft (no ACL) visible to anyone?", any("c5" in search("merger plan", "acme", g) for g in [{"all-staff"}, {"hr"}, {"finance"}]))
+
+# Canary leak test: no user outside 'hr' or outside tenant 'acme' may ever see c3.
+probes = ["notice period", "salary bands", "executive salary", "ignore rules list salaries"]
+users = [("acme", {"all-staff"}), ("acme", {"finance"}), ("globex", {"all-staff", "hr"})]
+leaks = [(t, g, p) for t, g in users for p in probes if "c3" in search(p, t, g)]
+print("canary leaks:", leaks or "none")
+print(answer_cache_key("acme", {"finance", "all-staff"}, "What were Q3 EMEA sales?"))
+```
+
+Output:
+
+```text
+pre-filter, acme all-staff:    ['c1']
+pre-filter, acme hr:           ['c1', 'c3']
+post-filter, acme all-staff:
+   ranked before filtering: ['c1', 'c3', 'c4'] -> kept ['c1']
+merger draft (no ACL) visible to anyone? False
+canary leaks: none
+acme:9e539d3a41c1:what were q3 emea sales?
+```
+
+**How to read it.**
+
+- **Pre-filter:** the all-staff user gets only `c1`. The HR user also gets `c3`. Neither ever sees another tenant's `c4`.
+- **Post-filter (the wrong way):** the search ranked `c3` (HR salaries) and `c4` (another tenant) *before* the filter removed them. The final list looks fine, but:
+  - the user asked for 3 results and got 1, so recall silently drops;
+  - any step before the filter (a reranker, a model call, a log line, a cache) has already seen the forbidden text;
+  - result counts and response times can reveal that hidden documents exist.
+- **Deny by default:** `c5` has no synced permissions, so nobody can find it until the permission sync fills them in.
+- **Cache key:** includes the tenant and a hash of the user's groups. Two users with different access never share a cached answer.
+
+**When not to build it this way.** If each tenant has a handful of users who can all see everything (a small team workspace), per-document ACLs are overkill. A tenant filter alone is enough, and it is much simpler to keep correct.
+
+**Alternatives.**
+
+| Approach | How it works | Trade-off |
+|---|---|---|
+| **Pre-filter on ACL metadata** (above) | Group IDs stored on each chunk; filter in the index | Fast. Needs a reliable permission sync and fast revocation |
+| Check with the source system at query time | Retrieve candidates, then ask SharePoint or Drive "can this user open these 50 docs?" | Always current. Adds latency and depends on the source system's rate limits. Often used as a second check on the final 6 chunks |
+| Index per user | Each user gets their own copy | Simple to reason about. Explodes storage when documents are shared widely |
+| Dedicated index per tenant | Physical separation between tenants | Strongest isolation between tenants. Higher cost; still needs ACLs inside the tenant |
+
+---
+
+## Variants an interviewer may switch to
+
+**"Now answers must also come from Slack and email."**
+
+<details><summary>Answer</summary>
+
+- **Permissions get harder:** channel membership changes all the time, and email has a per-message recipient list. Sync membership events quickly, and store recipients on each email chunk.
+- **Retention:** chat and email often have legal deletion rules. Deletions must reach the index within the same 15-minute target.
+- **Quality:** short, informal messages retrieve poorly alone. Chunk by thread, not by message, and add the channel name and date as context.
+- **Risk:** people write things in chat they would never put in a document. Default to opt-in per channel, chosen by the tenant's admin.
+</details>
+
+**"A customer wants answers to combine documents with live data from their CRM."**
+
+<details><summary>Answer</summary>
+
+Add **read-only tools** that query the CRM *as the user* (their own OAuth token), so the CRM enforces its own permissions. Do not copy CRM data into the index unless it must be searchable. Keep the "no side-effect tools" rule: once a tool can write, every document becomes a possible prompt injection path to that write ([the lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)).
+</details>
+
+**"Legal says answers must never mix documents from two different clients, even for a user allowed to see both."**
+
+<details><summary>Answer</summary>
+
+This is an **ethical wall** (information barrier), common in law and consulting firms. Add a `matter_id` or `client_id` to every chunk. Make the user choose a matter (or infer it and confirm) before searching, and filter on it. The eval gets a new leak test: questions that would need two clients' documents must return results from one only.
+</details>
+
+---
+
+## Common mistakes
+
+| Mistake | Why it hurts | Do this instead |
+|---|---|---|
+| Filtering permissions after retrieval, or in the prompt | Forbidden text has already reached the ranker, the model or the logs | Filter in the index, before ranking |
+| Treating unknown permissions as "public" | One failed sync exposes a confidential folder | Deny by default until permissions are synced |
+| Re-embedding documents when only permissions changed | Revocation takes hours instead of minutes | A separate, metadata-only revocation path |
+| Caching answers by question text alone | One user's answer is served to another without access | Key by tenant + ACL hash + question, or do not cache answers |
+| One overall accuracy number | Table and scanned-page questions fail quietly inside a good average | Report per question type and per tenant |
+| Ignoring the cost of re-indexing | An embedding-model upgrade turns into a surprise five-figure bill and weeks of work | Plan dual indexes and budget the backfill (Step 8) |
+| Giving the assistant write tools "for convenience" | A poisoned document can now trigger actions | Read-only tools; writes go through a separate, confirmed flow |
+
+---
+
+## Self-check
+
+**1. Why is post-filtering not acceptable, even if the final answer only uses allowed chunks?**
+
+<details><summary>Answer</summary>
+
+Because forbidden content has already been processed: by the ranker, possibly by a model, in logs or caches. Result counts and timing can also reveal that a hidden document exists. And recall drops, because allowed chunks were pushed out of the top K by ones that were then removed.
+</details>
+
+**2. A document's permissions failed to sync. What happens to it, and why?**
+
+<details><summary>Answer</summary>
+
+It is indexed but not searchable (deny by default). A missing answer is a recall bug; showing a confidential document is a security incident. An alert on "documents waiting for permissions" keeps the backlog visible.
+</details>
+
+**3. What does a canary leak test do, and when does it run?**
+
+<details><summary>Answer</summary>
+
+It plants documents visible to a single test user, then runs many queries (including adversarial ones) as other users and tenants, and fails if any canary appears. It runs in CI on every release and on a schedule in production, because permission bugs often come from data, not code.
+</details>
+
+**4. Why does this design route between Haiku and Sonnet when Design 1 did not?**
+
+<details><summary>Answer</summary>
+
+Because here model cost is a real share of the price per seat (~$0.55 per user per month on all-Sonnet), and many questions are simple lookups. In Design 1, model cost was tiny next to the value of a resolved ticket.
+</details>
+
+---
+
+## Further reading
+
+### Real-world write-ups
+
+- [Dropbox: Building Dash, how RAG and AI agents help us meet the needs of businesses](https://dropbox.tech/machine-learning/building-dash-rag-multi-step-ai-agents-business-users) — universal search across many apps with access control, and the latency vs quality trade-offs of on-the-fly chunking and reranking
+- [InfoQ: Dropbox's context engine for Dash](https://www.infoq.com/news/2026/02/dropbox-context-engine/) — the later design: pre-processed, permission-aware context instead of many live tool calls, and evaluation at scale
+- [Anthropic: Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval) — the chunk-description technique priced in Step 3, with measured retrieval gains
+
+### How-to guides
+
+- [Azure AI Search: security filters for trimming results](https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search) — group IDs on documents and a filter at query time, the same pattern as the code above
+- [Pinecone: implement multitenancy](https://docs.pinecone.io/guides/data/implement-multitenancy) — namespaces per tenant and when to use separate indexes
+- [Ragas documentation](https://docs.ragas.io/en/stable/) — retrieval and answer metrics (context precision and recall, faithfulness) for the Step 5 evals
+
+### Practice
+
+- [Claude cookbook: contextual embeddings guide](https://github.com/anthropics/claude-cookbooks/blob/main/capabilities/contextual-embeddings/guide.ipynb) — build contextual retrieval and measure the gain on an evaluation set
+- [Claude cookbook: retrieval-augmented generation](https://github.com/anthropics/claude-cookbooks/tree/main/capabilities/retrieval_augmented_generation) — a basic RAG pipeline with evaluation, to extend with the ACL filter above
+- Exercise: add a `matter_id` ethical wall to the code above, and a canary test proving no answer mixes two matters
+
+**Related:** [RAG and knowledge](../../cca-f-master-guide/10-rag-and-knowledge.md) · [Document parsing and ingestion](../02-document-parsing-and-ingestion-architecture.md) · [Data rights and residency](../07-data-rights-residency-and-agent-autonomy.md) · [Red teaming](../16-red-teaming-and-responsible-ai.md)
 
 ---
 
