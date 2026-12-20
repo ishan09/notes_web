@@ -250,6 +250,272 @@ re-process the escalated documents.
 If the documents **pass** the checks but are wrong, the audit sample is the safety net. That is why sampling is
 higher for vendors with recent changes.
 </details>
+---
+
+## Worked example: extract, validate, cascade
+
+**What.** The core of the pipeline in Python:
+
+- one extraction call that must return JSON matching a schema;
+- validation rules in code that do not trust the model;
+- the three-step cascade (Haiku, then Sonnet with the failed checks as feedback, then a person).
+
+**Why.** Step 4 decision 2 says "structured output for the shape, validation rules for the truth". The code shows what that means: the schema makes `json.loads` safe, and the rules catch a digit read wrongly.
+
+**How it splits the checks.** There are two kinds of failure, and only one is worth a second model call:
+
+| Kind | Examples | Will re-reading help? | Route |
+|---|---|---|---|
+| **Extraction errors** | Line items do not add up; IBAN checksum fails; date is invalid | Yes, often the model misread a character | Re-extract with Sonnet, telling it which checks failed |
+| **Business errors** | Duplicate invoice; unknown vendor | No, the document really says that | Straight to a person, no second model call |
+
+```mermaid
+flowchart TD
+    D["PDF page(s)"] --> H["Extract with Haiku + JSON schema"]
+    H --> V{"Validate"}
+    V -->|"business error"| HR["Human review"]
+    V -->|"all pass"| A1["Auto-approve"]
+    V -->|"extraction error"| S["Re-extract with Sonnet + failed checks"]
+    S --> V2{"Validate again"}
+    V2 -->|"all pass"| A2["Auto-approve"]
+    V2 -->|"still failing"| HR
+```
+
+**Diagram label mapping**
+
+| Diagram label | Meaning in the text |
+|---|---|
+| Extract with Haiku + JSON schema | `extract()` with `output_config.format` set to `INVOICE_SCHEMA`, so the reply always parses |
+| Validate | `validate()`: arithmetic, date, currency, IBAN checksum (extraction errors); vendor and duplicate checks (business errors) |
+| Re-extract with Sonnet + failed checks | The second call adds the list of failed checks to the prompt, so the model knows where to look |
+| Human review | The review screen from Step 4 decision 5, with the failed fields highlighted |
+| Auto-approve | Written to the ERP; 1% of these are still audited (decision 6) |
+
+```python
+import json
+from datetime import date
+from decimal import Decimal
+
+INVOICE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "vendor_name":    {"type": "string"},
+        "invoice_number": {"type": "string"},
+        "invoice_date":   {"type": "string", "description": "YYYY-MM-DD"},
+        "currency":       {"type": "string", "description": "ISO 4217 code, e.g. EUR"},
+        "iban":           {"type": "string", "description": "empty string if not printed"},
+        "line_items": {"type": "array", "items": {
+            "type": "object",
+            "properties": {"description": {"type": "string"}, "amount": {"type": "string"}},
+            "required": ["description", "amount"], "additionalProperties": False}},
+        "subtotal": {"type": "string"}, "tax": {"type": "string"}, "total": {"type": "string"},
+    },
+    "required": ["vendor_name", "invoice_number", "invoice_date", "currency", "iban",
+                 "line_items", "subtotal", "tax", "total"],
+    "additionalProperties": False,
+}
+# Amounts are strings so they can be parsed as exact decimals, never as binary floats.
+
+def extract(client, pdf_b64: str, model: str, feedback: list[str] | None = None) -> dict:
+    text = "Extract the invoice fields. Copy values exactly as printed; use an empty string if a field is not printed."
+    if feedback:
+        text += "\nA previous extraction failed these checks; look again carefully:\n- " + "\n- ".join(feedback)
+    resp = client.messages.create(
+        model=model, max_tokens=2_000,
+        output_config={"format": {"type": "json_schema", "schema": INVOICE_SCHEMA}},
+        messages=[{"role": "user", "content": [
+            {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": pdf_b64}},
+            {"type": "text", "text": text}]}])
+    return json.loads(resp.content[0].text)          # shape guaranteed by the schema
+
+def iban_ok(iban: str) -> bool:
+    s = iban.replace(" ", "").upper()
+    if len(s) < 15 or not s[:2].isalpha(): return False
+    digits = "".join(str(int(ch, 36)) for ch in s[4:] + s[:4])   # letters → 10..35
+    return int(digits) % 97 == 1
+
+KNOWN_VENDORS = {"Acme Office Supplies GmbH"}
+SEEN = {("Acme Office Supplies GmbH", "INV-0999")}
+CURRENCIES = {"EUR", "USD", "GBP"}
+
+def validate(rec: dict) -> tuple[list[str], list[str]]:
+    """Returns (extraction_errors, business_errors). Re-reading the page can fix the first kind,
+    never the second: a duplicate invoice is still a duplicate however carefully you read it."""
+    ex, biz = [], []
+    d = lambda k: Decimal(rec[k])
+    items = sum(Decimal(i["amount"]) for i in rec["line_items"])
+    if items != d("subtotal"): ex.append(f"line items sum to {items}, subtotal says {rec['subtotal']}")
+    if d("subtotal") + d("tax") != d("total"): ex.append(f"subtotal + tax = {d('subtotal') + d('tax')}, total says {rec['total']}")
+    try:
+        if date.fromisoformat(rec["invoice_date"]) > date.today(): ex.append("invoice date is in the future")
+    except ValueError: ex.append(f"invoice_date is not a valid date: {rec['invoice_date']}")
+    if rec["currency"] not in CURRENCIES: ex.append(f"unknown currency {rec['currency']}")
+    if rec["iban"] and not iban_ok(rec["iban"]): ex.append("IBAN fails its checksum")
+    if rec["vendor_name"] not in KNOWN_VENDORS: biz.append("vendor not in master data")
+    if (rec["vendor_name"], rec["invoice_number"]) in SEEN: biz.append("duplicate invoice number for this vendor")
+    return ex, biz
+
+def process(client, pdf_b64: str) -> dict:
+    rec = extract(client, pdf_b64, "claude-haiku-5-5")
+    ex, biz = validate(rec)
+    if biz: return {"route": "human review (business rule)", "errors": biz, "record": rec}
+    if not ex: return {"route": "auto: Haiku", "record": rec}
+    rec2 = extract(client, pdf_b64, "claude-sonnet-5-5", feedback=ex)          # cascade step 2
+    ex2, biz2 = validate(rec2)
+    if not ex2 and not biz2: return {"route": "auto: Sonnet after feedback", "fixed": ex, "record": rec2}
+    return {"route": "human review", "errors": ex2 + biz2, "record": rec2}       # cascade step 3
+```
+
+**Testing it without API calls.** A fake client returns scripted extractions: a clean invoice, a "1" misread as "7", a duplicate, and an IBAN misread twice.
+
+```python
+import json, types
+from extract import process
+
+GOOD = {"vendor_name": "Acme Office Supplies GmbH", "invoice_number": "INV-1042", "invoice_date": "2026-11-28",
+        "currency": "EUR", "iban": "DE89 3704 0044 0532 0130 00",
+        "line_items": [{"description": "Paper A4", "amount": "120.00"}, {"description": "Toner", "amount": "80.50"}],
+        "subtotal": "200.50", "tax": "38.10", "total": "238.60"}
+MISREAD = {**GOOD, "line_items": [{"description": "Paper A4", "amount": "170.00"}, GOOD["line_items"][1]]}  # 1 read as 7
+DUPLICATE = {**GOOD, "invoice_number": "INV-0999"}
+
+class Fake:
+    def __init__(self, *outputs): self.outputs = list(outputs); self.messages = self; self.models = []
+    def create(self, **kw):
+        self.models.append(kw["model"])
+        return types.SimpleNamespace(content=[types.SimpleNamespace(text=json.dumps(self.outputs.pop(0)))])
+
+for name, outs in [("clean invoice", [GOOD]), ("misread digit", [MISREAD, GOOD]), ("duplicate", [DUPLICATE]),
+                       ("bad IBAN twice", [{**GOOD, "iban": "DE89 3704 0044 0532 0130 01"}] * 2)]:
+    c = Fake(*outs); r = process(c, "<base64 pdf>")
+    print(f"{name:14} -> {r['route']:30} models={c.models}  {r.get('fixed') or r.get('errors') or ''}")
+```
+
+Output:
+
+```text
+clean invoice  -> auto: Haiku                    models=['claude-haiku-5-5']  
+misread digit  -> auto: Sonnet after feedback    models=['claude-haiku-5-5', 'claude-sonnet-5-5']  ['line items sum to 250.50, subtotal says 200.50']
+duplicate      -> human review (business rule)   models=['claude-haiku-5-5']  ['duplicate invoice number for this vendor']
+bad IBAN twice -> human review                   models=['claude-haiku-5-5', 'claude-sonnet-5-5']  ['IBAN fails its checksum']
+```
+
+**How to read it.**
+
+- The clean invoice used one cheap Haiku call. This is the ~85% case that makes the cascade cheap.
+- The misread digit made the line items sum to 250.50 instead of 200.50. Arithmetic caught it, and Sonnet, told exactly which check failed, read it correctly.
+- The duplicate went straight to a person **without** a second model call, because no amount of re-reading changes a duplicate.
+- The IBAN that fails twice goes to a person with the reason attached, so the reviewer starts at the right field.
+- Amounts are **strings parsed as `Decimal`**, never floats. With floats, `0.1 + 0.2 != 0.3`, and the arithmetic check would flag correct invoices.
+
+**Running it as a batch.** In production, the same request goes through the [Message Batches API](https://platform.claude.com/docs/en/build-with-claude/batch-processing) for the ~50% discount. Each request carries your document ID, so results can be matched back. This sketch was not run against the API:
+
+```python
+batch = client.messages.batches.create(requests=[
+    {"custom_id": doc_id,
+     "params": {"model": "claude-haiku-5-5", "max_tokens": 2_000,
+                "output_config": {"format": {"type": "json_schema", "schema": INVOICE_SCHEMA}},
+                "messages": build_messages(pdf_b64)}}
+    for doc_id, pdf_b64 in todays_documents])
+# Poll until batch.processing_status == "ended", then read the results and run validate() on each
+```
+
+**When not to use an LLM for this at all.** If 90% of your invoices come from 20 vendors with fixed layouts, a template-based extractor or a cloud document AI service is cheaper and easier to audit for those. Use the LLM for the long tail of layouts, and compare both on the same golden set.
+
+---
+
+## Variants an interviewer may switch to
+
+**"Now 30% of the documents are phone photos of handwritten claim forms."**
+
+<details><summary>Answer</summary>
+
+- Send page **images** (with sensible resolution; see [image token costs](../14-voice-and-multimodal-systems.md)), not a PDF text layer, which will be empty or wrong.
+- Expect a much lower first-pass rate on handwriting, so plan review capacity for it and track STP **per document type**.
+- Add a capture step in the app (edge detection, "too blurry, retake") — fixing the input is cheaper than fixing the extraction.
+- Handwritten free text stays a non-goal; extract the structured boxes (policy number, dates, amounts) first.
+</details>
+
+**"Finance wants the error rate on auto-approved documents below 0.1%, not 0.5%."**
+
+<details><summary>Answer</summary>
+
+- First, can you even measure it? The 1% audit covers ~19,400 auto-approved documents a month. If the true rate is 0.05%, that is ~10 errors, and the 95% upper bound ([Wilson interval](../12-online-evals-experiments-and-feedback-loops.md)) is about 0.095%: just enough to show it is under 0.1%. If the true rate is right at 0.1% (~19 errors), the upper bound is about 0.15%, and no sample size will prove it is below 0.1%. The real rate has to sit well under the target before an audit can show it.
+- Lower the rate by tightening routing: more fields compared against master data, a second extraction by a different model on high-value invoices (send to review when the two disagree), and lower auto-approve limits by amount.
+- Each step lowers STP; show finance the trade-off curve (error rate against review cost) and let them pick the point.
+</details>
+
+**"A new vendor format appears and extraction quality drops for it."**
+
+<details><summary>Answer</summary>
+
+- The corrections store from human review is the early warning: alert when one vendor's review rate jumps.
+- Add 2–3 corrected examples from that vendor as few-shot examples for documents classified to it.
+- Add the vendor's documents to the golden set, so a future prompt or model change cannot regress it silently.
+</details>
+
+---
+
+## Common mistakes
+
+| Mistake | Why it hurts | Do this instead |
+|---|---|---|
+| Treating schema-valid JSON as correct | The schema checks shape, not truth: `"total": "238.60"` can still be wrong | Arithmetic, format and master-data checks in code |
+| Asking the model for a confidence score and trusting it | Claude returns none, and self-reported numbers are poorly calibrated | Escalate on checks you can compute |
+| Retrying the model on business-rule failures | Costs money and time; a duplicate stays a duplicate | Route business errors straight to a person |
+| Parsing amounts as floats | Rounding makes correct invoices fail the sum check | Strings in the schema, `Decimal` in code |
+| No audit sample of auto-approved documents | Silent errors (swapped dates) are never measured | Re-check a random 1% of what nobody flagged |
+| Optimising model cost | Model cost is ~5% of review cost here | Optimise review time per document and STP |
+| Real-time calls for a batch job | Pays twice the price for latency nobody needs | Batch by default, a small urgent lane |
+
+---
+
+## Self-check
+
+**1. The model returned valid JSON that matches the schema. Why is that not enough to write it to the ERP?**
+
+<details><summary>Answer</summary>
+
+Because the schema only guarantees the shape. A misread digit still produces valid JSON. The validation rules (sums, checksums, master data, duplicates) are what catch wrong values.
+</details>
+
+**2. Why does the second extraction get the list of failed checks?**
+
+<details><summary>Answer</summary>
+
+It tells the stronger model where to look ("line items sum to 250.50, subtotal says 200.50"), which fixes many errors on the first retry. Without it, the second model often makes the same mistake or a different one.
+</details>
+
+**3. Each STP point is worth about $20K a month. Where would you spend effort first?**
+
+<details><summary>Answer</summary>
+
+On the biggest reasons documents reach review. Group review reasons by check and by vendor or document type, then fix the top ones: better page images for scans, few-shot examples for a hard vendor, a master-data fix. Model upgrades come after the data says extraction errors dominate.
+</details>
+
+---
+
+## Further reading
+
+### Real-world write-ups
+
+- [InfoQ: Uber's GenAI-powered invoice processing](https://www.infoq.com/news/2025/04/uber-genai-document-processing/) — a summary of Uber's "Advancing invoice document processing using GenAI" post: the TextSense platform, 25+ languages, scanned and handwritten documents, and human-in-the-loop review
+- [ZenML LLMOps database: Uber invoice processing](https://www.zenml.io/llmops-database/genai-powered-invoice-document-processing-and-automation) — notes that a smaller model did well on header fields but struggled on line items, where a large model did much better: a reason to report accuracy per field type
+
+### How-to guides
+
+- [Claude docs: PDF support](https://platform.claude.com/docs/en/build-with-claude/pdf-support) — sending PDFs, how pages are tokenised, limits
+- [Claude docs: structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) — `output_config.format` and supported schema features
+- [Claude docs: batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing) — the Message Batches API, limits and result handling
+- [Claude cookbook: best practices for vision](https://github.com/anthropics/claude-cookbooks/blob/main/multimodal/best_practices_for_vision.ipynb) — getting good results from page images
+
+### Practice
+
+- [Claude cookbook: extracting structured JSON](https://github.com/anthropics/claude-cookbooks/blob/main/tool_use/extracting_structured_json.ipynb) — more extraction patterns to compare with the schema approach above
+- [Claude cookbook: batch processing](https://github.com/anthropics/claude-cookbooks/blob/main/misc/batch_processing.ipynb) — submit and collect a batch end to end
+- Exercise: add a check that the invoice date is not after the due date, a fake extraction that swaps them, and a test that proves it routes to Sonnet
+
+**Related:** [Document parsing and ingestion](../02-document-parsing-and-ingestion-architecture.md) · [Structured outputs](../../cca-f-master-guide/04-structured-outputs.md) · [Classic ML basics](../18-classic-ml-basics-for-ai-engineers.md)
 
 ---
 
