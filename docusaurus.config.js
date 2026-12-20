@@ -23,6 +23,9 @@ const config = {
     mermaid: true,
   },
 
+  // Swipe horizontally to open or close the sidebar on touch screens
+  clientModules: [require.resolve('./src/clientModules/swipeSidebar.js')],
+
   themes: [
     '@docusaurus/theme-mermaid',
     [
@@ -67,6 +70,8 @@ const config = {
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 4 },
+      // Desktop sidebar can be collapsed (button, or swipe left on touch screens)
+      docs: { sidebar: { hideable: true } },
       mermaid: {
         theme: { light: 'neutral', dark: 'dark' },
         options: {
