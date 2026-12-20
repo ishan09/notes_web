@@ -69,7 +69,7 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 
 - [ ] **1. Section intros and page openers (S1, S2)** on all AI Engineering & Architecture pages (00–08, 10, 12–19) and the walkthrough landing page.
   *Done when*: every H2 has an *In this section* note and every page has a "What you will be able to do" box. Suggested batches: 00–04, 05–08 and 10, 12–15, 16–19.
-  *Progress*: batch 00–04 done.
+  *Progress*: batches 00–04 and 05–08, 10 done.
 - [ ] **2. Diagram label mappings (S4)** for every diagram on pages 00–08 and 10 (≈ 34 diagrams), plus CCA-F 16, quick notes 04 and 09, and `free-ai-courses.md`.
   *Done when*: every diagram on those pages is followed by a mapping table and the Mermaid render check shows 0 bad diagrams.
 - [ ] **3. Model answers for interview questions (S9)** on pages 00–08, 10 and 12–19, each answer in `<details>`.
@@ -129,3 +129,4 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 |---|---|---|
 | 2026-12-20 | Audit | Scripted audit of 66 pages plus spot reads; this TODO written. The evals page redesign (PR #44) is the reference implementation of the page standard. |
 | 2026-12-20 | Item 1, batch 00–04 | Page openers ("What you will be able to do", "How to read this page") and an *In this section* note under every H2 on pages 00–04 (54 notes). |
+| 2026-12-20 | Item 1, batch 05–08 and 10 | Openers and *In this section* notes on pages 05, 06, 07, 08 and 10 (58 notes). Pages 05 and 08 keep their existing "How to use" note instead of a new "How to read". |

@@ -2,6 +2,12 @@
 
 > **Before You Start**: Work through the [assessment playbook](./00-assessment-playbook.md) and the domain pages first. These drills practise the test-day skill: spot the constraint, choose the simplest adequate design, check governance, move on.
 
+**What you will be able to do after this page**
+
+- Answer a scenario question in about 90 seconds by naming the hidden constraint first.
+- Eliminate over-engineered and ungoverned options quickly, and say why each one is wrong.
+- Find your weak domains from your score, and know which page to re-read for each miss.
+
 **How to use this page**:
 - Do one set of 6 questions at a time. Allow **90 seconds per question** (9 minutes per set).
 - Cover the answers, pick an option, and write one line on *why*.
@@ -19,6 +25,8 @@ flowchart LR
 ---
 
 ## Set 1 — Foundations and Prompt Fluency
+
+*In this section*: six questions on model choice, token cost, latency and prompt design (domains 1 and 2). Set a 9-minute timer before you start.
 
 **1. [Eng · D1]** A classification endpoint labels support tickets into 12 categories. It uses the largest available model and costs $18k/month. Accuracy is 96%. What first?
 - A. Fine-tune the large model
@@ -72,6 +80,8 @@ flowchart LR
 
 ## Set 2 — Data Tooling and Automation
 
+*In this section*: six questions on parsing, chunking, freshness, permissions, re-indexing and embedding cost (domain 3). Same rule: 9 minutes, answer before you read.
+
 **7. [Eng · D3]** [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) answers about pricing tables in PDFs are often wrong, though the right document is retrieved. Most likely fix?
 - A. Larger chunk size
 - B. A layout-aware parser that preserves tables (Markdown/HTML with headers), or routing numeric questions to structured data
@@ -123,6 +133,8 @@ flowchart LR
 ---
 
 ## Set 3 — Modern AI Patterns (RAG, Agents, Evals)
+
+*In this section*: six questions on retrieval, agents and evaluation (domain 4), the most heavily weighted domain.
 
 **13. [Eng · D4]** Users search for error codes like "E-4012" and RAG often misses the right article. Fix?
 - A. Hybrid search (keyword/BM25 + vector) with reranking
@@ -176,6 +188,8 @@ flowchart LR
 
 ## Set 4 — Platforms, Low-Code, Risk and Governance
 
+*In this section*: six questions on build vs buy, low-code, guardrails and regulation (domains 5 and 6).
+
 **19. [Arch · D5]** HR wants meeting summaries for all staff. Your office suite vendor offers this feature with acceptable data terms. Build or buy?
 - A. Build a custom summarizer for full control
 - B. Buy/enable the vendor feature, verify data terms and controls, measure adoption and quality
@@ -228,6 +242,8 @@ flowchart LR
 
 ## Scoring and Review
 
+*In this section*: what your score means and what to do next for each score band. Read it after you finish all four sets.
+
 | Score | Meaning | Next step |
 |---|---|---|
 | 21–24 | Ready on judgment | Do mixed timed sets from the [CCA-F practice exam](../cca-f-master-guide/25-practice-exam.md) to keep pace |
@@ -254,6 +270,8 @@ flowchart LR
 ---
 
 ## Further reading
+
+*In this section*: outside reading on the patterns these drills test, official documentation first.
 
 Curated outside reading for this page — official docs first, then independent write-ups.
 
