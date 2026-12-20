@@ -92,12 +92,14 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
   - **10 Caching**: a break-even calculator for prompt caching (hit rate × reuse count → savings), and a semantic-cache false-hit demo.
   *Done when*: each page has at least one script whose printed output appears on the page.
   *Progress*: done. Scripts with real output: `routing_cost.py` (01), `chunkers.py` (02), `tco.py` (03), `policy_check.py` (04), `release_gate.py` (06), `data_router.py` (07), `cache_maths.py` (10).
-- [ ] **6. A "Start here" landing page for AI & Claude**: replace the generated index with an `index.md` that explains the three sub-sections (Full Study Guide, Quick Revision Notes, AI Engineering & Architecture) and gives three reading tracks:
+- [x] **6. A "Start here" landing page for AI & Claude**: replace the generated index with an `index.md` that explains the three sub-sections (Full Study Guide, Quick Revision Notes, AI Engineering & Architecture) and gives three reading tracks:
   - **Learn Claude**: CCA-F Full Study Guide in order.
   - **Become a production AI engineer**: AI Engineering & Architecture pages 01, 02, 06, 09, 09-tools, 12, 13, 10, 15, 17, 16, 04, 07, 03.
   - **Prepare for interviews**: assessment playbook 00, the walkthroughs, timed drills 05, question bank 08, portfolio 19.
   *Done when*: the landing URL `/docs/AI` still works and every track links resolve.
-- [ ] **7. Reading order on the AI Engineering & Architecture landing**: the sidebar mixes interview-prep pages (00, 05, 08) with topic pages, and the evals track jumps (09 → 12 → 13). Add a "Suggested order" table to the category description or to a new `index.md`. Moving files into subfolders would change URLs, so only do that if the user asks.
+  *Progress*: done. `docs/08-AI/index.md` (slug `/AI`) is the category page, with the three sub-sections and three tracks.
+- [x] **7. Reading order on the AI Engineering & Architecture landing**: the sidebar mixes interview-prep pages (00, 05, 08) with topic pages, and the evals track jumps (09 → 12 → 13). Add a "Suggested order" table to the category description or to a new `index.md`. Moving files into subfolders would change URLs, so only do that if the user asks.
+  *Progress*: done. `ai-engineering-architecture/index.md` (slug `/AI/ai-engineering`, same URL as before) has a four-stage reading order, the interview-prep order and a quick-lookup table. Files were not moved; sidebar order is unchanged.
 - [ ] **8. Grouped further reading (S10)** on pages 00–08, 10 and 12–19 and the CCA-F chapters. Replace the 4 `docs.anthropic.com` links (01:484, 06:538, 06:539, 10:385) with `platform.claude.com` URLs, checking each one.
 
 ### Priority 3: depth, length and freshness
@@ -142,3 +144,4 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 | 2026-12-20 | Items 2 and 3 | 35 diagram label mappings (pages 00–08, 10, CCA-F 16, quick notes 04 and 09, free AI courses); 46 interview answers in `<details>` with section links on pages 01–04, 06, 07, 10. |
 | 2026-12-20 | Item 4 | Abbreviation sweep: 7 glossary entries, ~25 first-use expansions or links. |
 | 2026-12-20 | Item 5 | Seven runnable worked examples with output on pages 01, 02, 03, 04, 06, 07 and 10. |
+| 2026-12-20 | Items 6 and 7 | "Start here" landing for AI & Claude with three tracks; AI Engineering & Architecture landing with reading order and quick lookup. URLs unchanged. |

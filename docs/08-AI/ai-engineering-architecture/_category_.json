@@ -3,8 +3,7 @@
   "position": 3,
   "collapsed": true,
   "link": {
-    "type": "generated-index",
-    "description": "Vendor-neutral AI engineering and architecture for production systems: model topology, inference economics, data ingestion, platforms and low-code, governance and control planes, LLMOps release and evaluation, an evals deep dive (tools and levers), caching across every level, data rights and agent autonomy, interview-style AI system design walkthroughs, online evals, experiments and feedback loops, fine-tuning, distillation and synthetic data, voice and multimodal systems, inference capacity planning, red teaming and responsible AI, agent memory design, classic ML basics, portfolio projects and staying current, a prompting techniques catalogue, plus timed drills and an assessment question bank. Aligned to the six-domain AI engineering assessment playbook (AI Engineer and AI Architect tracks).",
-    "slug": "/AI/ai-engineering"
+    "type": "doc",
+    "id": "AI/ai-engineering-architecture/index"
   }
 }
