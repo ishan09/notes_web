@@ -170,5 +170,5 @@ Curated outside reading for this page — official docs first, then independent 
 
 **Independent practitioners, papers and standards**
 
-- [Prompt Engineering Guide (DAIR.AI)](https://www.promptingguide.ai/) — free reference of techniques with examples
+- [Prompt Engineering Guide by DAIR.AI](https://www.promptingguide.ai/) (DAIR.AI is an open AI-education community) — free reference of techniques with examples
 - [Jay Alammar — The illustrated transformer](https://jalammar.github.io/illustrated-transformer/) — visual walk-through of attention — the architecture behind LLMs

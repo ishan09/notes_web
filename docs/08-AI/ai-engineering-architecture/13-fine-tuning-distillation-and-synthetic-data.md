@@ -105,7 +105,7 @@ small pilot (say 200–500 examples), measure, and grow the set only if the curv
 | **[LoRA](../ai-glossary.md#lora-low-rank-adaptation)** (low-rank adaptation) | Small **adapter** matrices added to some layers; base weights frozen | Same data as SFT; much less GPU memory | The default way to fine-tune open-weight models | Low–medium |
 | **QLoRA** (quantised LoRA) | LoRA on a base model stored at 4-bit precision | Even less memory: an 8B model fits on one 24 GB GPU | Fine-tuning on a single GPU | Low |
 | **Preference tuning: [DPO](../ai-glossary.md#dpo-direct-preference-optimisation)** (direct preference optimisation) | Weights, trained on pairs of **better and worse** answers to the same prompt | Preference pairs, from people or a judge | Tone, helpfulness, "answer like this, not like that" | Medium |
-| **[RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback)** (reinforcement learning from human feedback) | Weights, using a reward model trained on human preferences | Preference data plus a reward model and RL training | What labs do to make assistants; rarely needed by product teams | High |
+| **[RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback)** (reinforcement learning from human feedback) | Weights, using a reward model trained on human preferences | Preference data plus a reward model and RL (reinforcement learning) training | What labs do to make assistants; rarely needed by product teams | High |
 | **Reinforcement fine-tuning** (RL with graders) | Weights, rewarded by a **grader** that scores each attempt | A task with a checkable answer, plus a grader | Reasoning tasks where correctness can be checked by code | Medium–high |
 
 **How to choose:**

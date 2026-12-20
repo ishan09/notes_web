@@ -296,4 +296,4 @@ Curated outside reading for this page — official docs first, then independent 
 - [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners
 - [Chip Huyen — Building LLM applications for production](https://huyenchip.com/2023/04/11/llm-engineering.html) — ambiguity, cost, latency and composing tasks — prototype-to-production problems
 - [Martin Fowler site — Emerging patterns in building GenAI products](https://martinfowler.com/articles/gen-ai-patterns/) — RAG, guardrails, evals and fine-tuning described as engineering patterns
-- [Latent Space — The rise of the AI engineer](https://latent.space/p/ai-engineer/) — what the AI-engineer role is and how it differs from ML engineering
+- [Latent Space — The rise of the AI engineer](https://latent.space/p/ai-engineer/) — what the AI-engineer role is and how it differs from ML (machine learning) engineering

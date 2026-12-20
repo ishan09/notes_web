@@ -76,8 +76,9 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 - [x] **3. Model answers for interview questions (S9)** on pages 00–08, 10 and 12–19, each answer in `<details>`.
   *Done when*: every question has a 3–6 line answer that links to the section explaining it. Add a 3–5 question self-check where a page has none.
   *Progress*: done. Pages 01–04, 06, 07 and 10 now have one `<details>` answer per question with a link to the section (46 questions; 06, 07 and 10 had no answers before). Pages 12–18 already had a "Short answers" block. Pages 00, 05, 08 and 19 are interview-prep pages without a question section.
-- [ ] **4. Abbreviation sweep (S5)** using the table in section 2; add missing glossary entries.
+- [x] **4. Abbreviation sweep (S5)** using the table in section 2; add missing glossary entries.
   *Done when*: re-running the scan shows no unexplained real abbreviations on those pages, and the build has no broken anchors.
+  *Progress*: done. Most terms in the table had already been expanded by item 1. Added glossary entries: Confusion matrix (TP, FP, FN, TN), FP16 / BF16 / FP8 / INT4, H100 / H200, SIP, WebRTC, ZDR (new W and Z sections). Expanded or linked first uses on pages 00, 01, 03, 04, 07, 08, 12–16, 18–20, CCA-F 13, and "DAIR.AI" on four pages. Re-scan of pages 00–20: remaining hits are labels (PASS/FAIL, D1–D6), plurals of known terms, or already explained in the same sentence.
 
 ### Priority 2: worked examples and navigation
 
@@ -138,3 +139,4 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 | 2026-12-20 | Page 20: in-context learning (user request) | Section on what ICL is and three explanations (Stanford AI Lab Bayesian view, Min et al. demonstrations, induction heads / gradient descent), toy Bayesian script, glossary entry ICL. |
 | 2026-12-20 | Page 20: defensive prompt engineering (user request) | Sections "Defensive prompt engineering" (three attack types, six risks with real incidents mapped to existing pages, ranked defences with Mermaid, proprietary prompts and reverse prompt engineering, `prompt_defence.py` CI checks) and "Prompt catalog", from *AI Engineering* ch 5; 4 new glossary entries (Canary token, Prompt catalog, Prompt extraction, Training-data extraction). |
 | 2026-12-20 | Items 2 and 3 | 35 diagram label mappings (pages 00–08, 10, CCA-F 16, quick notes 04 and 09, free AI courses); 46 interview answers in `<details>` with section links on pages 01–04, 06, 07, 10. |
+| 2026-12-20 | Item 4 | Abbreviation sweep: 7 glossary entries, ~25 first-use expansions or links. |

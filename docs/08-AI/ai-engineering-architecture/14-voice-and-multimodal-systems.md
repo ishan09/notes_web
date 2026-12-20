@@ -180,7 +180,7 @@ sound robotic, and never promise a result before you have it.
 - **Phone calls arrive narrowband.** Classic phone audio is sampled at 8 kHz, which loses detail that speech
   recognition uses. Test recognition on **real phone audio**, not studio recordings. Callers also use
   speakerphones in cars and airports, so test with noise.
-- **SIP vs WebRTC.** SIP (Session Initiation Protocol) connects phone networks to your media servers. WebRTC (Web
+- **SIP vs WebRTC.** [SIP](../ai-glossary.md#sip-session-initiation-protocol) (Session Initiation Protocol) connects phone networks to your media servers. WebRTC (Web
   Real-Time Communication) carries audio from browsers and apps, usually at better quality and lower latency.
 - **Echo and noise.** Echo cancellation stops the agent from hearing its own voice and "interrupting" itself.
   Noise suppression reduces false barge-ins.

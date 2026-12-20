@@ -10,7 +10,7 @@
 **What you will be able to do after this page**
 
 - Say what red teaming is and is not, and run it as a method from threat model to regression suite.
-- Choose what to attack using the OWASP Top 10 for LLM applications plus your product's own risks.
+- Choose what to attack using the [OWASP](../ai-glossary.md#owasp-open-worldwide-application-security-project) (Open Worldwide Application Security Project) Top 10 for LLM applications plus your product's own risks.
 - Pick red-teaming tools, and measure attack success rate per category.
 - Test for bias and fairness, and write model cards and system cards.
 - Map your testing to responsible-AI frameworks and regulation.

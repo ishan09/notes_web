@@ -147,7 +147,7 @@ leaves your boundary, how long it is retained, and how it is deleted.
 | **No secrets in prompts** | [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) keys, tokens, connection strings — never. They are logged, cached, and echoed. |
 | **Log hygiene** | Redact before logging; restrict trace access; retention aligned to policy |
 | **Retention** | Define per data class; support deletion across store, index, cache, logs |
-| **Residency** | **[Claude-specific]** `inference_geo` pins where inference runs (a direct top-level request parameter, not `extra_body`); note that **Claude Fable models (for example Fable 5.2) require 30-day data retention and are not available under zero data retention (ZDR)** unless Anthropic expressly authorises it — check the current model docs |
+| **Residency** | **[Claude-specific]** `inference_geo` pins where inference runs (a direct top-level request parameter, not `extra_body`); note that **Claude Fable models (for example Fable 5.2) require 30-day data retention and are not available under [zero data retention (ZDR)](../ai-glossary.md#zdr-zero-data-retention)** unless Anthropic expressly authorises it — check the current model docs |
 | **Tenant isolation** | At the storage layer, derived from the authenticated principal |
 
 ### 13.3.2 Deletion is an architecture requirement

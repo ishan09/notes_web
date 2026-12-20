@@ -10,7 +10,7 @@
 
 - Name the five caching levels in an LLM system and what each one reuses.
 - Make provider prompt caching hit, and compare how much control each provider gives you.
-- Explain self-hosted KV and prefix caching, and why request routing decides its hit rate.
+- Explain self-hosted KV (key-value) and prefix caching, and why request routing decides its hit rate.
 - Choose between exact and semantic response caches, and list what must never be cached.
 - Work out when caching pays, version cache keys correctly and prove the cache works with metrics.
 

@@ -228,7 +228,7 @@ weights memory ≈ parameters × bytes per parameter
 ```
 
 **What the terms mean**:
-- **FP16 / BF16** (16-bit floating point): each parameter stored in 2 bytes — the usual "full quality" serving precision.
+- **[FP16 / BF16](../ai-glossary.md#fp16--bf16--fp8--int4-number-precision)** (16-bit floating point): each parameter stored in 2 bytes — the usual "full quality" serving precision.
 - **[KV cache](../ai-glossary.md#kv-cache-keyvalue-cache) (key-value cache)**: while generating, the model keeps the attention keys and values of every token so far, so it does not recompute them for each new token. It grows with *context length × number of concurrent requests*, and at high concurrency it can need as much GPU memory as the weights.
 
 **Worked example — does a 70B model fit on one 80 GB GPU?**

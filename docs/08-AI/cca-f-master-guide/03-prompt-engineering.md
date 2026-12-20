@@ -792,5 +792,5 @@ The generalisable lesson: an eval you can overfit is worse than no eval, because
 **Independent practitioners, papers and standards**
 
 - [Lilian Weng — Prompt engineering](https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/) — few-shot, chain-of-thought, self-consistency and more, with references
-- [Prompt Engineering Guide (DAIR.AI)](https://www.promptingguide.ai/) — free reference of techniques with examples
+- [Prompt Engineering Guide by DAIR.AI](https://www.promptingguide.ai/) (DAIR.AI is an open AI-education community) — free reference of techniques with examples
 - [What we learned from a year of building with LLMs](https://applied-llms.org/) — tactical, operational and strategic lessons from six practitioners

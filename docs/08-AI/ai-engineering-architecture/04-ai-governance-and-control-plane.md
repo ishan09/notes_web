@@ -498,7 +498,7 @@ Prompt injection (LLM01) leading to **excessive agency** (LLM06) in the OWASP (O
 
 **Previous:** [AI platforms, low-code and build vs buy](./03-ai-platforms-low-code-build-vs-buy.md) · **Next:** [Timed scenario drills](./05-timed-scenario-drills.md)
 
-**Related:** [LLM security (CCA-F)](../cca-f-master-guide/13-security.md) · [Secure coding at scale](../../12-security/01-secure-coding-standards-at-scale.md) · [KMS and Secrets Manager](../../05-aws/security/01-kms-and-secrets-manager.md)
+**Related:** [LLM security (CCA-F)](../cca-f-master-guide/13-security.md) · [Secure coding at scale](../../12-security/01-secure-coding-standards-at-scale.md) · [KMS (Key Management Service) and Secrets Manager](../../05-aws/security/01-kms-and-secrets-manager.md)
 
 ## Further reading
 

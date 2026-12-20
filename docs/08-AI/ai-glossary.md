@@ -7,7 +7,7 @@ sidebar_position: 5
 
 > **How to use this page**: terms are alphabetical. Each entry gives the **full form** (for abbreviations), a plain-English **what it is**, **why it matters**, and an example where it helps. Pages across the AI section link here the first time they use a term.
 
-**Jump to**: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [X](#x) · [Y](#y)
+**Jump to**: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [X](#x) · [Y](#y) · [Z](#z)
 
 ---
 
@@ -198,6 +198,11 @@ sidebar_position: 5
 **What**: the range in which the true value probably lies, given the sample you measured. A "95% interval" is built so that 95 out of 100 such intervals contain the true value.
 **Why it matters in evals**: a pass rate from a test set is an estimate. 85% on 100 cases is really "about 77% to 91%"; on 2,000 cases it is "about 83% to 87%". Report the interval, not just the number.
 **See**: [Read the numbers honestly](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-5--read-the-numbers-honestly).
+
+### Confusion matrix (TP, FP, FN, TN)
+
+**What**: a 2 × 2 table of a classifier's results. **TP** (true positive): predicted yes, really yes. **FP** (false positive): predicted yes, really no, a false alarm. **FN** (false negative): predicted no, really yes, a miss. **TN** (true negative): predicted no, really no.
+**Why**: [precision](#precision-classification), recall and [F1](#f1-score) are all computed from these four counts. See [Classic ML basics](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md).
 
 ### Confidence score / Calibration
 
@@ -405,6 +410,11 @@ Message: My card was declined but the order still shipped. →
 **At the time of writing**: current Claude models have no self-serve fine-tuning, and OpenAI's self-serve fine-tuning API shut down on 15 December 2026; fine-tuning is now mostly done on open-weight and small models. See [Fine-tuning, distillation and synthetic data](./ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md).
 **Example**: a team fine-tunes a small open-weight model on 5,000 pairs of "raw call transcript → summary in our 4-heading house format". The model learns the format reliably. It would be the wrong tool for teaching it this quarter's price list, which belongs in a retrievable document.
 
+### FP16 / BF16 / FP8 / INT4 (number precision)
+
+**What**: how many bits store each model weight. FP16 and BF16 (16-bit floating point, two formats with different ranges) use 2 bytes per parameter and are the usual full-quality serving precision. FP8 uses 1 byte; INT4 (4-bit integer) uses half a byte.
+**Why it matters**: weight memory ≈ parameters × bytes per parameter, so a 70B model needs about 140 GB at FP16 and about 35–40 GB at 4-bit. Lower precision fits on fewer GPUs but can lose some quality; see [Quantisation](#quantisation) and [GPU memory sizing](./ai-engineering-architecture/15-inference-capacity-planning.md#gpu-memory-sizing-the-ceiling-on-concurrency).
+
 ### Full-text index / Inverted index
 
 **What**: the data structure behind keyword search. For every word, it stores the list of documents (and positions) containing that word. It works like the index at the back of a book.
@@ -477,6 +487,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 ---
 
 ## H
+
+### H100 / H200 (NVIDIA data-centre GPUs)
+
+**What**: NVIDIA GPU models widely used to serve LLMs. An H100 has 80 GB of memory; the H200 has 141 GB of faster memory, so it holds bigger models or more [KV cache](#kv-cache-keyvalue-cache) per card. The older A100 has 40 or 80 GB.
+**Why it matters**: GPU memory and memory bandwidth set how many requests a server can handle at once. See [Inference capacity planning](./ai-engineering-architecture/15-inference-capacity-planning.md).
 
 ### Hallucination
 
@@ -1010,6 +1025,10 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **Why**: teams that see their AI spend start to optimise it; chargeback makes the cost part of their own planning.
 **Example**: the gateway's usage log shows the search team spent $42K on model calls last month, 70% of it on one batch job. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs/05-internal-ai-gateway.md).
 
+### SIP (Session Initiation Protocol)
+
+**What**: the standard protocol for setting up phone calls over the internet. A voice AI uses it to connect the phone network (via a telephony provider) to its media servers. Browser and app audio usually uses [WebRTC](#webrtc-web-real-time-communication) instead. See [Voice and multimodal systems](./ai-engineering-architecture/14-voice-and-multimodal-systems.md).
+
 ### SJR (Situational Judgement Response)
 
 **What**: an assessment format that describes a realistic scenario and asks what you would do and why, answered in 2–3 sentences and scored on a rubric.
@@ -1297,12 +1316,20 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 
 ---
 
-## X
+## W
+
+### WebRTC (Web Real-Time Communication)
+
+**What**: a browser and mobile standard for low-latency audio and video between a user's device and a server. Voice assistants in web or mobile apps use it; phone calls arrive over [SIP](#sip-session-initiation-protocol).
 
 ### WER (Word Error Rate)
 
 **What**: the standard accuracy measure for speech-to-text: (words substituted + deleted + inserted) ÷ words actually spoken.
 **Example**: the caller says 10 words; the transcript gets one wrong and misses one → WER = 2 ÷ 10 = 20%. Measure it separately on the words that matter, such as names and codes. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
+
+---
+
+## X
 
 ### XML (Extensible Markup Language)
 
@@ -1315,6 +1342,15 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 ### YAML (YAML Ain't Markup Language)
 
 **What**: a human-friendly configuration format that uses indentation instead of braces. It is common for CI pipelines, Kubernetes and eval configs.
+
+---
+
+## Z
+
+### ZDR (Zero Data Retention)
+
+**What**: an arrangement where the model provider does not store your prompts and outputs after returning the response (beyond what is needed for abuse checks, depending on the contract).
+**Common mistake**: ZDR controls **how long** data is kept, not **where** it is processed. For residency, use regional endpoints or region controls. Some models are not available under ZDR; check the provider's current docs. See [Data rights and residency](./ai-engineering-architecture/07-data-rights-residency-and-agent-autonomy.md#residency-applies-to-derived-data-too).
 
 ---
 

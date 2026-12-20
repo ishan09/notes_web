@@ -324,7 +324,7 @@ print(users_per_server(96, 0.5, 300, 25, 120))   # 645
 ```
 
 **Real-world check.** VMware's capacity study of a coding-assistant workload found ~300 concurrent users on
-4 × H100 GPUs and ~85 on 2 × H200 under their latency targets. Doubling the hardware gave ~3.5× the users, not
+4 × [H100](../ai-glossary.md#h100--h200-nvidia-data-centre-gpus) GPUs and ~85 on 2 × H200 (two NVIDIA GPU models; the H200 has more, faster memory) under their latency targets. Doubling the hardware gave ~3.5× the users, not
 2×: scaling is **non-linear** under tail-latency limits. [Read the write-up](https://blogs.vmware.com/cloud-foundation/2026/04/30/how-many-users-can-your-llm-server-really-handle/).
 
 ---

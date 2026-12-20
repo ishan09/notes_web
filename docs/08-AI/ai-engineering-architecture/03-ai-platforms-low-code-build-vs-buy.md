@@ -121,7 +121,7 @@ flowchart TD
 |---|---|---|---|
 | Strategic value | 2 | 3 → 6 | 3 → 6 |
 | Fit | 4 | 4 → 16 | 5 → 20 |
-| 3-year TCO | 4 | 4 → 16 | 2 → 8 |
+| 3-year [TCO](../ai-glossary.md#tco--roi-total-cost-of-ownership--return-on-investment) (total cost of ownership) | 4 | 4 → 16 | 2 → 8 |
 | Time to value | 3 | 5 → 15 | 2 → 6 |
 | Data and compliance | 5 | 3 → 15 | 5 → 25 |
 | Quality control (own evals) | 3 | 2 → 6 | 5 → 15 |
@@ -214,7 +214,7 @@ Product names and features change frequently (for example, Azure AI Studio becam
 | Observability | Traces, token/cost metrics, export to your monitoring stack? |
 | Evaluation | Can you run your own evals and gate releases? |
 | Integration | APIs, events, connectors to your systems? |
-| Operations | SLAs, quotas, regional availability, support? |
+| Operations | SLAs (service level agreements), quotas, regional availability, support? |
 | Exit | Export of data, prompts, configurations; migration path? |
 
 ---

@@ -280,7 +280,7 @@ using the product.
 
 | Issue | Why it matters | What to do |
 |---|---|---|
-| **Unit of randomisation** | If you randomise per request, one user sees both styles in one conversation and the experience is incoherent | Randomise by **user** (or account, for B2B); keep assignment sticky |
+| **Unit of randomisation** | If you randomise per request, one user sees both styles in one conversation and the experience is incoherent | Randomise by **user** (or account, for B2B: business-to-business); keep assignment sticky |
 | **Correlated observations** | Ten conversations from one user are not ten independent data points | Analyse by user, or inflate the sample size by the **design effect** (below) |
 | **Noisy outputs** | Non-deterministic answers add variance on top of user variance | Larger samples; avoid metrics that need many samples per user to settle |
 | **Novelty effect** | Users try a new feature more in week 1, or distrust it at first | Run at least 1–2 full weeks; compare week 1 with week 2 |

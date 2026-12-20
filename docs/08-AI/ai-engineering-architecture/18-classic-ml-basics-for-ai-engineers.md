@@ -10,7 +10,7 @@
 
 - Read a confusion matrix and explain precision, recall and F1, and why accuracy misleads on rare events.
 - Choose a threshold from a precision–recall curve, and check whether scores are calibrated.
-- Run a small scikit-learn example that compares ROC-AUC with PR-AUC on imbalanced data.
+- Run a small scikit-learn example that compares [ROC-AUC](../ai-glossary.md#roc-auc-receiver-operating-characteristic--area-under-the-curve) (area under the receiver operating characteristic curve) with PR-AUC (area under the precision-recall curve) on imbalanced data.
 - Avoid leakage and training–serving skew, and detect drift.
 - Say when gradient-boosted trees beat an LLM.
 
@@ -58,7 +58,7 @@ For a yes/no decision, for example "is this transaction fraud?", every predictio
 
 | | Actually yes | Actually no |
 |---|---|---|
-| **Predicted yes** | True positive (TP) | False positive (FP): a false alarm |
+| **Predicted yes** | True positive (TP; see [confusion matrix](../ai-glossary.md#confusion-matrix-tp-fp-fn-tn)) | False positive (FP): a false alarm |
 | **Predicted no** | False negative (FN): a miss | True negative (TN) |
 
 | Metric | Formula | Question it answers | Care most when |
