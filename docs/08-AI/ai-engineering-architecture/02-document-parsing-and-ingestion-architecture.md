@@ -9,6 +9,16 @@
 - A production ingestion pipeline has stages — **connect → detect changes → parse → clean → chunk → enrich with metadata → embed → index** — each idempotent, observable and re-runnable.
 - The architect's concerns are **freshness** (incremental updates and deletes), **permissions** (users only retrieve what they may read), **re-indexing** (changing chunking or embedding models safely) and **cost at scale**.
 
+**What you will be able to do after this page**
+
+- Draw the ingestion pipeline from source system to search index and say what each stage does.
+- Choose a parser and a chunking strategy for a document type, and justify the choice.
+- Decide which metadata to store with each chunk, and explain hybrid search with Reciprocal Rank Fusion.
+- Keep an index fresh (updates and deletes) and enforce document permissions at query time.
+- Change the embedding model or chunker safely with a blue/green index.
+
+**How to read this page**: start with the pipeline diagram; each later section zooms into one stage, in pipeline order. The last sections (checklist, anti-patterns, interview questions) are for review. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -28,6 +38,8 @@
 ---
 
 ## The Pipeline at a Glance
+
+*In this section*: every ingestion stage on one diagram, from source systems to the index. Read it first; each later section is one box of this picture.
 
 ```mermaid
 flowchart LR
@@ -95,6 +107,8 @@ Two details matter: the id is derived from the document, not random (so a retry 
 ---
 
 ## Parsing — Turning Files into Structured Text
+
+*In this section*: why extracting text and structure from PDFs, Office files and scans is hard, and which kind of parser fits which document. Read it when answers about tables or headings are wrong.
 
 **What**: extracting text *and structure* (headings, lists, tables, page numbers, reading order) from PDFs, Office documents, HTML, emails, images and scans.
 
@@ -168,6 +182,8 @@ The model sees both the extracted text and an image of each page, so it handles 
 
 ## Chunking — Choosing a Strategy
 
+*In this section*: how to split parsed text into retrievable pieces, with a decision diagram by document type. Read it before choosing a chunk size.
+
 **What**: splitting parsed text into retrievable units.
 
 **Why**: chunks too large dilute relevance and waste tokens; chunks too small lose context ("it" with no referent, a table row without headers).
@@ -237,6 +253,8 @@ Prompt caching matters here: the same long document is sent once per chunk, so c
 
 ## Metadata and Enrichment
 
+*In this section*: the fields to store with each chunk and what each one enables (citations, filters, deletes, permissions). Use it as a schema checklist.
+
 **What**: fields stored with each chunk alongside its text and vector.
 
 | Field | Why |
@@ -254,6 +272,8 @@ Prompt caching matters here: the same long document is sent once per chunk, so c
 ---
 
 ## Embeddings and Indexing
+
+*In this section*: how chunks become vectors, why hybrid (vector plus keyword) search beats either alone, and a worked example of Reciprocal Rank Fusion. Read it when exact terms such as error codes are missed.
 
 **What**: an embedding model turns each chunk into a vector; the index supports nearest-neighbour search, ideally combined with keyword (BM25) search.
 
@@ -288,6 +308,8 @@ The fused top results then go to a reranker (a cross-encoder reads the query and
 
 ## Freshness — Incremental Ingestion and Deletes
 
+*In this section*: how changes and deletions in the source reach the index, shown as a sequence diagram. Read it if answers cite documents that were changed or withdrawn.
+
 ```mermaid
 sequenceDiagram
     participant SRC as Source system
@@ -318,6 +340,8 @@ sequenceDiagram
 ---
 
 ## Permissions — Security-Trimmed Retrieval
+
+*In this section*: how to make sure users only retrieve chunks from documents they may read, and why the prompt cannot enforce this. Read it before any internal assistant goes live.
 
 **What**: users must only retrieve chunks from documents they are allowed to read in the source system.
 
@@ -357,6 +381,8 @@ Filtering *inside* the query (pre-filtering) matters: if you take the top 20 by 
 
 ## Re-Indexing Safely (Blue/Green Index)
 
+*In this section*: how to rebuild the index with a new embedding model or chunker without downtime or mixed results. Read it before you change either.
+
 **What**: changing the embedding model, chunker or parser requires rebuilding the index.
 
 **Why**: vectors from old and new models can't be mixed, and a half-built index gives inconsistent results.
@@ -375,6 +401,8 @@ Record `embedding_model` and `chunker_version` on every chunk so mismatches are 
 
 ## Data Readiness Checklist
 
+*In this section*: questions to answer about the data before you promise a RAG solution. Use it in the first meeting about a new project.
+
 Before promising a RAG solution, check:
 
 - [ ] **Ownership**: who owns each source, and who approves its use?
@@ -389,6 +417,8 @@ Before promising a RAG solution, check:
 
 ## Anti-Patterns
 
+*In this section*: common ingestion mistakes. Use it to review a pipeline design.
+
 - One-off ingestion script with no change detection or deletes.
 - Flattening tables and losing headers.
 - Fixed-size chunking everywhere without testing alternatives.
@@ -401,6 +431,8 @@ Before promising a RAG solution, check:
 ---
 
 ## Interview Questions
+
+*In this section*: questions interviewers ask about ingestion, with the key points of a good answer.
 
 1. **RAG answers cite a policy that was withdrawn last month. Why, and how do you fix it?** Deletes/updates aren't propagated. Add change events with tombstones, reconciliation jobs, version metadata and an index-lag SLO.
 2. **How do you stop users seeing documents they lack access to?** [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) metadata on chunks, filtered at query time using the user's groups, with permission changes synced as events.
@@ -418,6 +450,8 @@ Before promising a RAG solution, check:
 **Related:** [RAG and knowledge (CCA-F)](../cca-f-master-guide/10-rag-and-knowledge.md) · [SQS, SNS and EventBridge](../../05-aws/messaging/01-sqs-sns-eventbridge.md) · [Step Functions](../../05-aws/workflows/01-step-functions.md)
 
 ## Further reading
+
+*In this section*: documentation for parsers and papers on retrieval, for going deeper.
 
 - [Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval) (Anthropic)
 - [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) (original RAG paper)
