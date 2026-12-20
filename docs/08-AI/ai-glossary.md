@@ -539,6 +539,12 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 
 ## I
 
+### ICL (In-Context Learning)
+
+**What**: a model doing a task from examples or instructions in the prompt, with no change to its weights. Few-shot prompting is in-context learning.
+**How it works (main explanations)**: the model infers which task the examples describe from tasks it learned in pretraining (implicit Bayesian inference, Stanford AI Lab); the examples' format, label set and inputs matter as much as their labels; induction heads in attention implement much of it.
+**See**: [In-context learning: why examples work at all](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#in-context-learning-why-examples-work-at-all).
+
 ### Idempotency
 
 **What**: a property of an operation that gives **the same result whether it runs once or several times**. "Set status to shipped" is idempotent; "add $50 credit" is not.

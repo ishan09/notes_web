@@ -8,6 +8,7 @@
 - Pick the cheapest technique that fixes a given failure, using the symptom table.
 - Write each technique as a real prompt for the Claude API, and know which old tricks no longer apply to current models.
 - Say what each technique costs in tokens, calls and latency, and when it is not worth it.
+- Explain what in-context learning is and the three main explanations of why it works, including the Stanford AI Lab's Bayesian view.
 
 **How to read this page**: read *The map* and *Quick lookup* first. Then jump to the card for your problem; every card has the same six headings, so you can compare them side by side. All cards use **one running example**, the ShopCo ticket-triage bot from the [evals deep dive](./09-evals-deep-dive-tools-and-levers.md#the-running-example-a-ticket-triage-bot), so the prompts are easy to compare. Each section starts with a short *In this section* note.
 
@@ -21,15 +22,16 @@
 2. [Quick lookup: my problem is X, try Y](#quick-lookup-my-problem-is-x-try-y)
 3. [The running example: ShopCo ticket triage](#the-running-example-shopco-ticket-triage)
 4. [Family 1 — Examples: zero-, one- and few-shot](#family-1--examples-zero--one--and-few-shot)
-5. [Family 2 — Framing: role, structure and output format](#family-2--framing-role-structure-and-output-format)
-6. [Family 3 — Reasoning inside one call](#family-3--reasoning-inside-one-call)
-7. [Family 4 — Several calls: sampling, chaining and critique](#family-4--several-calls-sampling-chaining-and-critique)
-8. [Family 5 — Grounding, tools and prompts that write prompts](#family-5--grounding-tools-and-prompts-that-write-prompts)
-9. [Cost and latency side by side](#cost-and-latency-side-by-side)
-10. [Old tricks that no longer apply](#old-tricks-that-no-longer-apply)
-11. [Common mistakes](#common-mistakes)
-12. [Self-check](#self-check)
-13. [Interview questions](#interview-questions)
+5. [In-context learning: why examples work at all](#in-context-learning-why-examples-work-at-all)
+6. [Family 2 — Framing: role, structure and output format](#family-2--framing-role-structure-and-output-format)
+7. [Family 3 — Reasoning inside one call](#family-3--reasoning-inside-one-call)
+8. [Family 4 — Several calls: sampling, chaining and critique](#family-4--several-calls-sampling-chaining-and-critique)
+9. [Family 5 — Grounding, tools and prompts that write prompts](#family-5--grounding-tools-and-prompts-that-write-prompts)
+10. [Cost and latency side by side](#cost-and-latency-side-by-side)
+11. [Old tricks that no longer apply](#old-tricks-that-no-longer-apply)
+12. [Common mistakes](#common-mistakes)
+13. [Self-check](#self-check)
+14. [Interview questions](#interview-questions)
 
 ---
 
@@ -244,6 +246,109 @@ The token counts are rough (about 4 characters per token); use the [token counti
 | **When** | Fuzzy labels, house styles, domain conventions; when error analysis points at one boundary. |
 | **When not** | High volume with a short prompt and no caching (cost grows with every example, 3× the input here); examples that leak into your eval set; when the real fix is a missing rule. |
 | **Alternatives** | Clearer criteria (free); [fine-tuning](./13-fine-tuning-distillation-and-synthetic-data.md) when you need hundreds of examples; a [small classifier](./01-model-topology-and-inference-economics.md#small-classifiers--what-why-when) for pure labelling at scale. Depth: [CCA-F §3.3](../cca-f-master-guide/03-prompt-engineering.md#33-few-shot-prompting-officially-named-in-d4). |
+
+---
+
+## In-context learning: why examples work at all
+
+*In this section*: what **in-context learning** is, the three main explanations of how it works (including the Stanford AI Lab's), a runnable toy model, and what it means for the examples you write. Read it after Family 1 if you want to know *why* few-shot prompting works, not only how to use it.
+
+**What.** **[In-context learning](../ai-glossary.md#icl-in-context-learning)** (ICL) is a model doing a new task from examples or instructions in the prompt, **without any change to its weights**. Few-shot prompting is in-context learning: show three "email → intent" pairs and the model labels the fourth, although it was never trained on your label set. Nothing is stored: remove the examples and the behaviour is gone. The term became widely known with GPT-3 ([Brown et al., 2020](https://arxiv.org/abs/2005.14165)).
+
+**Why it is surprising.** Ordinary machine learning learns by changing weights with gradient descent over many examples. Here, three examples and no training step are enough. Researchers have proposed three complementary explanations.
+
+### Explanation 1: working out which task this is (Stanford AI Lab)
+
+The Stanford AI Lab blog post [How does in-context learning work?](https://ai.stanford.edu/blog/understanding-incontext/) (Sang Michael Xie and Sewon Min, 2022) summarises the paper [An Explanation of In-context Learning as Implicit Bayesian Inference](https://arxiv.org/abs/2111.02080) (Xie et al., 2021):
+
+- Pretraining text is made of documents that each stay on one hidden **concept** (a topic, a format, a task) from start to finish. To predict the next word well, the model learns to **infer which concept the current document is about**.
+- A prompt with examples looks like the start of such a document. The model treats the examples as **evidence** and infers the most likely concept ("classify support emails into these labels"), then continues the pattern.
+- So in-context learning is mostly **locating a task the model already learned during pretraining**, and much less learning a new task from scratch. That is why a few examples are enough for familiar tasks, and why genuinely new tasks need many examples or [fine-tuning](./13-fine-tuning-distillation-and-synthetic-data.md).
+
+The toy script below makes the idea concrete. Three "concepts" stand for tasks learned in pretraining, each with a prior (how common it was) and the labels it uses. The examples update the model's belief about which task it is being asked to do:
+
+```python
+# icl_bayes.py: a toy model of in-context learning as "work out which task this is"
+# Pretraining taught the model several tasks ("concepts"). The prompt's examples are evidence;
+# the model's guess about the task is a posterior: prior x likelihood of the examples.
+
+CONCEPTS = {   # concept -> (prior from pretraining, labels it uses, rule it applies)
+    "sentiment":  (0.60, {"positive", "negative"},
+                   lambda e: "negative" if any(w in e for w in ("broken", "never", "no money")) else "positive"),
+    "language":   (0.30, {"english", "spanish"},
+                   lambda e: "spanish" if "pedido" in e else "english"),
+    "triage":     (0.10, {"refund", "return", "shipping"},
+                   lambda e: "refund" if ("money" in e or "broken" in e) else
+                             "return" if "send back" in e else "shipping"),
+}
+NOISE = 0.05   # small chance any concept emits an off-rule label from its own label set
+
+def likelihood(concept, email, label):
+    prior, labels, rule = CONCEPTS[concept]
+    if label not in labels:
+        return 1e-4                       # a label this task never uses: very unlikely under it
+    return 1 - NOISE if rule(email) == label else NOISE
+
+def posterior(examples):
+    scores = {c: CONCEPTS[c][0] for c in CONCEPTS}
+    for email, label in examples:
+        for c in scores:
+            scores[c] *= likelihood(c, email, label)
+    total = sum(scores.values())
+    return {c: round(s / total, 3) for c, s in scores.items()}
+
+correct = [("my order arrived broken, I want my money back", "refund"),
+           ("can I send back the shoes?", "return"),
+           ("order 90215 never came", "shipping")]
+wrong_labels = [(e, l) for (e, _), l in zip(correct, ["shipping", "refund", "return"])]  # labels shuffled
+
+print("no examples      :", posterior([]))
+print("1 correct example:", posterior(correct[:1]))
+print("3 correct        :", posterior(correct))
+print("3 shuffled labels:", posterior(wrong_labels))
+```
+
+Output:
+
+```text
+no examples      : {'sentiment': 0.6, 'language': 0.3, 'triage': 0.1}
+1 correct example: {'sentiment': 0.001, 'language': 0.0, 'triage': 0.999}
+3 correct        : {'sentiment': 0.0, 'language': 0.0, 'triage': 1.0}
+3 shuffled labels: {'sentiment': 0.0, 'language': 0.0, 'triage': 1.0}
+```
+
+**Reading it:**
+
+- With **no examples**, the model's best guess is the task that was most common in pretraining (sentiment, 60%). This is why a bare input with no instructions gets an unexpected kind of answer.
+- **One example** with the label `refund` almost settles it: only the triage task ever uses that label.
+- **Shuffled labels identify the task just as well**, because they still come from the triage label set. This matches the next explanation. The toy only models *which task*; it cannot show whether the model then applies the right rule, which is where wrong labels do cost accuracy.
+
+### Explanation 2: what the examples actually teach
+
+[Rethinking the Role of Demonstrations](https://arxiv.org/abs/2202.12837) (Min et al., 2022) tested which parts of the examples matter:
+
+- Replacing the correct labels with **random labels** reduced accuracy much less than expected on many classification tasks.
+- What mattered most: the **format** of the examples, the **set of possible labels**, and **what realistic inputs look like**.
+
+This fits explanation 1: the examples mainly tell the model *which task this is*. The finding has limits. [Larger language models do in-context learning differently](https://arxiv.org/abs/2303.03846) (Wei et al., 2023) found that the largest models **can** follow examples whose labels are flipped against their prior knowledge, so correct labels matter more as models grow. **Always use correct labels**; the lesson is that format and coverage matter at least as much.
+
+### Explanation 3: the mechanism inside the network
+
+- **Induction heads.** [In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html) (Olsson et al., Anthropic, 2022) found attention circuits that implement "token A was followed by B earlier; A appears again, so predict B". They form at the same point in training as in-context learning ability improves sharply, and the paper argues they drive much of it.
+- **Learning without weight updates.** [Transformers learn in-context by gradient descent](https://arxiv.org/abs/2212.07677) (von Oswald et al., 2022) showed that attention layers can carry out something equivalent to a step of gradient descent on the examples in the prompt, at least in simplified settings.
+
+### What it means for your prompts
+
+| Finding | What to do |
+|---|---|
+| Examples mostly identify the task | Make the task obvious: clear instructions plus examples that look like real inputs |
+| Format and label set matter a lot | Use one consistent format; show **every** label at least once |
+| The input distribution matters | Use real (redacted) inputs, not toy sentences |
+| Larger models also learn the mapping | Use correct labels, and near-miss pairs for the boundaries you care about |
+| Nothing is stored after the call | Examples must be sent on every request; cache them when the prompt is long enough |
+| ICL locates known tasks best | For truly new skills, expect to need many examples or fine-tuning |
+
+**Alternatives to in-context learning**: [fine-tuning](./13-fine-tuning-distillation-and-synthetic-data.md) changes the weights (it persists, and needs data and evals), and [retrieval](#grounding-answer-from-the-documents) supplies facts rather than task patterns.
 
 ---
 
@@ -645,7 +750,12 @@ When answers are short and comparable (labels or numbers), the decision is high-
 On Claude 4.6 and later models, a prefilled final assistant turn returns an error. Structured outputs do the job properly and guarantee the schema.
 </details>
 
-<details><summary>5. What is the difference between prompt chaining and ReAct?</summary>
+<details><summary>5. Few-shot examples with shuffled labels still worked almost as well. Why, and should you rely on it?</summary>
+
+The examples mainly tell the model which task it is doing (format, label set, kind of input), as the Bayesian view of in-context learning predicts. Don't rely on it: larger models do learn the mapping from examples, so wrong labels can teach the wrong rule. Always use correct labels.
+</details>
+
+<details><summary>6. What is the difference between prompt chaining and ReAct?</summary>
 
 In a chain, **your code** fixes the steps and checks the output between them. In ReAct (tool use), **the model** decides which tool to call next based on what it has seen. Chains are cheaper and easier to test; ReAct handles tasks whose steps are not known in advance.
 </details>
@@ -681,7 +791,12 @@ When steps need checking in code or by a person, when steps need different model
 Rarely. It multiplies calls by branches and depth and needs a reliable scorer. Current models with high thinking effort explore alternatives internally. It fits offline search and planning problems with a cheap, reliable way to score partial solutions.
 </details>
 
-<details><summary>6. How do you stop a model from inventing facts?</summary>
+<details><summary>6. What is in-context learning, and how does it work?</summary>
+
+A model doing a task from examples in the prompt with no weight change. The Stanford AI Lab / Xie et al. view: pretraining teaches the model to infer a document's hidden concept, and prompt examples are evidence for which task is wanted, so ICL mostly locates known tasks. Min et al. found that format, label set and input distribution matter a lot. Mechanistically, induction heads and gradient-descent-like computation in attention are the leading explanations.
+</details>
+
+<details><summary>7. How do you stop a model from inventing facts?</summary>
 
 Ground it: put the relevant documents in the prompt, ask for quotes first and an answer only from them, and allow "I don't know". Use tools for exact values such as prices. Measure faithfulness with an eval, and fix retrieval if the documents are wrong.
 </details>
@@ -706,6 +821,15 @@ Ground it: put the relevant documents in the prompt, ask for quotes first and an
 - [Claude docs: prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
 - [Claude docs: structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
 - [Claude docs: extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) and [effort](https://platform.claude.com/docs/en/build-with-claude/effort)
+
+**In-context learning**
+
+- [Stanford AI Lab blog: How does in-context learning work?](https://ai.stanford.edu/blog/understanding-incontext/) (Xie and Min, 2022)
+- [Xie et al., 2021: In-context learning as implicit Bayesian inference](https://arxiv.org/abs/2111.02080)
+- [Min et al., 2022: Rethinking the role of demonstrations](https://arxiv.org/abs/2202.12837)
+- [Wei et al., 2023: Larger language models do in-context learning differently](https://arxiv.org/abs/2303.03846)
+- [Olsson et al., 2022: In-context learning and induction heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html)
+- [von Oswald et al., 2022: Transformers learn in-context by gradient descent](https://arxiv.org/abs/2212.07677)
 
 **Papers behind the techniques**
 
