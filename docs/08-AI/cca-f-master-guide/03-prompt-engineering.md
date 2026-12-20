@@ -772,6 +772,8 @@ The generalisable lesson: an eval you can overfit is worse than no eval, because
 
 ## Further reading
 
+> **Going further on this site**: the [prompting techniques catalogue](../ai-engineering-architecture/20-prompting-techniques-catalogue.md) compares every technique (zero-, one- and few-shot, role, XML, structured outputs, CoT, adaptive thinking, least-to-most, step-back, self-consistency, chaining, self-critique, tree of thoughts, grounding, ReAct, meta-prompting) as cards with the same six headings, plus a symptom → technique table.
+
 - [Prompt engineering overview (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview) (official docs)
 - [Chain-of-Thought Prompting Elicits Reasoning in LLMs](https://arxiv.org/abs/2201.11903) (paper)
 

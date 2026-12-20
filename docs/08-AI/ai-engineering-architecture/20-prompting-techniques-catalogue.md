@@ -1,0 +1,724 @@
+# Prompting Techniques Catalogue — Zero-Shot to Tree of Thoughts
+
+> **Before You Start**: [CCA-F chapter 3 — Prompt engineering](../cca-f-master-guide/03-prompt-engineering.md) teaches prompt structure, instruction design, few-shot examples, chain of thought and prompt injection in depth. This page is the **catalogue**: every common technique on one page, each as a card with the same headings (what, why, how, when, when not, alternatives), so you can compare them and pick one for the problem in front of you. New terms link to the [AI Glossary](../ai-glossary.md).
+
+**What you will be able to do after this page**
+
+- Name the common prompting techniques (zero-, one- and few-shot, role prompting, XML structure, structured outputs, chain of thought, adaptive thinking, self-consistency, tree of thoughts, least-to-most, step-back, prompt chaining, self-critique, ReAct, grounding and meta-prompting) and explain each in one sentence.
+- Pick the cheapest technique that fixes a given failure, using the symptom table.
+- Write each technique as a real prompt for the Claude API, and know which old tricks no longer apply to current models.
+- Say what each technique costs in tokens, calls and latency, and when it is not worth it.
+
+**How to read this page**: read *The map* and *Quick lookup* first. Then jump to the card for your problem; every card has the same six headings, so you can compare them side by side. All cards use **one running example**, the ShopCo ticket-triage bot from the [evals deep dive](./09-evals-deep-dive-tools-and-levers.md#the-running-example-a-ticket-triage-bot), so the prompts are easy to compare. Each section starts with a short *In this section* note.
+
+**About the code**: the scripts are small, self-contained Python files and the output under each one is what they printed when run. The multi-call scripts use a **stand-in model** that returns fixed answers, so the plumbing runs without an API key. To call Claude, replace the stand-in with the API call shown in [The running example](#the-running-example-shopco-ticket-triage).
+
+---
+
+## Table of Contents
+
+1. [The map: five families of techniques](#the-map-five-families-of-techniques)
+2. [Quick lookup: my problem is X, try Y](#quick-lookup-my-problem-is-x-try-y)
+3. [The running example: ShopCo ticket triage](#the-running-example-shopco-ticket-triage)
+4. [Family 1 — Examples: zero-, one- and few-shot](#family-1--examples-zero--one--and-few-shot)
+5. [Family 2 — Framing: role, structure and output format](#family-2--framing-role-structure-and-output-format)
+6. [Family 3 — Reasoning inside one call](#family-3--reasoning-inside-one-call)
+7. [Family 4 — Several calls: sampling, chaining and critique](#family-4--several-calls-sampling-chaining-and-critique)
+8. [Family 5 — Grounding, tools and prompts that write prompts](#family-5--grounding-tools-and-prompts-that-write-prompts)
+9. [Cost and latency side by side](#cost-and-latency-side-by-side)
+10. [Old tricks that no longer apply](#old-tricks-that-no-longer-apply)
+11. [Common mistakes](#common-mistakes)
+12. [Self-check](#self-check)
+13. [Interview questions](#interview-questions)
+
+---
+
+## The map: five families of techniques
+
+*In this section*: every technique on the page grouped by **what it changes**: the examples, the framing, the reasoning, the number of calls, or the information the model can use. Read it once; the rest of the page follows these five families in order.
+
+```mermaid
+flowchart LR
+    T["Task + failure<br/>from error analysis"] --> F1["1 · Examples<br/>zero · one · few-shot"]
+    T --> F2["2 · Framing<br/>role · XML structure ·<br/>structured outputs"]
+    T --> F3["3 · Reasoning in one call<br/>CoT · adaptive thinking ·<br/>least-to-most · step-back"]
+    T --> F4["4 · Several calls<br/>self-consistency · chaining ·<br/>self-critique · tree of thoughts"]
+    T --> F5["5 · Information and tools<br/>grounding · ReAct ·<br/>meta-prompting"]
+    F1 --> E["Measure on the eval set;<br/>keep the cheapest that passes"]
+    F2 --> E
+    F3 --> E
+    F4 --> E
+    F5 --> E
+```
+
+**Diagram label mapping**
+
+| Diagram label | Meaning in the text |
+|---|---|
+| Task + failure from error analysis | Start from a failure you have seen and counted ([error analysis](./09-evals-deep-dive-tools-and-levers.md#step-1--read-failures-before-measuring-anything)), not from a technique you want to try |
+| 1 · Examples | [Family 1](#family-1--examples-zero--one--and-few-shot): how many worked examples the prompt shows |
+| 2 · Framing | [Family 2](#family-2--framing-role-structure-and-output-format): who the model is, how the prompt is laid out, and what shape the answer must have |
+| 3 · Reasoning in one call | [Family 3](#family-3--reasoning-inside-one-call): making the model think before it answers, still in one request |
+| 4 · Several calls | [Family 4](#family-4--several-calls-sampling-chaining-and-critique): techniques that cost more than one model call per request |
+| 5 · Information and tools | [Family 5](#family-5--grounding-tools-and-prompts-that-write-prompts): giving the model documents or tools, and using a model to write prompts |
+| Measure on the eval set | Every technique is a hypothesis; keep it only if your [eval](./09-evals-deep-dive-tools-and-levers.md) says it helps |
+
+**The rule behind the order**: families 1–3 cost one call; family 4 multiplies calls; family 5 adds documents, tools or a design step. **Try them roughly left to right**, and move right only when the eval says the cheaper fix was not enough.
+
+---
+
+## Quick lookup: my problem is X, try Y
+
+*In this section*: a symptom-to-technique table. Use it when you already know what is going wrong and want the first thing to try.
+
+| Symptom you see | Try first | Then | Card |
+|---|---|---|---|
+| Output format is wrong or inconsistent (bad JSON, extra prose) | **Structured outputs** | One-shot example | [Structured outputs](#structured-outputs-format-you-can-rely-on) |
+| Labels are wrong on borderline cases ("refund" vs "return") | **Few-shot** with near-miss pairs | Clearer criteria in the instructions | [Few-shot](#few-shot-multishot-prompting) |
+| Tone or vocabulary is off for the audience | **Role prompting** | One or two examples of the tone | [Role prompting](#role-persona-prompting) |
+| Instructions get ignored or mixed up with the input | **XML structure** and clearer instructions | Move rules to the system prompt | [XML structure](#structure-with-xml-tags-and-clear-instructions) |
+| Wrong answers on multi-step logic, maths or policy rules | **Adaptive thinking** with a higher `effort` | Prompted CoT when thinking is unavailable | [Adaptive thinking](#adaptive-extended-thinking-and-effort) |
+| A long task where step 3 depends on steps 1–2 | **Least-to-most** inside one call | **Prompt chaining** across calls | [Least-to-most](#least-to-most-prompting), [chaining](#prompt-chaining) |
+| Model applies a detail but misses the general rule | **Step-back prompting** | Few-shot showing the principle | [Step-back](#step-back-prompting) |
+| Answers vary from run to run on hard cases | **Self-consistency** (vote) | Escalate low-agreement cases to a person | [Self-consistency](#self-consistency-sample-and-vote) |
+| Output breaks checkable rules (length, banned claims) | **Code checks**, then **self-critique** | A chain with a gate | [Self-critique](#self-critique-draft-review-revise) |
+| Answers invent facts | **Grounding** in retrieved documents, quotes first | Allow "I don't know" | [Grounding](#grounding-answer-from-the-documents) |
+| Task needs live data or actions | **Tool use** (ReAct-style loop) | — | [ReAct](#react-reason-and-act-with-tools) |
+| A search over many possible plans (puzzles, planning) | **Tree of thoughts** | More thinking effort first | [Tree of thoughts](#tree-of-thoughts) |
+| You don't know where to start writing the prompt | **Meta-prompting** | Copy a card's template | [Meta-prompting](#meta-prompting-prompts-that-write-prompts) |
+
+---
+
+## The running example: ShopCo ticket triage
+
+*In this section*: the task every card uses, and the real API call that the stand-in model replaces. Read it once so the later prompts make sense.
+
+**The task.** ShopCo receives 20,000 customer emails a day. For each one, the bot returns JSON with an `intent` (`refund`, `return`, `shipping`, `account` or `other`), a `priority` (`low`, `normal` or `high`) and a one- or two-sentence `reply`. The rules: never promise a refund amount, and quote the order ID when the email has one. Error analysis on the [evals page](./09-evals-deep-dive-tools-and-levers.md#step-1--read-failures-before-measuring-anything) found the top failure was confusing refunds with returns.
+
+**The real call** (not run here, because it needs an API key; it combines a role, XML structure, structured outputs and adaptive thinking, which the cards below explain one at a time):
+
+```python
+# triage.py: the production call the stand-in model replaces
+from typing import Literal
+import anthropic
+from pydantic import BaseModel
+
+class Triage(BaseModel):
+    intent: Literal["refund", "return", "shipping", "account", "other"]
+    priority: Literal["low", "normal", "high"]
+    reply: str
+
+client = anthropic.Anthropic()          # reads ANTHROPIC_API_KEY, or a profile from `ant auth login`
+
+SYSTEM = """You are a senior support agent at ShopCo, an online shop. You triage customer emails.
+
+<rules>
+- A refund means the customer wants money back. A return means they want to send an item back.
+  A customer chasing money for an item already returned is a refund.
+- Never promise a refund amount.
+- Quote the order ID in the reply if the email has one.
+</rules>"""
+
+response = client.messages.parse(
+    model="claude-opus-5-5",
+    max_tokens=16000,
+    system=SYSTEM,
+    output_config={"effort": "low"},     # triage is simple; raise effort only if evals show it helps
+    output_format=Triage,                # structured outputs: the reply always matches the schema
+    messages=[{"role": "user", "content": "<email>Order 90215 never came. I paid for express!</email>"}],
+)
+print(response.parsed_output)            # Triage(intent='shipping', priority='high', reply='...')
+```
+
+---
+
+## Family 1 — Examples: zero-, one- and few-shot
+
+*In this section*: the three techniques that differ only in how many worked examples the prompt includes. Start here: it is the first question to answer for any prompt, and the cost difference is easy to measure.
+
+The script below builds the **same** triage prompt with zero, one and three examples and estimates the input tokens each adds. The examples were chosen to cover the refund-vs-return boundary.
+
+```python
+# shots.py: zero-, one- and few-shot versions of the same ShopCo triage prompt, and what each costs
+import json
+
+SYSTEM = (
+    "You triage customer emails for ShopCo, an online shop.\n"
+    "Return JSON with: intent (refund | return | shipping | account | other), "
+    "priority (low | normal | high) and reply (one or two sentences).\n"
+    "Never promise a refund amount. Quote the order ID if the email has one."
+)
+
+EXAMPLES = [  # chosen to cover the refund-vs-return boundary, which error analysis showed was the top failure
+    ("My order 88123 arrived broken. I want my money back.",
+     {"intent": "refund", "priority": "high", "reply": "Sorry about order 88123. We have started a refund review."}),
+    ("Can I send back the shoes from order 77110? They are too small.",
+     {"intent": "return", "priority": "normal", "reply": "Yes, order 77110 can be returned within 30 days."}),
+    ("I returned order 66001 two weeks ago and still have no money.",  # mentions 'returned' but is a refund chase
+     {"intent": "refund", "priority": "high", "reply": "Sorry for the wait on order 66001. We are checking your refund now."}),
+]
+
+def build(email: str, n_examples: int) -> dict:
+    """Build the request body for a Claude Messages API call with n_examples examples."""
+    system = SYSTEM
+    if n_examples:
+        shots = "\n".join(
+            f"<example>\n<email>{e}</email>\n<output>{json.dumps(o)}</output>\n</example>"
+            for e, o in EXAMPLES[:n_examples])
+        system += f"\n\n<examples>\n{shots}\n</examples>"
+    return {"model": "claude-opus-5-5", "max_tokens": 1024, "system": system,
+            "messages": [{"role": "user", "content": f"<email>{email}</email>"}]}
+
+email = "Order 90215 never came. I paid for express delivery!"
+for name, n in [("zero-shot", 0), ("one-shot", 1), ("few-shot", 3)]:
+    body = build(email, n)
+    chars = len(body["system"]) + len(body["messages"][0]["content"])
+    tokens = chars // 4                                    # rough: ~4 characters per token in English
+    per_million = tokens * 1_000_000                       # input tokens for 1M requests
+    print(f"{name:<10} ~{tokens:>4} input tokens/request -> "
+          f"${per_million * 4 / 1e6:,.0f} input cost per 1M requests at $4 per million input tokens")
+print("\nFew-shot system prompt as sent:\n")
+print(build(email, 3)["system"])
+```
+
+Output:
+
+```text
+zero-shot  ~  82 input tokens/request -> $328 input cost per 1M requests at $4 per million input tokens
+one-shot   ~ 143 input tokens/request -> $572 input cost per 1M requests at $4 per million input tokens
+few-shot   ~ 257 input tokens/request -> $1,028 input cost per 1M requests at $4 per million input tokens
+
+Few-shot system prompt as sent:
+
+You triage customer emails for ShopCo, an online shop.
+Return JSON with: intent (refund | return | shipping | account | other), priority (low | normal | high) and reply (one or two sentences).
+Never promise a refund amount. Quote the order ID if the email has one.
+
+<examples>
+<example>
+<email>My order 88123 arrived broken. I want my money back.</email>
+<output>{"intent": "refund", "priority": "high", "reply": "Sorry about order 88123. We have started a refund review."}</output>
+</example>
+<example>
+<email>Can I send back the shoes from order 77110? They are too small.</email>
+<output>{"intent": "return", "priority": "normal", "reply": "Yes, order 77110 can be returned within 30 days."}</output>
+</example>
+<example>
+<email>I returned order 66001 two weeks ago and still have no money.</email>
+<output>{"intent": "refund", "priority": "high", "reply": "Sorry for the wait on order 66001. We are checking your refund now."}</output>
+</example>
+</examples>
+```
+
+The token counts are rough (about 4 characters per token); use the [token counting API](../cca-f-master-guide/14-performance-and-cost.md) for real numbers. Note that a prompt this short is **below the minimum length that prompt caching will cache** (a few hundred to a few thousand tokens, depending on the model), so caching does not help until the system prompt grows.
+
+### Zero-shot prompting
+
+| | |
+|---|---|
+| **What** | Instructions only, no examples: "Classify this email as refund, return, shipping, account or other." |
+| **Why** | Cheapest and simplest. Current models follow clear instructions well, so this is often enough. |
+| **How** | Write explicit criteria (what counts as each label, edge-case rules), the output format, and the input in its own tag. |
+| **When** | Common, well-defined tasks; when you can state the decision rule in words; as the **baseline** every other technique must beat. |
+| **When not** | The boundary between labels is fuzzy or a house style is hard to describe in words. |
+| **Alternatives** | One-shot to pin the format; few-shot to teach a boundary; clearer criteria first, because they are free. |
+
+### One-shot (single-shot) prompting
+
+| | |
+|---|---|
+| **What** | Exactly one worked example (input and ideal output) next to the instructions. |
+| **Why** | One example shows the **format and tone** more precisely than a paragraph of description. |
+| **How** | Wrap it in `<example>` tags so the model can tell it apart from the instructions; make it typical, not an edge case. |
+| **When** | The format or tone is the problem and the labels are not. |
+| **When not** | You need to teach a decision boundary: one example cannot show where a line is, and the model may copy its content (names, numbers) into answers. |
+| **Alternatives** | [Structured outputs](#structured-outputs-format-you-can-rely-on) for format, which is guaranteed rather than suggested; few-shot for boundaries. |
+
+### Few-shot (multishot) prompting
+
+| | |
+|---|---|
+| **What** | Several examples (Anthropic's guidance is 3–5) covering the main cases and the hard boundaries. Glossary: [few-shot prompting](../ai-glossary.md#few-shot-prompting). |
+| **Why** | Examples are one of the most reliable ways to steer format, tone and judgement. The model generalises from the pattern, especially at **boundaries** that are hard to state as rules. |
+| **How** | Make examples **relevant** (real, redacted cases), **diverse** (every label at least once), **balanced** (don't show seven refunds and one return unless that is the real mix) and **structured** (`<examples>` containing `<example>` tags). Include **near-miss pairs**: the third ShopCo example says "returned" but is a refund chase. |
+| **When** | Fuzzy labels, house styles, domain conventions; when error analysis points at one boundary. |
+| **When not** | High volume with a short prompt and no caching (cost grows with every example, 3× the input here); examples that leak into your eval set; when the real fix is a missing rule. |
+| **Alternatives** | Clearer criteria (free); [fine-tuning](./13-fine-tuning-distillation-and-synthetic-data.md) when you need hundreds of examples; a [small classifier](./01-model-topology-and-inference-economics.md#small-classifiers--what-why-when) for pure labelling at scale. Depth: [CCA-F §3.3](../cca-f-master-guide/03-prompt-engineering.md#33-few-shot-prompting-officially-named-in-d4). |
+
+---
+
+## Family 2 — Framing: role, structure and output format
+
+*In this section*: three techniques that change how the prompt is framed rather than what it contains: who the model should be, how the prompt is laid out, and what shape the answer must take. They are cheap and combine with everything else.
+
+### Role (persona) prompting
+
+| | |
+|---|---|
+| **What** | Telling the model who it is in the [system prompt](../ai-glossary.md#system-prompt): "You are a senior support agent at ShopCo." |
+| **Why** | A role focuses vocabulary, tone and what the model treats as important. Anthropic's guidance notes that even a single sentence makes a difference. |
+| **How** | One or two sentences in the **system prompt**, naming the job, the audience and, if it matters, the level of expertise. Put task rules after it. |
+| **When** | Tone, vocabulary or level of detail is off; domain tasks (legal, medical, finance) where the expert's framing matters. |
+| **When not** | As a substitute for rules: "You are an expert who never makes mistakes" adds nothing. Avoid roles that conflict with your rules ("You are a pirate" and "be formal"). |
+| **Alternatives** | Explicit audience instructions ("write for a non-technical customer"); one example in the right tone. |
+
+```text
+System: You are a senior support agent at ShopCo, an online shop. You write to customers who are
+        often upset; be warm, brief and specific. You triage emails and draft the first reply.
+```
+
+### Structure with XML tags and clear instructions
+
+| | |
+|---|---|
+| **What** | Separating each part of the prompt with [XML](../ai-glossary.md#xml-extensible-markup-language) tags (`<rules>`, `<examples>`, `<email>`), and writing instructions as explicit, positive, ordered rules. |
+| **Why** | Tags stop the model mixing up instructions, examples and input, and make the input safer to insert. Clear rules remove guessing: the model cannot follow a rule it was never told. |
+| **How** | One tag per kind of content; consistent tag names; input last. Say **what to do**, not only what to avoid ("reply in two sentences", not "don't be long"). Give the reason for a rule when it is not obvious. |
+| **When** | Every prompt longer than a few lines; whenever the prompt inserts user or document text. |
+| **When not** | Very short one-off prompts, where tags add nothing. |
+| **Alternatives** | Markdown headings work too; what matters is clear separation. Depth: [CCA-F §3.1–3.2](../cca-f-master-guide/03-prompt-engineering.md#31-prompt-fundamentals). |
+
+### Structured outputs: format you can rely on
+
+| | |
+|---|---|
+| **What** | Asking the API to constrain the answer to a JSON schema: `output_config.format` on `messages.create`, or `messages.parse` with a Pydantic model as in the [running example](#the-running-example-shopco-ticket-triage). For tool arguments, `strict: true` on the tool. Glossary: [structured output](../ai-glossary.md#structured-output). |
+| **Why** | A prompt can only **ask** for JSON; structured outputs **guarantee** the response parses and matches the schema, including enums such as the five intents. |
+| **How** | Define the schema with enums for every closed set of values. Keep a short `reply` or `reason` field if you need prose. |
+| **When** | Any output that code reads. This replaces most old format tricks, including prefilling the start of the answer (see [Old tricks](#old-tricks-that-no-longer-apply)). |
+| **When not** | Free-form writing for people; with document citations enabled (the API rejects citations together with `output_config.format`). |
+| **Alternatives** | A tool with `strict: true` when the output is really an action; a one-shot example plus validation and a retry for models or platforms without structured outputs. |
+
+---
+
+## Family 3 — Reasoning inside one call
+
+*In this section*: techniques that make the model think before it answers, without extra API calls: chain of thought, Claude's adaptive thinking, and two ways to shape the reasoning (least-to-most and step-back). Read it when answers are wrong on multi-step problems.
+
+### Chain of thought (prompted CoT)
+
+| | |
+|---|---|
+| **What** | Asking the model to write its reasoning before the answer. **Zero-shot CoT** adds a line such as "Think step by step"; **few-shot CoT** shows examples whose outputs include the reasoning. Glossary: [CoT](../ai-glossary.md#cot-chain-of-thought). |
+| **Why** | Each generated token is more computation, and each step can build on the previous one, so multi-step answers improve. |
+| **How** | Ask for the reasoning in one tag and the answer in another, then parse only the answer: "Think it through in `<reasoning>` tags, then give only the label in `<answer>` tags." |
+| **When** | Models or settings **without** built-in thinking; when you need the reasoning text itself as an output (for example to show a reviewer). |
+| **When not** | On current Claude models, prefer adaptive thinking (next card). Not for lookups, extraction or simple labels: it adds cost and can talk itself into a wrong answer. |
+| **Alternatives** | Adaptive thinking; a structured `evidence` field in the schema for auditable decisions ([CCA-F §3.4.3](../cca-f-master-guide/03-prompt-engineering.md#343-structured-reasoning)). |
+
+### Adaptive (extended) thinking and effort
+
+| | |
+|---|---|
+| **What** | Claude's built-in reasoning: the model thinks in separate `thinking` blocks before answering, and **`output_config.effort`** (`low`, `medium`, `high`, `xhigh`, `max`) controls how much. Glossary: [extended / adaptive thinking](../ai-glossary.md#extended-thinking--adaptive-thinking). |
+| **Why** | It is CoT built into the model and tuned for it: the answer stays clean, and thinking interleaves with tool calls in agents. |
+| **How** | On current models thinking is on by default (`thinking: {"type": "adaptive"}`); tune **effort per route**: `low` for triage and chat, `high` or `xhigh` for hard reasoning and coding. Thinking tokens are billed as output. |
+| **When** | The default for anything that needs reasoning on current Claude models. |
+| **When not** | Don't try to switch it off to save money on Opus 5.5 (that returns an error); lower `effort` instead. Don't ask the model to copy its reasoning into a structured-output field; ask for a short justification. |
+| **Alternatives** | Prompted CoT on other models; self-consistency when one pass is not reliable enough. Depth: [CCA-F §3.4](../cca-f-master-guide/03-prompt-engineering.md#34-chain-of-thought-and-reasoning). |
+
+### Least-to-most prompting
+
+| | |
+|---|---|
+| **What** | First break the problem into simpler sub-questions, then solve them in order, each using the answers before it ([Zhou et al., 2022](https://arxiv.org/abs/2205.10625)). |
+| **Why** | Hard problems become a sequence of easy ones, and later steps can use earlier answers. |
+| **How** | In one prompt: "First list the sub-questions you need to answer. Then answer them in order. Then give the final answer." Or across calls, which turns it into [prompt chaining](#prompt-chaining). |
+| **When** | Problems with a natural order of dependencies: a policy decision that needs facts first, then rules, then the decision. |
+| **When not** | With adaptive thinking at a reasonable effort, the model often decomposes on its own; measure before adding it. |
+| **Alternatives** | Adaptive thinking; prompt chaining when you need to check each step in code. |
+
+```text
+To decide this email, first answer these in order, each in its own tag:
+<q1>Which order is the customer talking about?</q1>
+<q2>Has the item been sent back already?</q2>
+<q3>Is the customer asking for money, for an exchange, or for information?</q3>
+Then give the intent, using your answers.
+```
+
+### Step-back prompting
+
+| | |
+|---|---|
+| **What** | Before answering, ask the model to state the general principle or rule that applies, then answer using it ([Zheng et al., 2023](https://arxiv.org/abs/2310.06117)). |
+| **Why** | Models sometimes fix on surface details ("the word *returned* means return") and miss the rule. Naming the principle first steers the answer. |
+| **How** | "First state, in one sentence, the general rule that decides this kind of case. Then apply it to the email." |
+| **When** | Policy and reasoning questions where surface words mislead; science and maths questions where a principle applies. |
+| **When not** | Simple lookups; when the rule is already in the prompt (then the fix is to make the rule clearer). |
+| **Alternatives** | Put the rule in the instructions; few-shot with a near-miss example. |
+
+---
+
+## Family 4 — Several calls: sampling, chaining and critique
+
+*In this section*: techniques that use more than one model call per request. They cost more and add latency, so use them only when a single call, measured on your eval, is not good enough. The examples run the plumbing with a stand-in model.
+
+### Self-consistency: sample and vote
+
+| | |
+|---|---|
+| **What** | Ask the same question several times and take the most common answer ([Wang et al., 2022](https://arxiv.org/abs/2203.11171)). |
+| **Why** | Different reasoning paths make different mistakes; the majority is right more often than one sample. The **agreement rate** is a useful confidence signal. |
+| **How** | Run N calls (3–5) in parallel, vote, and send low-agreement cases to a person or a stronger model. |
+| **When** | Short answers that can be compared exactly (labels, numbers); high-stakes decisions where a confidence signal is worth N× the cost. |
+| **When not** | Free-text answers (votes don't work on prose); high-volume, low-stakes traffic. |
+| **Alternatives** | Higher thinking effort in one call; a [cascade](./01-model-topology-and-inference-economics.md#topology-patterns--routing-cascades-fallback) that escalates only uncertain cases. |
+
+```python
+# self_consistency.py: ask the same question several times and take the majority answer
+from collections import Counter
+
+def self_consistent(sample, n=5, min_agreement=0.6):
+    """sample() returns one answer (one model call with thinking or CoT). Returns (answer, agreement)."""
+    answers = [sample() for _ in range(n)]
+    best, votes = Counter(answers).most_common(1)[0]
+    agreement = votes / n
+    if agreement < min_agreement:
+        return "NEEDS_HUMAN", agreement, answers                  # the samples disagree: don't guess
+    return best, agreement, answers
+
+# Stand-in for five real calls on a hard email:
+# "I returned 66001 but you charged me again for 66002 - fix it"
+scripted = iter(["refund", "refund", "return", "refund", "refund"])
+print("clear case :", self_consistent(lambda: next(scripted)))
+
+scripted = iter(["refund", "return", "account", "return", "refund"])
+print("split case :", self_consistent(lambda: next(scripted)))
+
+print("\ncost: 5 samples = 5x the tokens and, unless run in parallel, 5x the latency")
+```
+
+Output:
+
+```text
+clear case : ('refund', 0.8, ['refund', 'refund', 'return', 'refund', 'refund'])
+split case : ('NEEDS_HUMAN', 0.4, ['refund', 'return', 'account', 'return', 'refund'])
+
+cost: 5 samples = 5x the tokens and, unless run in parallel, 5x the latency
+```
+
+### Prompt chaining
+
+| | |
+|---|---|
+| **What** | Splitting a task into several calls, where each call's output feeds the next, usually with a **code check between calls**. Anthropic's docs describe it as most useful when you need to inspect intermediate outputs or enforce a pipeline structure. |
+| **Why** | Each call does one small job well; you can log, test and fix each step separately; a bad intermediate result is stopped before it reaches the customer. |
+| **How** | Step 1 extracts facts into a small schema; code validates them; step 2 writes from the validated facts, not the raw input. |
+| **When** | Multi-stage work (extract → decide → write); when one step must be checked by code or a person; when steps need different models or effort levels. |
+| **When not** | The steps are tightly coupled and the model does them well in one call; latency matters more than control (every link adds a round trip). |
+| **Alternatives** | Least-to-most in one call; an agent when the steps are not known in advance. |
+
+```python
+# chain.py: a two-step prompt chain with a code check between the steps
+import json
+
+def step1_extract(email, model):
+    """Call 1: pull out facts only. Small, checkable output."""
+    return json.loads(model("extract", email))
+
+def check(facts):
+    """Gate between calls: code, not a model, decides whether step 2 may run."""
+    problems = []
+    if facts.get("intent") not in {"refund", "return", "shipping", "account", "other"}:
+        problems.append(f"unknown intent {facts.get('intent')!r}")
+    if facts.get("order_id") and not facts["order_id"].isdigit():
+        problems.append(f"order id {facts['order_id']!r} is not numeric")
+    return problems
+
+def step2_reply(facts, model):
+    """Call 2: write the reply from the checked facts, not from the raw email."""
+    return model("reply", json.dumps(facts))
+
+def run(email, model):
+    facts = step1_extract(email, model)
+    problems = check(facts)
+    if problems:
+        return {"status": "stopped after step 1", "problems": problems}
+    return {"status": "ok", "facts": facts, "reply": step2_reply(facts, model)}
+
+# Stand-in model with fixed answers, so the plumbing runs without an API key
+def fake_model(step, text):
+    if step == "extract":
+        return ('{"intent": "shipping", "order_id": "90215", "priority": "high"}' if "90215" in text
+                else '{"intent": "refund", "order_id": "A-77", "priority": "high"}')
+    return "Sorry order 90215 is late. Express delivery fees are refunded automatically when we miss the date."
+
+print(run("Order 90215 never came. I paid for express delivery!", fake_model))
+print(run("Refund my order A-77 now", fake_model))
+```
+
+Output:
+
+```text
+{'status': 'ok', 'facts': {'intent': 'shipping', 'order_id': '90215', 'priority': 'high'}, 'reply': 'Sorry order 90215 is late. Express delivery fees are refunded automatically when we miss the date.'}
+{'status': 'stopped after step 1', 'problems': ["order id 'A-77' is not numeric"]}
+```
+
+The second email is stopped by the code check: the reply step never sees an order ID that cannot exist.
+
+### Self-critique: draft, review, revise
+
+| | |
+|---|---|
+| **What** | Generate a draft, review it against explicit criteria, and revise ([Madaan et al., 2023, Self-Refine](https://arxiv.org/abs/2303.17651)). Anthropic's docs call this self-correction the most common chaining pattern. |
+| **Why** | Reviewing against a checklist catches errors the first pass made, especially rule breaks. |
+| **How** | Make the criteria **concrete**; check what code can check in code (length, banned phrases, order ID present) and use a model review only for the rest; cap the rounds; escalate if it still fails. |
+| **When** | Outputs with checkable rules; writing that must meet a standard. |
+| **When not** | Without concrete criteria the model tends to approve its own work. On the newest models, an extra "verify your answer" instruction can cause over-verification (more tokens and latency for no gain); measure it. |
+| **Alternatives** | Code validation and a retry; an [LLM judge](./09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy) as a separate grader. |
+
+```python
+# critique.py: draft -> critique against a checklist -> revise, at most twice
+import re
+
+CHECKLIST = {
+    "quotes the order id": lambda reply, oid: oid in reply,
+    "promises no refund amount": lambda reply, oid: not re.search(r"[$€£]\s?\d", reply),
+    "two sentences or fewer": lambda reply, oid: len(re.findall(r"[.!?](\s|$)", reply)) <= 2,
+}
+
+def critique(reply, order_id):
+    return [name for name, ok in CHECKLIST.items() if not ok(reply, order_id)]
+
+def draft_critique_revise(draft, revise, order_id, max_rounds=2):
+    reply = draft()
+    for round_ in range(1, max_rounds + 1):
+        failed = critique(reply, order_id)
+        print(f"  round {round_}: {reply!r}\n    failed: {failed or 'nothing'}")
+        if not failed:
+            return reply
+        reply = revise(reply, failed)                 # a second call that sees the failed checks
+    return None if critique(reply, order_id) else reply  # still failing: escalate, don't ship
+
+# Stand-in model calls
+draft = lambda: "We will refund you $49.99 today. Thanks for shopping with us. Have a great day!"
+revise = lambda reply, failed: "Sorry about order 88123. We have started a refund review and will email you within 2 days."
+print("result:", draft_critique_revise(draft, revise, "88123"))
+```
+
+Output:
+
+```text
+  round 1: 'We will refund you $49.99 today. Thanks for shopping with us. Have a great day!'
+    failed: ['quotes the order id', 'promises no refund amount', 'two sentences or fewer']
+  round 2: 'Sorry about order 88123. We have started a refund review and will email you within 2 days.'
+    failed: nothing
+result: Sorry about order 88123. We have started a refund review and will email you within 2 days.
+```
+
+### Tree of thoughts
+
+| | |
+|---|---|
+| **What** | Exploring several partial solutions as a tree: generate a few candidate next steps, score each, keep the best, expand again, and backtrack from dead ends ([Yao et al., 2023](https://arxiv.org/abs/2305.10601)). |
+| **Why** | Some problems need search, not a single line of reasoning: puzzles, planning and problems where an early wrong step ruins the rest. |
+| **How** | A loop in your code: ask for *k* candidate steps, ask (or compute) a score for each, keep the top *b*, repeat to a depth limit. Each node is a model call. |
+| **When** | Research, puzzles and offline planning with a reliable way to score partial solutions. |
+| **When not** | Almost all production features: cost grows with branches × depth, and current models with high thinking effort already explore alternatives internally. |
+| **Alternatives** | Higher `effort`; self-consistency; an agent with tools that can test candidate solutions (for example by running code). |
+
+```text
+for depth in range(3):
+    candidates = [step for node in frontier for step in propose(node, k=3)]   # 3 calls per node
+    frontier   = top(candidates, by=score, keep=2)                            # 1 call (or code) per candidate
+answer = best(frontier)
+```
+
+---
+
+## Family 5 — Grounding, tools and prompts that write prompts
+
+*In this section*: techniques that change what information the model has (documents, tools) and one that uses a model to design the prompt itself. Read it when answers are made up, need live data, or you are starting a prompt from scratch.
+
+### Grounding: answer from the documents
+
+| | |
+|---|---|
+| **What** | Putting the relevant documents in the prompt and instructing the model to answer only from them, quoting first. This is the prompt half of [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation). |
+| **Why** | Answers become traceable and invented facts drop, because the model is told to use evidence and to say when it has none. |
+| **How** | Documents in `<document>` tags with titles; "First quote the sentences that answer the question in `<quotes>`, then answer using only those quotes. If nothing answers it, say you don't know." Or enable the API's citations feature. |
+| **When** | Policy, product and support answers; anything where a wrong fact costs money or trust. |
+| **When not** | Creative or general-knowledge tasks; when retrieval returns poor documents (fix retrieval first: [document parsing](./02-document-parsing-and-ingestion-architecture.md)). |
+| **Alternatives** | Tool calls to systems of record for exact values (prices, balances); [fine-tuning](./13-fine-tuning-distillation-and-synthetic-data.md#the-decision-ladder) is **not** an alternative for changing facts. |
+
+### ReAct: reason and act with tools
+
+| | |
+|---|---|
+| **What** | The model alternates between reasoning about what to do and calling a tool, reads the result, and repeats until it can answer ([Yao et al., 2022](https://arxiv.org/abs/2210.03629)). Glossary: [ReAct](../ai-glossary.md#react-reason--act). |
+| **Why** | Some answers need live data or actions: the order status, a refund, a search. |
+| **How** | On the Claude API this is **tool use**: define tools with clear descriptions and strict schemas; the model returns `tool_use` blocks, your code runs them and returns results; adaptive thinking interleaves with the calls. |
+| **When** | Questions that need data the prompt cannot contain; tasks that take actions. |
+| **When not** | All the information fits in the prompt; the steps are fixed (use a chain, which is cheaper and easier to test). |
+| **Alternatives** | Prompt chaining with fixed tool calls in code. Depth: [CCA-F tool use](../cca-f-master-guide/05-tool-use.md) and [agent architecture](../cca-f-master-guide/09-agent-architecture.md). |
+
+### Meta-prompting: prompts that write prompts
+
+| | |
+|---|---|
+| **What** | Using a model to draft, critique or rewrite a prompt: "Here is my task, my current prompt and five failures from my eval. Rewrite the prompt to fix them, and explain each change." |
+| **Why** | A strong model is good at spotting vague instructions, missing edge cases and conflicting rules, and it writes a first draft fast. Anthropic's guidance also suggests asking Claude to review your examples for relevance and diversity or to generate more. |
+| **How** | Give it the task, the current prompt, real failures and the constraints; ask for a revised prompt **and** the reasons. Then run the new prompt on your eval set; keep it only if the scores improve. |
+| **When** | Starting a new prompt; stuck on a failure type; migrating a prompt to a newer model. |
+| **When not** | Without an eval set: a rewritten prompt that "reads better" is not evidence. |
+| **Alternatives** | Manual iteration driven by [error analysis](./09-evals-deep-dive-tools-and-levers.md#step-1--read-failures-before-measuring-anything). |
+
+---
+
+## Cost and latency side by side
+
+*In this section*: what each technique costs per request compared with a plain zero-shot call. Use it to explain a choice in a design review.
+
+| Technique | Calls per request | Extra input tokens | Extra output tokens | Latency |
+|---|---|---|---|---|
+| Zero-shot | 1 | — | — | Baseline |
+| One-shot / few-shot | 1 | + examples (~3× input here for 3 examples) | — | ≈ baseline |
+| Role, XML structure | 1 | A few lines | — | ≈ baseline |
+| Structured outputs | 1 | Schema | Often fewer (no prose) | ≈ baseline |
+| Prompted CoT | 1 | One line | + reasoning text | Higher |
+| Adaptive thinking | 1 | — | + thinking (grows with `effort`) | Higher at higher effort |
+| Least-to-most, step-back | 1 | A few lines | + sub-answers | Slightly higher |
+| Self-consistency (N) | N | N× | N× | ≈ baseline if parallel |
+| Prompt chaining (k steps) | k | Each step's prompt | Each step's output | k round trips |
+| Self-critique (r rounds) | 1 + 2r at most | Draft re-sent | Critique and revision | Up to 1 + 2r round trips |
+| Tree of thoughts | branches × depth | Large | Large | Highest |
+| Grounding | 1 | + documents | + quotes | Higher with long documents |
+| ReAct / tool use | 1 per tool step | + tool results | + tool calls | Grows with steps |
+| Meta-prompting | Design time only | — | — | None at run time |
+
+---
+
+## Old tricks that no longer apply
+
+*In this section*: prompting advice from older models that is unnecessary or rejected by the current Claude API. Read it before copying a prompt from an old blog post.
+
+| Old trick | What to do now |
+|---|---|
+| **Prefilling** the start of the assistant's answer (for example `{`) to force JSON or skip a preamble | On Claude 4.6 and later models, a prefilled last assistant turn **returns an error**. Use [structured outputs](#structured-outputs-format-you-can-rely-on) for format, and a direct instruction ("Respond without preamble") for style. |
+| Setting a fixed **thinking budget** in tokens (`budget_tokens`) | Rejected on current models. Use adaptive thinking and `output_config.effort`. |
+| **Turning thinking off** to save cost | Not allowed on Opus 5.5; lower `effort` instead. |
+| "Think step by step" on every prompt | Current models think when it helps; add it only where thinking is unavailable, and measure. |
+| SHOUTING, "CRITICAL", "YOU MUST" | Newer models follow instructions closely, and forceful wording can make them over-apply a rule. Say it plainly and give the reason. |
+| Tuning `temperature` to fix quality | The newest Claude API version rejects `temperature`, `top_p` and `top_k`; fix the prompt or the effort level instead. |
+| Copying "verify your answer" lines from old prompts | On the newest models these can cause over-verification; keep them only where the eval shows they help. |
+
+---
+
+## Common mistakes
+
+*In this section*: the mistakes reviewers see most often when teams choose and apply prompting techniques. Use it as a checklist before shipping a prompt change.
+
+| Mistake | Why it hurts | Fix |
+|---|---|---|
+| Choosing a technique before reading failures | You fix a problem you don't have | Start from [error analysis](./09-evals-deep-dive-tools-and-levers.md#step-1--read-failures-before-measuring-anything) and the [symptom table](#quick-lookup-my-problem-is-x-try-y) |
+| Few-shot examples that also appear in the eval set | Scores look better than reality | Keep example pool and eval set separate, permanently |
+| Unbalanced or toy examples | The model copies the bias or the toy content | Real, redacted, balanced examples with near-miss pairs |
+| Asking for JSON in words only | A small share of outputs won't parse | Structured outputs |
+| Stacking techniques without measuring each | Cost and latency grow; nobody knows which part helps | Add one technique at a time, keep it only if the eval improves |
+| Self-critique without concrete criteria | The model approves its own draft | A checklist, with code checks where possible |
+| Multi-call techniques on every request | N× cost for cases a single call gets right | Use them only for hard or uncertain cases (a cascade) |
+| Copying old tricks (prefill, budgets, shouting) | Errors or worse behaviour on current models | See [Old tricks](#old-tricks-that-no-longer-apply) |
+
+---
+
+## Self-check
+
+*In this section*: five questions to test your understanding. Try to answer each before opening it.
+
+<details><summary>1. Your triage bot outputs invalid JSON 2% of the time. Which technique, and why not few-shot?</summary>
+
+Structured outputs: they guarantee the response matches the schema. Few-shot only makes the right format more likely, costs input tokens on every request, and still fails sometimes.
+</details>
+
+<details><summary>2. The bot labels "I returned order 66001 and have no money yet" as a return. What do you try first?</summary>
+
+A clearer rule ("a customer chasing money for an item already returned is a refund") plus a few-shot near-miss example of exactly this case. Then re-run the eval, looking at the refund and return segment.
+</details>
+
+<details><summary>3. When is self-consistency worth 5× the cost?</summary>
+
+When answers are short and comparable (labels or numbers), the decision is high-stakes, and the agreement rate is used, for example to send low-agreement cases to a person. Not for prose or high-volume, low-stakes traffic.
+</details>
+
+<details><summary>4. Why is "prefill the assistant turn with { to force JSON" bad advice today?</summary>
+
+On Claude 4.6 and later models, a prefilled final assistant turn returns an error. Structured outputs do the job properly and guarantee the schema.
+</details>
+
+<details><summary>5. What is the difference between prompt chaining and ReAct?</summary>
+
+In a chain, **your code** fixes the steps and checks the output between them. In ReAct (tool use), **the model** decides which tool to call next based on what it has seen. Chains are cheaper and easier to test; ReAct handles tasks whose steps are not known in advance.
+</details>
+
+---
+
+## Interview questions
+
+*In this section*: questions interviewers ask about prompting techniques, with the key points of a strong answer. Practise saying them out loud.
+
+<details><summary>1. Walk me through how you would improve a prompt that is 85% accurate.</summary>
+
+Read 50–100 failures and group them (error analysis). Fix the largest group with the cheapest technique: a clearer rule, then few-shot near-misses, then structured outputs for format errors, then more thinking effort for reasoning errors. Change one thing at a time, re-run the eval, and check per-segment results and statistical significance before shipping.
+</details>
+
+<details><summary>2. Zero-shot vs few-shot: how do you decide?</summary>
+
+Start zero-shot with explicit criteria as the baseline. Add examples only when error analysis shows a boundary or style the rules don't capture. Choose 3–5 diverse, balanced, real examples with near-miss pairs, keep them out of the eval set, and weigh the extra input tokens (cache them once the prompt is long enough).
+</details>
+
+<details><summary>3. Chain of thought vs extended thinking on Claude?</summary>
+
+Both give the model more computation before the answer. Prompted CoT puts the reasoning in the visible output, which you must parse. Adaptive thinking keeps it in separate blocks, interleaves it with tool calls, and is controlled by `effort`. On current Claude models, use thinking and tune effort per route; use prompted CoT only where thinking is unavailable or the reasoning text is itself the product.
+</details>
+
+<details><summary>4. When would you use prompt chaining instead of one big prompt?</summary>
+
+When steps need checking in code or by a person, when steps need different models or effort, or when you need to log and test each stage. Not when the model does the whole task well in one call and latency matters.
+</details>
+
+<details><summary>5. Is tree of thoughts used in production?</summary>
+
+Rarely. It multiplies calls by branches and depth and needs a reliable scorer. Current models with high thinking effort explore alternatives internally. It fits offline search and planning problems with a cheap, reliable way to score partial solutions.
+</details>
+
+<details><summary>6. How do you stop a model from inventing facts?</summary>
+
+Ground it: put the relevant documents in the prompt, ask for quotes first and an answer only from them, and allow "I don't know". Use tools for exact values such as prices. Measure faithfulness with an eval, and fix retrieval if the documents are wrong.
+</details>
+
+---
+
+## Navigation
+
+**Previous:** [Portfolio projects and staying current](./19-portfolio-projects-and-staying-current.md)
+
+**Related:** [CCA-F chapter 3 — Prompt engineering](../cca-f-master-guide/03-prompt-engineering.md) · [Evals deep dive](./09-evals-deep-dive-tools-and-levers.md) · [Model topology: prompt vs RAG vs fine-tuning](./01-model-topology-and-inference-economics.md#prompt-vs-rag-vs-fine-tuning) · [AI glossary](../ai-glossary.md)
+
+---
+
+## Further reading
+
+*In this section*: where to go deeper, grouped by what you want to do.
+
+**How-to guides (official)**
+
+- [Claude docs: prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): clear instructions, [examples](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively), [roles](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role), [XML tags](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags), [thinking](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#leverage-thinking-and-interleaved-thinking-capabilities), [chaining](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts) and [moving away from prefill](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)
+- [Claude docs: prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
+- [Claude docs: structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+- [Claude docs: extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) and [effort](https://platform.claude.com/docs/en/build-with-claude/effort)
+
+**Papers behind the techniques**
+
+- [Brown et al., 2020: Language models are few-shot learners](https://arxiv.org/abs/2005.14165) (zero-, one- and few-shot)
+- [Wei et al., 2022: Chain-of-thought prompting](https://arxiv.org/abs/2201.11903) and [Kojima et al., 2022: "Let's think step by step"](https://arxiv.org/abs/2205.11916) (zero-shot CoT)
+- [Wang et al., 2022: Self-consistency](https://arxiv.org/abs/2203.11171)
+- [Zhou et al., 2022: Least-to-most prompting](https://arxiv.org/abs/2205.10625)
+- [Yao et al., 2022: ReAct](https://arxiv.org/abs/2210.03629)
+- [Yao et al., 2023: Tree of thoughts](https://arxiv.org/abs/2305.10601)
+- [Madaan et al., 2023: Self-Refine](https://arxiv.org/abs/2303.17651)
+- [Zheng et al., 2023: Step-back prompting](https://arxiv.org/abs/2310.06117)
+
+**Surveys and practice**
+
+- [Schulhoff et al., 2024: The Prompt Report, a systematic survey of prompting techniques](https://arxiv.org/abs/2406.06608)
+- [Prompt Engineering Guide (DAIR.AI)](https://www.promptingguide.ai/): short pages with examples for each technique

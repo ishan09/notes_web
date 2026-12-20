@@ -391,6 +391,8 @@ Classify each message as BILLING, TECHNICAL or OTHER.
 Message: My card was declined but the order still shipped. →
 ```
 
+**Compare techniques**: zero-, one- and few-shot side by side, with costs, in the [prompting techniques catalogue](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#family-1--examples-zero--one--and-few-shot).
+
 ### Fine-tuning
 
 **What**: further training a pre-trained model on your own examples so it learns a behaviour: format, style, or a narrow task.
@@ -616,6 +618,11 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 
 ## L
 
+### Least-to-most prompting
+
+**What**: asking the model to break a problem into simpler sub-questions and answer them in order, each using the earlier answers.
+**See**: [least-to-most prompting](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#least-to-most-prompting).
+
 ### Little's law
 
 **What**: average items in a system = arrival rate × average time each item spends in it.
@@ -681,6 +688,11 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 
 **What**: a prompt injection that persists: an attacker plants an instruction in content the agent reads (a web page, an email), the agent saves it to memory, and it comes back in every later session.
 **Controls**: store only user-stated or trusted information, as data rather than instructions; keep the source of every memory; red-team it. See [Privacy, deletion and memory poisoning](./ai-engineering-architecture/17-agent-memory-design.md#privacy-deletion-and-memory-poisoning).
+
+### Meta-prompting
+
+**What**: using a model to draft, critique or rewrite a prompt, given the task, the current prompt and real failures.
+**Watch out**: keep the rewrite only if it scores better on your eval set. See [meta-prompting](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#meta-prompting-prompts-that-write-prompts).
 
 ### Metadata filtering (pre-filter vs post-filter)
 
@@ -804,6 +816,11 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 **What**: the two phases of generating a response. **Prefill** reads the whole prompt at once and fills the KV cache (compute-bound; sets time to first token). **Decode** generates one token at a time (memory-bandwidth-bound; sets inter-token latency).
 **Why it matters**: long prompts and long answers stress a server differently, so capacity plans must use real length distributions. See [Inference capacity planning](./ai-engineering-architecture/15-inference-capacity-planning.md#the-two-phases-of-inference-prefill-and-decode).
 
+### Prompt chaining
+
+**What**: splitting a task into several model calls, each feeding the next, usually with a code check between them (extract → validate → write).
+**When**: when steps must be checked, logged or run on different models. See [prompt chaining](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#prompt-chaining).
+
 ### Prompt caching / Prefix caching
 
 **What**: reusing the model's processed state for a prompt **prefix** that is identical across requests, such as the system prompt or tool definitions.
@@ -907,6 +924,11 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 **What**: the area under the curve of true positive rate vs false positive rate across all thresholds; equivalently, the chance that a random positive scores higher than a random negative. 0.5 is random, 1.0 is perfect ranking.
 **Watch out**: on imbalanced data it can look strong while precision at a useful recall is poor; use the precision–recall curve (PR-AUC) too. See [Thresholds, PR curves and ROC curves](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md#thresholds-pr-curves-and-roc-curves).
 
+### Role prompting (persona)
+
+**What**: telling the model who it is in the system prompt ("You are a senior support agent at ShopCo") to focus its tone, vocabulary and priorities.
+**Watch out**: a role is not a rule; still state the rules. See [role prompting](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#role-persona-prompting).
+
 ### RRF (Reciprocal Rank Fusion)
 
 **What**: a simple way to **merge several ranked lists**, such as a BM25 list and a vector list, into one.
@@ -937,6 +959,16 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 ### SDK (Software Development Kit)
 
 **What**: a library that wraps an API so it is easier to use from a programming language, e.g., the `anthropic` Python SDK.
+
+### Self-consistency
+
+**What**: asking the same question several times and taking the majority answer; the agreement rate doubles as a confidence signal.
+**Cost**: N samples cost N× the tokens. See [self-consistency](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#self-consistency-sample-and-vote).
+
+### Self-critique (self-refine, reflection)
+
+**What**: draft → review against explicit criteria → revise, with a cap on rounds.
+**Watch out**: without concrete criteria the model approves its own work. See [self-critique](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#self-critique-draft-review-revise).
 
 ### Semantic cache
 
@@ -1006,6 +1038,11 @@ description: Write release notes from merged PRs in our house format. Use when a
 ### stdio (standard input/output)
 
 **What**: the basic text channels every program has (stdin, stdout). Local MCP servers often talk to their client over stdio: the client starts the server as a subprocess and exchanges JSON-RPC messages through these channels.
+
+### Step-back prompting
+
+**What**: asking the model to state the general principle that applies before answering the specific question.
+**See**: [step-back prompting](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#step-back-prompting).
 
 ### Stop reason (`stop_reason`)
 
@@ -1184,6 +1221,11 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 
 **What**: the neural-network architecture behind modern LLMs (the "T" in GPT). Text becomes tokens, tokens become vectors ([embeddings](#embedding)), the vectors pass through dozens of layers of [attention](#attention--self-attention) plus feed-forward networks, and the last layer outputs [logits](#logits--softmax) for the next token. Generation repeats this once per output token.
 **Why it matters**: it explains why output is produced one token at a time (output is slow and expensive), why long inputs cost more, and why prefix caching is possible. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#115-attention-and-the-transformer-in-exactly-the-depth-you-need).
+
+### Tree of thoughts (ToT)
+
+**What**: exploring several partial solutions as a tree (propose, score, keep the best, expand, backtrack), with a model call per node.
+**When**: offline search and planning with a reliable scorer; rarely worth its cost in production. See [tree of thoughts](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#tree-of-thoughts).
 
 ### TTFT (Time To First Token)
 
