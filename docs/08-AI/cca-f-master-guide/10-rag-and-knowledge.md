@@ -32,6 +32,7 @@
 | See the whole RAG pipeline at once | [§10.1.2](#1012-the-architecture) |
 | Pick a chunk size | [§10.3.2](#1032-practical-defaults) |
 | Combine vector and keyword search | [§10.5.3](#1053-fusing-dense-and-keyword-results-rrf) |
+| Decide between keyword-then-vector and parallel hybrid search | [§10.5.3](#sequential-or-parallel-two-ways-to-combine-keyword-and-vector-search) |
 | Choose a vector index or library (FAISS, ScaNN, Annoy, Hnswlib) | [§10.5.4](#1054-vector-search-algorithms-and-libraries) |
 | Decide if I need BM25, a reranker or metadata filters | [§10.6.3](#1063-decision-do-i-need-bm25-a-reranker-metadata-filters) |
 | Add citations on Claude | [§10.8.2](#1082-citations-claude-specific) |
@@ -485,7 +486,136 @@ chunk Z: BM25 rank 2 only            →  1/62        = 0.0161
 
 Chunks that appear high in **both** lists rise to the top, and chunks found by only one method still get in.
 
+**Why the `k`?** Some books show the simplest form, score = 1 / rank, so first place scores 1/1 = 1 and second 1/2 = 0.5. Adding a constant `k` (60 in the original paper, [Cormack, Clarke and Büttcher, 2009](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf)) flattens that curve: 1/61 vs 1/62 are close, so **one** list's first place cannot outweigh a document that ranks well in **both** lists. A smaller `k` trusts each list's top result more; a larger one rewards agreement between lists.
+
 **Alternatives**: a weighted sum of normalised scores, e.g., 0.7 × vector + 0.3 × BM25. This can be tuned per corpus but needs score normalisation and an eval set to choose the weights. Start with RRF; it needs no tuning.
+
+#### Sequential or parallel: two ways to combine keyword and vector search
+
+*In this part*: why a system runs two searches at all, the two ways to wire them together, and a runnable example where the choice changes the answer.
+
+**Why two searches?** Each retriever catches what the other misses. Take the query "Who's responsible for the most sales to **Acme**?":
+
+- **Vector search alone** finds documents that *mean* "responsible for sales", but embeddings blur rare names: "most sales to Acme" and "most sales to Apex" embed almost identically (§10.4, fact 3). It can rank a document about the **wrong company** first.
+- **Keyword search alone** guarantees the documents mention Acme, but cannot see that "account lead for Acme, closed $4M" answers "responsible for the most sales": the words don't overlap.
+
+**The two wirings:**
+
+```mermaid
+flowchart LR
+    subgraph S["Sequential: narrow, then rank"]
+        direction LR
+        Q1[Query] --> K1["Keyword search<br/>must contain 'Acme'"]
+        K1 --> V1["Vector search<br/>only on survivors"]
+        V1 --> O1[Top-k]
+    end
+    subgraph P["Parallel: run both, then fuse"]
+        direction LR
+        Q2[Query] --> K2[Keyword search]
+        Q2 --> V2[Vector search]
+        K2 --> F[RRF fusion]
+        V2 --> F
+        F --> O2[Top-k]
+    end
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Sequential | Keyword-then-vector, two-stage or "filter then search" retrieval. The cheap, less precise retriever runs first and the more precise one ranks its output | This part |
+| Keyword search | Term-based retrieval over a full-text (inverted) index, usually BM25; also called sparse or lexical search | [§10.5.2](#1052-the-keyword-index-and-bm25) |
+| must contain 'Acme' | The keyword step acts as a hard gate: a document without the term is dropped for good | Worked example below |
+| Vector search only on survivors | Embedding similarity computed for the few hundred remaining documents; small enough for exact k-NN | [§10.5.4](#1054-vector-search-algorithms-and-libraries) |
+| Parallel | Hybrid search, or an "ensemble" of retrievers: both run independently on the whole corpus | [§10.5](#105-vector-databases) |
+| RRF fusion | Reciprocal rank fusion: merges the two ranked lists using ranks only | The formula above |
+| Top-k | The candidates handed to the reranker | [§10.7](#107-reranking) |
+
+| | Sequential (keyword → vector) | Parallel (keyword + vector → RRF) |
+|---|---|---|
+| **How** | Keyword search keeps only documents containing the term; vector search ranks those | Both search the whole corpus; RRF merges the two lists |
+| **Why choose it** | Cheap: the vector step runs on hundreds of documents, not millions. Guarantees every result mentions the term | Safe: a document found by **either** retriever can make the final list |
+| **When to use** | The term is a must-have and is always spelled the same way: product codes, ticket IDs, clause numbers, legal names | The default for user-facing search, where people use synonyms, abbreviations and typos |
+| **When not to** | When the same thing has several names (Acme, AcmeCorp, ACME Ltd), or users misspell: those documents are **dropped in step one and can never come back** | When cost or latency rules out running two full searches, or results must contain the term |
+| **Main risk** | Silent recall loss at the gate | Wrong-but-similar documents (the other company) reach the candidate list, so a reranker or the model must reject them |
+| **Alternatives** | A metadata filter instead of a keyword gate (pre-filtering, §10.5); synonym or alias expansion before the keyword step | Weighted score fusion; a learned sparse model such as SPLADE instead of BM25 |
+
+#### Worked example: when the wiring changes the answer
+
+Five documents; the query is "Who's responsible for the most sales to Acme?". D4 refers to the customer as "AcmeCorp", so an exact keyword match on "acme" misses it.
+
+```python
+"""Sequential (keyword then vector) vs parallel (both, fused with RRF).
+The second number in each entry stands in for cosine similarities from an embedding model."""
+query_term = "acme"
+docs = {   # id: (text, cosine similarity to "Who's responsible for the most sales to Acme?")
+    "D1": ("Priya is the account lead for Acme and closed $4M last year", 0.82),
+    "D2": ("Acme office address and opening hours",                      0.41),
+    "D3": ("Sam is responsible for the most sales to Apex Ltd",           0.88),
+    "D4": ("AcmeCorp EU renewal: Jonas owns the account, top seller",        0.79),
+    "D5": ("Sales leaderboard methodology",                               0.60),
+}
+tokens = lambda t: t.lower().replace("-", " ").replace(",", " ").split()
+
+# Keyword retriever: exact token match (a stand-in for BM25), ranked by mentions.
+kw = [d for d, (t, _) in docs.items() if query_term in tokens(t)]
+kw.sort(key=lambda d: -tokens(docs[d][0]).count(query_term))
+# Vector retriever: rank every document by similarity.
+vec = sorted(docs, key=lambda d: -docs[d][1])
+print("Vector only     :", vec[:3])
+
+# Sequential: keyword narrows, vector ranks the survivors.
+seq = sorted(kw, key=lambda d: -docs[d][1])
+print("Keyword filter  :", sorted(kw))
+print("Sequential      :", seq)
+
+# Parallel: both lists, fused with RRF (k = 60).
+rrf = {}
+for ranked in (kw, vec):
+    for rank, d in enumerate(ranked, start=1):
+        rrf[d] = rrf.get(d, 0) + 1 / (60 + rank)
+par = sorted(rrf, key=lambda d: -rrf[d])
+print("Parallel top 5  :", [(d, round(rrf[d], 4)) for d in par])
+```
+
+Output:
+
+```text
+Vector only     : ['D3', 'D1', 'D4']
+Keyword filter  : ['D1', 'D2']
+Sequential      : ['D1', 'D2']
+Parallel top 5  : [('D1', 0.0325), ('D2', 0.0315), ('D3', 0.0164), ('D4', 0.0159), ('D5', 0.0156)]
+```
+
+**How to read it**:
+
+- **Vector only** ranks **D3 first: the wrong company** (Apex), because it is phrased most like the question. This is the "obscure term" problem from the question: the name barely moves the embedding.
+- **Sequential** fixes that: only D1 and D2 contain "acme", and D1 (the right answer) comes first. But **D4, the AcmeCorp renewal, is gone for good**: it failed the keyword gate, so the vector step never saw it.
+- **Parallel** keeps **every** document: D1 and D2 score highest because both retrievers found them, while D3 and D4 get in through the vector list alone. The wrong-company D3 is now a candidate too, which is why parallel retrieval is followed by a reranker (§10.7) that reads query and document together.
+- **Rule of thumb**: go sequential when the term is a reliable, exactly spelled must-have and cost matters; otherwise go parallel with RRF, then rerank.
+
+#### In production: built in, or wired by hand?
+
+**Mostly built in.** You rarely write the two searches and the fusion yourself; most search engines and vector databases now do both in one query. What you still own is the **configuration and the measuring**.
+
+| Product | Keyword (BM25) index | Parallel hybrid + fusion | Sequential "must contain the term" |
+|---|---|---|---|
+| **Elasticsearch / OpenSearch** | Built in (their original job) | Built in: hybrid query with RRF or score normalisation | Built in: a full-text `filter` on the vector (kNN) query |
+| **Weaviate** | Built in | Built in: `hybrid` query, with `alpha` to weight vector vs keyword and a choice of fusion method | Built in: a filter on the vector query |
+| **Milvus** | Built in (full-text search with BM25) | Built in: `hybrid_search` with an RRF or weighted ranker | Built in: a text-match filter on the vector search |
+| **Qdrant** | Via sparse vectors (BM25-style or SPLADE) | Built in: several searches in one query, fused with RRF | Built in: a full-text payload filter |
+| **Pinecone** | Via sparse vectors | Supported; check whether fusion is done for you or by your code for the setup you choose | Metadata filters only; an exact-term gate means sparse search or your own code |
+| **PostgreSQL + pgvector** | Postgres full-text search (`tsvector`) | **By hand**: one SQL query that runs both searches and computes RRF | Built in: a `WHERE` full-text condition on the vector query |
+
+Feature names change quickly, so confirm the details in the current documentation before relying on this table.
+
+**Still your job, whatever the product:**
+
+- **Choosing the wiring**: sequential gate or parallel fusion, per query type.
+- **The settings**: RRF `k` or fusion weights (`alpha`), how many candidates each retriever returns, and the final top-k.
+- **Names and aliases**: synonym or alias lists (Acme = AcmeCorp = ACME Ltd), or query rewriting (§10.6), so the keyword side doesn't miss them.
+- **Reranking**: some products offer a managed reranker, but you decide whether to use one and with which model (§10.7).
+- **Measuring**: recall@k and answer quality on your own evaluation set; defaults are a starting point, not a guarantee.
 
 **Output of this step**: the **top-k candidates** (≈20–50) that go to the reranker (§10.7).
 
@@ -1235,6 +1365,7 @@ also hold write credentials or arbitrary network access.
 - top-k ~20–50 candidates → rerank → 3–8 final.
 - Query and document embeddings must use the same model; changing it means re-embedding everything.
 - Pre-filter for ACLs; post-filtering leaks.
+- Keyword → vector in sequence is cheap but drops documents that use another name for the term; parallel + RRF keeps both, then rerank.
 - Exact k-NN = score all, rank, take top k; ANN indexes are buckets (IVF, LSH), trees (Annoy), graphs (HNSW) or compression (PQ, int8 4×, binary 32×). Libraries: FAISS (Meta), ScaNN (Google), Annoy (Spotify), Hnswlib (HNSW).
 - Contextual chunking and the metadata field list.
 
