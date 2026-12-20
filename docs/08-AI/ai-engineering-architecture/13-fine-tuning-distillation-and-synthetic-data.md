@@ -49,7 +49,7 @@ flowchart TD
 
 | Diagram label | Meaning in the text |
 |---|---|
-| Problem found by the eval | Start from measured failures, not a hunch ([error analysis first](./09-evals-deep-dive-tools-and-levers.md#workflow--error-analysis-first)) |
+| Problem found by the eval | Start from measured failures, not a hunch ([error analysis first](./09-evals-deep-dive-tools-and-levers.md#step-1--read-failures-before-measuring-anything)) |
 | RAG | [Retrieval-augmented generation](../ai-glossary.md#rag-retrieval-augmented-generation): facts live in documents you can update and cite, not in weights |
 | Better prompt | Clear instructions, a few worked examples (few-shot), [structured output](../ai-glossary.md#structured-output) |
 | Behaviour, format or style, and stable | The things fine-tuning is good at: a fixed output style, a narrow classification, a domain's way of writing |
@@ -322,7 +322,7 @@ Most of the work in a fine-tuning project is the data. A workable process:
 1. **Write labelling guidelines.** Define each label or what an ideal answer looks like, with examples and
    counter-examples for the hard cases.
 2. **Pilot with two or more labellers** on the same 100 items and measure agreement with
-   [Cohen's kappa](./09-evals-deep-dive-tools-and-levers.md#judge-levers--making-llm-as-judge-trustworthy).
+   [Cohen's kappa](./09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy).
    Low agreement means the guidelines are unclear; fix them before labelling more.
 3. **Cover the hard cases on purpose.** Use failure clusters from production
    ([the data flywheel](./12-online-evals-experiments-and-feedback-loops.md#the-data-flywheel)), not just random

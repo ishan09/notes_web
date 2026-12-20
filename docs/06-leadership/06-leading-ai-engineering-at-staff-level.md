@@ -145,7 +145,7 @@ OKRs are objectives and key results. Measure **adoption and outcomes**, not feat
 |---|---|
 | **No launch without an eval** | Design review rejects AI features without a golden set and release gate; the template makes it easy |
 | **Shared datasets** | Common sets (safety, injection, personal data, tone) maintained centrally; each team adds its own task set |
-| **Error-analysis sessions** | Weekly or fortnightly, each team reads 30–50 real traces together and names failure categories ([workflow](../08-AI/ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#workflow--error-analysis-first)) |
+| **Error-analysis sessions** | Weekly or fortnightly, each team reads 30–50 real traces together and names failure categories ([workflow](../08-AI/ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-1--read-failures-before-measuring-anything)) |
 | **Eval review** | Eval changes are reviewed like code: did someone weaken a threshold to get a release out? |
 | **Model upgrade drills** | When a new model ships, every team runs its eval within a set time and reports results |
 | **Visible scorecards** | Quality, cost and latency per feature on one page; leaders see trends, not anecdotes |

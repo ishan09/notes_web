@@ -591,7 +591,7 @@ Injection cannot be eliminated at the prompt layer, so the metric that matters m
 injection actually *do*?" — and that is reduced by architecture, not by testing.
 </details>
 
-> **Going further**: for eval tools (promptfoo, DeepEval, Ragas, Inspect, Langfuse, LangSmith, Phoenix, cloud evaluators) and which levers to turn, see [Evals deep dive — tools and levers](../ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md).
+> **Going further**: for the step-by-step eval loop and which levers to turn, see [Evals deep dive — the eval loop and its levers](../ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md). For eval tools (promptfoo, DeepEval, Ragas, Inspect, Langfuse, LangSmith, Phoenix, cloud evaluators), see [Eval tools landscape](../ai-engineering-architecture/09-evals-tools-landscape.md).
 
 ## Further reading
 

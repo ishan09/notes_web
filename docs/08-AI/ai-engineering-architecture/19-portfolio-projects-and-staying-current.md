@@ -61,7 +61,7 @@ and the change is **blocked** if quality drops.
    from a small document set. Include hard and adversarial cases.
 2. **Graders**: code checks first (exact label, JSON valid, required citation present), then an
    [LLM judge](../ai-glossary.md#llm-as-judge) for what code cannot check, **calibrated** on ~50 human labels with
-   [Cohen's kappa](./09-evals-deep-dive-tools-and-levers.md#judge-levers--making-llm-as-judge-trustworthy).
+   [Cohen's kappa](./09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy).
 3. **A runner** that reports the pass rate with a confidence interval, per slice, plus cost and latency.
 4. **A CI gate** that fails the pull request when the pass rate drops below the threshold or below the main
    branch by more than an agreed margin.

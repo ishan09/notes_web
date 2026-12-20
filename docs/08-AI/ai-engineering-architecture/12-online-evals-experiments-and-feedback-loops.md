@@ -225,7 +225,7 @@ def judge(question: str, context: str, answer: str) -> dict:
 
 **Rules that keep online scoring honest:**
 - **Calibrate the judge on human labels first** and re-check its agreement every month, using
-  [Cohen's kappa](./09-evals-deep-dive-tools-and-levers.md#judge-levers--making-llm-as-judge-trustworthy).
+  [Cohen's kappa](./09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy).
   An uncalibrated judge on production traffic gives precise-looking numbers that mean nothing.
 - **Hide the arm.** The judge must not know which version produced the answer.
 - **Batch it.** Online scoring is not urgent, so use the [Batch API](../ai-glossary.md#batch-api) at about half
@@ -368,7 +368,7 @@ flowchart TD
 | Traces + feedback + outcomes | The interaction records from [instrumentation](#instrumentation-from-day-one), joined with later feedback and downstream events |
 | Sample | A random share keeps the view unbiased; adding all negative-signal cases makes sure failures are seen |
 | Score | [Online scoring](#online-scoring-judging-a-sample-of-real-traffic): code checks plus an LLM judge calibrated on human labels |
-| Cluster failures | Error analysis: read failures and group them, e.g. "wrong plan limits", "ignores the attached file". The categories are what you fix and count ([error analysis workflow](./09-evals-deep-dive-tools-and-levers.md#workflow--error-analysis-first)) |
+| Cluster failures | Error analysis: read failures and group them, e.g. "wrong plan limits", "ignores the attached file". The categories are what you fix and count ([error analysis workflow](./09-evals-deep-dive-tools-and-levers.md#step-1--read-failures-before-measuring-anything)) |
 | Golden set: new cases | Every real failure that matters becomes a regression case, so it cannot come back silently |
 | Training data | Human-corrected answers can later be used for few-shot examples, fine-tuning or distillation |
 | Offline gate | The next release must pass the larger golden set before it reaches users |

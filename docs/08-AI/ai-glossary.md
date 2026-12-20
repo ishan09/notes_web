@@ -175,12 +175,24 @@ sidebar_position: 5
 
 **What**: a program you use by typing commands in a terminal, e.g., Claude Code's `claude` command or `git`.
 
+### Cohen's kappa
+
+**What**: a number that says how much two graders (for example an LLM judge and a human expert) agree **beyond what chance alone would give**. 1 = perfect agreement, 0 = no better than chance.
+**Why it matters**: plain agreement flatters graders that mostly say PASS. If both say PASS 80% of the time, they agree 68% of the time by luck; kappa removes that. Common reading: below 0.4 weak, 0.6–0.8 substantial, above 0.8 strong.
+**Example**: 90% agreement with 68% expected by chance gives (0.90 − 0.68) / (1 − 0.68) ≈ 0.69. See [Make the judge trustworthy](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy).
+
 ### Compaction
 
 **What**: replacing the older part of a long conversation with a **summary**, so an agent can keep working after the history would otherwise overflow the [context window](#context-window).
 **How it works**: when the context nears a threshold, the earlier turns are summarised (decisions made, files changed, open questions) and the summary replaces them; recent turns stay verbatim. Claude Code does this automatically and also has a `/compact` command; the Claude API offers server-side compaction as a beta feature, where you must send back the compaction block the API returns.
 **Trade-off**: details that the summary leaves out are gone. Keep critical facts in durable places too, such as [CLAUDE.md](#claudemd), a notes file or task tracker.
 **Example**: after three hours of debugging, 180K tokens of tool output become a 3K-token summary: "Root cause: stale cache key in `orders.py`; fix applied; remaining: add regression test."
+
+### Confidence interval
+
+**What**: the range in which the true value probably lies, given the sample you measured. A "95% interval" is built so that 95 out of 100 such intervals contain the true value.
+**Why it matters in evals**: a pass rate from a test set is an estimate. 85% on 100 cases is really "about 77% to 91%"; on 2,000 cases it is "about 83% to 87%". Report the interval, not just the number.
+**See**: [Read the numbers honestly](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-5--read-the-numbers-honestly).
 
 ### Confidence score / Calibration
 
@@ -236,6 +248,12 @@ sidebar_position: 5
 
 **What**: a loop in which production use improves the system: traces → sampled scoring → human review → failure categories → new eval cases, fixes and training data → a better, gated release → more traces.
 **Why**: each real failure becomes a regression test, so quality ratchets up instead of drifting. See [The data flywheel](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#the-data-flywheel).
+
+### Data leakage (eval contamination)
+
+**What**: test cases (or their answers) that have found their way into what the system learns from or sees: prompt examples, the retrieval index, fine-tuning data, or the model's pre-training data.
+**Why it matters**: the system has effectively seen the answers, so scores look better than real-world quality. Classic symptom: great offline scores, poor production results.
+**Fix**: keep a hold-out set that is never used anywhere else, and refresh it from new production traffic. See [Build the dataset](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-2--build-the-dataset).
 
 ### Deflection rate / Resolution rate
 
@@ -297,6 +315,12 @@ sidebar_position: 5
 
 **What**: deciding that a speaker has **finished their turn**, not just paused. It usually combines a silence threshold (about 200–300 ms) with a check on whether the words so far sound complete.
 **Trade-off**: too eager and the agent cuts people off; too slow and every turn has dead air. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
+
+### Error analysis / Open coding
+
+**What**: reading real outputs (start with 50–100 failures), writing a free-text note on what went wrong in each (**open coding**: no fixed categories yet), then grouping the notes into a few failure types and counting them.
+**Why it matters**: it tells you which failures are common and costly, so you build graders and fixes for those instead of a generic quality score. It is the first step of the eval loop.
+**See**: [Read failures before measuring anything](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-1--read-failures-before-measuring-anything).
 
 ### Eval / Evaluation
 
@@ -638,6 +662,12 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 
 ## M
 
+### McNemar's test
+
+**What**: a statistical test for comparing two versions on the **same** test cases. It looks only at cases where they disagree: b = only the old version passed, c = only the new version passed.
+**Why it matters**: it is far more sensitive than comparing two averages, because cases both versions pass (or both fail) carry no information about which is better.
+**Example**: b = 25, c = 40 gives p ≈ 0.08 (could be noise); b = 10, c = 25 gives p ≈ 0.02 (real), even though both are "+3 points". See [Read the numbers honestly](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-5--read-the-numbers-honestly).
+
 ### MCP (Model Context Protocol)
 
 **What**: an open protocol, introduced by Anthropic, for connecting AI applications to tools and data. An **MCP server** exposes tools, resources and prompts; an **MCP client** (in Claude Desktop, Claude Code or your app) discovers and calls them.
@@ -743,6 +773,12 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 
 **What**: embed **small** chunks for precise matching, but return the larger **parent** section to the model for context.
 **Example**: a policy section of 1,500 tokens is split into five 300-token child chunks, each storing `parent_id = "policy-4.2"`. The query matches child 3 ("contractors are not eligible…"); the system then sends the whole 1,500-token section 4.2, so the model also sees the exceptions written two paragraphs earlier.
+
+### pass@k and pass^k
+
+**What**: two ways to score a task that is attempted k times. **pass@k** = at least one of the k attempts succeeds. **pass^k** = all k attempts succeed.
+**Why it matters**: an agent that succeeds 80% of the time has pass@3 = 99% ("it can do it") but pass^3 = 51% ("it does it reliably"). Use pass@k when a verifier picks the best attempt; use pass^k for production agents where each customer gets one attempt.
+**See**: [Read the numbers honestly](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-5--read-the-numbers-honestly).
 
 ### PHI (Protected Health Information)
 
@@ -860,6 +896,12 @@ See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teamin
 **Example**: a document ranked 1st by BM25 and 3rd by vectors scores 1/61 + 1/63 ≈ 0.0323. One ranked 2nd by vectors only scores 1/62 ≈ 0.0161.
 **Why rank-based**: BM25 scores and cosine similarities are on different scales and can't be added directly. Ranks are comparable, and RRF needs no tuning.
 
+### Rubric (eval rubric)
+
+**What**: the written criteria a grader (usually an LLM judge or a human) uses to decide PASS or FAIL.
+**Why it matters**: one question per criterion ("Does the reply promise a refund amount? PASS/FAIL") gives stable, actionable results; a single "rate quality 1–10" mixes many things and drifts.
+**See**: [Choose a grader](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-3--choose-a-grader-for-each-failure-type).
+
 ---
 
 ## S
@@ -965,6 +1007,12 @@ description: Write release notes from merged PRs in our house format. Use when a
 **What**: the share of items (documents, claims, payments) that go from start to finish with **no human touch**.
 **Why it matters**: in automation projects it is usually the number that drives the business case, because the remaining items go to people and human time costs far more than model calls.
 **Example**: of 2M invoices a month, 1.94M pass every check and are written to the finance system automatically: STP is 97%. See [Design 4](./ai-engineering-architecture/11-ai-system-design-walkthroughs/04-document-extraction-pipeline.md).
+
+### Stratified reporting (per-segment results)
+
+**What**: reporting eval results separately for each **segment** (language, product, customer type, intent) instead of one overall average.
+**Why it matters**: an average can go up while one segment collapses. Release gates should check every segment against a floor and against the previous release.
+**Example**: average 86.0% → 86.8%, but Spanish 83% → 78%. See [Gate releases](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-7--gate-releases-and-automate).
 
 ### Structured output
 
@@ -1102,6 +1150,12 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 
 **What**: features computed differently during training than in production, so the live model sees inputs unlike its training data, and offline scores do not hold.
 **Example**: training uses end-of-day balances, serving uses balances at request time. **Fix**: one shared feature definition, point-in-time training data, and tests comparing feature distributions. See [Splits, leakage and training–serving skew](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md#splits-leakage-and-trainingserving-skew).
+
+### Trajectory (agent trajectory)
+
+**What**: the sequence of steps an agent took: which tools it called, in what order, with which arguments.
+**Why it matters**: an agent's final message can sound right while its actions were wrong or unsafe. Agent evals assert on the trajectory (required tools called, forbidden tools never called, step budget) and on the end state.
+**See**: [Agents — evaluate what they did](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#agents--evaluate-what-they-did-not-what-they-said).
 
 ### Transformer
 
