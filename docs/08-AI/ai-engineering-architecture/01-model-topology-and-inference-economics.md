@@ -7,6 +7,16 @@
 - **Inference economics** is the cost and latency math: tokens in × input price + tokens out × output price, multiplied by volume, then reduced with caching, batching, smaller models and shorter prompts.
 - The architect's default is **the smallest, cheapest model that passes your evaluation**, behind a gateway that lets you swap models without changing application code.
 
+**What you will be able to do after this page**
+
+- Estimate tokens, context use and the monthly cost of a workload from first principles.
+- Explain what drives latency (time to first token and output speed) and how to reduce each.
+- Choose between a hosted API and a self-hosted open-weight model, and size the GPU memory for the second.
+- Design routing, cascade and fallback topologies, including when a small classifier should do the routing.
+- Pick prompt, RAG or fine-tuning for a problem, and apply a cost optimization playbook in the right order.
+
+**How to read this page**: the first three sections (sizing, cost, latency) are the arithmetic everything else depends on, so read them in order. The later sections are decisions; jump to the one that matches your problem. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -26,6 +36,8 @@
 ---
 
 ## Sizing Basics — Tokens and Context
+
+*In this section*: what a token is, how a context window and output limit constrain a request, and rough rules for counting tokens. Everything on this page is measured in tokens, so start here.
 
 **What**: LLMs read and write **tokens** (word pieces). A rough rule for English is about 4 characters or 0.75 words per token; code, non-English text and [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) usually use more tokens per character. Each model has a **context window** (max tokens of input + output per request) and a **max output** limit.
 
@@ -72,6 +84,8 @@ A common use: if `input_tokens` is above a threshold, trim history or retrieve f
 ---
 
 ## Cost Math — Worked Example
+
+*In this section*: the cost formula and a worked monthly bill, then how caching, batching and smaller models change it. Use it whenever someone asks "what will this cost?"
 
 **What**: providers bill per million tokens, with **output tokens priced several times higher than input tokens**.
 
@@ -147,6 +161,8 @@ print(monthly_cost(1_000_000, 2000, 300, 3, 15, cached_share=0.75))  # 6450.0
 
 ## Latency — What Drives It
 
+*In this section*: the two latency numbers that matter (time to first token and output speed), what makes each one slow, and the fixes. Read it before you promise a response-time target.
+
 **What**: two numbers matter.
 - **Time to first token ([TTFT](../ai-glossary.md#ttft-time-to-first-token))**: queueing + processing the input (prefill). Grows with input length.
 - **Output speed (tokens per second)**: generation (decode). Total time ≈ TTFT + output tokens ÷ speed.
@@ -173,6 +189,8 @@ Reasoning ("thinking") models add a third component: tokens spent thinking befor
 
 ## Hosted API vs Self-Hosted Open-Weight Models
 
+*In this section*: the trade-off between calling a provider's API and running an open-weight model yourself, across cost, control, privacy and effort. Read it before anyone proposes buying GPUs.
+
 **What**:
 - **Hosted (proprietary) API**: you call a provider's endpoint (directly or via a cloud platform such as Bedrock, Azure, Vertex). They run the GPUs.
 - **Open-weight self-hosted**: you download model weights (e.g., Llama, Mistral, Qwen, Gemma families) and run them on your own GPUs or a managed endpoint.
@@ -194,6 +212,8 @@ Reasoning ("thinking") models add a third component: tokens spent thinking befor
 ---
 
 ## Self-Hosting — How It Works
+
+*In this section*: what you must fit in [GPU](../ai-glossary.md#gpu-graphics-processing-unit) (Graphics Processing Unit) memory (the model weights and the [KV cache](../ai-glossary.md#kv-cache-keyvalue-cache), the Key–Value cache), how an inference server works, and what running it costs you operationally. You only need this if self-hosting is on the table.
 
 **GPU memory sizing (what you must fit)**:
 
@@ -251,6 +271,8 @@ Inference servers matter because they implement **continuous batching** (many re
 ---
 
 ## Topology Patterns — Routing, Cascades, Fallback
+
+*In this section*: the three ways to wire several models together, each with a diagram and when to use it. This is the core of "model topology".
 
 ```mermaid
 flowchart TD
@@ -317,6 +339,8 @@ In production you would use the provider's structured-output mode to guarantee t
 ---
 
 ## Small Classifiers — What, Why, When
+
+*In this section*: what a small classifier is, why it is often the best router, how to build one, and when not to. Read it if a large model is spending tokens on a simple labelling decision.
 
 **What**: a small classifier is a model that picks **one label from a fixed list** — e.g., `billing / technical / refund / other`, or `invoice / contract / ID`. It never writes free text. Three common forms:
 
@@ -402,6 +426,8 @@ Picking the threshold: on the eval set, compute accuracy for predictions above e
 
 ## Prompt vs RAG vs Fine-Tuning
 
+*In this section*: a decision diagram for choosing between better prompts, retrieval and fine-tuning, cheapest first. Use it when a model gets something wrong and you must pick the fix.
+
 ```mermaid
 flowchart TD
     P{"What is wrong with<br/>the current output?"} -->|"Missing or outdated<br/>knowledge / private data"| RAG["RAG<br/>(retrieve at query time)"]
@@ -433,6 +459,8 @@ flowchart TD
 
 ## Cost Optimization Playbook
 
+*In this section*: the order in which to cut an LLM bill, measured first and validated by evals. Use it as a checklist when cost is the problem.
+
 1. **Measure first**: log tokens in/out, model, latency, cache hits and cost per request, per feature and per tenant.
 2. **Set a budget per feature** and alert on cost per successful outcome (not just per call).
 3. **Right-size the model** with an eval-backed bake-off; route easy traffic down.
@@ -444,6 +472,8 @@ flowchart TD
 ---
 
 ## Anti-Patterns
+
+*In this section*: common mistakes in model choice and cost control. Use it as a review checklist for a design.
 
 - Using the largest model everywhere "to be safe."
 - Choosing a model without an evaluation set.
@@ -457,6 +487,8 @@ flowchart TD
 ---
 
 ## Interview Questions
+
+*In this section*: questions interviewers ask about model choice and cost, with the key points of a good answer.
 
 1. **Your LLM bill tripled after launch. What do you do?** Break down cost per feature, model and tenant; find the driver (longer contexts, agent loops, a heavy tenant); then apply routing, caching, context trimming and step limits, validated by evals.
 2. **When would you self-host an open-weight model?** Data cannot leave your environment, steady high volume makes GPUs cheaper than API pricing, or you need deep customization — and you have the team to run it.
@@ -474,6 +506,8 @@ flowchart TD
 **Related:** [Performance and cost (CCA-F)](../cca-f-master-guide/14-performance-and-cost.md) · [Amazon Bedrock](../../05-aws/ai/01-amazon-bedrock.md)
 
 ## Further reading
+
+*In this section*: outside documentation and write-ups for going deeper on inference servers, pricing and routing.
 
 - [vLLM documentation](https://docs.vllm.ai/) (inference server)
 - [Efficient Memory Management for LLM Serving with PagedAttention](https://arxiv.org/abs/2309.06180) (vLLM paper)

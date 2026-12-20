@@ -5,6 +5,16 @@
 
 **Why this page exists**: about a third of AI Engineer and AI Architect assessment questions are LLMOps scenarios. Examples: "the provider is upgrading the model in 30 days", "dashboards are green but users say the answers are wrong", "copilot-written tests all pass". The correct answer is almost always one of a small set of patterns, and this page teaches them.
 
+**What you will be able to do after this page**
+
+- Explain why LLM behaviour can change without a code deploy, and pin every moving part in a release manifest.
+- Build a golden set and an LLM-as-judge rubric that you can trust as a release gate.
+- Run a change through a CI eval gate, shadow traffic, a canary and promotion, with rollback.
+- Trace a request end to end and diagnose "users report wrong answers" step by step.
+- Apply agent reliability patterns, stream tool calls safely through a gateway and review AI-written code.
+
+**How to read this page**: the first sections (why releases differ, the manifest, golden sets, metrics, judges) define what you release and how you test it; the pipeline and observability sections show how it moves to production and how you watch it. The later sections are focused problems; jump to the one you have. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -28,6 +38,8 @@
 
 ## Why LLM Releases Are Different
 
+*In this section*: the moving parts that change an LLM system's behaviour, including ones the provider changes for you. Read it first; it explains why the rest of the page exists.
+
 **What**: in a normal service, behaviour changes only when you deploy code. In an LLM system, behaviour changes when **any** of these change:
 
 | Moving part | Who changes it | Typical failure if unmanaged |
@@ -50,6 +62,8 @@
 ---
 
 ## Version Everything — the Release Manifest
+
+*In this section*: one file that pins the model, prompt, index, tools and configuration for a deployment, so any release can be reproduced and rolled back.
 
 **What**: a release manifest is one record that pins every moving part for a given deployment.
 
@@ -76,6 +90,8 @@ eval_report:      evals/2026.12.3/report.json   # must exist and pass before pro
 ---
 
 ## Golden Sets Done Right
+
+*In this section*: how to build a regression test set that reflects real traffic and does not lie to you. Read it before you trust any pass rate.
 
 > **Deeper**: building and maintaining the dataset step by step, with a worked example, is in [Evals deep dive — Step 2](./09-evals-deep-dive-tools-and-levers.md#step-2--build-the-dataset). This section focuses on golden sets for a **shared platform**.
 
@@ -121,6 +137,8 @@ The `segment` and `tenant` fields let you report pass rates per product instead 
 
 ## What to Measure — Evaluation Dimensions
 
+*In this section*: the quality, safety, cost and latency dimensions to score, with a typical metric for each. Use it to choose what your release gate checks.
+
 | Dimension | Question it answers | Typical metric |
 |---|---|---|
 | Task accuracy | Is the answer right? | Exact match, rubric pass rate |
@@ -142,6 +160,8 @@ The `segment` and `tenant` fields let you report pass rates per product instead 
 ---
 
 ## LLM-as-Judge with Rubrics
+
+*In this section*: how to use a second model as a grader with per-criterion rubrics, and how to keep it honest. Read it when outputs are too open-ended for exact matching.
 
 > **Deeper**: calibrating a judge against experts (Cohen's kappa, FAIL recall, bias levers) is in [Evals deep dive — Step 4](./09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy). This section covers rubric design in the release pipeline.
 
@@ -217,6 +237,8 @@ A typical result for a bad summary: `[{"criterion": 3, "reason": "Says liability
 
 ## The Release Pipeline — CI Gate, Shadow, Canary, Promote
 
+*In this section*: the path a change takes from commit to full traffic, with the check at each stage. This is the diagram to draw in an LLMOps interview.
+
 ```mermaid
 flowchart LR
     CH["Change<br/>model · prompt · index ·<br/>tool schema · config"] --> CI["CI eval gate<br/>golden + red-team suites<br/>per product / tenant"]
@@ -273,6 +295,8 @@ Note that only the last line is a classic infrastructure metric. The rest are **
 
 ## Production Observability
 
+*In this section*: what to capture in one trace per request so you can explain any answer later. Use it to design logging and tracing.
+
 **What**: for every request, capture enough to reconstruct **why** the system answered the way it did.
 
 ```mermaid
@@ -323,6 +347,8 @@ With this record you can answer "was it retrieval or generation?" in one look: i
 
 ## Diagnosing "Wrong Answers"
 
+*In this section*: a step-by-step decision diagram for the most common scenario: users say the answers are wrong. Follow it before changing the model.
+
 The most common [SJR](../ai-glossary.md#sjr-situational-judgement-response) (Situational Judgement Response) scenario is: *users report wrong answers; infrastructure metrics are fine.* Here is the decision path:
 
 ```mermaid
@@ -351,6 +377,8 @@ flowchart TB
 
 ## Agent Reliability Patterns
 
+*In this section*: common agent failures with the wrong fix and the right pattern for each. Use it when an agent loops, hangs or produces bad tool calls.
+
 | Symptom | Wrong fix | Right pattern |
 |---|---|---|
 | Malformed JSON or invented tool names | Retry everything; set temperature to 0; use a bigger model | **Schema-constrained output** + validation + **bounded** repair loop that feeds back the parse error; reject unknown tool names at the orchestrator |
@@ -372,6 +400,8 @@ flowchart LR
 ---
 
 ## Streaming and Tool Calling Through a Gateway
+
+*In this section*: why streamed tool-call arguments arrive in pieces, the gateway bug that truncates them, and how to fix it.
 
 **What happens**: when streaming is on, a tool call's JSON arguments arrive as **many partial deltas** spread over multiple server-sent events. The call is only complete when the stream signals the end of the block or message (a stop or finish reason).
 
@@ -425,6 +455,8 @@ The bug in the scenario is a gateway that calls `json.loads` on each fragment, o
 
 ## Caching That Actually Hits
 
+*In this section*: how to make provider prompt caches and gateway response caches actually hit. The full treatment is on the [caching page](./10-caching-for-llm-systems.md).
+
 | Cache | What it reuses | How to make it hit |
 |---|---|---|
 | **Provider prompt or prefix cache** | Processing of a stable prompt prefix | Put **stable content first** (system prompt, tool definitions, policies) and variable content (user question, timestamp) **last** |
@@ -454,6 +486,8 @@ AFTER   key = hash(tenant="retail-eu", scope="customer", locale="en-GB",
 ---
 
 ## AI-Assisted Code — Reviewing Copilot Output
+
+*In this section*: why "all tests pass" is weak evidence for code a coding assistant wrote, and what to check instead.
 
 **What**: coding copilots now write a large share of code and tests. The assessment probes whether you trust that output appropriately.
 
@@ -498,6 +532,8 @@ The first test raises coverage but would stay green after a refactor that silent
 
 ## Anti-Patterns
 
+*In this section*: common LLMOps mistakes. Use it to review a release process.
+
 - Calling a provider's "latest" model alias in production.
 - Shipping prompt edits without running the eval suite ("not a code change").
 - One aggregate score as the release gate.
@@ -512,6 +548,8 @@ The first test raises coverage but would stay green after a refactor that silent
 ---
 
 ## Interview Questions
+
+*In this section*: questions interviewers ask about LLM releases and monitoring. Try to answer each using the sections above.
 
 1. Why should the embedding model version be part of the vector index's identity?
 2. A provider will auto-upgrade the model in 30 days and six teams use your shared prompt. What do you do first?
@@ -533,6 +571,8 @@ The first test raises coverage but would stay green after a refactor that silent
 ---
 
 ## Further reading
+
+*In this section*: standards, provider documentation and papers referenced on this page.
 
 - [OpenTelemetry — Semantic conventions for generative AI](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
 - [Anthropic — Streaming messages (tool use deltas)](https://docs.anthropic.com/en/docs/build-with-claude/streaming)

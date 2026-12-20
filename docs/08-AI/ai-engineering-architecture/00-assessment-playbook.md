@@ -9,6 +9,15 @@
 - The six domains are the same for every role, but the **angle changes**: the engineer is tested on how to build it (schemas, chunking, evals), the architect on how it fits together at enterprise scale (model topology, orchestration, control plane).
 - Spend the most time on Modern AI Patterns (25%) and Data Tooling (20%), and practise timed scenario questions until "constraint first, simplest solution that works" is a reflex.
 
+**What you will be able to do after this page**
+
+- Say what a scenario-based AI engineering assessment tests, and why theory-heavy preparation fails.
+- Name the six domains and how the engineer and architect angles differ in each.
+- Plan four weeks of study using the effort split and the page links on this site.
+- Apply a four-step lens to any scenario question: constraint, simplest fix, governance, pacing.
+
+**How to read this page**: read it top to bottom once to set up your plan, then come back to *Where to Study Each Domain* as your index and to *Test-Day Decision Lens* just before the exam. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -25,6 +34,8 @@
 
 ## What the Assessment Tests
 
+*In this section*: what the assessment is, what people wrongly prepare for, and what it really measures. Read this first; it changes how you study everything else.
+
 **What**: A proctored, timed assessment of scenario-based questions. Each question embeds a real enterprise bottleneck (cost blow-up, latency target, PII exposure, hallucinations, scale) and asks what you would do.
 
 **Why experienced engineers still stumble**: they prepare for the wrong test.
@@ -40,6 +51,8 @@
 ---
 
 ## The Six Domains by Role
+
+*In this section*: the six domains on one diagram, with the engineer's and the architect's angle side by side. Use it to see which half of each domain matters for your role.
 
 ```mermaid
 flowchart TB
@@ -85,6 +98,8 @@ flowchart TB
 
 ## Study Effort Split
 
+*In this section*: how much of your study time each domain deserves, and why patterns and data get almost half. Use it to budget your weeks.
+
 ```mermaid
 pie showData
     title Recommended study effort (%)
@@ -102,6 +117,8 @@ pie showData
 
 ## Where to Study Each Domain on This Site
 
+*In this section*: a map from each domain to the pages on this site that teach it, at core level and at architect level. Treat it as the index for your study plan.
+
 | Domain | Core notes | Architect-level notes |
 |---|---|---|
 | 1. Gen AI Foundations | [LLM foundations](../cca-f-master-guide/01-llm-and-claude-foundations.md), [performance and cost](../cca-f-master-guide/14-performance-and-cost.md) | [Model topology and inference economics](./01-model-topology-and-inference-economics.md) |
@@ -117,6 +134,8 @@ pie showData
 ---
 
 ## Four-Stage Study Plan
+
+*In this section*: a four-week plan, one stage per week, with a small build project for each stage. Follow it if you want a ready-made schedule.
 
 ```mermaid
 flowchart LR
@@ -138,6 +157,8 @@ Each stage is roughly a week if you study part-time. For each stage:
 ---
 
 ## Test-Day Decision Lens
+
+*In this section*: a four-step routine for answering any scenario question, plus rules of thumb that remove wrong options quickly. Re-read it the day before the exam.
 
 **Scenario first, theory second.** Every question hides an operational constraint. Solve that first.
 
@@ -171,6 +192,8 @@ This is the pattern behind most questions: name the constraint, eliminate option
 ---
 
 ## Self-Check Before the Exam
+
+*In this section*: questions you should be able to answer without notes, with a worked model answer for the cost question. Use it to decide whether you are ready.
 
 You are ready when you can answer these without notes:
 
@@ -208,6 +231,8 @@ Then say what changes the number: prompt caching (a cached prefix is billed at a
 ---
 
 ## Further reading
+
+*In this section*: outside reading that backs up this page, official documentation first.
 
 Curated outside reading for this page — official docs first, then independent write-ups.
 

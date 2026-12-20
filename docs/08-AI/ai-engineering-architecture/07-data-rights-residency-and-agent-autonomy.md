@@ -4,6 +4,16 @@
 
 **Why this page exists**: the senior and architect assessment tracks ask high-stakes judgement questions. Examples: "the subsidiary's data licence is ambiguous but quality went up 8%", "serve the EU-trained model from a US region", "raise the agent's transfer limit 100×". The answers follow a few invariants. This page states them, explains why they hold, and shows how to enforce them in code rather than in policy documents.
 
+**What you will be able to do after this page**
+
+- Explain why enforced technical invariants beat policy documents for data rights.
+- Track training-data lineage as code, and explain why fine-tuned weights inherit the data's obligations.
+- Apply residency rules to derived data (embeddings, logs, caches) and choose a jurisdiction-aware retrieval design.
+- Name the embedding and store decisions that are hard to reverse.
+- Define an agent autonomy envelope and separate privileges so untrusted content cannot reach dangerous tools.
+
+**How to read this page**: the first section is the principle the rest of the page applies. The middle sections cover data (lineage, weights, residency, retrieval, lock-in); the later sections cover agents and regulators. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -24,6 +34,8 @@
 
 ## Principle — Invariants Beat Policy Documents
 
+*In this section*: the idea behind the whole page: rules the platform enforces automatically are stronger than rules people must remember. Read it first.
+
 **What**: a **technical invariant** is a rule the platform enforces automatically. Examples: "no training job starts without cleared licences", "no EU personal data leaves EU infrastructure", "no state-changing tool call above a threshold without human approval".
 
 **Why**: policy documents depend on every team reading, interpreting and remembering them. They drift, they don't scale across business units, and violations stay invisible until an audit. Invariants are **preventive, uniform and produce evidence by construction**.
@@ -40,6 +52,8 @@
 ---
 
 ## Training-Data Lineage as Code
+
+*In this section*: a machine-readable manifest for every dataset that records where it came from and what it may be used for, enforced by the training orchestrator.
 
 **What**: every dataset (and every shard) carries a machine-readable manifest that answers four questions: **where did it come from, under what licence, with what consent scope, and from which jurisdiction**.
 
@@ -94,6 +108,8 @@ For the manifest above, a job with `purpose="model-improvement"` is refused twic
 
 ## Weights Inherit the Data's Obligations
 
+*In this section*: why a fine-tuned model can carry its training data's legal obligations, and the options for handling that. Read it before fine-tuning on regulated data.
+
 **What**: fine-tuned models can **memorise** training examples, and those examples can be extracted with the right prompts. So the weights are a derivative of the training data.
 
 **Why it matters**: if you fine-tune on EU health claims data and then serve the model from a US region, you may effectively be moving personal health data across a border, even though no "data" moved.
@@ -117,6 +133,8 @@ For the manifest above, a job with `purpose="model-improvement"` is refused twic
 ---
 
 ## Residency Applies to Derived Data Too
+
+*In this section*: why embeddings, logs and caches are subject to the same residency rules as the source data, and the common traps.
 
 **What**: residency and transfer rules ([GDPR](../ai-glossary.md#gdpr-general-data-protection-regulation) (General Data Protection Regulation), India's [DPDP](../ai-glossary.md#dpdp-act-digital-personal-data-protection-act) (Digital Personal Data Protection Act, India) Act, [HIPAA](../ai-glossary.md#hipaa-health-insurance-portability-and-accountability-act) (Health Insurance Portability and Accountability Act) and sector regulators) apply to **embeddings, indexed chunks, caches, traces and fine-tuned weights**, not just the source documents.
 
@@ -164,6 +182,8 @@ Consistent placeholders (`PERSON_1` everywhere for the same person) matter: the 
 
 ## Jurisdiction-Aware Retrieval — Three Options
 
+*In this section*: three ways to keep retrieval inside the right jurisdiction, from a shared index with filters to fully separate indexes, with when each fails.
+
 | Option | How it works | Use when | Fails when |
 |---|---|---|---|
 | **A. Shared index + query-time [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) filter** | One index; metadata filter on caller's entitlements | Same jurisdiction; entitlement is the only concern | The rule says data may **not be co-resident** |
@@ -193,6 +213,8 @@ Compare option B, where one cluster returns chunks from all shards and the orche
 
 ## Embedding and Store Decisions That Lock You In
 
+*In this section*: which retrieval choices are cheap to change later and which lock in the whole corpus. Read it before you choose an embedding model.
+
 **What**: some choices are cheap to change later, such as the reranker, top-k and the prompt. Others lock the whole corpus in.
 
 | Decision | Reversible? | Why |
@@ -212,6 +234,8 @@ Compare option B, where one cluster returns chunks from all shards and the orche
 ---
 
 ## Agent Autonomy Envelopes
+
+*In this section*: how to define the boundary of what an agent may do without a human, and how to raise that boundary safely.
 
 **What**: an autonomy envelope is the explicit boundary of what an agent may do without a human. It covers action types, monetary limits, data scope, rate, and the conditions under which the envelope shrinks or the agent stops.
 
@@ -262,6 +286,8 @@ The model never decides which tier applies. The policy layer computes the tier f
 
 ## Privilege Separation for Untrusted Content
 
+*In this section*: a design that assumes prompt injection will succeed and keeps a hijacked agent away from dangerous tools.
+
 **What**: assume prompt injection will eventually succeed, and design so a hijacked agent **can't reach dangerous tools**.
 
 ```mermaid
@@ -298,6 +324,8 @@ There is no free-text field for the injected instruction to travel in. The plann
 
 ## Regulatory Artefacts — What Each One Is For
 
+*In this section*: the documents and logs regulators ask for, what each proves, and whether it is enough on its own.
+
 | Artefact | Purpose | Enough on its own? |
 |---|---|---|
 | **Per-decision, tamper-evident audit trail** (model version, prompt, retrieved context, tool calls, user, human override) | Reconstruct and defend any individual decision | **The foundation** for high-risk systems; everything else depends on it |
@@ -310,6 +338,8 @@ There is no free-text field for the injected instruction to travel in. The plann
 ---
 
 ## Anti-Patterns
+
+*In this section*: common data-rights and autonomy mistakes. Use it to review a design.
 
 - Training on data with unresolved licences "because quality improved".
 - Treating fine-tuned weights as free of the training data's residency obligations.
@@ -324,6 +354,8 @@ There is no free-text field for the injected instruction to travel in. The plann
 ---
 
 ## Interview Questions
+
+*In this section*: questions interviewers ask about data rights, residency and agent autonomy. Try to answer each using the sections above.
 
 1. Why is lineage-as-code enforced at the training orchestrator stronger than quarterly dataset reviews?
 2. A model was fine-tuned on EU health data. Can you serve it from a US region? What would you need to prove first?
@@ -344,6 +376,8 @@ There is no free-text field for the injected instruction to travel in. The plann
 ---
 
 ## Further reading
+
+*In this section*: the regulations, frameworks and guidance referenced on this page.
 
 - [EU AI Act — official text (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
 - [European Data Protection Board — guidelines on DPIA](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines_en)

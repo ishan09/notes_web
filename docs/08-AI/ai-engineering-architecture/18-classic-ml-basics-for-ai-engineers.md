@@ -6,6 +6,16 @@
 > - splits, leakage, **training–serving skew**, drift and feature stores
 > - when **gradient-boosted trees** beat an LLM
 
+**What you will be able to do after this page**
+
+- Read a confusion matrix and explain precision, recall and F1, and why accuracy misleads on rare events.
+- Choose a threshold from a precision–recall curve, and check whether scores are calibrated.
+- Run a small scikit-learn example that compares ROC-AUC with PR-AUC on imbalanced data.
+- Avoid leakage and training–serving skew, and detect drift.
+- Say when gradient-boosted trees beat an LLM.
+
+**How to read this page**: the metric sections build on each other, so read them in order up to the runnable example. The later sections (splits, drift, trees vs LLMs) can be read on their own. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -26,6 +36,8 @@
 
 ## Why this still matters
 
+*In this section*: where classic classification problems hide inside LLM systems, and why their metrics apply.
+
 LLM systems are full of classic classification problems, and the same metrics judge them:
 - **routers** decide which model to call;
 - **guardrails** flag unsafe inputs;
@@ -39,6 +51,8 @@ accuracy?". They should also know when a tree model on tabular data is the right
 ---
 
 ## The confusion matrix and its metrics
+
+*In this section*: the four outcomes of a yes/no prediction (true and false positives and negatives) and the metrics built from them.
 
 For a yes/no decision, for example "is this transaction fraud?", every prediction falls into one of four boxes:
 
@@ -62,6 +76,8 @@ for LLM judges, where the question is "how many real failures does the judge cat
 
 ## Worked example: 99% accuracy that catches nothing
 
+*In this section*: a fraud example that shows why accuracy is the wrong metric on imbalanced data.
+
 **Setup.** 10,000 transactions, of which 100 (1%) are fraud.
 
 **Model A: always says "not fraud".**
@@ -84,6 +100,8 @@ recall, or the confusion matrix, and say which errors cost more.
 ---
 
 ## Thresholds, PR curves and ROC curves
+
+*In this section*: how the threshold you choose trades precision for recall, and how the curves show that trade-off.
 
 Most classifiers output a **score** (often a probability) and you choose a **threshold**: flag if the score is at
 least t.
@@ -128,6 +146,8 @@ picks the threshold where the small model's accuracy meets the bar. An LLM judge
 
 ## Calibration
 
+*In this section*: what it means for a model's probabilities to be trustworthy, and how to check and fix it.
+
 **What.** A model is **[calibrated](../ai-glossary.md#confidence-score--calibration)** when its probabilities
 mean what they say. Among items scored 0.8, about 80% are really positive.
 
@@ -154,6 +174,8 @@ models, retrieval scores) or a separate classifier calibrated on labelled data
 ---
 
 ## Runnable example
+
+*In this section*: a short scikit-learn script, with its real output, that puts the metrics, threshold and calibration together.
 
 Train a gradient-boosted tree on imbalanced data, compare ROC-AUC with PR-AUC, pick a threshold from a recall
 target, and check calibration (scikit-learn 1.6 or later):
@@ -212,6 +234,8 @@ Brier before: 0.02  after: 0.0202
 
 ## Splits, leakage and training–serving skew
 
+*In this section*: how to split data so the test score is honest, and the ways information leaks between splits or from training to serving.
+
 **Splits.**
 - **Train** (fit the model), **validation** (tune, pick thresholds) and **test** (final, untouched estimate).
 - Split **by entity or time**, not randomly row by row, when rows are related. Examples: all of one customer's
@@ -242,6 +266,8 @@ training than in production. The model then sees inputs it was never trained on:
 
 ## Drift and feature stores
 
+*In this section*: the kinds of drift after deployment, how to detect them, and what a feature store does.
+
 **Drift** is when the world changes after training.
 - **Data drift:** inputs look different, such as a new product line or new phrasing.
 - **Concept drift:** the right answer changes, such as a new fraud pattern or a new refund policy.
@@ -265,6 +291,8 @@ exists mainly to prevent training–serving skew and to let teams reuse features
 
 ## When gradient-boosted trees beat an LLM
 
+*In this section*: the tasks where a classic tree model is cheaper, faster and more accurate than an LLM.
+
 **Gradient-boosted trees** build many small decision trees, each correcting the previous ones' errors.
 Examples are XGBoost, LightGBM, CatBoost and scikit-learn's HistGradientBoosting. They are often the strongest
 choice for **tabular data**.
@@ -284,6 +312,8 @@ language parts, and let the eval decide."
 
 ## Anti-patterns
 
+*In this section*: common classic-ML mistakes that also appear in LLM systems.
+
 - **Reporting accuracy on imbalanced data.**
 - **ROC-AUC alone** for rare-event problems.
 - **Thresholds picked by default (0.5)** instead of from error costs.
@@ -295,6 +325,8 @@ language parts, and let the eval decide."
 ---
 
 ## Interview questions
+
+*In this section*: questions interviewers ask on this topic. Try to answer each using the sections above before you look anything up.
 
 1. A fraud model has 99% accuracy. Why is that not enough information?
 2. Define precision and recall. Which matters more for a safety filter, and for a spam filter on important email?
@@ -333,6 +365,8 @@ language parts, and let the eval decide."
 ---
 
 ## Further reading
+
+*In this section*: documentation and guides on the metrics and methods on this page.
 
 - [scikit-learn: model evaluation (metrics and scoring)](https://scikit-learn.org/stable/modules/model_evaluation.html)
 - [scikit-learn: probability calibration](https://scikit-learn.org/stable/modules/calibration.html)

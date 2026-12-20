@@ -6,6 +6,16 @@
 > - **how much control** you have at each level
 > - **when** caching pays off and **when** it hurts
 
+**What you will be able to do after this page**
+
+- Name the five caching levels in an LLM system and what each one reuses.
+- Make provider prompt caching hit, and compare how much control each provider gives you.
+- Explain self-hosted KV and prefix caching, and why request routing decides its hit rate.
+- Choose between exact and semantic response caches, and list what must never be cached.
+- Work out when caching pays, version cache keys correctly and prove the cache works with metrics.
+
+**How to read this page**: start with the diagram of the five levels; the level sections follow it in order. The sections after the levels (never cache, control matrix, break-even, invalidation, observability) apply to every level. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -28,6 +38,8 @@
 ---
 
 ## The Caching Levels at a Glance
+
+*In this section*: all five caching levels on one diagram, in the order a request meets them. Read it first; each later section is one level.
 
 ```mermaid
 flowchart TB
@@ -55,6 +67,8 @@ flowchart TB
 ---
 
 ## Level 1 — Provider Prompt (Prefix) Caching
+
+*In this section*: how the model provider reuses the work for a repeated prompt prefix, what can be cached, and how to lay out a prompt so it hits.
 
 **What**: when many requests start with the same tokens, the provider keeps the processed state of that **prefix** and reuses it. Examples of a shared prefix: the system prompt, tool definitions, few-shot examples, or a long document. You pay a reduced rate for cached input tokens, and time-to-first-token drops because the prefix isn't recomputed.
 
@@ -141,6 +155,8 @@ Steady traffic keeps the 5-minute entry warm, because every read resets its time
 
 ## Provider Comparison — How Much Control You Get
 
+*In this section*: how Anthropic, OpenAI, Google, Amazon Bedrock and self-hosted engines expose prompt caching, and what you can and cannot control with each.
+
 > Details change often. Check the provider's current docs before relying on numbers; the **shape** of the control is what matters for design questions.
 
 | Provider (typical behaviour) | Activation | What you control | What you don't control |
@@ -160,6 +176,8 @@ Steady traffic keeps the 5-minute entry warm, because every read resets its time
 ---
 
 ## Level 2 — Self-Hosted KV and Prefix Caching
+
+*In this section*: how an inference engine reuses attention state across requests on your own GPUs, and why the load balancer decides whether it hits. You only need this if you self-host.
 
 **What**: while generating, every model keeps a **[KV cache](../ai-glossary.md#kv-cache-keyvalue-cache)**, the attention keys and values for tokens processed so far. Serving engines can **keep these blocks after a request ends** and reuse them for the next request with the same prefix. vLLM calls this automatic prefix caching; SGLang uses RadixAttention.
 
@@ -184,6 +202,8 @@ Steady traffic keeps the 5-minute entry warm, because every read resets its time
 ---
 
 ## Level 3 — Response Caches (Exact and Semantic)
+
+*In this section*: caching the final answer, by exact match or by similar meaning, and the correctness risk of each.
 
 **What**: store the **final answer** and return it for a matching later request, skipping the model call entirely.
 
@@ -223,6 +243,8 @@ No threshold separates the first two incoming questions, because they differ by 
 
 ## Level 4 — Retrieval, Embedding and Tool Caches
 
+*In this section*: caching embeddings, search results and tool calls, with the key and the invalidation rule for each.
+
 | Cache | Key | Value | Invalidate when |
 |---|---|---|---|
 | **Document embedding cache** | Content hash + embedding model version | Vector | Embedding model changes; content changes (new hash) |
@@ -239,6 +261,8 @@ No threshold separates the first two incoming questions, because they differ by 
 
 ## Level 5 — Precompute and Batch
 
+*In this section*: generating answers before anyone asks, and when that is better than any cache.
+
 **What**: generate answers **before** anyone asks, for example a nightly summary of every account or answers to the top 500 FAQs. Store them and serve them from the database or CDN.
 
 **When**: predictable questions, results that are acceptable if they are hours old, and non-interactive workloads. Batch APIs typically cost much less than real-time calls, often around half.
@@ -248,6 +272,8 @@ No threshold separates the first two incoming questions, because they differ by 
 ---
 
 ## What You Must Never Cache
+
+*In this section*: the cases where a cache leaks data or serves wrong answers, and what to do instead. Read it before you turn any response cache on.
 
 | Never cache… | Why | Instead |
 |---|---|---|
@@ -266,6 +292,8 @@ Provider prompt caching (Level 1) is generally **safe** for all of these, becaus
 
 ## Control Matrix
 
+*In this section*: every level side by side: who decides, the key, expiry, eviction, invalidation and visibility. Use it as a one-page summary.
+
 | Level | Who decides what's cached | Key | TTL | Eviction | Invalidation | Visibility |
 |---|---|---|---|---|---|---|
 | Provider prompt cache | You (explicit) or provider (automatic) | Exact byte prefix (+ model) | Provider-defined; some options | Provider | Change the prefix | Cached-token counts in usage |
@@ -279,6 +307,8 @@ Provider prompt caching (Level 1) is generally **safe** for all of these, becaus
 ---
 
 ## When Caching Pays — Break-Even Maths
+
+*In this section*: the arithmetic that says whether a cache saves money, with worked numbers. Use it before you argue for or against caching.
 
 **Provider prompt cache** with illustrative multipliers: a cache write costs 1.25× normal input and a cache read costs 0.1×. These are the Claude API's usual multipliers for the 5-minute TTL at the time of writing; the 1-hour TTL write is 2×, and some newer models charge even less for reads, which only makes caching pay off sooner.
 
@@ -316,6 +346,8 @@ flowchart TD
 
 ## Invalidation and Versioning
 
+*In this section*: the rule that every cache key includes the version of everything that produced the value, with an example key.
+
 **The rule**: every cache key includes the **version of everything that produced the value**.
 
 ```text
@@ -334,6 +366,8 @@ response_key = hash(
 
 ## Observability — Proving the Cache Works
 
+*In this section*: the metrics that show a cache is healthy, and what each one means when it is wrong.
+
 | Metric | Healthy signal | If it's wrong |
 |---|---|---|
 | Provider cached-token ratio (`cache_read` / total input) | High and stable for repeated prefixes | Something volatile in the prefix: diff two rendered prompts |
@@ -346,6 +380,8 @@ response_key = hash(
 ---
 
 ## Anti-Patterns
+
+*In this section*: the mistakes that make caches miss or leak. Use it to review a design.
 
 - A timestamp or user ID at the top of the system prompt.
 - Tool definitions rebuilt in a different order on every request.
@@ -360,6 +396,8 @@ response_key = hash(
 ---
 
 ## Interview Questions
+
+*In this section*: questions interviewers ask about caching. Try to answer each using the sections above.
 
 1. Prompt caching vs response caching: what does each store, and which one can make answers wrong?
 2. Your prompt cache hit rate is zero. What are the first three things you check?
@@ -381,6 +419,8 @@ response_key = hash(
 ---
 
 ## Further reading
+
+*In this section*: provider and inference-engine documentation on caching.
 
 - [Anthropic — Prompt caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)
 - [OpenAI — Prompt caching](https://platform.openai.com/docs/guides/prompt-caching)

@@ -6,6 +6,12 @@
 - The questions without a star are **rewritten from the themes of the Engineer and Architect assessment question sets**. Duplicates across levels were merged, and company-specific details were removed.
 - Questions marked **★** are **new**. They are written in the same style to cover nearby angles the sets don't.
 
+**What you will be able to do after this page**
+
+- Recognise the two written answer formats (Conceptual and SJR) and the time each one allows.
+- Write short answers that score at the top level: diagnosis first, then the simplest adequate fix with a reason.
+- Find the page that teaches each theme, and practise each of the six domains.
+
 **How to use it**: answer out loud or in writing within the time limit **before** reading the model answer. Then compare against the scoring guide below.
 
 ---
@@ -25,6 +31,8 @@
 ---
 
 ## Question Formats and How They Are Scored
+
+*In this section*: the answer formats, the time for each and the scoring levels. Read it before your first question so you know what a top answer looks like.
 
 | Format | What you write | Time | Example stem |
 |---|---|---|---|
@@ -55,6 +63,8 @@ flowchart LR
 
 ## Coverage Map — Where Each Theme Is Taught
 
+*In this section*: each recurring theme, how often it appears and the page that teaches it. Use it to go back and study after a wrong answer.
+
 | Theme in the assessment sets | How often it appears | Where to study it |
 |---|---|---|
 | [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) vs fine-tuning (fresh, cited knowledge) | Very common | [Prompt vs RAG vs fine-tuning](./01-model-topology-and-inference-economics.md#prompt-vs-rag-vs-fine-tuning) |
@@ -80,6 +90,8 @@ flowchart LR
 ---
 
 ## D1 — AI Skill Competence
+
+*In this section*: questions on tokens, context, latency, cost and model choice. Answer each before opening the model answer.
 
 **1.1 [Conceptual · Eng]** Why does token count matter when designing an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) feature, beyond fitting in the context window?
 
@@ -156,6 +168,8 @@ flowchart LR
 ---
 
 ## D2 — Prompt and Copilot Fluency
+
+*In this section*: questions on structured output, few-shot examples, prompt design and reviewing AI-written code.
 
 **2.1 [Conceptual · Eng]** Why request structured JSON rather than free text when the output feeds code?
 
@@ -244,6 +258,8 @@ flowchart LR
 ---
 
 ## D3 — Data Automation
+
+*In this section*: questions on keeping RAG data fresh, re-indexing, versioning eval data and diagnosing data drift.
 
 **3.1 [Conceptual · Eng]** Why does enterprise RAG need scheduled re-indexing rather than a one-time load?
 
@@ -336,6 +352,8 @@ flowchart LR
 ---
 
 ## D4 — Model Patterns (RAG, Routing, Evals)
+
+*In this section*: questions on retrieval, reranking, routing and evaluation, the largest domain.
 
 **4.1 [Conceptual · Eng]** Why does a reranker help even when embeddings are strong?
 
@@ -489,6 +507,8 @@ flowchart LR
 
 ## D5 — Platform and Low-Code (LLMOps)
 
+*In this section*: questions on model registries, tracing, release and deployment safety, model upgrades and serving.
+
 **5.1 [Conceptual · Eng/Arch]** Why does a model registry matter beyond storing model files?
 
 **Model answer**: It records **versions, lineage, approvals and promotion stages**. You can then reproduce builds, audit which model and configuration served a request, prevent unauthorised variants, and roll back safely.
@@ -620,6 +640,8 @@ flowchart LR
 ---
 
 ## D6 — Risk and Governance
+
+*In this section*: questions on prompt injection, PII, audit trails, residency, training-data rights and agent autonomy.
 
 **6.1 [Conceptual · Arch]** Why is input filtering alone insufficient against prompt injection for tool-using agents? What else do you mandate?
 
@@ -789,6 +811,8 @@ flowchart LR
 
 ## Answer Patterns That Score Level 4
 
+*In this section*: the habits that top answers share across every domain. Re-read it before a practice session.
+
 1. **Diagnose before you prescribe.** First say "retrieval vs generation", "data vs model" or "router vs model". Fixes come after the diagnosis.
 2. **Measure first.** Token instrumentation, traces and segmented evals come before swapping models or vendors.
 3. **Simplest adequate design.** Prompt → RAG → workflow → agent → fine-tune. Push back on fine-tuning for knowledge that changes.
@@ -811,6 +835,8 @@ flowchart LR
 ---
 
 ## Further reading
+
+*In this section*: outside reading on the themes in this bank, official documentation first.
 
 Curated outside reading for this page — official docs first, then independent write-ups.
 

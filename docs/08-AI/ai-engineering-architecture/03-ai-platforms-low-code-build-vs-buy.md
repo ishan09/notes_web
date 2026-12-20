@@ -7,6 +7,16 @@
 - Low-code is excellent for prototypes and simple internal workflows, but breaks down on complex logic, testing, versioning, scale and governance; plan the "graduation path" before you start.
 - The architect's question is **enterprise stack fit**: identity, data location, network, security controls, observability, cost management and the team's skills — not which tool has the nicest demo.
 
+**What you will be able to do after this page**
+
+- Place a solution on the build-to-buy spectrum and say what each step trades.
+- Run a build vs buy decision with a structured framework instead of a gut feeling.
+- Say when low-code AI tools fit and when to move off them.
+- Compare the AWS, Azure and Google Cloud AI platforms, and check enterprise stack fit.
+- Prototype quickly without the prototype becoming unowned production.
+
+**How to read this page**: the spectrum and the decision framework come first because the rest of the page applies them. Read the platform comparison and the stack-fit checklist when you are choosing a vendor. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -24,6 +34,8 @@
 ---
 
 ## The Build-to-Buy Spectrum
+
+*In this section*: the four options from buying a SaaS product to writing custom code, and what you trade at each step. Read it first; the rest of the page uses these four names.
 
 ```mermaid
 flowchart LR
@@ -46,6 +58,8 @@ flowchart LR
 ---
 
 ## Build vs Buy — Decision Framework
+
+*In this section*: a decision tree and criteria for choosing build or buy, so the decision is not made by habit or by a sales pitch. Use it in any build vs buy discussion.
 
 **What**: a structured way to decide, instead of defaulting to "engineers build everything" or "buy whatever sales pitched."
 
@@ -102,6 +116,8 @@ How to read it: the platform wins *because* data/compliance is weighted 5 (say t
 
 ## Low-Code AI — What, Why, How
 
+*In this section*: what low-code AI tools are, where they shine, where they break, and how to plan the move to code. Read it before a team builds something important in a visual tool.
+
 **What**: visual tools where you connect triggers, models, data sources and actions with little or no code. Examples include workflow automation tools (e.g., n8n, Zapier, Microsoft Power Automate), agent and chatbot builders (e.g., Microsoft Copilot Studio, the agent builders in cloud AI platforms) and open-source [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) app builders (e.g., Dify, Flowise, Langflow).
 
 **Why use it**:
@@ -142,6 +158,8 @@ Agreeing these numbers up front turns "should we rewrite it?" from an argument i
 
 ## Cloud AI Platforms Compared
 
+*In this section*: the AWS, Azure and Google Cloud managed AI services side by side, capability by capability. Use it to translate one cloud's product names into another's.
+
 **What**: managed services from cloud providers that bundle model access, agents, retrieval, guardrails, evaluation and monitoring inside your cloud account.
 
 | Capability | AWS | Microsoft Azure | Google Cloud |
@@ -162,6 +180,8 @@ Product names and features change frequently (for example, Azure AI Studio becam
 
 ## Enterprise Stack Fit Checklist
 
+*In this section*: the questions to ask about identity, data, network, security, observability and cost before you adopt any AI product or platform.
+
 | Area | Questions to answer |
 |---|---|
 | Identity | SSO with your IdP (identity provider, e.g. Entra ID, Okta)? Per-user permissions passed to data sources? Service identities for agents? |
@@ -178,6 +198,8 @@ Product names and features change frequently (for example, Azure AI Studio becam
 ---
 
 ## Rapid Prototyping Without Creating Debt
+
+*In this section*: a four-step way to prototype quickly while keeping evals, ownership and security in place. Read it before you build a demo.
 
 **What**: building a working demo quickly to validate value with real users.
 
@@ -228,6 +250,8 @@ String-matching is crude, but it is enough to compare two prompt versions on the
 
 ## Reference Architecture — Hybrid Approach
 
+*In this section*: one diagram showing how bought, low-code and custom pieces share governed layers for model access, data access and policy. Use it as a target picture for a mixed estate.
+
 ```mermaid
 flowchart TB
     subgraph Users
@@ -253,6 +277,8 @@ The point: whatever is bought, built or low-coded, **model access, data access a
 
 ## Anti-Patterns
 
+*In this section*: common build vs buy mistakes. Use it to review a proposal.
+
 - Building a custom chatbot for a commodity need a licensed product already covers.
 - Buying a product for a core differentiator, then fighting its limits.
 - Letting low-code bots spread without inventory, SSO or connector policies.
@@ -264,6 +290,8 @@ The point: whatever is bought, built or low-coded, **model access, data access a
 ---
 
 ## Interview Questions
+
+*In this section*: questions interviewers ask about platforms and build vs buy, with the key points of a good answer.
 
 1. **The business wants an internal HR assistant in 4 weeks. Build or buy?** Check if existing HR/office SaaS AI features meet most needs with acceptable data terms; if not, a managed platform with knowledge bases and guardrails; build custom only if it is strategic or needs deep integration.
 2. **When does low-code stop being the right tool?** Complex logic or state, need for tests and eval gates, high volume, business-critical reliability, or strict governance — then graduate to code.
@@ -280,6 +308,8 @@ The point: whatever is bought, built or low-coded, **model access, data access a
 **Related:** [Amazon Bedrock](../../05-aws/ai/01-amazon-bedrock.md) · [Architecture decision records](../../03-architecture/system-design/15-architecture-decision-records.md)
 
 ## Further reading
+
+*In this section*: official documentation for the platforms and tools named on this page.
 
 - [What is Amazon Bedrock?](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html) (official docs)
 - [Azure AI Foundry documentation](https://learn.microsoft.com/en-us/azure/ai-foundry/) (official docs)
