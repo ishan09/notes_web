@@ -7,6 +7,8 @@
 
 ## 23.1 Should I use an LLM?
 
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
+
 ```
 Is the input unstructured natural language, images, or documents?
 ├─ NO ──▶ Is the rule expressible and stable?
@@ -27,6 +29,8 @@ Is the input unstructured natural language, images, or documents?
 
 ## 23.2 Should I use an agent?
 
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
+
 ```
 Can you draw the flowchart of steps in advance?
 ├─ YES ──▶ ❌ Build the workflow (LLM steps inside it)
@@ -44,6 +48,8 @@ Can you draw the flowchart of steps in advance?
 ---
 
 ## 23.3 Should I use multiple agents?
+
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
 
 ```
 Name the limitation of a single agent that the extra agent removes.
@@ -64,6 +70,8 @@ If YES:  topology = HUB-AND-SPOKE (spokes never talk to each other)
 
 ## 23.4 Should I use RAG?
 
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
+
 ```
 Does the answer require information the model does not have?
 ├─ NO ──▶ ❌ No retrieval needed
@@ -82,6 +90,8 @@ Does the answer require information the model does not have?
 
 ## 23.5 Should I use long context?
 
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
+
 ```
 Is the whole input genuinely relevant to the question?
 ├─ NO ──▶ ❌ Retrieve instead (dilution + cost + latency)
@@ -97,6 +107,8 @@ Is the whole input genuinely relevant to the question?
 ---
 
 ## 23.6 Should I use MCP?
+
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
 
 ```
 How many applications will consume this capability?
@@ -116,6 +128,8 @@ How many applications will consume this capability?
 
 ## 23.7 Should I expose this as a tool?
 
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
+
 ```
 Does the model need to DECIDE when to invoke it?
 ├─ NO ──▶ ❌ Call it in your code (deterministic step)
@@ -131,6 +145,8 @@ Does the model need to DECIDE when to invoke it?
 ---
 
 ## 23.8 Should the agent have write access?
+
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
 
 ```
 Is the action reversible?
@@ -151,6 +167,8 @@ Is the action reversible?
 
 ## 23.9 Should a human approve?
 
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
+
 ```
 Irreversible?                    ──▶ ✅ YES, always
 Regulated decision?              ──▶ ✅ YES (often mandatory)
@@ -167,6 +185,8 @@ Reversible + low value + high volume? ──▶ ❌ Post-hoc audit + sampling re
 ---
 
 ## 23.10 Should I use a larger model?
+
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
 
 ```
 Have you enabled prompt caching?          ──▶ NO: do that first (free)
@@ -186,6 +206,8 @@ Eval shows a gap that matters?            ──▶ ✅ Larger, for the routed s
 
 ## 23.11 Should I retry?
 
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
+
 ```
 What is the error?
 ├─ 400 / 401 / 403 / 404 / 413 ──▶ ❌ NEVER retry — fix the request
@@ -204,6 +226,8 @@ Before any retry of a side-effecting tool: is it idempotent?
 
 ## 23.12 Should I fall back?
 
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
+
 ```
 Is the primary permanently unavailable for this request?
 ├─ NO  ──▶ Retry with backoff first
@@ -221,6 +245,8 @@ Have you exercised the fallback path in the last 90 days?
 
 ## 23.13 Synchronous or asynchronous?
 
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
+
 ```
 Is a human waiting on the response?
 ├─ YES ─▶ Expected duration?
@@ -235,6 +261,8 @@ Is a human waiting on the response?
 ---
 
 ## 23.14 Should I cache?
+
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
 
 ```
 Prompt caching: is any prefix (tools + system) stable and above the
@@ -256,6 +284,8 @@ Semantic cache (similar question → cached answer):
 ---
 
 ## 23.15 Should I use deterministic code instead?
+
+*In this section*: a decision tree for this one question. Follow it from the top with your scenario in mind.
 
 ```
 For EACH step of the workflow:
@@ -279,6 +309,8 @@ If your design is 90% agent, you have mis-decomposed the problem.
 
 ## The master tree (use this when nothing else fits)
 
+*In this section*: the general procedure to use when no specific tree fits.
+
 ```
 1. What is the binding CONSTRAINT?
    latency │ cost │ compliance │ blast radius │ determinism │ scale
@@ -299,6 +331,8 @@ If your design is 90% agent, you have mis-decomposed the problem.
 ```
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)

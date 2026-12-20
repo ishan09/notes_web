@@ -8,6 +8,8 @@
 
 ## What Is the CCA Exam?
 
+*In this section*: what the certification is and who it is for.
+
 The **Claude Certified Architect (CCA) Foundations** is Anthropic's first official technical certification for architects building production-grade Claude AI systems. It validates that you can design, deploy, and maintain enterprise-scale AI systems — not just use Claude.
 
 **Key facts:**
@@ -24,6 +26,8 @@ The **Claude Certified Architect (CCA) Foundations** is Anthropic's first offici
 
 ## The 5 Domains
 
+*In this section*: the five exam domains and their weights.
+
 | # | Domain | Weight | Focus |
 |---|---|---|---|
 | 1 | Agentic Architecture & Orchestration | **27%** | Multi-agent design, loops, state, task decomp |
@@ -37,6 +41,8 @@ The **Claude Certified Architect (CCA) Foundations** is Anthropic's first offici
 ---
 
 ## The 6 Official Scenarios
+
+*In this section*: the six scenarios questions are drawn from.
 
 The exam presents 4 of these 6 randomly selected scenarios. All questions are anchored to one of these:
 
@@ -52,6 +58,8 @@ The exam presents 4 of these 6 randomly selected scenarios. All questions are an
 ---
 
 ## Study Roadmap
+
+*In this section*: an eight-week study plan in three phases.
 
 ### Phase 1: Foundations (Week 1–2)
 - Complete Anthropic Academy courses (anthropic.skilljar.com — free)
@@ -72,6 +80,8 @@ The exam presents 4 of these 6 randomly selected scenarios. All questions are an
 ---
 
 ## How Questions Are Structured
+
+*In this section*: how a question is built and what it is really testing.
 
 Each question:
 1. Describes a real production situation (1-3 sentences)
@@ -101,6 +111,8 @@ Each question:
 
 ## The Architect Mindset
 
+*In this section*: what the exam does and does not test.
+
 The exam does NOT test:
 - Claude feature exhaustion (knowing every API parameter)
 - Theoretical ML/AI knowledge
@@ -117,6 +129,8 @@ The exam DOES test:
 ---
 
 ## Claude Architecture Mental Model
+
+*In this section*: one picture of how the parts of a Claude system fit together.
 
 ```
 [User Request]
@@ -154,6 +168,8 @@ For agentic systems:
 
 ## Quick Check
 
+*In this section*: questions to answer from memory before you move on.
+
 Before moving on, answer these from memory:
 1. Which domain has the most weight? (answer: Agentic Architecture, 27%)
 2. How many scenarios are in the exam? How many appear on your test? (6 total, 4 shown)
@@ -163,6 +179,8 @@ Before moving on, answer these from memory:
 ---
 
 ## Files in This Folder
+
+*In this section*: what each page in these notes covers.
 
 | File | Domain | Exam % |
 |---|---|---|
@@ -179,11 +197,16 @@ Before moving on, answer these from memory:
 ---
 
 ## Related Topics
+
+*In this section*: what to read before and after this page.
+
 - **Prerequisite**: Claude API basics, [REST](../ai-glossary.md#rest-representational-state-transfer) (Representational State Transfer) APIs, async programming concepts
 - **Next**: `01-agentic-architecture.md` (heaviest domain, start here)
 - **On exam day**: Read `08-cheat-sheet.md` first thing in the morning
 
 ## Further reading
+
+*In this section*: links to go deeper, starting with the official docs.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)

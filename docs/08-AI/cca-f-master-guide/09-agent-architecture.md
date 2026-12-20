@@ -12,6 +12,8 @@
 
 ## 9.1 What is an agent?
 
+*In this section*: what makes a system an agent, and a four-question test for whether you need one.
+
 ### 9.1.1 Definition
 
 An **agent** is a system where **an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) directs its own control flow** in a loop, using tools, until it decides
@@ -52,6 +54,8 @@ single call.
 ---
 
 ## 9.2 The agent loop **[explicitly tested]**
+
+*In this section*: the agent loop and where it runs.
 
 ### 9.2.1 The cycle
 
@@ -223,6 +227,8 @@ ran" either lives inside the tool function or needs the manual loop.
 
 ## 9.3 Agent state
 
+*In this section*: the layers of state an agent keeps and how to resume a session.
+
 ### 9.3.1 The four layers (recap from §8.6, applied)
 
 | Layer | Lives in | Survives |
@@ -268,6 +274,8 @@ is what makes an agent resumable across process restarts and across *different* 
 ---
 
 ## 9.4 Agent planning
+
+*In this section*: four planning strategies, plan-then-execute as a safety pattern, when to replan, and task decomposition.
 
 ### 9.4.1 Four strategies
 
@@ -341,6 +349,8 @@ execution is mechanical.
 
 ## 9.5 Single-agent architecture
 
+*In this section*: the single-agent design and why it is the default.
+
 ```
 user ──▶ [ Agent: one loop, one context, N tools ] ──▶ result
                         │
@@ -363,6 +373,8 @@ single permission profile for everything.
 ---
 
 ## 9.6 Multi-agent architecture **[explicitly tested: coordinator–subagent, hub-and-spoke]**
+
+*In this section*: when several agents are justified, the coordinator–subagent pattern, and other topologies.
 
 ### 9.6.1 The four legitimate reasons
 
@@ -450,6 +462,8 @@ stages, before a bad output becomes the next agent's trusted input.
 
 ## 9.7 Multi-agent trade-offs
 
+*In this section*: what multiple agents cost in tokens, latency and complexity compared with one.
+
 | Dimension | Single agent | Multi-agent |
 |---|---|---|
 | **Complexity** | Low | High — orchestration, handoffs, aggregation, partial failure |
@@ -489,6 +503,8 @@ a measured baseline before committing.
 ---
 
 ## 9.8 Agent orchestration
+
+*In this section*: the range from fixed workflows to autonomous agents, code around the model, and human approval as a state.
 
 ### 9.8.1 The spectrum
 
@@ -564,6 +580,8 @@ seconds**, and must record **who approved what** for audit.
 
 ## 9.9 Agent termination **[explicitly tested]**
 
+*In this section*: the independent stop conditions every agent needs.
+
 **Every agent must have multiple independent stop conditions.** A single condition will eventually fail.
 
 | Condition | Implementation | Notes |
@@ -597,6 +615,8 @@ agent systems that appear to work.
 
 ## 9.10 Agent failure modes **[high-value exam content]**
 
+*In this section*: how agents fail, with the three causes of most real incidents.
+
 | Failure | Mechanism | Detection | Mitigation |
 |---|---|---|---|
 | **Infinite / near-infinite loop** | Same action repeated; no progress | Repeat hash; step counter | Max iterations, repeat detection, no-progress detection |
@@ -620,6 +640,8 @@ agent systems that appear to work.
 ---
 
 ## 9.11 When NOT to build an agent **[most important heuristic in Domain 1]**
+
+*In this section*: the cases where you should not build an agent at all.
 
 Do **not** build an agent when:
 
@@ -648,6 +670,8 @@ everywhere else.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - An agent is defined by **the model deciding control flow**. Apply the four-question test before building one.
 - The loop is driven by `stop_reason`: `tool_use` continues, `pause_turn` resumes without an extra user message,
   `max_tokens` means truncated, `refusal` populates `stop_details`.
@@ -664,6 +688,8 @@ everywhere else.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The four-question agent test.
 - `stop_reason` → harness action mapping.
 - The four legitimate reasons for multi-agent.
@@ -673,6 +699,8 @@ everywhere else.
 - "If you can draw the flowchart, build the flowchart."
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Building an agent for a known sequence.
 - Multi-agent for "specialised personas" with identical tools and permissions.
@@ -685,6 +713,8 @@ everywhere else.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A team proposes 5 agents for invoice processing: Reader, Validator, Categoriser, Approver, Recorder,
 in a pipeline. Each is an LLM with the same tools. Evaluate.
@@ -870,6 +900,8 @@ Variance comes from unbounded steps, unbounded context growth, and unbounded ret
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)

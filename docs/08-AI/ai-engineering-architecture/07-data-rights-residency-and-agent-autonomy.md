@@ -79,6 +79,18 @@ flowchart LR
     ATT --> MR["Model registry"]
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Attach manifest | Record each data source's licence, consent, jurisdiction and PII class |
+| Dataset registry | Catalogue of datasets with their manifests |
+| Training job | Asks to train on a set of datasets |
+| Policy engine | Checks every part (shard) is allowed for this purpose and region |
+| Refuse job | Stops training and names the data that failed |
+| Signed attestation | Proof linking the data manifests to the trained model version |
+| Model registry | Catalogue of trained models with their attestations |
+
 **How the orchestrator check works, in a few lines**: the policy engine compares every shard's manifest against the job's **purpose** and **serving region**, and refuses the job if any shard fails. The refusal names the shard, so the fix is obvious.
 
 ```python
@@ -139,7 +151,7 @@ For the manifest above, a job with `purpose="model-improvement"` is refused twic
 **What**: residency and transfer rules ([GDPR](../ai-glossary.md#gdpr-general-data-protection-regulation) (General Data Protection Regulation), India's [DPDP](../ai-glossary.md#dpdp-act-digital-personal-data-protection-act) (Digital Personal Data Protection Act, India) Act, [HIPAA](../ai-glossary.md#hipaa-health-insurance-portability-and-accountability-act) (Health Insurance Portability and Accountability Act) and sector regulators) apply to **embeddings, indexed chunks, caches, traces and fine-tuned weights**, not just the source documents.
 
 **Common traps**:
-- "Zero-retention mode on a US endpoint" does not mean the data didn't leave the EU. The data was still transferred and processed there. Zero data retention (ZDR) controls **how long** the provider keeps data, not **where** it is processed. Where processing location matters, use the provider's regional endpoints or region controls (for example, cloud-region deployments, or a per-request inference-location setting where the API offers one) and confirm in the contract where inference actually runs.
+- "Zero-retention mode on a US endpoint" does not mean the data didn't leave the EU. The data was still transferred and processed there. [Zero data retention (ZDR)](../ai-glossary.md#zdr-zero-data-retention) controls **how long** the provider keeps data, not **where** it is processed. Where processing location matters, use the provider's regional endpoints or region controls (for example, cloud-region deployments, or a per-request inference-location setting where the API offers one) and confirm in the contract where inference actually runs.
 - "We encrypted the embeddings" doesn't change *where* they are.
 - "We only log for debugging" still puts personal data in the observability tool's region.
 
@@ -154,6 +166,17 @@ flowchart LR
     MAP -.-> POST
     POST --> OUT["Summary + audit log"]
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| EU call transcript | Input that must stay in the European Union |
+| EU-resident preprocessing | Detect and remove PII inside the EU |
+| Re-identification map | Secure, audited store linking placeholders to real values |
+| EU-region model endpoint | The model runs in the EU and sees only redacted text |
+| EU post-processing | Put names back only for authorised users |
+| Summary + audit log | The result and a record of who saw what |
 
 This combines **residency** (every hop is in the EU), **data minimisation** (the model never sees raw identifiers) and **governance** (controlled, logged re-identification). That combination is what regulators and model-risk teams expect.
 
@@ -177,6 +200,56 @@ After EU post-processing: "Maria Keller reports water damage under DE-4471-22...
 Consistent placeholders (`PERSON_1` everywhere for the same person) matter: the model can still reason about "who said what" without ever seeing the identity.
 
 **Before go-live for personal-data use cases**: complete a **[DPIA](../ai-glossary.md#dpia-data-protection-impact-assessment)** (Data Protection Impact Assessment). This is a documented assessment of risks to individuals and their mitigations, and GDPR requires it for high-risk processing. Then classify data at ingestion, mirror source-system entitlements in the vector store, pin regions, and audit-log retrievals.
+
+### Worked example: a data-classification router
+
+*In this section*: a script that classifies each request (public, personal data, or special-category data such as health) and sends it to an endpoint allowed for that class and the data's region.
+
+```python
+# data_router.py: pick an allowed model endpoint from the data's classification and origin
+import re
+PATTERNS = {   # cheap first-pass detectors; production adds an NER model (e.g. Microsoft Presidio)
+    "email":   r"[\w.+-]+@[\w-]+\.[\w.]+",
+    "card":    r"\b(?:\d[ -]?){13,16}\b",
+    "phone":   r"\+?\d[\d ()-]{8,}\d",
+    "health":  r"(?i)\b(diagnos\w*|prescription|blood pressure)\b",
+}
+ROUTES = {   # data class -> where it may go, by data origin
+    "public":      {"eu": "any-region-hosted", "us": "any-region-hosted"},
+    "pii":         {"eu": "eu-hosted-model",   "us": "us-hosted-model"},
+    "special":     {"eu": "eu-self-hosted",    "us": "us-self-hosted"},   # health, biometrics: never leaves your servers
+}
+
+def classify(text):
+    found = [k for k, p in PATTERNS.items() if re.search(p, text)]
+    if "health" in found: return "special", found
+    if found: return "pii", found
+    return "public", found
+
+def route(text, origin):
+    cls, found = classify(text)
+    return cls, found, ROUTES[cls][origin]
+
+for text, origin in [
+    ("What are your opening hours in Berlin?", "eu"),
+    ("Please update my email to anna.k@example.de", "eu"),
+    ("Card 4111 1111 1111 1111 was charged twice", "us"),
+    ("My diagnosis changed; can I pause my plan?", "eu"),
+]:
+    cls, found, dest = route(text, origin)
+    print(f"{origin.upper()} | {cls:<7} {str(found):<20} -> {dest:<18} | {text}")
+```
+
+Output:
+
+```text
+EU | public  []                   -> any-region-hosted  | What are your opening hours in Berlin?
+EU | pii     ['email']            -> eu-hosted-model    | Please update my email to anna.k@example.de
+US | pii     ['card', 'phone']    -> us-hosted-model    | Card 4111 1111 1111 1111 was charged twice
+EU | special ['health']           -> eu-self-hosted     | My diagnosis changed; can I pause my plan?
+```
+
+**What it shows**: the opening-hours question can go anywhere; the email address stays in its home region; the health question never leaves your own servers. Note the card number was also flagged as a phone number: pattern detectors over-match, which is the safe direction here. In production use an NER (named entity recognition) model as well as patterns, log every routing decision, and fail **closed** (treat as the strictest class) when the detector errors.
 
 ---
 
@@ -254,6 +327,19 @@ flowchart TB
     end
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Business asks | A request to raise how much money the agent can move |
+| Red-team certification | Attack-test the agent at the new limit before raising it |
+| Tier 1–3 | Raise the limit in steps, each only after a stable period |
+| Auto-pause | If anomalies pass a threshold, drop back a tier automatically |
+| Always on | Controls that apply at every tier |
+| Dual human approval | Two people approve transfers above a threshold |
+| Audit trail | Signed log that cannot be changed unnoticed |
+| Kill switch | Instant stop plus a rollback runbook |
+
 **How to calibrate per risk tier**:
 
 | Lever | Low-risk flows | High-risk flows |
@@ -300,6 +386,17 @@ flowchart LR
     POL -->|low risk| TOOL["Payments / refund /<br/>email tools"]
     POL -->|above threshold| HUM["Human approval"] --> TOOL
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Quarantined reader | A model that reads untrusted content and has no tools that change anything |
+| Reader agent | Extracts typed fields only, never free-text instructions |
+| Planner agent | Decides actions using only the validated fields |
+| Policy layer | Code that checks identity, allow-lists, argument limits and risk |
+| Payments / refund / email tools | Tools with real effects |
+| Human approval | A person approves actions above the risk threshold |
 
 **Controls, ranked by how much they shrink the blast radius**:
 1. **Least-privilege tool scopes bound to the end user's identity.** Typed input contracts: each specialist gets only the fields it needs.
@@ -357,13 +454,40 @@ There is no free-text field for the injected instruction to travel in. The plann
 
 *In this section*: questions interviewers ask about data rights, residency and agent autonomy. Try to answer each using the sections above.
 
-1. Why is lineage-as-code enforced at the training orchestrator stronger than quarterly dataset reviews?
-2. A model was fine-tuned on EU health data. Can you serve it from a US region? What would you need to prove first?
-3. Compare a shared index with ACL filters against physically separate per-region indices. When is each acceptable?
-4. Why is the embedding model choice close to irreversible, and what does that imply for selection criteria?
-5. Walk through how you'd stage an agent's transaction limit increase from 50k to 5M.
-6. An agent browses the web and can call a payments [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface). What architecture stops a web page from triggering a payment?
-7. Which single artefact matters most for a high-risk clinical decision-support system under the EU AI Act, and why?
+<details><summary>1. Why is lineage-as-code enforced at the training orchestrator stronger than quarterly dataset reviews?</summary>
+
+The orchestrator refuses any training job whose data is not cleared for that purpose and region, every time, before training starts. A quarterly review finds problems months later, after models are already trained and deployed. Code enforces an invariant; a review only checks a policy. See [Training-data lineage as code](#training-data-lineage-as-code).
+</details>
+
+<details><summary>2. A model was fine-tuned on EU health data. Can you serve it from a US region? What would you need to prove first?</summary>
+
+By default no: the weights can memorise training data, so they carry the data's obligations. Serve it in the EU. To consider otherwise you would need identifiers removed before training, ideally differential privacy, passing membership-inference and extraction tests, and legal sign-off with contracts in place. See [Weights inherit the data's obligations](#weights-inherit-the-datas-obligations).
+</details>
+
+<details><summary>3. Compare a shared index with ACL filters against physically separate per-region indices. When is each acceptable?</summary>
+
+A shared index with ACL (access control list) filters is fine when everything is in one jurisdiction and entitlement is the only concern. When rules say data must never be co-resident, only physically separate regional indices with a federation layer that applies policy before fan-out are enough; you accept some lost cross-region recall. See [Jurisdiction-aware retrieval](#jurisdiction-aware-retrieval--three-options).
+</details>
+
+<details><summary>4. Why is the embedding model choice close to irreversible, and what does that imply for selection criteria?</summary>
+
+Every stored vector depends on that model; changing it means re-embedding the whole corpus and rebuilding indexes, and the stored vectors may themselves be regulated derived data. So choose for the long term: retrieval quality on your own eval, languages, licence, where it can be hosted, and the vendor's support outlook. See [Embedding and store decisions that lock you in](#embedding-and-store-decisions-that-lock-you-in).
+</details>
+
+<details><summary>5. Walk through how you'd stage an agent's transaction limit increase from 50k to 5M.</summary>
+
+Red-team the agent at the new blast radius first. Then raise the limit in tiers (250k, 1M, 5M), each after a stable period with shadow evals and anomaly SLOs, with automatic pause back to the previous tier if anomalies cross a threshold. Dual human approval above a threshold, a tamper-evident audit trail and a kill switch stay on throughout. See [Agent autonomy envelopes](#agent-autonomy-envelopes).
+</details>
+
+<details><summary>6. An agent browses the web and can call a payments API. What architecture stops a web page from triggering a payment?</summary>
+
+Privilege separation: a quarantined reader with no side-effect tools reads web pages and returns only typed, validated fields. A separate planner uses those fields, and a policy layer in code checks identity, allow-lists and limits before any payment; high-risk payments need human approval. See [Privilege separation for untrusted content](#privilege-separation-for-untrusted-content).
+</details>
+
+<details><summary>7. Which single artefact matters most for a high-risk clinical decision-support system under the EU AI Act, and why?</summary>
+
+A per-decision, tamper-evident audit trail: model version, prompt, retrieved context, tool calls, user and any human override. It is the only way to reconstruct and defend an individual decision, and the other artefacts (DPIA, model card, bias reports) depend on it. See [Regulatory artefacts](#regulatory-artefacts--what-each-one-is-for).
+</details>
 
 ---
 

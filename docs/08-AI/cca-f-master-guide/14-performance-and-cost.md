@@ -8,6 +8,8 @@
 
 ## 14.1 Token economics
 
+*In this section*: the cost equation, where the money actually goes, and the unit to measure.
+
 ### 14.1.1 The cost equation
 
 ```
@@ -71,6 +73,8 @@ cheaper. Report the distribution (p50/p95/p99), because the [p99](../ai-glossary
 
 ## 14.2 Latency
 
+*In this section*: where latency comes from, the levers ranked by effect, and sequential vs parallel calls.
+
 ### 14.2.1 The budget
 
 ```
@@ -125,6 +129,8 @@ intermediate results never round-trip through the model.
 
 ## 14.3 Cost optimisation playbook
 
+*In this section*: cost reductions in the order to apply them, with a worked example.
+
 Apply in order — the early items are free, the later ones trade quality.
 
 1. **Prompt caching.** Verify with `cache_read_input_tokens`. Usually the largest single win.
@@ -178,22 +184,24 @@ length; shorter prefixes are silently not cached.
 ### 14.3.1 A worked example
 
 A support assistant: 500K requests/month, 12K-token system prompt, ~1.5K retrieved tokens, ~400-token answers,
-Opus 5 (list prices used: $5 input, $25 output, $0.50 cache read per 1M tokens; cache writes ignored because at
+Opus 5.5 (list prices used: $4 input, $20 output, $0.20 cache read per 1M tokens; cache writes ignored because at
 ~12 requests a minute the cache stays warm).
 
 | Stage | Input/req | Output/req | Monthly cost |
 |---|---|---|---|
-| Naive | 13,500 | 400 | 500K × (13.5K×$5 + 0.4K×$25)/1M ≈ **$38,750** |
-| + caching (12K cached) | 1,500 + 12,000 cached | 400 | ≈ 500K × (1.5K×$5 + 12K×$0.5 + 0.4K×$25)/1M ≈ **$11,750** |
-| + rerank to 800 retrieved tokens | 800 + 12,000 cached | 400 | ≈ 500K × (0.8K×$5 + 12K×$0.5 + 0.4K×$25)/1M ≈ **$10,000** |
-| + Sonnet 5 for 80% of traffic (routed; $2 / $10, cache read $0.20) | — | — | ≈ 0.8 × $4,000 + 0.2 × $10,000 ≈ **$5,200** |
+| Naive | 13,500 | 400 | 500K × (13.5K×$4 + 0.4K×$20)/1M ≈ **$31,000** |
+| + caching (12K cached) | 1,500 + 12,000 cached | 400 | ≈ 500K × (1.5K×$4 + 12K×$0.2 + 0.4K×$20)/1M ≈ **$8,200** |
+| + rerank to 800 retrieved tokens | 800 + 12,000 cached | 400 | ≈ 500K × (0.8K×$4 + 12K×$0.2 + 0.4K×$20)/1M ≈ **$6,800** |
+| + Sonnet 5.5 for 80% of traffic (routed; $2 / $10, cache read $0.10) | — | — | ≈ 0.8 × $3,400 + 0.2 × $6,800 ≈ **$4,080** |
 
-Caching alone removes ~70%. Note the ordering: the free changes are made first, and the model downgrade — the
+Caching alone removes about three-quarters of the cost. Note the ordering: the free changes are made first, and the model downgrade — the
 only one that trades quality — is last and applies to a routed subset.
 
 ---
 
 ## 14.4 Agent cost
+
+*In this section*: why agent cost grows faster than the number of steps, and how to control it.
 
 Agent cost is **superlinear in steps**, because history is resent every step:
 
@@ -247,6 +255,8 @@ platform-enforced.
 ---
 
 ## 14.5 Scalability
+
+*In this section*: the shape of a scalable deployment and caching beyond prompt caching.
 
 ### 14.5.1 The shape
 
@@ -349,6 +359,8 @@ plus a retrieval cache captures the benefit without the correctness risk.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Output tokens cost 5× input and dominate latency; thinking tokens are billed as output.
 - Cache reads ~10%, cache writes ~125% — caching pays from the second use.
 - Optimise in order: caching → bound tool output → reduce context → bound output → right-size `effort` →
@@ -361,6 +373,8 @@ plus a retrieval cache captures the benefit without the correctness risk.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The cost equation and the four cache-related multipliers.
 - The latency lever ranking (stream → cache → shorter output → effort → model).
 - Parallel tool execution + single tool-result message.
@@ -368,6 +382,8 @@ plus a retrieval cache captures the benefit without the correctness risk.
 - Priority Tier excludes most of the newest models (Opus 5 / 5.5, Sonnet 5 / 5.5 …); fast mode has its own rate limit and switching speed invalidates the cache.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Downgrading the model before enabling caching.
 - Measuring cost per call instead of per successful task.
@@ -379,6 +395,8 @@ plus a retrieval cache captures the benefit without the correctness risk.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** An agentic coding product costs $4.20 per task against a $0.50 target. Where do you look, in order?
 
@@ -415,7 +433,7 @@ docs) and Opus 5 at `effort: "max"`, non-streaming. What do you change?
    here. Place a breakpoint after the docs; keep anything volatile after it.
 3. **Lower `effort`** from `max` to `medium`. Thinking happens *before* the first visible token, so high effort
    directly inflates TTFT. `max` is for correctness-dominant batch work, not interactive chat.
-4. **Consider Sonnet 5** for the interactive path — faster per token, with an eval to confirm the quality delta
+4. **Consider Sonnet 5.5** for the interactive path — faster per token, with an eval to confirm the quality delta
    is acceptable.
 5. **Reconsider the 30K docs.** If only a fraction is relevant per question, retrieval (~2K tokens) plus caching
    of a smaller stable prefix beats a 30K prefix on both TTFT and cost.
@@ -472,6 +490,8 @@ caching only after those, and only with the guards above.
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Prompt caching (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-caching) (official docs)
 - [Batch processing (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/batch-processing) (official docs)

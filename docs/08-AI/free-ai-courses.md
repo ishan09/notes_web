@@ -54,6 +54,16 @@ flowchart LR
     F --> L --> A --> P
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| 1. Foundations | Machine learning and deep learning basics |
+| 2. LLM apps | Building with large language models: APIs, prompting, tool use |
+| 3. Agents | Models that plan and use tools; MCP (Model Context Protocol) |
+| 4. Production | Security, evaluation and deployment |
+| Arrows | Suggested order |
+
 If you already build software professionally, you can start at step 2 and dip back into foundations when needed.
 
 ---
@@ -160,5 +170,5 @@ Curated outside reading for this page — official docs first, then independent 
 
 **Independent practitioners, papers and standards**
 
-- [Prompt Engineering Guide (DAIR.AI)](https://www.promptingguide.ai/) — free reference of techniques with examples
+- [Prompt Engineering Guide by DAIR.AI](https://www.promptingguide.ai/) (DAIR.AI is an open AI-education community) — free reference of techniques with examples
 - [Jay Alammar — The illustrated transformer](https://jalammar.github.io/illustrated-transformer/) — visual walk-through of attention — the architecture behind LLMs

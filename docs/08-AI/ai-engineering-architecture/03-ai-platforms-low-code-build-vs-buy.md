@@ -45,6 +45,16 @@ flowchart LR
     BUY -. "fastest, least control" .- CUSTOM
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Buy SaaS AI product | Use AI features in products you already buy |
+| Low-code / no-code | Build with visual tools, little code |
+| Managed cloud AI platform | A cloud service that bundles models, agents, knowledge bases and guardrails |
+| Custom code | Build it yourself with any model and framework |
+| fastest, least control | Left is quickest to start; right gives most control and most work |
+
 | | Buy SaaS | Low-code | Managed platform | Custom |
 |---|---|---|---|---|
 | Time to value | Days | Days–weeks | Weeks | Weeks–months |
@@ -79,6 +89,18 @@ flowchart TD
     D -- no --> PLAT
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Competitive differentiator? | Does this capability make your product better than rivals? |
+| ~80% of needs | Does an existing product already do most of it? |
+| Acceptable on data, security, compliance, cost? | Can you accept the vendor's terms? |
+| BUY | Configure and integrate a product |
+| LOW-CODE | Build with governed visual tools |
+| MANAGED PLATFORM or CUSTOM | Build on a cloud AI platform, or fully custom |
+| BUILD (custom) | Write your own system, using platform parts where they help |
+
 **How to score options** (weight each 1–5 for your context):
 
 | Criterion | Questions |
@@ -99,7 +121,7 @@ flowchart TD
 |---|---|---|---|
 | Strategic value | 2 | 3 → 6 | 3 → 6 |
 | Fit | 4 | 4 → 16 | 5 → 20 |
-| 3-year TCO | 4 | 4 → 16 | 2 → 8 |
+| 3-year [TCO](../ai-glossary.md#tco--roi-total-cost-of-ownership--return-on-investment) (total cost of ownership) | 4 | 4 → 16 | 2 → 8 |
 | Time to value | 3 | 5 → 15 | 2 → 6 |
 | Data and compliance | 5 | 3 → 15 | 5 → 25 |
 | Quality control (own evals) | 3 | 2 → 6 | 5 → 15 |
@@ -111,6 +133,43 @@ How to read it: the platform wins *because* data/compliance is weighted 5 (say t
 **TCO (Total Cost of Ownership) mini-example over 3 years** (illustrative): Buy = 1,000 seats × $20/month × 36 = **$720k**. Build = 2 engineers × 9 months to build ($300k) + 0.5 engineer to run it ongoing ($225k over the remaining time) + model usage ($60k/year → $180k) + hosting and eval tooling ($45k) = **$750k**. They are close; build only wins if the custom version delivers measurably more value or the vendor fails a hard constraint.
 
 **Build vs buy is rarely binary**: a common outcome is *buy* the commodity layer (e.g., meeting summaries in your office suite) and *build* the differentiating workflow on a platform.
+
+### Worked example: 3-year TCO and the break-even month
+
+*In this section*: the TCO mini-example above as a script, run for three seat counts, so you can see how the answer flips with scale.
+
+```python
+# tco.py: 3-year total cost of ownership, build vs buy, with the break-even month
+def buy(month, seats, per_seat=20):
+    return seats * per_seat                                   # licence per month
+
+def build(month):
+    usage = 60_000 / 12                                       # model usage, all 36 months (testing, then production)
+    if month <= 9:  return 300_000 / 9 + usage                # 2 engineers building for 9 months
+    return 225_000 / 27 + 45_000 / 27 + usage                 # 0.5 engineer running it + hosting and eval tooling
+
+def compare(seats):
+    cb = cu = 0; even = None
+    for m in range(1, 37):
+        cb += buy(m, seats); cu += build(m)
+        if even is None and m > 9 and cu <= cb: even = m
+    return cb, cu, even
+
+for seats in [1_000, 1_500, 2_000]:
+    cb, cu, even = compare(seats)
+    print(f"{seats:>5} seats: buy ${cb/1e3:,.0f}k  build ${cu/1e3:,.0f}k  "
+          f"break-even month: {even if even else 'none in 3 years'}")
+```
+
+Output:
+
+```text
+ 1000 seats: buy $720k  build $750k  break-even month: none in 3 years
+ 1500 seats: buy $1,080k  build $750k  break-even month: 14
+ 2000 seats: buy $1,440k  build $750k  break-even month: 10
+```
+
+**What it shows**: at 1,000 seats buying is cheaper over 3 years; at 1,500 seats building pays back in month 14. Build costs are front-loaded and then flat, while licence costs grow with seats, so **scale decides**. The script leaves out things that are hard to price: the risk that the build is late, the vendor's roadmap, and the opportunity cost of two engineers. Put those in the decision record next to the numbers.
 
 ---
 
@@ -192,7 +251,7 @@ Product names and features change frequently (for example, Azure AI Studio becam
 | Observability | Traces, token/cost metrics, export to your monitoring stack? |
 | Evaluation | Can you run your own evals and gate releases? |
 | Integration | APIs, events, connectors to your systems? |
-| Operations | SLAs, quotas, regional availability, support? |
+| Operations | SLAs (service level agreements), quotas, regional availability, support? |
 | Exit | Export of data, prompts, configurations; migration path? |
 
 ---
@@ -216,6 +275,17 @@ flowchart LR
     D -- "no, after a few tries" --> STOP["Stop: document learnings"]
     D -- yes --> P4["4. Production design:<br/>gateway, ingestion pipeline,<br/>evals in CI, security review"]
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| 1. Define success | Agree the metric and gather 20–50 real test questions before building |
+| 2. Build the thinnest version | Fastest possible prototype |
+| 3. Evaluate | Score it on the test set and with a few real users |
+| Meets the bar? | Does it reach the agreed metric? |
+| Stop: document learnings | After a few failed tries, stop and record why |
+| 4. Production design | Only now design the real system: gateway, ingestion, evals in CI (continuous integration), security review |
 
 Keep these from day one even in a prototype: the evaluation set, use of the AI gateway (or at least no keys in code), synthetic or approved data only, and a named owner.
 
@@ -271,6 +341,21 @@ flowchart TB
     GW -.-> GOV
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Business users / Engineers | The two groups building with AI |
+| Low-code tools | Approved visual builders for simple internal workflows |
+| Bought SaaS AI features | AI inside products you buy (software as a service) |
+| Custom AI services | Code your engineers write for workflows that set you apart |
+| Central AI gateway | Single path to models for auth, routing, PII redaction, quotas, audit and cost |
+| Hosted / Self-hosted models | Models from a cloud platform or run on your own servers |
+| Shared retrieval layer | One set of permission-aware search indexes |
+| AI governance board | Group that sets policy and reviews risk |
+| DLP | Data loss prevention: tools that stop sensitive data leaving |
+| Dotted lines | Governance and oversight, not request flow |
+
 The point: whatever is bought, built or low-coded, **model access, data access and policy enforcement go through shared, governed layers**.
 
 ---
@@ -293,11 +378,30 @@ The point: whatever is bought, built or low-coded, **model access, data access a
 
 *In this section*: questions interviewers ask about platforms and build vs buy, with the key points of a good answer.
 
-1. **The business wants an internal HR assistant in 4 weeks. Build or buy?** Check if existing HR/office SaaS AI features meet most needs with acceptable data terms; if not, a managed platform with knowledge bases and guardrails; build custom only if it is strategic or needs deep integration.
-2. **When does low-code stop being the right tool?** Complex logic or state, need for tests and eval gates, high volume, business-critical reliability, or strict governance — then graduate to code.
-3. **How do you prevent shadow AI from low-code tools?** Approved tool list, SSO, environment separation, connector [DLP](../ai-glossary.md#dlp-data-loss-prevention) (Data Loss Prevention) policies, mandatory use of the AI gateway, and an inventory of bots with owners.
-4. **How do you compare [TCO](../ai-glossary.md#tco--roi-total-cost-of-ownership--return-on-investment) (Total Cost of Ownership) of build vs buy?** Three-year view: licences/usage vs engineering, hosting, model costs, evals, maintenance, on-call and opportunity cost.
-5. **Which cloud AI platform would you choose?** Usually the one where your data and identity already live; then validate model availability, guardrails, private networking and eval support.
+<details><summary>1. The business wants an internal HR assistant in 4 weeks. Build or buy?</summary>
+
+Start with buy: check whether the AI features in your HR or office software meet most needs with acceptable data terms. If not, use a managed cloud AI platform with knowledge bases and guardrails. Build custom only if the assistant is strategic or needs deep integration. Either way, define success and a test set first. See [Build vs buy — decision framework](#build-vs-buy--decision-framework).
+</details>
+
+<details><summary>2. When does low-code stop being the right tool?</summary>
+
+When the workflow has complex logic or state, needs automated tests and eval gates, runs at high volume, is business-critical, or must meet strict governance. Then move it to code, keeping the prototype's test set. See [Low-code AI](#low-code-ai--what-why-how).
+</details>
+
+<details><summary>3. How do you prevent shadow AI from low-code tools?</summary>
+
+Publish an approved tool list, require SSO (single sign-on), separate dev and prod environments, apply connector [DLP](../ai-glossary.md#dlp-data-loss-prevention) (data loss prevention) policies, force all model calls through the AI gateway, and keep an inventory of bots with named owners. See [Reference architecture](#reference-architecture--hybrid-approach).
+</details>
+
+<details><summary>4. How do you compare the TCO of build vs buy?</summary>
+
+Take a three-year view of [TCO](../ai-glossary.md#tco--roi-total-cost-of-ownership--return-on-investment) (total cost of ownership). Buy: licences or usage fees plus integration. Build: engineering, hosting, model usage, evals, maintenance, on-call and the opportunity cost of not building something else. Find the month where the two cumulative lines cross. See the 3-year TCO mini-example in [Build vs buy — decision framework](#build-vs-buy--decision-framework).
+</details>
+
+<details><summary>5. Which cloud AI platform would you choose?</summary>
+
+Usually the one where your data and identity already live, since moving data and permissions costs the most. Then check model availability, guardrails, private networking, regional hosting and eval support for your use case. See [Cloud AI platforms compared](#cloud-ai-platforms-compared).
+</details>
 
 ---
 

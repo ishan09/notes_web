@@ -8,6 +8,8 @@
 
 ## 5.1 Tool calling fundamentals
 
+*In this section*: what a tool is, how to define one, how `tool_choice` works, and the request–tool–result loop.
+
 ### 5.1.1 What a tool actually is **[Claude-specific mechanics, general concept]**
 
 A tool is **a JSON-Schema-described function that you declare to the model and that you execute yourself.**
@@ -214,6 +216,8 @@ over from the loop does not stop the function from running.
 
 ## 5.2 Tool design **[Officially named: "effective tool schemas"]**
 
+*In this section*: how to write tool names, descriptions and schemas the model uses correctly, with examples and Anthropic's built-in tools.
+
 ### 5.2.1 Design principles
 
 | Principle | Rationale |
@@ -351,6 +355,8 @@ Server-side tool errors **do not raise** — they return HTTP 200 with an error 
 
 ## 5.3 Tool selection
 
+*In this section*: how Claude picks a tool, why it picks the wrong one, and what to do when there are too many tools.
+
 ### 5.3.1 How Claude decides
 
 Selection is conditioned on: the tool `name`, the `description`, the property descriptions, the conversation so
@@ -427,6 +433,8 @@ profiles** (e.g. `reader`, `agent`, `admin`) so the prefix is shared within a pr
 
 ## 5.4 Tool execution architecture
 
+*In this section*: the wrapper every tool call should pass through, running tools in parallel, and how token use grows over many steps.
+
 ### 5.4.1 The execution wrapper
 
 Never call the underlying function directly from the loop. Every tool call passes through the same pipeline:
@@ -497,6 +505,8 @@ Mitigations, in order of preference:
 
 ## 5.5 Tool safety **[Also Domain: security]**
 
+*In this section*: why tool arguments are untrusted, the controls that keep tools safe, and why Bash needs special care.
+
 ### 5.5.1 The threat model in one sentence
 
 **Tool arguments are model output, and model output is influenced by untrusted input; therefore tool arguments
@@ -547,6 +557,8 @@ it stays inside your project root; reject `..`, symlink escapes, absolute paths,
 ---
 
 ## 5.6 Tool failure handling **[Officially named: structural `isError` flags]**
+
+*In this section*: returning errors to the model with `is_error`, the error types, partial failures and stopping loops.
 
 ### 5.6.1 The `is_error` contract
 
@@ -600,6 +612,8 @@ the task with partial evidence, and if it cannot, it will say so.
 ---
 
 ## 5.7 Tool design trade-offs
+
+*In this section*: four design choices with their trade-offs: tool size, workflow vs model-driven, read vs write, sync vs async.
 
 ### 5.7.1 One large tool vs many small tools
 
@@ -677,6 +691,8 @@ to design this yourself.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Claude requests; **your harness executes**. Every control lives in that gap.
 - Tool descriptions are prompt engineering: be prescriptive about **when** to call and **when not to**.
 - `strict: true` goes on the tool definition and requires `additionalProperties: false` + `required`.
@@ -689,6 +705,8 @@ to design this yourself.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The four `tool_choice` values plus `disable_parallel_tool_use`.
 - The `is_error` contract (three rules).
 - Anthropic-defined tools are schema-less; never pass `input_schema`.
@@ -697,6 +715,8 @@ to design this yourself.
 - Tool Runner ≠ Claude Agent SDK ≠ Managed Agents.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Returning an exception to the caller instead of a `tool_result` with `is_error: true`.
 - Splitting parallel tool results across multiple user messages.
@@ -709,6 +729,8 @@ to design this yourself.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** An agent has `search_orders(query)` and `get_order(order_id)`. It repeatedly calls `search_orders` with
 an exact order ID and gets zero results. Diagnose and fix.
@@ -845,6 +867,8 @@ verbose work while only a summary returns to the main loop (§09.6).
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Tool use overview (Claude docs)](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview) (official docs)
 - [Writing effective tools for agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents) (article)

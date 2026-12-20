@@ -6,6 +6,8 @@
 
 ## How to Use This File
 
+*In this section*: how to apply these frameworks to a question.
+
 Every exam question is a decision under constraints. The pattern is:
 
 1. Identify the constraint (latency, cost, accuracy, scale, complexity)
@@ -17,6 +19,8 @@ This file is the highest-ROI study material per page — read it repeatedly.
 ---
 
 ## Framework 1: Single Agent vs Multi-Agent
+
+*In this section*: one decision, as a short flow you can run in your head.
 
 ```
 Is the task decomposable into independent subtasks?
@@ -48,6 +52,8 @@ Is the task decomposable into independent subtasks?
 
 ## Framework 2: Sequential vs Parallel Execution
 
+*In this section*: one decision, as a short flow you can run in your head.
+
 | Signal in the question | Answer |
 |---|---|
 | "Tasks depend on each other's output" | Sequential |
@@ -65,6 +71,8 @@ Precisely: firing the same N independent requests concurrently instead of one by
 
 ## Framework 3: Stateless vs Stateful Agents
 
+*In this section*: one decision, as a short flow you can run in your head.
+
 | Signal | Stateless | Stateful |
 |---|---|---|
 | "Single-turn task" | ✅ | |
@@ -78,6 +86,8 @@ Precisely: firing the same N independent requests concurrently instead of one by
 ---
 
 ## Framework 4: When to Use RAG vs Include Directly vs Fine-tuning
+
+*In this section*: one decision, as a short flow you can run in your head.
 
 ```
 How big is the knowledge base?
@@ -115,6 +125,8 @@ The size thresholds are rules of thumb, not official limits. Anthropic's own gui
 
 ## Framework 5: Prompt Engineering Method Selection
 
+*In this section*: one decision, as a short flow you can run in your head.
+
 ```
 What type of output do you need?
 
@@ -145,6 +157,8 @@ Need deep reasoning?
 
 ## Framework 6: When to Use Extended Thinking
 
+*In this section*: one decision, as a short flow you can run in your head.
+
 **Use extended thinking when**:
 - Multi-step reasoning required (math, logic, analysis)
 - Architecture trade-off analysis
@@ -162,6 +176,8 @@ Need deep reasoning?
 ---
 
 ## Framework 7: Sync API vs Batch API vs Message Batches
+
+*In this section*: one decision, as a short flow you can run in your head.
 
 ("Batch API" and "Message Batches API" are the same thing — Anthropic's asynchronous, 50%-off endpoint.)
 
@@ -185,6 +201,8 @@ Processing window available?
 
 ## Framework 8: Prompt Caching Decision
 
+*In this section*: one decision, as a short flow you can run in your head.
+
 **Cache when**:
 - System prompt is large (above the model's minimum cacheable length — roughly 1,000 to 4,000 tokens depending on the model) and stable
 - Same large documents sent on every request
@@ -203,6 +221,8 @@ Full picture: a cache **read** costs ~0.1× the input price, a cache **write** c
 ---
 
 ## Framework 9: MCP vs Direct Tool Definition
+
+*In this section*: one decision, as a short flow you can run in your head.
 
 ```
 Will multiple Claude apps use these tools?
@@ -234,6 +254,8 @@ Single tool, single app?
 
 ## Framework 10: Error Handling Strategy
 
+*In this section*: one decision, as a short flow you can run in your head.
+
 ```
 Did the tool call fail?
 ├── Is retry_safe = false? → Surface to user/escalate
@@ -253,6 +275,8 @@ Did agent hit max iterations?
 ---
 
 ## Framework 11: CLAUDE.md Configuration Hierarchy
+
+*In this section*: one decision, as a short flow you can run in your head.
 
 ```
 Is this a personal preference (applies to all my work)?
@@ -275,6 +299,8 @@ Two refinements: (1) Claude Code actually loads *all* applicable CLAUDE.md files
 
 ## Framework 12: Context Management Strategy
 
+*In this section*: one decision, as a short flow you can run in your head.
+
 ```
 How big is the conversation history?
 ├── < 50% of context limit → No action needed
@@ -295,6 +321,8 @@ Is the same large document sent every request?
 
 ## Framework 13: Escalation Decision
 
+*In this section*: one decision, as a short flow you can run in your head.
+
 **Always escalate when**:
 - Max iterations reached (never exceed without escalation)
 - Agent confidence below threshold
@@ -312,6 +340,8 @@ Is the same large document sent every request?
 
 ## Framework 14: Tool Description Quality Check
 
+*In this section*: one decision, as a short flow you can run in your head.
+
 Before shipping a tool, verify the description answers:
 - [ ] What does it do? (1 sentence)
 - [ ] When should Claude use it vs similar tools?
@@ -326,6 +356,8 @@ If any checkbox is empty → the description is incomplete.
 
 ## The "Architect vs User" Mental Model
 
+*In this section*: a filter for spotting the architect's answer.
+
 Every exam question can be filtered through: "Is this what a user would do, or what an architect would design?"
 
 | User thinking | Architect thinking |
@@ -339,6 +371,8 @@ Every exam question can be filtered through: "Is this what a user would do, or w
 ---
 
 ## Quick Framework Reference Card
+
+*In this section*: every framework on one card.
 
 ```
 PARALLELISM:  Independent tasks → parallel. Dependent tasks → sequential.
@@ -356,11 +390,16 @@ ESCALATE:     Max iter | low confidence | sensitive action | repeated failures.
 ---
 
 ## Related Topics
+
+*In this section*: what to read before and after this page.
+
 - **All domain notes**: `01` through `05`
 - **Practice application**: `06-practice-scenarios.md`
 - **Last-day review**: `08-cheat-sheet.md`
 
 ## Further reading
+
+*In this section*: links to go deeper, starting with the official docs.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)

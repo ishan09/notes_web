@@ -10,6 +10,8 @@
 
 ## Domain 1 — Agentic Architecture & Orchestration (27%)
 
+*In this section*: what to know for this domain, sorted into must, should and nice to know, plus the common traps and architecture heuristics.
+
 ### MUST KNOW
 - The **agent loop** and how `stop_reason` drives it: `tool_use` → execute and continue; `end_turn` → done;
   `max_tokens` → **truncated, do not parse**; `pause_turn` → resume **without** an extra user message;
@@ -67,6 +69,8 @@
 ---
 
 ## Domain 3 — Claude Code Configuration & Workflows (20%)
+
+*In this section*: what to know for this domain, sorted into must, should and nice to know, plus the common traps and architecture heuristics.
 
 ### MUST KNOW
 - **CLAUDE.md is context, not enforcement.** Delivered as a user message after the system prompt; no compliance
@@ -131,6 +135,8 @@
 
 ## Domain 4 — Prompt Engineering & Structured Output (20%)
 
+*In this section*: what to know for this domain, sorted into must, should and nice to know, plus the common traps and architecture heuristics.
+
 ### MUST KNOW
 - **Explicit criteria** convert sampling into lookup and make behaviour testable — the highest-leverage
   technique, and named in the blueprint.
@@ -188,6 +194,8 @@
 ---
 
 ## Domain 2 — Tool Design & MCP Integration (18%)
+
+*In this section*: what to know for this domain, sorted into must, should and nice to know, plus the common traps and architecture heuristics.
 
 ### MUST KNOW
 - **Claude requests; your harness executes.** Every control lives in that gap.
@@ -255,6 +263,8 @@
 
 ## Domain 5 — Context Management & Reliability (15%)
 
+*In this section*: what to know for this domain, sorted into must, should and nice to know, plus the common traps and architecture heuristics.
+
 ### MUST KNOW
 - Render order **`tools → system → messages`**; caching is a **prefix match**; 4 breakpoints; a
   model-dependent minimum prefix (512–4,096 tokens, shorter prefixes silently do not cache); reads ~10% of base
@@ -310,6 +320,8 @@
 
 ## The universal traps (any domain)
 
+*In this section*: traps that appear in every domain.
+
 | Trap | Correct instinct |
 |---|---|
 | Solving security with a prompt instruction | Reduce capability; add a deterministic gate |
@@ -323,6 +335,8 @@
 
 ## The seven sentences worth memorising verbatim
 
+*In this section*: seven rules that answer most scenario questions.
+
 1. **If you can draw the flowchart, build the flowchart.**
 2. **Claude requests; your harness executes.**
 3. **CLAUDE.md is context; hooks and permissions are enforcement.**
@@ -332,6 +346,8 @@
 7. **You cannot make the model safe; you can make the consequences bounded.**
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)

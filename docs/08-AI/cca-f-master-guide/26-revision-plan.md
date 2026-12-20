@@ -4,6 +4,8 @@
 
 ## 26.1 Complete CCA-F topic checklist
 
+*In this section*: every exam topic as a checklist, by domain. Tick an item only when you can explain it without notes.
+
 Tick each only when you can **explain it to someone else without notes**. Items marked ★ are the highest-value
 per unit of study time.
 
@@ -114,6 +116,8 @@ per unit of study time.
 ---
 
 ## 26.2 The 7-day revision plan
+
+*In this section*: a 7-day plan that follows the domain weights.
 
 Assumes you have already read the guide once. Each day is ~3 hours; adjust proportionally.
 
@@ -232,11 +236,15 @@ memory; rank injection defences.
 
 ## 26.3 The night before
 
+*In this section*: what to do, and not do, the night before.
+
 - **Do not learn anything new.** Read §23 (decision trees) and §24.9 (top 100) only.
 - Re-read your own list of missed practice questions.
 - Sleep. Two minutes per question is a *reading speed* constraint as much as a knowledge one.
 
 ## 26.4 During the exam
+
+*In this section*: how to read and answer questions during the exam.
 
 1. **Read the constraint first.** Latency, cost, compliance, blast radius, determinism — the stem almost always
    names one, and it usually eliminates two options immediately.
@@ -255,6 +263,8 @@ memory; rank injection defences.
 Good luck.
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)

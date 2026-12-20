@@ -180,7 +180,7 @@ sound robotic, and never promise a result before you have it.
 - **Phone calls arrive narrowband.** Classic phone audio is sampled at 8 kHz, which loses detail that speech
   recognition uses. Test recognition on **real phone audio**, not studio recordings. Callers also use
   speakerphones in cars and airports, so test with noise.
-- **SIP vs WebRTC.** SIP (Session Initiation Protocol) connects phone networks to your media servers. WebRTC (Web
+- **SIP vs WebRTC.** [SIP](../ai-glossary.md#sip-session-initiation-protocol) (Session Initiation Protocol) connects phone networks to your media servers. WebRTC (Web
   Real-Time Communication) carries audio from browsers and apps, usually at better quality and lower latency.
 - **Echo and noise.** Echo cancellation stops the agent from hearing its own voice and "interrupting" itself.
   Noise suppression reduces false barge-ins.
@@ -398,6 +398,8 @@ Always also **listen to real calls**: transcripts hide tone, long pauses and peo
 
 *In this section*: write-ups and documentation on voice agents and vision.
 
+**Papers, guides and documentation**
+
 - [Twilio: Core latency in AI voice agents](https://www.twilio.com/en-us/blog/developers/best-practices/guide-core-latency-ai-voice-agents): mouth-to-ear budget and per-stage benchmarks
 - [Picovoice: Voice UX, latency, turn-taking and barge-in](https://picovoice.ai/guide/voice-agents/voice-ux-latency-turn-taking/)
 - [Deepgram: Voice agent architecture (STT, LLM, TTS pipeline design)](https://deepgram.com/learn/voice-agent-architecture-stt-llm-tts-pipeline-design)
@@ -415,3 +417,8 @@ Always also **listen to real calls**: transcripts hide tone, long pauses and peo
 **OpenAI: useful to compare approaches**
 
 - [Realtime API guide](https://developers.openai.com/api/docs/guides/realtime): a speech-to-speech API, for comparison with cascaded pipelines
+
+**Practice**
+
+- Run the WER (word error rate) function on a transcript you make with any speech-to-text tool, and check names and numbers separately.
+- Fill in the latency budget for a voice agent you design: speech-to-text, model, text-to-speech and network, and see which part to cut first.

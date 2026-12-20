@@ -22,6 +22,16 @@ flowchart LR
     P --> N["Next — don't overrun"]
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Read scenario | Read once, quickly |
+| Name the constraint | The one requirement that decides the answer |
+| Eliminate | Cross out over-built options and options without governance |
+| Pick simplest option | The least complex choice that still meets the constraint |
+| Next | Move on within the time limit |
+
 ---
 
 ## Set 1 — Foundations and Prompt Fluency

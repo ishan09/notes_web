@@ -184,6 +184,8 @@ The model sees both the extracted text and an image of each page, so it handles 
 
 *In this section*: how to split parsed text into retrievable pieces, with a decision diagram by document type. Read it before choosing a chunk size.
 
+> **Basics**: why chunk size is a trade-off, practical defaults and overlap are explained once in [CCA-F §10.3 Chunking](../cca-f-master-guide/10-rag-and-knowledge.md#103-chunking); this section adds the decision flow and a runnable comparison.
+
 **What**: splitting parsed text into retrievable units.
 
 **Why**: chunks too large dilute relevance and waste tokens; chunks too small lose context ("it" with no referent, a table row without headers).
@@ -196,6 +198,17 @@ flowchart TD
     D -->|"Code"| C["Split by function/class<br/>(AST-aware)"]
     D -->|"Answers need surrounding context"| PC["Parent-child:<br/>retrieve small chunks,<br/>return the parent section"]
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Document structure? | Pick the chunking method from the shape of the document |
+| Structure-aware | Split at headings and keep the heading path in each chunk |
+| One item = one chunk | Each FAQ, ticket or product is its own chunk |
+| Recursive split | Split by paragraph, then sentence, to a target size with some overlap |
+| Split by function/class | For code, split along the AST (abstract syntax tree), not by line count |
+| Parent-child | Search small chunks but give the model the larger section they came from |
 
 | Strategy | Good for | Trade-off |
 |---|---|---|
@@ -248,6 +261,71 @@ def contextualize(doc_text: str, chunk_text: str) -> str:
 ```
 
 Prompt caching matters here: the same long document is sent once per chunk, so caching it makes the per-chunk cost mostly the short chunk and the one-line answer.
+
+### Worked example: fixed-size vs structure-aware chunking
+
+*In this section*: a script that chunks a short refund policy both ways and checks whether the chunk holding a table row also holds its heading and table header, which is what retrieval needs.
+
+```python
+# chunkers.py: fixed-size vs structure-aware chunking on a small policy document
+DOC = """# Refund policy
+## Eligibility
+Items can be returned within 30 days of delivery. Items must be unused.
+## Refund amounts
+| Item type | Refund |
+|---|---|
+| Unopened | 100% |
+| Opened | 80% |
+## Exceptions
+Gift cards and digital downloads are not refundable."""
+
+def fixed_size(text, size=80, overlap=10):
+    chunks, start = [], 0
+    while start < len(text):
+        chunks.append(text[start:start + size])
+        start += size - overlap
+    return chunks
+
+def structure_aware(text):
+    chunks, path, cur = [], [], []
+    for line in text.split("\n"):
+        if line.startswith("#"):
+            if cur: chunks.append(" > ".join(path) + "\n" + "\n".join(cur)); cur = []
+            level = len(line) - len(line.lstrip("#"))
+            path = path[:level - 1] + [line.lstrip("# ")]
+        else:
+            cur.append(line)
+    if cur: chunks.append(" > ".join(path) + "\n" + "\n".join(cur))
+    return chunks
+
+for name, chunks in [("fixed-size (80 chars, 10 overlap)", fixed_size(DOC)), ("structure-aware", structure_aware(DOC))]:
+    print(f"== {name}: {len(chunks)} chunks")
+    for i, c in enumerate(chunks, 1):
+        print(f"  {i}. {c.replace(chr(10), ' / ')!r}")
+    # The question "how much do I get back for an opened item?" needs the 80% row AND to know it is a refund amount
+    hit = [c for c in chunks if "Opened | 80%" in c]
+    ok = bool(hit) and "Refund amounts" in hit[0] and "Item type" in hit[0]
+    print(f"  chunk with the 80% row also has its heading and table header: {ok}\n")
+```
+
+Output:
+
+```text
+== fixed-size (80 chars, 10 overlap): 4 chunks
+  1. '# Refund policy / ## Eligibility / Items can be returned within 30 days of delivery.'
+  2. ' delivery. Items must be unused. / ## Refund amounts / | Item type | Refund | / |---|-'
+  3. 'd | / |---|---| / | Unopened | 100% | / | Opened | 80% | / ## Exceptions / Gift cards and '
+  4. 'cards and digital downloads are not refundable.'
+  chunk with the 80% row also has its heading and table header: False
+
+== structure-aware: 3 chunks
+  1. 'Refund policy > Eligibility / Items can be returned within 30 days of delivery. Items must be unused.'
+  2. 'Refund policy > Refund amounts / | Item type | Refund | / |---|---| / | Unopened | 100% | / | Opened | 80% |'
+  3. 'Refund policy > Exceptions / Gift cards and digital downloads are not refundable.'
+  chunk with the 80% row also has its heading and table header: True
+```
+
+**What it shows**: fixed-size chunking cut the table away from its heading and header row, so a search for "refund for an opened item" finds a chunk that says `| Opened | 80% |` with no sign that 80% is a refund amount. The structure-aware chunker keeps each section whole and prefixes the heading path (`Refund policy > Refund amounts`), so the chunk is understandable on its own. Real documents need a size limit too: split long sections by paragraph, but never inside a table.
 
 ---
 
@@ -329,6 +407,18 @@ sequenceDiagram
     W->>IDX: delete all chunks of doc 17
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Source system | Where documents live (wiki, drive, database) |
+| Change feed / webhook / poller | How you learn that a document changed or was deleted |
+| Queue | Buffers change events so the worker can catch up |
+| Ingestion worker | Parses, chunks and embeds changed documents |
+| Index | The search index the RAG system queries |
+| version | Lets the worker delete old chunks so stale text never stays searchable |
+| op: delete | A deleted source document must remove all its chunks |
+
 **Why**: stale or deleted content in answers is both a quality bug and a compliance risk (e.g., a withdrawn policy or a document someone was removed from).
 
 **How**:
@@ -356,6 +446,17 @@ flowchart LR
     IDX --> API
     API --> LLM["LLM sees only permitted chunks"]
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| User (groups) | The person asking, with the groups they belong to |
+| RAG service | Your retrieval-augmented generation backend |
+| IdP / directory | Identity provider that says which groups the user is in |
+| Search with filter | Only return chunks whose ACL (access control list) groups overlap the user's groups |
+| Index with ACL metadata | Each chunk stores which groups may read it |
+| LLM sees only permitted chunks | The model never receives text the user may not read |
 
 **How**:
 - Copy [ACLs](../ai-glossary.md#acl-access-control-list) (Access Control Lists: users/groups) into chunk metadata at ingestion and **filter at query time**, before results reach the LLM. The user's groups come from the IdP (identity provider, e.g. Entra ID or Okta), never from the user's message or the model.
@@ -434,12 +535,35 @@ Before promising a RAG solution, check:
 
 *In this section*: questions interviewers ask about ingestion, with the key points of a good answer.
 
-1. **RAG answers cite a policy that was withdrawn last month. Why, and how do you fix it?** Deletes/updates aren't propagated. Add change events with tombstones, reconciliation jobs, version metadata and an index-lag SLO.
-2. **How do you stop users seeing documents they lack access to?** [ACL](../ai-glossary.md#acl-access-control-list) (Access Control List) metadata on chunks, filtered at query time using the user's groups, with permission changes synced as events.
-3. **Answers about numbers in tables are wrong.** Use a layout-aware parser, keep tables as Markdown/HTML with headers, or route numeric questions to a structured/SQL path.
-4. **How do you change the embedding model with zero downtime?** Blue/green index from stored parsed output, compare with evals, dual-write, switch alias, keep rollback.
-5. **How do you choose chunk size?** Build a retrieval eval, test a few strategies and sizes, pick by recall and answer quality — and prefer structure-aware chunking when documents have headings.
-6. **Ingestion costs too much.** Skip unchanged docs with content hashes, batch embeddings, store parsed output, embed only needed fields, use a cheaper embedding model if evals allow.
+<details><summary>1. RAG answers cite a policy that was withdrawn last month. Why, and how do you fix it?</summary>
+
+Deletes and updates were never sent to the index, so the old chunks are still searchable. Add change events (webhooks or a change feed) that delete all chunks of a removed document, store a version on each chunk, run a daily reconciliation job to catch missed events, and set an SLO (service level objective) for index lag. See [Freshness](#freshness--incremental-ingestion-and-deletes).
+</details>
+
+<details><summary>2. How do you stop users seeing documents they lack access to?</summary>
+
+Store [ACL](../ai-glossary.md#acl-access-control-list) (access control list) groups on every chunk, and filter the search by the user's groups **before** results reach the model. Sync permission changes as events. Never filter the answer afterwards: the model has already seen the text. See [Permissions](#permissions--security-trimmed-retrieval).
+</details>
+
+<details><summary>3. Answers about numbers in tables are wrong.</summary>
+
+The parser probably flattened tables into word soup. Use a layout-aware parser, keep each table whole with its header row (as Markdown or HTML), and consider sending numeric questions to a structured path (SQL over extracted tables). Build eval cases with table questions to prove the fix. See [Parsing](#parsing--turning-files-into-structured-text).
+</details>
+
+<details><summary>4. How do you change the embedding model with zero downtime?</summary>
+
+Build a new index next to the old one (blue/green) from stored parsed output, compare the two with retrieval evals, write updates to both while you switch, then move the alias to the new index and keep the old one for rollback. Vectors from different embedding models cannot be mixed. See [Re-indexing safely](#re-indexing-safely-bluegreen-index).
+</details>
+
+<details><summary>5. How do you choose chunk size?</summary>
+
+Measure it. Build a retrieval eval (questions with known source passages), test a few strategies and sizes, and pick by recall and answer quality. When documents have headings, structure-aware chunking usually beats any fixed size. See [Chunking](#chunking--choosing-a-strategy).
+</details>
+
+<details><summary>6. Ingestion costs too much.</summary>
+
+Skip unchanged documents using content hashes, batch embedding calls, store parsed output so re-indexing doesn't re-parse, embed only the fields you search, and try a cheaper embedding model if evals allow. See [Freshness](#freshness--incremental-ingestion-and-deletes) and [Embeddings and indexing](#embeddings-and-indexing).
+</details>
 
 ---
 

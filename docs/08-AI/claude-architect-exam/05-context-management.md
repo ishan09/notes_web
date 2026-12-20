@@ -6,6 +6,8 @@
 
 ## The Context Window Constraint
 
+*In this section*: what has to fit in the context window.
+
 Claude's context window is finite. Everything that matters must fit: system prompt + conversation history + tool results + the current request + the response to generate.
 
 **Current Claude limits** (approximate, at the time of writing — check the models page or the Models API, whose `max_input_tokens` field gives each model's window):
@@ -18,6 +20,8 @@ Claude's context window is finite. Everything that matters must fit: system prom
 ---
 
 ## Context Bloat Prevention
+
+*In this section*: where context bloat comes from and three ways to stop it.
 
 ### The Four Sources of Context Bloat
 
@@ -90,6 +94,8 @@ if iteration % 10 == 0:
 
 ## Prompt Caching
 
+*In this section*: what to cache, what not to, and how.
+
 **[Prompt caching](../ai-glossary.md#prompt-caching--prefix-caching)** stores portions of the prompt at Anthropic's infrastructure, avoiding reprocessing the same tokens on every call.
 
 ### What to cache:
@@ -135,6 +141,8 @@ print(response.usage.cache_read_input_tokens)      # > 0 on later calls (cache h
 ---
 
 ## RAG Architecture for Knowledge-Heavy Apps
+
+*In this section*: retrieving only the relevant pieces of a knowledge base.
 
 ### What is RAG?
 
@@ -201,6 +209,8 @@ User Query → [Embedder] → query vector → [Search] → Top K chunks
 
 ## Retrieval Quality
 
+*In this section*: chunking, hybrid search and contextual embeddings.
+
 The quality of RAG answers depends entirely on retrieval quality. Claude can't answer well with wrong documents.
 
 ### Chunking strategies:
@@ -241,13 +251,15 @@ Content: {chunk.text}
 # Embed this enriched chunk (49% improvement in retrieval accuracy)
 ```
 
-**Where the 49% comes from**: it is from Anthropic's "Contextual Retrieval" write-up, and it measures something slightly different from the snippet above. There, an LLM reads the *whole document* and writes a short, chunk-specific context ("This chunk is from ACME's Q2 2023 10-Q; the previous quarter's revenue was $314M...") which is prepended before **both** embedding and BM25 indexing. That combination cut the top-20 retrieval failure rate by 49%, and by 67% when a reranker was added. Prepending title and section headings, as above, is the cheap version of the same idea — helpful, but don't quote the 49% for it. Prompt caching keeps the per-chunk LLM calls affordable, because the full document is cached across all its chunks.
+**Where the 49% comes from**: it is from Anthropic's "Contextual Retrieval" write-up, and it measures something slightly different from the snippet above. There, an LLM reads the *whole document* and writes a short, chunk-specific context ("This chunk is from ACME's Q2 2023 10-Q; the previous quarter's revenue was $314M...") which is prepended before **both** embedding and BM25 indexing. That combination cut the top-20 retrieval failure rate by 49%, and by 67% when a reranker was added. Prepending title and section headings, as above, is the cheap version of the same idea — helpful, but don't quote the 49% for it. Prompt caching keeps the per-chunk LLM calls affordable, because the full document is cached across all its chunks. (ACME is a made-up company name; a 10-Q is the quarterly financial report US public companies file.)
 
 **Why it matters — a mini example**: the chunk "Revenue grew 3% over the previous quarter" embeds almost identically for every company and every quarter. A query like "ACME Q2 2023 revenue growth" can then retrieve the wrong one. With context prepended, the chunk carries "ACME" and "Q2 2023", so both the embedding and the keyword index can match it.
 
 ---
 
 ## Error Handling & Graceful Degradation
+
+*In this section*: retries with backoff and degrading gracefully.
 
 ### Retry with exponential backoff:
 ```python
@@ -314,6 +326,8 @@ def get_answer(query):
 
 ## Escalation Patterns
 
+*In this section*: when a system should stop and involve a person.
+
 **When should a system stop and involve a human?**
 
 Define escalation conditions explicitly:
@@ -343,6 +357,8 @@ def escalate(context, reason):
 ---
 
 ## 🧠 Decision Framework
+
+*In this section*: how to choose between the options in this domain.
 
 ### Context strategy selection:
 
@@ -379,6 +395,8 @@ def escalate(context, reason):
 
 ## 🔍 Failure Modes & Debugging
 
+*In this section*: what goes wrong in this domain and how to find the cause.
+
 | Failure | Root Cause | Fix |
 |---|---|---|
 | Context truncation | History grew too long | Add compression at 80% threshold |
@@ -394,6 +412,8 @@ def escalate(context, reason):
 
 ## ⚖️ Trade-offs
 
+*In this section*: the main trade-offs in this domain, side by side.
+
 | Choice | Latency | Cost | Accuracy | Complexity |
 |---|---|---|---|---|
 | Include docs directly | Low | Higher (tokens) | Highest | Low |
@@ -406,6 +426,8 @@ def escalate(context, reason):
 ---
 
 ## 📊 Evaluation & Metrics
+
+*In this section*: what to measure to know this part of the system works.
 
 | Metric | What it tells you | Target |
 |---|---|---|
@@ -420,6 +442,8 @@ def escalate(context, reason):
 
 ## 🔗 Cross-domain Connections
 
+*In this section*: how this domain links to the others.
+
 - **→ Agentic Architecture**: Long agent sessions are the primary source of context bloat
 - **→ Prompt Engineering**: Token-efficient prompts directly reduce context pressure; caching is a prompt technique
 - **→ Tool Design**: Tool response verbosity is a major context consumer — design tools to return minimal data
@@ -428,6 +452,8 @@ def escalate(context, reason):
 ---
 
 ## Quick Check
+
+*In this section*: questions to answer from memory before you move on.
 
 1. At what context utilization % should you start compression? (80%)
 2. When should you NOT use RAG? (Small/stable knowledge base, latency-critical, creative tasks)
@@ -438,6 +464,8 @@ def escalate(context, reason):
 ---
 
 ## Interview / Exam Questions
+
+*In this section*: exam-style questions with answers.
 
 **Q: A RAG system returns factually wrong answers 20% of the time. What's the most likely cause and fix?**
 A: Poor retrieval quality — wrong chunks are being retrieved. Fix: implement hybrid search (BM25 + semantic), improve chunking strategy, add contextual embeddings (prepend document title/section to chunks). Secondarily, add "only answer from the provided documents" instruction and require citations.
@@ -454,6 +482,8 @@ A: Set a max_retries limit (typically 3), use exponential backoff with jitter be
 ---
 
 ## ⚡ Cheat Sheet
+
+*In this section*: this page on one screen, for last-minute revision.
 
 ```
 CONTEXT MANAGEMENT:
@@ -495,12 +525,17 @@ KEY METRICS:
 ---
 
 ## Related Topics
+
+*In this section*: what to read before and after this page.
+
 - **Previous**: `04-tool-design-and-mcp.md`
 - **Next**: `06-practice-scenarios.md`
 - **Related**: `01-agentic-architecture.md` (escalation patterns), `03-prompt-engineering.md` (caching, token efficiency)
 - **Decision guide**: `07-decision-frameworks.md`
 
 ## Further reading
+
+*In this section*: links to go deeper, starting with the official docs.
 
 - [Effective context engineering for AI agents (Anthropic)](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (article)
 - [Context windows (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/context-windows) (official docs)

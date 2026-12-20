@@ -455,6 +455,8 @@ approaches, then build a small suite from **your** users' real patterns.
 
 *In this section*: papers, surveys and documentation on agent memory.
 
+**Papers, guides and documentation**
+
 - [Memory for autonomous LLM agents: mechanisms, evaluation and emerging frontiers (survey, arXiv 2603.07670)](https://arxiv.org/abs/2603.07670)
 - [Park et al.: Generative Agents (paper)](https://arxiv.org/abs/2304.03442): memory streams with relevance, recency and importance
 - [Packer et al.: MemGPT, LLMs as operating systems (paper)](https://arxiv.org/abs/2310.08560): paging memory in and out of the context window
@@ -473,3 +475,8 @@ approaches, then build a small suite from **your** users' real patterns.
 **Independent practitioners**
 
 - [Lilian Weng: LLM-powered autonomous agents](https://lilianweng.github.io/posts/2023-06-23-agent/): planning, memory and tool use in one overview
+
+**Practice**
+
+- Run the memory-extraction example on ten of your own chat transcripts and check each saved memory: is it true, still current and worth keeping?
+- Design the memory schema (what, scope, source, expiry) for one assistant, and write how a user would see and delete their memories.

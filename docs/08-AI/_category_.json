@@ -3,8 +3,7 @@
   "position": 11,
   "collapsed": true,
   "link": {
-    "type": "generated-index",
-    "description": "Notes on AI & Claude.",
-    "slug": "/AI"
+    "type": "doc",
+    "id": "AI/index"
   }
 }

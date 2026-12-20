@@ -7,7 +7,7 @@ sidebar_position: 5
 
 > **How to use this page**: terms are alphabetical. Each entry gives the **full form** (for abbreviations), a plain-English **what it is**, **why it matters**, and an example where it helps. Pages across the AI section link here the first time they use a term.
 
-**Jump to**: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [X](#x) · [Y](#y)
+**Jump to**: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [X](#x) · [Y](#y) · [Z](#z)
 
 ---
 
@@ -54,6 +54,12 @@ sidebar_position: 5
 **Why it matters**: exact search over millions of vectors is too slow for interactive use. ANN indexes such as [HNSW](#hnsw-hierarchical-navigable-small-world) and [IVF](#ivf-inverted-file-index) make vector search take milliseconds.
 **Trade-off**: speed versus [recall](#recall-and-recallk). You tune it with parameters such as `ef_search`.
 
+### Annoy (Approximate Nearest Neighbors Oh Yeah)
+
+**What**: an open-source [ANN](#ann-approximate-nearest-neighbour) library from Spotify (2013) that builds a **forest of random-projection trees**: each tree splits the space in half again and again, and a search checks the leaves the query falls into.
+**Strength / limit**: produces small read-only index files that many processes can share; vectors cannot be added after the index is built.
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
+
 ### API (Application Programming Interface)
 
 **What**: a defined way for one program to call another, e.g., sending an HTTP request to a model provider and getting a JSON response back.
@@ -90,6 +96,11 @@ sidebar_position: 5
 
 **What**: a model that turns the query and each document into vectors **separately**. Similarity is then a cheap vector comparison. Embedding models are bi-encoders.
 **Contrast**: a [cross-encoder](#cross-encoder) reads the query and document **together**, which is more accurate but much slower. That is why bi-encoders retrieve and cross-encoders [rerank](#reranker--reranking).
+
+### Binary quantisation
+
+**What**: compressing a vector by keeping **one bit per number** (its sign), making it 32× smaller than float32. Search scans the bits cheaply, then **rescores** a shortlist with the full vectors to recover accuracy.
+**Trade-off**: biggest memory saving of the quantisation options, biggest recall loss. See [scalar quantisation](#scalar-quantisation), [PQ](#pq-product-quantisation) and the [worked example](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
 
 ### BLEU (Bilingual Evaluation Understudy)
 
@@ -198,6 +209,11 @@ sidebar_position: 5
 **What**: the range in which the true value probably lies, given the sample you measured. A "95% interval" is built so that 95 out of 100 such intervals contain the true value.
 **Why it matters in evals**: a pass rate from a test set is an estimate. 85% on 100 cases is really "about 77% to 91%"; on 2,000 cases it is "about 83% to 87%". Report the interval, not just the number.
 **See**: [Read the numbers honestly](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-5--read-the-numbers-honestly).
+
+### Confusion matrix (TP, FP, FN, TN)
+
+**What**: a 2 × 2 table of a classifier's results. **TP** (true positive): predicted yes, really yes. **FP** (false positive): predicted yes, really no, a false alarm. **FN** (false negative): predicted no, really yes, a miss. **TN** (true negative): predicted no, really no.
+**Why**: [precision](#precision-classification), recall and [F1](#f1-score) are all computed from these four counts. See [Classic ML basics](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md).
 
 ### Confidence score / Calibration
 
@@ -365,6 +381,12 @@ for block in response.content:
 **What**: a single score combining **precision** (how many flagged items are correct) and **recall** (how many correct items were found). It is their harmonic mean: `2 × P × R / (P + R)`.
 **When**: classification and extraction evals where both false positives and false negatives matter. TP, FP and FN stand for true positives, false positives and false negatives.
 
+### FAISS (Facebook AI Similarity Search)
+
+**What**: Meta's open-source library for vector search, offering exact (flat), [IVF](#ivf-inverted-file-index), [PQ](#pq-product-quantisation), [HNSW](#hnsw-hierarchical-navigable-small-world) and [LSH](#lsh-locality-sensitive-hashing) indexes on CPU and GPU (Johnson, Douze and Jégou, 2017).
+**Why it matters**: the reference toolkit; many vector databases use it or copy its index designs.
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
+
 ### Faithfulness / Groundedness
 
 **What**: whether every claim in an answer is **supported by the retrieved sources**. This is different from being *true*: a true fact that isn't in the sources is still ungrounded.
@@ -404,6 +426,11 @@ Message: My card was declined but the order still shipped. →
 **When not to**: for facts that change. Use RAG for those. Fine-tuned knowledge goes stale and can't be cited.
 **At the time of writing**: current Claude models have no self-serve fine-tuning, and OpenAI's self-serve fine-tuning API shut down on 15 December 2026; fine-tuning is now mostly done on open-weight and small models. See [Fine-tuning, distillation and synthetic data](./ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md).
 **Example**: a team fine-tunes a small open-weight model on 5,000 pairs of "raw call transcript → summary in our 4-heading house format". The model learns the format reliably. It would be the wrong tool for teaching it this quarter's price list, which belongs in a retrievable document.
+
+### FP16 / BF16 / FP8 / INT4 (number precision)
+
+**What**: how many bits store each model weight. FP16 and BF16 (16-bit floating point, two formats with different ranges) use 2 bytes per parameter and are the usual full-quality serving precision. FP8 uses 1 byte; INT4 (4-bit integer) uses half a byte.
+**Why it matters**: weight memory ≈ parameters × bytes per parameter, so a 70B model needs about 140 GB at FP16 and about 35–40 GB at 4-bit. Lower precision fits on fewer GPUs but can lose some quality; see [Quantisation](#quantisation) and [GPU memory sizing](./ai-engineering-architecture/15-inference-capacity-planning.md#gpu-memory-sizing-the-ceiling-on-concurrency).
 
 ### Full-text index / Inverted index
 
@@ -478,6 +505,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 
 ## H
 
+### H100 / H200 (NVIDIA data-centre GPUs)
+
+**What**: NVIDIA GPU models widely used to serve LLMs. An H100 has 80 GB of memory; the H200 has 141 GB of faster memory, so it holds bigger models or more [KV cache](#kv-cache-keyvalue-cache) per card. The older A100 has 40 or 80 GB.
+**Why it matters**: GPU memory and memory bandwidth set how many requests a server can handle at once. See [Inference capacity planning](./ai-engineering-architecture/15-inference-capacity-planning.md).
+
 ### Hallucination
 
 **What**: a fluent, confident output that is false or unsupported by the sources.
@@ -509,6 +541,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 **What**: the most popular [ANN](#ann-approximate-nearest-neighbour) index. It links vectors into a **multi-layer graph**. The top layers have few nodes with long-distance links, like motorways; lower layers have more nodes with short links, like local streets.
 **How a search works**: start at the top layer, greedily move to the neighbour closest to the query, drop down a layer when no neighbour is closer, and repeat until the bottom layer. Then return the best `k` found.
 **Trade-offs**: fast with high recall, but uses lots of memory and is slow to build. Tune it with `M` (links per node, set at build time) and [`ef_search`](#ef_search-hnsw-search-width) (set at query time).
+
+### Hnswlib
+
+**What**: a small open-source C++ library (with Python bindings) implementing only the [HNSW](#hnsw-hierarchical-navigable-small-world) graph index, from the authors of the HNSW paper (Malkov and Yashunin, 2016).
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
 
 ### Hooks (Claude Code)
 
@@ -607,6 +644,12 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 ## K
 
+### k-NN (k-Nearest Neighbours)
+
+**What**: finding the *k* stored vectors most similar to a query. **Exact** k-NN scores the query against every vector, ranks them and returns the top *k*: precise but slow, since cost grows with the number of vectors times their dimensions. [ANN](#ann-approximate-nearest-neighbour) indexes approximate it much faster.
+**When**: exact k-NN for small datasets (up to roughly 100K vectors) and as the ground truth for measuring an ANN index's [recall](#recall-and-recallk).
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
+
 ### KB (Knowledge Base)
 
 **What**: the collection of documents an assistant can search, often the indexed corpus behind RAG. Amazon Bedrock calls its managed RAG feature "Knowledge Bases".
@@ -671,6 +714,12 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: the observed tendency of models to use information at the **start and end** of a long context better than information in the middle.
 **Mitigation**: rerank and keep few chunks; place the best evidence first (and last).
+
+### LSH (Locality-Sensitive Hashing)
+
+**What**: an [ANN](#ann-approximate-nearest-neighbour) method that hashes vectors so that **similar vectors tend to get the same hash** (for example, the signs of a few random projections). A search only checks vectors in the query's hash buckets; several hash tables reduce misses.
+**Trade-off**: simple and needs no training, but needs many tables for good recall on dense embeddings, so graph ([HNSW](#hnsw-hierarchical-navigable-small-world)) and cluster ([IVF](#ivf-inverted-file-index)) indexes usually win.
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
 
 ### LSP (Language Server Protocol)
 
@@ -977,6 +1026,16 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **Why**: a coding agent runs shell commands chosen by a model that can be manipulated, so the blast radius must be contained: no secrets inside, limited network access, destroyed after the task.
 **Example**: each agent task gets a fresh microVM with the repository checked out; it is deleted when the PR opens. See [Design 3](./ai-engineering-architecture/11-ai-system-design-walkthroughs/03-coding-agent-platform.md).
 
+### Scalar quantisation
+
+**What**: compressing each number in a vector from 32-bit float to a smaller type, usually 8-bit integer (int8), making vectors 4× smaller. Often combined with rescoring the top results using the full vectors.
+**Trade-off**: small recall loss for a large memory saving. See [binary quantisation](#binary-quantisation) and [PQ](#pq-product-quantisation).
+
+### ScaNN (Scalable Nearest Neighbors)
+
+**What**: Google Research's open-source vector search library (2020). It partitions vectors into buckets and uses *anisotropic* quantisation, which keeps the compression error that most affects inner-product ranking small.
+**See**: [vector search algorithms and libraries](./cca-f-master-guide/10-rag-and-knowledge.md#1054-vector-search-algorithms-and-libraries).
+
 ### SDK (Software Development Kit)
 
 **What**: a library that wraps an API so it is easier to use from a programming language, e.g., the `anthropic` Python SDK.
@@ -1009,6 +1068,10 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **What**: two ways of reporting shared costs to the teams that cause them. **Showback** shows each team what it spent; **chargeback** actually bills that amount to the team's budget.
 **Why**: teams that see their AI spend start to optimise it; chargeback makes the cost part of their own planning.
 **Example**: the gateway's usage log shows the search team spent $42K on model calls last month, 70% of it on one batch job. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs/05-internal-ai-gateway.md).
+
+### SIP (Session Initiation Protocol)
+
+**What**: the standard protocol for setting up phone calls over the internet. A voice AI uses it to connect the phone network (via a telephony provider) to its media servers. Browser and app audio usually uses [WebRTC](#webrtc-web-real-time-communication) instead. See [Voice and multimodal systems](./ai-engineering-architecture/14-voice-and-multimodal-systems.md).
 
 ### SJR (Situational Judgement Response)
 
@@ -1297,12 +1360,20 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 
 ---
 
-## X
+## W
+
+### WebRTC (Web Real-Time Communication)
+
+**What**: a browser and mobile standard for low-latency audio and video between a user's device and a server. Voice assistants in web or mobile apps use it; phone calls arrive over [SIP](#sip-session-initiation-protocol).
 
 ### WER (Word Error Rate)
 
 **What**: the standard accuracy measure for speech-to-text: (words substituted + deleted + inserted) ÷ words actually spoken.
 **Example**: the caller says 10 words; the transcript gets one wrong and misses one → WER = 2 ÷ 10 = 20%. Measure it separately on the words that matter, such as names and codes. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
+
+---
+
+## X
 
 ### XML (Extensible Markup Language)
 
@@ -1315,6 +1386,15 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 ### YAML (YAML Ain't Markup Language)
 
 **What**: a human-friendly configuration format that uses indentation instead of braces. It is common for CI pipelines, Kubernetes and eval configs.
+
+---
+
+## Z
+
+### ZDR (Zero Data Retention)
+
+**What**: an arrangement where the model provider does not store your prompts and outputs after returning the response (beyond what is needed for abuse checks, depending on the contract).
+**Common mistake**: ZDR controls **how long** data is kept, not **where** it is processed. For residency, use regional endpoints or region controls. Some models are not available under ZDR; check the provider's current docs. See [Data rights and residency](./ai-engineering-architecture/07-data-rights-residency-and-agent-autonomy.md#residency-applies-to-derived-data-too).
 
 ---
 

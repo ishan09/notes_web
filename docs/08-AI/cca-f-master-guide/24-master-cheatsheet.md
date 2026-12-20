@@ -7,6 +7,8 @@
 
 ## 24.1 Important definitions
 
+*In this section*: short definitions of the key terms, grouped by area.
+
 ### Model and API
 | Term | One line |
 |---|---|
@@ -68,6 +70,8 @@
 
 ## 24.2 Architecture patterns — one page
 
+*In this section*: every architecture pattern on one page.
+
 | Pattern | Shape | Choose when | Disqualifier |
 |---|---|---|---|
 | **Simple [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) app** | in → call → validate → out | Pure transformation | Needs private data or actions |
@@ -89,6 +93,8 @@
 
 ## 24.3 Trade-off matrix
 
+*In this section*: the main options compared on the properties that decide most arguments.
+
 | | Setup cost | Run cost | Latency | Predictability | Adds knowledge | Adds behaviour | Citations | Access control | Debuggability |
 |---|---|---|---|---|---|---|---|---|---|
 | **Long context** | Very low | High per call (low if cached) | Med | High | ✅ | ❌ | ✅ (citations) | ❌ shared prefix | High |
@@ -105,6 +111,8 @@
 ---
 
 ## 24.4 Security checklist
+
+*In this section*: a security checklist to run on any design.
 
 - [ ] Threat model written; **trust boundaries drawn** (what is untrusted: retrieved docs, tool output, web
       pages, email, uploads, PR content, third-party MCP output)
@@ -136,6 +144,8 @@
 
 ## 24.5 Reliability checklist
 
+*In this section*: a reliability checklist to run on any design.
+
 - [ ] `stop_reason` fully handled: `tool_use`, `end_turn`, `max_tokens`, `pause_turn`, `refusal`, `stop_sequence`
 - [ ] `stop_details` read only when `stop_reason == "refusal"`
 - [ ] Full `response.content` appended to history (never reconstructed from text)
@@ -158,6 +168,8 @@
 
 ## 24.6 Evaluation checklist
 
+*In this section*: an evaluation checklist to run on any design.
+
 - [ ] Golden set built **before** prompt tuning; disjoint from few-shot examples
 - [ ] Composition: ~50% typical, ~25% edge, ~15% adversarial, ~10% regression cases from past bugs
 - [ ] Held-out test set, looked at rarely
@@ -177,6 +189,8 @@
 
 ## 24.7 Production readiness checklist
 
+*In this section*: a checklist to run before going to production.
+
 - [ ] Model IDs **pinned**; migration runbook exists
 - [ ] `prompt_version`, `model`, `schema_version` in every trace; replay possible
 - [ ] Rollback is a **config flag flip**, not a deploy
@@ -195,6 +209,8 @@
 ---
 
 ## 24.8 Common exam traps
+
+*In this section*: the traps exam questions set most often.
 
 | Trap | Correct answer |
 |---|---|
@@ -228,6 +244,8 @@
 ---
 
 ## 24.9 Top 100 things to know for CCA-F
+
+*In this section*: 100 facts to know for the exam, grouped by area.
 
 **Model & API (1–15)**
 1. One endpoint: `POST /v1/messages`; tools, structured outputs and thinking are parameters of it.
@@ -354,6 +372,8 @@
 100. "How would I know it broke?" is the tiebreaker between two plausible architectures.
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)

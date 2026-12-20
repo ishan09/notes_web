@@ -9,7 +9,41 @@
 
 ---
 
+**Chapter map** — this is a long chapter, so jump to the part you need:
+
+| Section | What it covers |
+|---|---|
+| [10.1 RAG fundamentals](#101-rag-fundamentals) | What RAG (retrieval-augmented generation) is, why it exists, and the full pipeline from ingestion to grounded answer. |
+| [10.2 Data ingestion](#102-data-ingestion) | Turning raw documents into clean text, where most RAG quality is won or lost. |
+| [10.3 Chunking](#103-chunking) | The trade-off in chunk size, practical defaults, and when overlap helps. |
+| [10.4 Embeddings](#104-embeddings-engineering-knowledge) | What embeddings are, how similarity is measured, and how to choose an embedding model. |
+| [10.5 Vector databases](#105-vector-databases) | How vector databases find similar chunks, how keyword search (BM25) works, how to fuse the two with RRF (reciprocal rank fusion), and the vector search algorithms and libraries (k-NN, IVF, LSH, trees, HNSW, quantisation; FAISS, ScaNN, Annoy, Hnswlib). |
+| [10.6 Retrieval](#106-retrieval) | Query rewriting, the latency budget, metadata filters, and deciding whether you need keyword search or a reranker. |
+| [10.7 Reranking](#107-reranking) | How a cross-encoder reranker reorders candidates, and when it is worth its latency. |
+| [10.8 Generation, grounding and citation](#108-generation-grounding-and-citation) | Assembling context, citations on Claude, and checking that the answer is supported by the sources. |
+| [10.9 Advanced RAG](#109-advanced-rag) | Advanced techniques, and when agentic RAG beats a fixed retrieve-then-answer pipeline. |
+| [10.10 RAG failure modes](#1010-rag-failure-modes) | How RAG fails, and why you inspect the retrieved chunks before blaming the model. |
+| [10.11 RAG security](#1011-rag-security-high-value) | Access-controlled retrieval, tenant isolation, sensitive data, and injection through documents. |
+
+**Quick lookup: I need to…**
+
+| I need to… | Go to |
+|---|---|
+| See the whole RAG pipeline at once | [§10.1.2](#1012-the-architecture) |
+| Pick a chunk size | [§10.3.2](#1032-practical-defaults) |
+| Combine vector and keyword search | [§10.5.3](#1053-fusing-dense-and-keyword-results-rrf) |
+| Choose a vector index or library (FAISS, ScaNN, Annoy, Hnswlib) | [§10.5.4](#1054-vector-search-algorithms-and-libraries) |
+| Decide if I need BM25, a reranker or metadata filters | [§10.6.3](#1063-decision-do-i-need-bm25-a-reranker-metadata-filters) |
+| Add citations on Claude | [§10.8.2](#1082-citations-claude-specific) |
+| Stop users seeing documents they may not read | [§10.11.1](#10111-access-controlled-retrieval) |
+
+After the last numbered section, the chapter ends with key takeaways, things to memorise, common mistakes and scenario questions for revision.
+
+---
+
 ## 10.1 RAG fundamentals
+
+*In this section*: what RAG (retrieval-augmented generation) is, why it exists, and the full pipeline from ingestion to grounded answer.
 
 ### 10.1.1 What RAG is and why it exists
 
@@ -107,6 +141,10 @@ flowchart TB
 
 ## 10.2 Data ingestion
 
+*In this section*: turning raw documents into clean text, where most RAG quality is won or lost.
+
+> **Deeper**: running ingestion in production (parsers by file type, incremental updates and deletes, permission sync, blue/green re-indexing) is in [Document parsing and ingestion architecture](../ai-engineering-architecture/02-document-parsing-and-ingestion-architecture.md). This chapter stays the reference for retrieval itself.
+
 | Source | Extraction concern |
 |---|---|
 | **Digital PDFs** | Multi-column order, tables, headers/footers, footnotes |
@@ -165,6 +203,10 @@ you avoid answering from a superseded policy (§10.10).
 ---
 
 ## 10.3 Chunking
+
+*In this section*: the trade-off in chunk size, practical defaults, and when overlap helps.
+
+> **Deeper**: a decision flow for picking a chunking strategy and a runnable fixed-size vs structure-aware comparison are in [Chunking — choosing a strategy](../ai-engineering-architecture/02-document-parsing-and-ingestion-architecture.md#chunking--choosing-a-strategy).
 
 ### 10.3.1 The tension
 
@@ -249,6 +291,8 @@ duplicate retrieval results (dedupe by document + position before assembling con
 
 ## 10.4 Embeddings **[Engineering knowledge]**
 
+*In this section*: what embeddings are, how similarity is measured, and how to choose an embedding model.
+
 An embedding maps text to a dense vector where semantic similarity ≈ geometric proximity. Retrieval computes
 similarity (cosine, or dot product on normalised vectors) between the query vector and chunk vectors.
 
@@ -300,6 +344,8 @@ why many vector databases ask you to normalise and then use "dot product" as the
 ---
 
 ## 10.5 Vector databases
+
+*In this section*: how vector databases find similar chunks, how keyword search (BM25) works, how to fuse the two with RRF (reciprocal rank fusion), and the main vector search algorithms and libraries.
 
 **What a vector DB (database) provides:** [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) (Approximate Nearest Neighbour) indexing, similarity search, metadata filtering, [hybrid search](../ai-glossary.md#hybrid-search), CRUD (create, read, update, delete) with
 consistency, and horizontal scale.
@@ -443,9 +489,251 @@ Chunks that appear high in **both** lists rise to the top, and chunks found by o
 
 **Output of this step**: the **top-k candidates** (≈20–50) that go to the reranker (§10.7).
 
+### 10.5.4 Vector search algorithms and libraries
+
+*In this section*: exact k-NN step by step, the four ways an index avoids scanning every vector (buckets, trees, graphs, compression), a runnable comparison with real numbers, the open-source libraries most vector databases are built on, and where vector search is used outside generative AI.
+
+**What**: vector search means "given a query vector, return the *k* stored vectors most similar to it". There are two ways to do it: **exact** (compare against everything) and **approximate** ([ANN](../ai-glossary.md#ann-approximate-nearest-neighbour), compare against a well-chosen few).
+
+**Why it matters beyond RAG**: the same operation powers search, recommendation, clustering, de-duplication and fraud detection (see the table at the end of this section). Learn it once and it applies everywhere.
+
+#### Exact k-NN: the baseline
+
+[k-NN](../ai-glossary.md#k-nn-k-nearest-neighbours) (k-Nearest Neighbours) search is three steps:
+
+1. **Score** the query against **every** stored vector with a similarity measure such as cosine similarity (§10.4).
+2. **Rank** all vectors by that score.
+3. **Return** the top *k*.
+
+**Cost**: one similarity per stored vector, each costing one multiply-add per dimension. With 1 million vectors of 1,024 dimensions, that is about **1 billion multiply-adds for every query**, and it grows linearly as you add data.
+
+| | |
+|---|---|
+| **When to use** | Up to roughly 100K vectors; when a metadata filter has already cut the candidates to a small set; as the **ground truth** when measuring an ANN index's recall. |
+| **When not to** | Millions of vectors with an interactive latency target, or many queries per second. |
+| **Strength** | Exact by definition (recall = 1.0), no index to build, no settings to tune, new vectors are searchable immediately. |
+
+#### Four ways to avoid scanning everything
+
+Every ANN index does the same thing in a different way: **look at a small, promising part of the data and skip the rest**.
+
+```mermaid
+flowchart TD
+    Q[Query vector] --> N{How many vectors?}
+    N -- "up to ~100K" --> X["Exact k-NN<br/>score every vector"]
+    N -- "millions or more" --> A[ANN index]
+    A --> B["Buckets<br/>IVF, LSH"]
+    A --> T["Trees<br/>Annoy"]
+    A --> G["Graphs<br/>HNSW"]
+    B -.-> C["Compression<br/>PQ, scalar, binary"]
+    G -.-> C
+    X --> R[Top-k results]
+    B --> R
+    T --> R
+    G --> R
+    C --> R
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Exact k-NN | Brute-force or "flat" search: score every vector, rank, return the top *k* | Above, and the Flat row in [§10.5](#105-vector-databases) |
+| ANN index | Approximate nearest-neighbour index: trades a little recall for a lot of speed | [§10.5](#105-vector-databases), [§10.5.1](#1051-how-ann-search-works-at-query-time) |
+| Buckets (IVF, LSH) | Partition the vectors into groups and search only the groups near the query. IVF = inverted file index, groups by clustering; LSH = locality-sensitive hashing, groups by hash | Table below |
+| Trees (Annoy) | Split the space in half again and again; walk down to the region holding the query | Table below |
+| Graphs (HNSW) | Link each vector to its neighbours and walk the links towards the query. HNSW = hierarchical navigable small world | [§10.5.1](#1051-how-ann-search-works-at-query-time) |
+| Compression (PQ, scalar, binary) | Store each vector in fewer bits (quantisation) so more fits in memory and scoring is cheaper; dotted lines because it is **combined** with a bucket or graph index rather than used alone | Table below |
+| Top-k results | The *k* most similar vectors, passed on to fusion and reranking | [§10.5.3](#1053-fusing-dense-and-keyword-results-rrf), [§10.7](#107-reranking) |
+
+| Family | How it works | Examples | Strengths | Weaknesses | Main settings |
+|---|---|---|---|---|---|
+| **Buckets by clustering** | k-means groups the vectors into clusters; a query searches only the `nprobe` clusters whose centres are nearest | [IVF](../ai-glossary.md#ivf-inverted-file-index) (FAISS, Milvus, pgvector `ivfflat`) | Low memory, fast to build, combines well with PQ | Needs a training step; recall drops if the data drifts away from the clusters | number of clusters, `nprobe` |
+| **Buckets by hashing** | Random hyperplanes turn each vector into a short bit string, so similar vectors tend to get the same "hash"; several tables reduce misses | [LSH](../ai-glossary.md#lsh-locality-sensitive-hashing) (locality-sensitive hashing) | Simple, no training, provable guarantees, easy to stream | Needs many tables for good recall on dense embeddings, so it loses to graphs and IVF in practice | bits per hash, number of tables |
+| **Trees** | Split the space with a random hyperplane, then split each half again, down to small leaves; build a forest of such trees and search the leaves the query falls into | [Annoy](../ai-glossary.md#annoy-approximate-nearest-neighbors-oh-yeah) | Small, read-only index files that many processes can share from disk | Cannot add vectors after building; weaker in very high dimensions | `n_trees`, `search_k` |
+| **Graphs** | Each vector links to its near neighbours; search walks the graph greedily towards the query | [HNSW](../ai-glossary.md#hnsw-hierarchical-navigable-small-world) ([Hnswlib](../ai-glossary.md#hnswlib), FAISS, most vector DBs) | Best recall-for-speed on most benchmarks; supports inserts | Memory-hungry (vectors plus links); slow to build | `M`, `ef_construction`, `ef_search` |
+| **Compression (quantisation)** | Store fewer bits per number: [PQ](../ai-glossary.md#pq-product-quantisation) (codebook IDs per sub-vector), [scalar](../ai-glossary.md#scalar-quantisation) (float32 → int8, 4× smaller), [binary](../ai-glossary.md#binary-quantisation) (1 bit per number, 32× smaller); then **rescore** a shortlist with the full vectors | IVF-PQ, HNSW + int8, binary + rescore | Fits 4–32× more vectors in memory; cheaper scoring | Some recall loss, which grows with stronger compression; rescoring needs the full vectors somewhere | bits per number, shortlist size |
+
+**Sparse vectors** are the other half of the picture: vectors with tens of thousands of dimensions, almost all zero (one per word). They are searched with an inverted index, not with the families above; BM25 (§10.5.2) and learned sparse models such as SPLADE work this way.
+
+#### Worked example: exact vs IVF vs LSH vs quantisation, with real numbers
+
+The script below builds 50,000 normalised 128-dimension "embeddings" grouped into 200 topics, then runs 200 queries five ways using only numpy. Recall@10 is measured against the exact answer.
+
+```python
+"""Exact k-NN vs three approximate tricks, using numpy only.
+Run: pip install numpy && python vector_search.py"""
+import time
+import numpy as np
+
+rng = np.random.default_rng(0)
+N, D, Q, K = 50_000, 128, 200, 10
+
+# Synthetic "embeddings": 200 topics, each vector = its topic centre + noise.
+centres = rng.normal(size=(200, D))
+data = centres[rng.integers(0, 200, N)] + 0.6 * rng.normal(size=(N, D))
+data /= np.linalg.norm(data, axis=1, keepdims=True)      # normalise -> dot = cosine
+queries = centres[rng.integers(0, 200, Q)] + 0.6 * rng.normal(size=(Q, D))
+queries /= np.linalg.norm(queries, axis=1, keepdims=True)
+
+def top_k(scores, k=K):
+    idx = np.argpartition(-scores, k)[:k]
+    return idx[np.argsort(-scores[idx])]
+
+def recall(found, truth):
+    return np.mean([len(set(f) & set(t)) / K for f, t in zip(found, truth)])
+
+def report(name, found, secs, scored):
+    print(f"{name:<28} recall@10={recall(found, truth):.2f}  "
+          f"{secs / Q * 1000:6.2f} ms/query  vectors scored/query={scored:>6,}")
+
+# 1. Exact k-NN: score every vector, sort, take the top k.
+t = time.perf_counter()
+truth = [top_k(data @ q) for q in queries]
+report("Exact k-NN (flat)", truth, time.perf_counter() - t, N)
+
+# 2. IVF (buckets): k-means into 256 clusters; search only the nprobe closest.
+C = 256
+cent = data[rng.choice(N, C, replace=False)]
+for _ in range(8):                                    # a few k-means rounds
+    assign = np.argmax(data @ cent.T, axis=1)
+    for c in range(C):
+        members = data[assign == c]
+        if len(members):
+            cent[c] = members.mean(0) / np.linalg.norm(members.mean(0))
+buckets = [np.where(assign == c)[0] for c in range(C)]
+for nprobe in (1, 8):
+    t = time.perf_counter(); found = []; scored = 0
+    for q in queries:
+        cand = np.concatenate([buckets[c] for c in top_k(cent @ q, nprobe)])
+        scored += len(cand)
+        found.append(cand[top_k(data[cand] @ q)])
+    report(f"IVF, nprobe={nprobe}", found, time.perf_counter() - t, scored // Q)
+
+# 3. LSH (buckets by hashing): 10 random hyperplanes -> 10-bit key, 8 tables.
+tables = []
+for _ in range(8):
+    planes = rng.normal(size=(10, D))
+    keys = (data @ planes.T > 0) @ (1 << np.arange(10))
+    table = {}
+    for i, key in enumerate(keys):
+        table.setdefault(key, []).append(i)
+    tables.append((planes, table))
+t = time.perf_counter(); found = []; scored = 0
+for q in queries:
+    cand = set()
+    for planes, table in tables:
+        cand.update(table.get((q @ planes.T > 0) @ (1 << np.arange(10)), []))
+    cand = np.fromiter(cand, int)
+    scored += len(cand)
+    found.append(cand[top_k(data[cand] @ q)] if len(cand) > K else cand)
+report("LSH, 8 tables x 10 bits", found, time.perf_counter() - t, scored // Q)
+
+# 4. Quantisation: store fewer bits per number, then rescore the best 100 exactly.
+scale = np.abs(data).max()
+q8 = np.round(data / scale * 127).astype(np.int8)     # scalar: float32 -> int8
+bits = data > 0                                        # binary: 1 bit per number
+for name, codes, score in [
+    ("Scalar int8 (+rescore)", q8, lambda q: q8.astype(np.float32) @ q),
+    ("Binary 1-bit (+rescore)", bits, lambda q: (bits == (q > 0)).sum(1).astype(np.float32)),
+]:
+    t = time.perf_counter(); found = []
+    for q in queries:
+        short = top_k(score(q), 100)
+        found.append(short[top_k(data[short] @ q)])
+    report(name, found, time.perf_counter() - t, N)
+
+mb = lambda a: a.nbytes / 1e6
+print(f"\nMemory: float32 {mb(data.astype(np.float32)):.1f} MB | "
+      f"int8 {mb(q8):.1f} MB | binary {mb(np.packbits(bits, axis=1)):.1f} MB")
+```
+
+Output (timings vary by machine; recall and counts are identical on every run because the seed is fixed):
+
+```text
+Exact k-NN (flat)            recall@10=1.00    1.17 ms/query  vectors scored/query=50,000
+IVF, nprobe=1                recall@10=0.96    0.09 ms/query  vectors scored/query=   269
+IVF, nprobe=8                recall@10=1.00    0.51 ms/query  vectors scored/query= 1,680
+LSH, 8 tables x 10 bits      recall@10=0.56    0.30 ms/query  vectors scored/query=   580
+Scalar int8 (+rescore)       recall@10=1.00   17.77 ms/query  vectors scored/query=50,000
+Binary 1-bit (+rescore)      recall@10=0.77    4.29 ms/query  vectors scored/query=50,000
+
+Memory: float32 25.6 MB | int8 6.4 MB | binary 0.8 MB
+```
+
+**How to read it**:
+
+- **Exact** scores all 50,000 vectors. Its recall is 1.00 by definition; it is the yardstick for the rest.
+- **IVF with `nprobe=1`** scores only 269 vectors (about 0.5% of the data), runs about 13× faster and still finds 96% of the true top 10. Raising `nprobe` to 8 recovers 100% recall at 1,680 vectors scored. This is the speed-versus-recall dial in one line.
+- **LSH** scores 580 vectors yet finds only 56%. It would need many more tables (more memory) to catch up, which is why vector databases for dense embeddings default to graphs and IVF instead.
+- **Quantisation** is about **memory**, not this script's timings: int8 is 4× smaller with no recall loss after rescoring; binary is 32× smaller and loses 23% of recall at a shortlist of 100 (a bigger shortlist recovers more). The quantised rows are *slow here* only because numpy converts the codes back to floats for every query; real libraries score int8 and bits directly with special CPU instructions.
+- **Caveat**: this data has 200 clean topics, which flatters cluster-based indexes. Always measure recall@k on **your own** embeddings and queries before trusting a setting.
+
+#### The libraries behind vector databases
+
+Most vector databases (Milvus, Weaviate, Qdrant, pgvector, OpenSearch and others) either wrap one of these libraries or reimplement the same algorithms. Knowing the libraries tells you what a database is doing underneath.
+
+| Library | From | Index types | Best for | Paper or source |
+|---|---|---|---|---|
+| [**FAISS**](../ai-glossary.md#faiss-facebook-ai-similarity-search) (Facebook AI Similarity Search) | Meta AI Research | Flat, IVF, PQ, HNSW, LSH and combinations such as IVF-PQ; CPU and GPU | The reference toolkit; billion-scale search on GPUs; experimenting with index types | [Johnson, Douze and Jégou, 2017 — *Billion-scale similarity search with GPUs*](https://arxiv.org/abs/1702.08734) |
+| [**ScaNN**](../ai-glossary.md#scann-scalable-nearest-neighbors) (Scalable Nearest Neighbors) | Google Research | Partitioning (buckets) plus *anisotropic* quantisation, which keeps the error that matters most for inner-product ranking small | High-throughput inner-product search on CPUs | [Guo et al., 2020 — *Accelerating large-scale inference with anisotropic vector quantization*](https://arxiv.org/abs/1908.10396); [Google Research blog announcement (Sun, 2020)](https://research.google/blog/announcing-scann-efficient-vector-similarity-search/) |
+| [**Annoy**](../ai-glossary.md#annoy-approximate-nearest-neighbors-oh-yeah) (Approximate Nearest Neighbors Oh Yeah) | Spotify (Erik Bernhardsson, 2013) | Forest of random-projection trees | Read-only indexes saved as files and shared by many processes, e.g. music recommendations | [github.com/spotify/annoy](https://github.com/spotify/annoy) |
+| [**Hnswlib**](../ai-glossary.md#hnswlib) | Yury Malkov and contributors | HNSW only | A small, fast, in-memory HNSW index with Python bindings | [Malkov and Yashunin, 2016 — *Efficient and robust approximate nearest neighbor search using HNSW graphs*](https://arxiv.org/abs/1603.09320) |
+
+**Library or database?**
+
+| | Library (FAISS, ScaNN, Annoy, Hnswlib) | Vector database |
+|---|---|---|
+| **What you get** | An index in your process's memory, with build and search calls | Index plus storage, updates and deletes, metadata filtering, replication, backups and access control |
+| **Use when** | Batch and offline jobs (de-duplicating a dataset, clustering), prototypes, a single service with a fixed corpus | Production RAG with changing documents, filters, several tenants or several services |
+| **Watch out for** | You build persistence, updates, filtering and scaling yourself | Another system to run and pay for; check which index it really uses and how its filters work (§10.5.1) |
+
+**Which index when** (a starting point; confirm with recall@k):
+
+| Situation | Start with |
+|---|---|
+| Under ~100K vectors, or a filter leaves a small subset | Exact (flat) |
+| Up to tens of millions of vectors that fit in RAM, low latency needed | HNSW |
+| Memory is the constraint | IVF + PQ, or HNSW with int8 / binary quantisation and rescoring |
+| Static index read by many processes | Annoy-style trees, or a memory-mapped FAISS index |
+| Billions of vectors | A managed vector database, or FAISS IVF-PQ on GPUs |
+
+#### Vector search beyond generative AI
+
+| Use | What the vectors represent | What the query asks |
+|---|---|---|
+| **Semantic search** | Documents, products, help articles | "Which items mean the same as this query?" |
+| **Recommendation** | Users and items (songs, products, films) | "Which items are near what this user liked?" ("more like this") |
+| **Clustering and data organisation** | Support tickets, reviews, images | "Which items group together?" — useful for spotting themes and labelling data |
+| **De-duplication** | Documents, images, training examples | "Is anything already stored almost identical to this?" |
+| **Fraud and anomaly detection** | Transactions, logins, device behaviour | "Is this far from every normal pattern, or close to a known fraud case?" |
+| **RAG and semantic caching** | Chunks; past questions | "Which chunks answer this?" (this chapter); "Have we answered this question before?" ([semantic caching](../ai-engineering-architecture/10-caching-for-llm-systems.md)) |
+
+**Check yourself**:
+
+<details>
+<summary>1. Your ANN index returns results in 2 ms, but users say answers are missing obvious documents. What do you measure first?</summary>
+
+Recall@k of the ANN index against exact k-NN on a sample of real queries. If recall is low, raise the search-time setting (`ef_search` for HNSW, `nprobe` for IVF) or reduce compression, and re-measure latency. See the worked example above.
+</details>
+
+<details>
+<summary>2. Why is binary quantisation usually paired with rescoring?</summary>
+
+One bit per number keeps only the sign of each value, so the ranking is rough (recall 0.77 in the example). Rescoring a shortlist with the full-precision vectors restores most of the accuracy while keeping the 32× memory saving for the bulk scan.
+</details>
+
+<details>
+<summary>3. When would you use FAISS directly instead of a vector database?</summary>
+
+For offline or batch work on a fixed dataset (de-duplication, clustering, evaluation) or a prototype, where you do not need updates, metadata filtering, replication or access control. Once documents change and permissions matter, use a database.
+</details>
+
 ---
 
 ## 10.6 Retrieval
+
+*In this section*: query rewriting, the latency budget, metadata filters, and deciding whether you need keyword search or a reranker.
 
 | Knob | Guidance |
 |---|---|
@@ -576,6 +864,8 @@ flowchart TD
 
 ## 10.7 Reranking
 
+*In this section*: how a cross-encoder reranker reorders candidates, and when it is worth its latency.
+
 A **cross-encoder** scores (query, chunk) pairs jointly rather than comparing pre-computed vectors. It is far
 more accurate and far more expensive — hence the two-stage design:
 
@@ -674,6 +964,8 @@ def llm_rerank(question: str, chunks: list[str], keep: int = 5) -> list[str]:
 ---
 
 ## 10.8 Generation, grounding and citation
+
+*In this section*: assembling context, citations on Claude, and checking that the answer is supported by the sources.
 
 > **Grounding** = making the model answer from the sources you supplied, not from memory. New to the term? See
 > the [glossary entry](../ai-glossary.md#grounding) for a plain-language explanation and a before/after example.
@@ -814,6 +1106,8 @@ sample in production.
 
 ## 10.9 Advanced RAG
 
+*In this section*: advanced techniques, and when agentic RAG beats a fixed retrieve-then-answer pipeline.
+
 | Pattern | Mechanism | Use when |
 |---|---|---|
 | **Parent–child** | Embed small chunks; return the parent section | Precision *and* context — a strong default |
@@ -846,6 +1140,8 @@ questions need no retrieval at all (an agentic system can skip it; a classic pip
 
 ## 10.10 RAG failure modes
 
+*In this section*: how RAG fails, and why you inspect the retrieved chunks before blaming the model.
+
 | Failure | Symptom | Diagnosis | Fix |
 |---|---|---|---|
 | **Retrieval miss** | "I don't know" when the answer exists | recall@k on a golden set | Hybrid search, query rewriting, multi-query, better chunking |
@@ -865,6 +1161,8 @@ majority of "the model hallucinated" reports are "retrieval returned the wrong c
 ---
 
 ## 10.11 RAG security **[High-value]**
+
+*In this section*: access-controlled retrieval, tenant isolation, sensitive data, and injection through documents.
 
 ### 10.11.1 Access-controlled retrieval
 
@@ -912,6 +1210,8 @@ also hold write credentials or arbitrary network access.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - RAG is an IR system with an LLM on the end. **Most RAG failures are retrieval failures** — inspect the chunks
   first.
 - Ingestion and chunking determine the ceiling. Contextual chunking (prepend title/section/date) is the cheapest
@@ -928,14 +1228,19 @@ also hold write credentials or arbitrary network access.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The pipeline: parse → chunk → embed → index; query → rewrite → hybrid retrieve → rerank → assemble → generate
   → verify.
 - top-k ~20–50 candidates → rerank → 3–8 final.
 - Query and document embeddings must use the same model; changing it means re-embedding everything.
 - Pre-filter for ACLs; post-filtering leaks.
+- Exact k-NN = score all, rank, take top k; ANN indexes are buckets (IVF, LSH), trees (Annoy), graphs (HNSW) or compression (PQ, int8 4×, binary 32×). Libraries: FAISS (Meta), ScaNN (Google), Annoy (Spotify), Hnswlib (HNSW).
 - Contextual chunking and the metadata field list.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Blaming the model for a retrieval failure.
 - No reranking.
@@ -948,6 +1253,8 @@ also hold write credentials or arbitrary network access.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A RAG system over 50K support articles answers correctly ~60% of the time. Retrieval returns the right
 article in the top 20 about 85% of the time but in the top 3 only 55%. Where do you invest?
@@ -1096,6 +1403,8 @@ Layered response:
 
 ## Further reading
 
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
+
 - [Retrieval-Augmented Generation for Knowledge-Intensive NLP (Natural Language Processing) Tasks (Lewis et al.)](https://arxiv.org/abs/2005.11401) (paper)
 - [Introducing Contextual Retrieval (Anthropic)](https://www.anthropic.com/news/contextual-retrieval) (article)
 - [Embeddings (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/embeddings) (official docs)
@@ -1115,6 +1424,12 @@ Layered response:
 
 - [Pinecone — Chunking strategies for LLM applications](https://www.pinecone.io/learn/chunking-strategies/) — fixed, recursive, document-aware and semantic chunking compared
 - [Pinecone — HNSW explained](https://www.pinecone.io/learn/series/faiss/hnsw/) — how the most common ANN (approximate nearest neighbour) index works
+- [Johnson, Douze and Jégou — Billion-scale similarity search with GPUs (FAISS paper)](https://arxiv.org/abs/1702.08734) — IVF, PQ and GPU search at billion scale
+- [Google Research — Announcing ScaNN](https://research.google/blog/announcing-scann-efficient-vector-similarity-search/) — anisotropic quantisation explained in plain language
+- [Malkov and Yashunin — HNSW paper](https://arxiv.org/abs/1603.09320) — the graph index used by most vector databases
+- [ANN-Benchmarks](https://ann-benchmarks.com/) — recall-versus-speed charts comparing FAISS, ScaNN, Annoy, Hnswlib and others
+- [Zilliz Learn](https://zilliz.com/learn) and [Milvus docs — in-memory index types](https://milvus.io/docs/index.md) — Zilliz's vector search series and a table of index types with their settings
+- Chip Huyen — *AI Engineering* (O'Reilly, 2025), chapter on RAG — vector search algorithms in the context of building applications
 - [Pinecone — Hybrid search overview](https://docs.pinecone.io/guides/search/hybrid-search) — combining dense vectors with keyword (sparse) search
 - [MTEB leaderboard (Hugging Face)](https://huggingface.co/spaces/mteb/leaderboard) — compare embedding models by task and language
 - [Ragas documentation](https://docs.ragas.io/en/stable/) — RAG metrics such as faithfulness and context precision

@@ -10,7 +10,7 @@
 **What you will be able to do after this page**
 
 - Say what red teaming is and is not, and run it as a method from threat model to regression suite.
-- Choose what to attack using the OWASP Top 10 for LLM applications plus your product's own risks.
+- Choose what to attack using the [OWASP](../ai-glossary.md#owasp-open-worldwide-application-security-project) (Open Worldwide Application Security Project) Top 10 for LLM applications plus your product's own risks.
 - Pick red-teaming tools, and measure attack success rate per category.
 - Test for bias and fairness, and write model cards and system cards.
 - Map your testing to responsible-AI frameworks and regulation.
@@ -371,6 +371,8 @@ See [governance frameworks](./04-ai-governance-and-control-plane.md#frameworks-a
 
 *In this section*: tool documentation, frameworks and papers referenced on this page.
 
+**Papers, guides and documentation**
+
 - [Promptfoo: red teaming documentation](https://www.promptfoo.dev/docs/red-team/)
 - [Promptfoo: how to red team LLM applications](https://www.promptfoo.dev/docs/guides/llm-redteaming/)
 - [garak (NVIDIA): LLM vulnerability scanner](https://github.com/NVIDIA/garak)
@@ -392,3 +394,8 @@ See [governance frameworks](./04-ai-governance-and-control-plane.md#frameworks-a
 - [Lilian Weng: Adversarial attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/): a survey of jailbreak and attack techniques
 - [Perez et al.: Red teaming language models with language models (paper)](https://arxiv.org/abs/2202.03286): using models to generate attacks at scale
 - [Simon Willison: The lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/): private data + untrusted content + external communication
+
+**Practice**
+
+- Run the attack-success-rate script with your own counts and see how wide the confidence interval is with 50 attempts versus 500.
+- Point promptfoo's red-team setup at a test chatbot, run one plugin from each OWASP (Open Worldwide Application Security Project) category, and read the failures.

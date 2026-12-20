@@ -6,6 +6,8 @@
 
 ## What Are Tools?
 
+*In this section*: what a tool is and why Claude needs them.
+
 Tools extend what Claude can do beyond generating text. A tool is a function that Claude can call, with a defined schema for inputs and outputs.
 
 **Analogy**: Tools are like the APIs you give to a junior developer. If the [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) docs are vague, they'll use the API wrong. If they're precise, they'll use it correctly every time. Claude is that junior developer at massive scale.
@@ -13,6 +15,8 @@ Tools extend what Claude can do beyond generating text. A tool is a function tha
 ---
 
 ## Tool Description Best Practices
+
+*In this section*: writing tool descriptions Claude uses correctly.
 
 The single most important factor in tool use quality is **the description**. A poor description causes:
 - Hallucinated arguments (Claude guesses values)
@@ -70,6 +74,17 @@ sequenceDiagram
     App->>API: previous turns + tool_result with same id
     API-->>App: final answer, stop_reason end_turn
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Your app | Your code that calls the API and runs tools |
+| Claude API | The model |
+| tools list | Tool names, descriptions and input schemas sent with the request |
+| stop_reason tool_use | Claude stops and asks for a tool, with an id and the input |
+| tool_result with same id | Your app sends the tool's output back, matched by id |
+| end_turn | Claude has finished and returns the final answer |
 
 The tool call Claude returns looks like this:
 
@@ -132,6 +147,8 @@ Returns: {"message_id": "...", "sent_at": "ISO 8601 timestamp"}
 ---
 
 ## Structured Error Responses
+
+*In this section*: tool errors Claude can recover from.
 
 When tools fail, the error response quality determines whether Claude can self-correct.
 
@@ -207,6 +224,8 @@ def execute_with_validation(tool_call, max_retries=3):
 
 ## Model Context Protocol (MCP) Architecture
 
+*In this section*: what MCP is and its client–server architecture.
+
 ### What is MCP?
 
 MCP (Model Context Protocol) is an open standard, introduced by Anthropic in November 2024, for connecting AI applications to tools, data sources, and services. It standardizes the interface between Claude and external systems. It is now supported by many vendors' clients (including OpenAI's), which is the point: one server works with any MCP-capable app.
@@ -228,7 +247,7 @@ External Service (Database, API, File System)
 
 - **MCP Client** (Claude): Discovers and calls tools
 - **MCP Server**: Hosts tools, resources, and prompts
-- **Transport**: [stdio](../ai-glossary.md#stdio-standard-inputoutput) (local) or HTTP+[SSE](../ai-glossary.md#sse-server-sent-events) (remote)
+- **Transport**: [stdio](../ai-glossary.md#stdio-standard-inputoutput) (local) or Streamable HTTP (remote; it replaced the older HTTP+[SSE](../ai-glossary.md#sse-server-sent-events) transport)
 
 More precisely, the spec has three roles. The **host** is the application the user runs (Claude Code, Claude Desktop, your own agent). Inside it, one **client** per server keeps a connection open. The **server** exposes capabilities. The model itself never talks MCP: the host lists the server's tools to Claude as ordinary tool definitions, and when Claude returns a `tool_use`, the host's client sends the call to the server. Messages are [JSON-RPC](../ai-glossary.md#json-rpc-json-remote-procedure-call) (JSON Remote Procedure Call) 2.0, e.g. `{"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "search_docs", "arguments": {"query": "refund policy"}}}`.
 
@@ -237,6 +256,8 @@ In Claude Code you add a server with one command, for example `claude mcp add --
 ---
 
 ## MCP Core Primitives
+
+*In this section*: tools, resources and prompts, and who decides to use each.
 
 The three primitives differ in **who decides to use them**: tools are *model-controlled* (Claude chooses to call them), resources are *application-controlled* (the host app decides what data to attach to the context, e.g. a file the user picked), and prompts are *user-controlled* (the user picks a template, often shown as a slash command).
 
@@ -290,19 +311,23 @@ async def handle_list_prompts():
 
 ## MCP Transport Layers
 
+*In this section*: how clients and servers connect: local stdio or remote HTTP.
+
 | Transport | Use Case | Pros | Cons |
 |---|---|---|---|
 | stdio | Local development, [CLI](../ai-glossary.md#cli-command-line-interface) (Command-Line Interface) tools | Simple, no network | Single client |
-| HTTP + SSE | Remote/cloud services | Multi-client, scalable | More complex setup |
+| Streamable HTTP (formerly HTTP + SSE) | Remote/cloud services | Multi-client, scalable | More complex setup |
 | WebSocket | Real-time bidirectional | Low latency | Complex lifecycle |
 
-**Production choice**: HTTP+SSE for multi-tenant cloud deployments; stdio for local developer tools.
+**Production choice**: Streamable HTTP for multi-tenant cloud deployments; stdio for local developer tools.
 
 **Update on transports (check the current spec)**: the MCP specification defines two standard transports. **stdio** — the host starts the server as a child process and they exchange JSON-RPC messages over stdin/stdout. **Streamable HTTP** — the server is a web endpoint that receives JSON-RPC as HTTP POSTs and may stream responses back using SSE (Server-Sent Events); it replaced the older separate "HTTP+SSE" transport in the 2025-03-26 spec revision, which clients still support for backwards compatibility. WebSocket is **not** a standard MCP transport (only a possible custom one). For remote servers the spec's authorisation model is [OAuth](../ai-glossary.md#oauth-open-authorization) (Open Authorization) 2.1. So the modern answer is: stdio for local tools, Streamable HTTP for remote/multi-client servers.
 
 ---
 
 ## MCP Design Patterns
+
+*In this section*: four ways to put MCP in front of existing systems.
 
 ### 1. Adapter Pattern
 Wrap an existing API with MCP interface — no changes to underlying service.
@@ -340,6 +365,8 @@ Use when: Complex multi-service workflows that Claude shouldn't need to understa
 ---
 
 ## MCP Server Development
+
+*In this section*: a minimal MCP server in Python.
 
 ### Minimal Python MCP server:
 
@@ -408,6 +435,8 @@ asyncio.run(main())
 
 ## MCP Security Implications
 
+*In this section*: the security responsibilities that come with an MCP server.
+
 MCP servers have direct access to systems Claude operates on. This creates security responsibilities:
 
 **Authentication**: MCP servers should validate who's calling them.
@@ -438,6 +467,8 @@ Treat the snippet as pseudo-code: there is no Anthropic request signature to ver
 
 ## 🧠 Decision Framework
 
+*In this section*: how to choose between the options in this domain.
+
 ### When to use MCP vs direct API tools
 
 | Situation | Use |
@@ -467,6 +498,8 @@ Treat the snippet as pseudo-code: there is no Anthropic request signature to ver
 
 ## 🔍 Failure Modes & Debugging
 
+*In this section*: what goes wrong in this domain and how to find the cause.
+
 | Failure | Root Cause | Fix |
 |---|---|---|
 | Claude calls wrong tool | Similar tool names/descriptions | Make names distinct, clarify "when to use" |
@@ -481,6 +514,8 @@ Treat the snippet as pseudo-code: there is no Anthropic request signature to ver
 
 ## ⚖️ Trade-offs
 
+*In this section*: the main trade-offs in this domain, side by side.
+
 | Choice | Setup Cost | Maintainability | Reusability | Security |
 |---|---|---|---|---|
 | Direct tool definitions | Low | Medium | Low (per-deployment) | App-level |
@@ -491,6 +526,8 @@ Treat the snippet as pseudo-code: there is no Anthropic request signature to ver
 ---
 
 ## 📊 Evaluation & Metrics
+
+*In this section*: what to measure to know this part of the system works.
 
 | Metric | Target |
 |---|---|
@@ -504,6 +541,8 @@ Treat the snippet as pseudo-code: there is no Anthropic request signature to ver
 
 ## 🔗 Cross-domain Connections
 
+*In this section*: how this domain links to the others.
+
 - **→ Agentic Architecture**: Tools are how agents act in the world — quality here determines agent reliability
 - **→ Prompt Engineering**: Tool descriptions are prompts — all prompt engineering rules apply
 - **→ Context Management**: Tool results consume context window — design responses to be concise
@@ -512,6 +551,8 @@ Treat the snippet as pseudo-code: there is no Anthropic request signature to ver
 ---
 
 ## Quick Check
+
+*In this section*: questions to answer from memory before you move on.
 
 1. What's the most common cause of tool misuse? (Vague tool descriptions)
 2. What 3 primitives does MCP expose? (Tools — model-controlled, Resources — application-controlled, Prompts — user-controlled)
@@ -522,6 +563,8 @@ Treat the snippet as pseudo-code: there is no Anthropic request signature to ver
 ---
 
 ## Interview / Exam Questions
+
+*In this section*: exam-style questions with answers.
 
 **Q: Claude keeps calling `delete_record` when it should be calling `archive_record`. What's the fix?**
 A: Improve tool descriptions. `delete_record` should say "Permanently deletes data — irreversible. Only call after explicit user confirmation." `archive_record` should say "Soft-deletes by marking inactive. Data recoverable. Use this instead of delete for most cases."
@@ -535,6 +578,8 @@ A: Implement structured error responses with specific `suggestion` fields. Feed 
 ---
 
 ## ⚡ Cheat Sheet
+
+*In this section*: this page on one screen, for last-minute revision.
 
 ```
 TOOL DESCRIPTIONS must include:
@@ -570,12 +615,17 @@ KEY METRICS:
 ---
 
 ## Related Topics
+
+*In this section*: what to read before and after this page.
+
 - **Previous**: `03-prompt-engineering.md`
 - **Next**: `05-context-management.md`
 - **Related**: `01-agentic-architecture.md` (tools in agent loops)
 - **Decision guide**: `07-decision-frameworks.md`
 
 ## Further reading
+
+*In this section*: links to go deeper, starting with the official docs.
 
 - [Tool use overview (Claude docs)](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview) (official docs)
 - [Writing effective tools for agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents) (article)

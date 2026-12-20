@@ -105,7 +105,7 @@ small pilot (say 200–500 examples), measure, and grow the set only if the curv
 | **[LoRA](../ai-glossary.md#lora-low-rank-adaptation)** (low-rank adaptation) | Small **adapter** matrices added to some layers; base weights frozen | Same data as SFT; much less GPU memory | The default way to fine-tune open-weight models | Low–medium |
 | **QLoRA** (quantised LoRA) | LoRA on a base model stored at 4-bit precision | Even less memory: an 8B model fits on one 24 GB GPU | Fine-tuning on a single GPU | Low |
 | **Preference tuning: [DPO](../ai-glossary.md#dpo-direct-preference-optimisation)** (direct preference optimisation) | Weights, trained on pairs of **better and worse** answers to the same prompt | Preference pairs, from people or a judge | Tone, helpfulness, "answer like this, not like that" | Medium |
-| **[RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback)** (reinforcement learning from human feedback) | Weights, using a reward model trained on human preferences | Preference data plus a reward model and RL training | What labs do to make assistants; rarely needed by product teams | High |
+| **[RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback)** (reinforcement learning from human feedback) | Weights, using a reward model trained on human preferences | Preference data plus a reward model and RL (reinforcement learning) training | What labs do to make assistants; rarely needed by product teams | High |
 | **Reinforcement fine-tuning** (RL with graders) | Weights, rewarded by a **grader** that scores each attempt | A task with a checkable answer, plus a grader | Reasoning tasks where correctness can be checked by code | Medium–high |
 
 **How to choose:**
@@ -469,6 +469,8 @@ makes the [decision ladder](#the-decision-ladder) even more important.
 
 *In this section*: the papers and documentation behind the methods on this page.
 
+**Papers, guides and documentation**
+
 - [Hu et al.: LoRA, low-rank adaptation of large language models (paper)](https://arxiv.org/abs/2106.09685)
 - [Dettmers et al.: QLoRA, efficient fine-tuning of quantized LLMs (paper)](https://arxiv.org/abs/2305.14314)
 - [Rafailov et al.: Direct Preference Optimization (paper)](https://arxiv.org/abs/2305.18290)
@@ -491,3 +493,8 @@ makes the [decision ladder](#the-decision-ladder) even more important.
 
 - [BigData Boutique: Fine-tuning LLMs when RAG isn't enough](https://bigdataboutique.com/blog/fine-tuning-llms-when-rag-isnt-enough): a practitioner's view of the decision
 - [Unsloth documentation](https://unsloth.ai/docs): fast, memory-efficient LoRA and QLoRA fine-tuning on a single GPU
+
+**Practice**
+
+- Run the LoRA example on a small open model with 200 of your own examples, and compare it with a few-shot prompt on a held-out set of 50.
+- Label 100 examples with the teacher-labelling script (Batch API), read 20 of the labels yourself, and count how many you would keep before training on them.

@@ -57,6 +57,16 @@ flowchart LR
     C --> D["4. Nuance<br/>trade-off · rollback ·<br/>governance"]
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| 1. Decision | State your answer first: push back, approve or block |
+| 2. Root cause or binding constraint | Why: the cause or the requirement that decides it |
+| 3. Concrete controls | Name specific patterns, not general advice |
+| 4. Nuance | Trade-offs, rollback and governance |
+| Order | Strong answers follow these four steps; markers score each |
+
 **Template for SJR answers**: *"I would [decision] because [root cause or constraint]. Before go-live I'd require [2–3 named controls], and I'd [verify or roll back] by [mechanism]."*
 
 ---
@@ -133,7 +143,7 @@ flowchart LR
 
 **Answer: A.** The failure is limited to streaming, tool calls and large payloads, which points to delta aggregation. The gateway must accumulate per tool-call ID until the stop signal. C would fail every time, not only when streaming. B would change quality on all requests, not truncate JSON; D would duplicate calls, not cut them short.
 
-**1.9 [MCQ · Arch]** You're choosing the embedding strategy for a memory layer used by agents in the EU, US and APAC. It needs sub-300 ms retrieval, 40+ languages, and per-chunk provenance. What is the binding constraint?
+**1.9 [MCQ · Arch]** You're choosing the embedding strategy for a memory layer used by agents in the EU, US and APAC (Asia-Pacific). It needs sub-300 ms retrieval, 40+ languages, and per-chunk provenance. What is the binding constraint?
 - A. Portability and dimensional stability across providers
 - B. Multilingual quality on the top 5 languages
 - C. Per-token embedding cost
@@ -383,7 +393,7 @@ flowchart LR
 
 **Answer: B.** Boundaries split clauses, and a small top-k loses precision. Overlap and a wide-then-rerank approach fix both without flooding the context.
 
-**4.7 [MCQ · Eng]** SOPs have numbered steps, tables and cross-references. Step counts and prerequisites are answered wrongly. Which chunking?
+**4.7 [MCQ · Eng]** SOPs (standard operating procedures) have numbered steps, tables and cross-references. Step counts and prerequisites are answered wrongly. Which chunking?
 - A. Fixed 512 with overlap + reranker
 - B. Semantic chunking
 - C. Structure-aware chunks that keep procedures whole, with parent-section metadata and prerequisite links
@@ -555,7 +565,7 @@ flowchart LR
 
 **5.8 [SJR · Arch]** A provider deprecates the current model in 60 days. Sequence the cutover.
 
-**Model answer**: Pin both versions. Shadow the new version on live traffic against the eval suite and business KPIs, then canary with **rollback criteria written in advance**. Use dual logging for diffing, and keep the old version available as rollback until the end of its support window.
+**Model answer**: Pin both versions. Shadow the new version on live traffic against the eval suite and business KPIs (key performance indicators), then canary with **rollback criteria written in advance**. Use dual logging for diffing, and keep the old version available as rollback until the end of its support window.
 
 **5.9 [SJR · Arch]** Three teams deploy agents differently: serverless, Kubernetes with a sidecar, and a direct managed endpoint. What is your first move?
 
@@ -581,7 +591,7 @@ flowchart LR
 - A. Lambda loading weights from S3
 - B. Dedicated vLLM on Kubernetes GPU nodes with an HPA (Horizontal Pod Autoscaler) and prefix caching
 - C. Scale-to-zero serverless
-- D. A single VM running a Python process
+- D. A single VM (virtual machine) running a Python process
 
 **Answer: B.** Steady traffic and latency SLOs suit dedicated GPUs, and vLLM's paged attention and prefix caching fit the repeated prompts. A and C have cold starts; D has no resilience.
 
@@ -752,7 +762,7 @@ flowchart LR
 **Answer: B.** It stops restricted content at the source. C destroys the shared value, and A and D are leaky.
 
 **6.19 [MCQ · Eng]** An EU client wants call summaries from a US-hosted vendor model with zero retention, and no raw PII may leave the EU. Best approach?
-- A. The US model with zero retention and a DPA
+- A. The US model with zero retention and a DPA (data processing agreement)
 - B. An EU-region model receiving raw transcripts
 - C. Redact PII in an EU preprocessing step, send the redacted text to an EU-region model, and keep the re-identification map in the EU with audit logs
 - D. A small self-hosted EU model
@@ -805,7 +815,7 @@ flowchart LR
 
 **6.28 ★ [SJR · Arch]** A vendor's model card says it was trained "on licensed and public data". Procurement asks if that is enough for a regulated client. What do you ask for?
 
-**Model answer**: A model card is documentation, not assurance. Ask for **contractual** terms: IP indemnity, data-use terms (no training on your data), residency and sub-processor lists, model version-change notices, security attestations ([SOC 2](../ai-glossary.md#soc-2-system-and-organization-controls-2) (System and Organization Controls 2) / ISO 27001), and incident-notification SLAs. Also run your own evals and red-team tests on the target use case.
+**Model answer**: A model card is documentation, not assurance. Ask for **contractual** terms: IP (intellectual property) indemnity, data-use terms (no training on your data), residency and sub-processor lists, model version-change notices, security attestations ([SOC 2](../ai-glossary.md#soc-2-system-and-organization-controls-2) (System and Organization Controls 2) / ISO 27001), and incident-notification SLAs. Also run your own evals and red-team tests on the target use case.
 
 ---
 

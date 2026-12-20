@@ -6,6 +6,8 @@
 
 ## What Is an Agent?
 
+*In this section*: what makes a system an agent.
+
 An **agent** is a system where Claude autonomously decides what actions to take, executes them, observes the results, and continues until a goal is achieved — without a human approving each step.
 
 **Analogy**: Think of a single Claude call like asking a consultant one question. An agent is hiring that consultant to run a project — they make decisions, use tools, and report back when done.
@@ -13,6 +15,8 @@ An **agent** is a system where Claude autonomously decides what actions to take,
 ---
 
 ## The Agent Loop
+
+*In this section*: the loop every agent runs.
 
 Every agentic system follows this core loop:
 
@@ -100,6 +104,8 @@ What to notice:
 
 ## Multi-Agent Orchestration Patterns
 
+*In this section*: four ways to arrange several agents.
+
 ### 1. Sequential Chain
 ```
 Agent A → Agent B → Agent C → Output
@@ -142,6 +148,8 @@ Input → Classifier Agent → [Support Agent | Billing Agent | Tech Agent]
 
 ## 🧠 Decision Framework: Single vs Multi-Agent
 
+*In this section*: how to choose between the options in this domain.
+
 | Situation | Use |
 |---|---|
 | Task fits in one context window | Single agent |
@@ -182,6 +190,8 @@ Input → Classifier Agent → [Support Agent | Billing Agent | Tech Agent]
 
 ## State Management
 
+*In this section*: what state agents need and how to keep it.
+
 ### What state do agents need?
 1. **Conversation history** — what's been said/done
 2. **Task state** — progress, partial results, completed steps
@@ -219,6 +229,8 @@ Careful with the slice: `messages[-5:]` can start with a `tool_result` whose mat
 
 ## Task Decomposition
 
+*In this section*: how to break a task into steps an agent can handle.
+
 **How to break down tasks for agents:**
 
 1. **Identify atomic operations** — what's the smallest meaningful unit?
@@ -242,6 +254,8 @@ Research "quantum computing market 2026"
 ---
 
 ## Escalation & Human Handoff
+
+*In this section*: when an agent must stop and hand over to a person.
 
 Agents must know when to stop and ask a human ([HITL](../ai-glossary.md#hitl-human-in-the-loop), Human In The Loop). **Never let agents run forever without a handoff condition.**
 
@@ -269,6 +283,8 @@ def should_escalate(state):
 ---
 
 ## Error Propagation in Multi-Agent Systems
+
+*In this section*: what happens downstream when one agent in a chain fails.
 
 In a chain: `A → B → C`, if B fails:
 - ❌ Silent failure: C gets bad input, produces bad output, user gets garbage
@@ -303,6 +319,8 @@ if not result.success:
 
 ## 🔍 Failure Modes & Debugging
 
+*In this section*: what goes wrong in this domain and how to find the cause.
+
 ### Common agent failures:
 
 | Failure | Root Cause | Fix |
@@ -324,6 +342,8 @@ if not result.success:
 
 ## ⚖️ Trade-offs
 
+*In this section*: the main trade-offs in this domain, side by side.
+
 | Choice | Latency | Cost | Accuracy | Complexity |
 |---|---|---|---|---|
 | Single agent | Higher (serial) | Lower | Good | Low |
@@ -335,6 +355,8 @@ if not result.success:
 ---
 
 ## 📊 Evaluation & Metrics
+
+*In this section*: what to measure to know this part of the system works.
 
 What to measure in agentic systems:
 
@@ -356,6 +378,8 @@ What to measure in agentic systems:
 
 ## 🔗 Cross-domain Connections
 
+*In this section*: how this domain links to the others.
+
 - **→ Prompt Engineering**: System prompt design determines how agents plan and reason
 - **→ Tool Design & [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol)**: Tool descriptions directly affect agent decision quality
 - **→ Context Management**: Long agent sessions hit context limits — need compression strategies
@@ -364,6 +388,8 @@ What to measure in agentic systems:
 ---
 
 ## Interview / Exam Questions
+
+*In this section*: exam-style questions with answers.
 
 **Q: When should you use multiple agents instead of one agent with more tools?**
 A: When subtasks are truly independent and can run in parallel, or when subtasks need specialized prompts and different tool sets. Single agent is preferred when cost and simplicity matter.
@@ -380,6 +406,8 @@ A: Escalation threshold is too sensitive, task scope is too broad for the agent,
 ---
 
 ## ⚡ Cheat Sheet
+
+*In this section*: this page on one screen, for last-minute revision.
 
 ```
 AGENT LOOP: Plan → Act → Observe → Evaluate → Repeat
@@ -410,6 +438,8 @@ KEY METRICS:
 ---
 
 ## Real-World Lesson: AI Agents for Large-Scale Refactoring (1Password)
+
+*In this section*: lessons from a real large-scale refactoring with agents.
 
 > Source: 1Password engineering blog — lessons from using AI agents to break apart a Go monolith.
 
@@ -447,12 +477,17 @@ The bottleneck is **not code generation** — agents are great at reading, analy
 ---
 
 ## Related Topics
+
+*In this section*: what to read before and after this page.
+
 - **Prerequisite**: Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface) basics, tool use
 - **Next**: `02-claude-code-workflows.md`
 - **Related**: `04-tool-design-and-mcp.md` (tool calling depth), `05-context-management.md` (long sessions)
 - **Decision guide**: `07-decision-frameworks.md`
 
 ## Further reading
+
+*In this section*: links to go deeper, starting with the official docs.
 
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)

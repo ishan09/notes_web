@@ -280,7 +280,7 @@ using the product.
 
 | Issue | Why it matters | What to do |
 |---|---|---|
-| **Unit of randomisation** | If you randomise per request, one user sees both styles in one conversation and the experience is incoherent | Randomise by **user** (or account, for B2B); keep assignment sticky |
+| **Unit of randomisation** | If you randomise per request, one user sees both styles in one conversation and the experience is incoherent | Randomise by **user** (or account, for B2B: business-to-business); keep assignment sticky |
 | **Correlated observations** | Ten conversations from one user are not ten independent data points | Analyse by user, or inflate the sample size by the **design effect** (below) |
 | **Noisy outputs** | Non-deterministic answers add variance on top of user variance | Larger samples; avoid metrics that need many samples per user to settle |
 | **Novelty effect** | Users try a new feature more in week 1, or distrust it at first | Run at least 1–2 full weeks; compare week 1 with week 2 |
@@ -510,6 +510,8 @@ Feedback, implicit signals and judge scores are **evidence**, not labels you can
 
 *In this section*: write-ups and documentation on online evaluation and experimentation.
 
+**Papers, guides and documentation**
+
 - [Statsig: LLM optimisation through online experimentation](https://statsig.com/blog/llm-optimization-online-experimentation)
 - [Kinde: Online evals and A/B tests for AI features](https://kinde.com/learn/ai-for-software-engineering/ai-devops/online-evals-ab-for-ai-features-safely-ship-prompt-changes/)
 - [Microsoft Research: Experimentation Platform (ExP) publications](https://www.microsoft.com/en-us/research/group/experimentation-platform-exp/)
@@ -531,3 +533,8 @@ Feedback, implicit signals and judge scores are **evidence**, not labels you can
 - [GitHub Blog: How to evaluate LLMs before production](https://blog.github.com/ai-and-ml/llms/how-to-evaluate-llms-before-production/): how GitHub combines offline evals with production signals
 - [Applied LLMs (applied-llms.org)](https://applied-llms.org/): lessons from a year of building, including evaluation and monitoring
 - [Eugene Yan: Patterns for building LLM-based systems and products](https://eugeneyan.com/writing/llm-patterns/): includes "collect user feedback" as a core pattern
+
+**Practice**
+
+- Re-run the sample-size script with your own baseline rate and the smallest lift you care about; note how the users needed grow as the lift shrinks.
+- Write the metric plan (one primary metric, two leading indicators, three guardrails) for an AI feature you use every day.

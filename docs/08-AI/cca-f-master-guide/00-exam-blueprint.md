@@ -2,6 +2,8 @@
 
 ## 0.1 What CCA-F actually is
 
+*In this section*: what the CCA-F exam is, who it is for and what it certifies.
+
 **Claude Certified Architect – Foundations ([CCA-F](../ai-glossary.md#cca-f-claude-certified-architect--foundations)**, also written **CCAR-F)** is Anthropic's first official
 technical certification. It validates that you can *design, deploy and operate production-grade applications
 across the Claude ecosystem* — the Claude [API](../ai-glossary.md#api-application-programming-interface) (Application Programming Interface), the Claude Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit), Claude Code, and the Model Context
@@ -14,6 +16,8 @@ the one a competent production architect would pick, and — implicitly — to r
 ---
 
 ## 0.2 Format (verify against the official exam guide before booking)
+
+*In this section*: the exam format (questions, time, scoring) and what that means for how you read questions.
 
 | Property | Value |
 |---|---|
@@ -32,6 +36,8 @@ have time to derive an answer from first principles for all 60. That is exactly 
 ---
 
 ## 0.3 The five domains and their weights
+
+*In this section*: the five domains the exam covers and how much each one weighs.
 
 | # | Domain | Weight | What it really tests |
 |---|---|---|---|
@@ -68,6 +74,8 @@ D5 Context Management & Reliability       ████████████�
 
 ## 0.4 Blueprint provenance — read this
 
+*In this section*: where the blueprint details in this guide came from and how far to trust them.
+
 I could not reach `anthropic.com` or `anthropic.skilljar.com` from this environment (the network egress proxy
 blocks them), so **I did not read the official exam guide PDF directly**. The format and weights above are
 triangulated from multiple independent third-party sources that agree exactly on all five domain names, all five
@@ -93,6 +101,8 @@ and I say so explicitly.
 
 ## 0.5 Topics in this guide that the blueprint does *not* explicitly name
 
+*In this section*: topics this guide covers that the blueprint does not name, and how much time to give them.
+
 Keep these in the "useful engineering knowledge, probably not directly tested" bucket. They still earn their
 place because scenario questions assume you know them:
 
@@ -107,6 +117,8 @@ place because scenario questions assume you know them:
 ---
 
 ## 0.6 Additional official topics to confirm
+
+*In this section*: specific items named in the blueprint wording that you should be able to explain.
 
 The blueprint's own wording surfaces a handful of specifics that this guide covers and that you should be able
 to answer instantly:
@@ -130,6 +142,8 @@ to answer instantly:
 
 ## 0.7 The six recurring exam scenarios
 
+*In this section*: the six realistic contexts that exam scenarios are drawn from.
+
 Scenario questions are anchored to a small set of realistic contexts. Expect stems drawn from:
 
 1. **Customer support agent** — multi-turn, escalation, CRM (Customer Relationship Management system) writes
@@ -145,6 +159,8 @@ you are ready.
 ---
 
 ## 0.8 How to use this guide
+
+*In this section*: study plans for different amounts of time, and how to use the scenario questions.
 
 **If you have 6 weeks.** Read 01 → 26 in order, one section per sitting. Do the scenario questions at the end of
 each section *before* reading the answers. Build one small project per fortnight: (a) a structured-extraction
@@ -199,6 +215,8 @@ Options that add autonomy, agents, or model calls without a stated need are usua
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Five domains, weights 27 / 20 / 20 / 18 / 15. D1 (agentic architecture) dominates; D3 (Claude Code) is
   under-studied relative to its 20%.
 - 60 questions / 120 minutes / 720 to pass on a 100–1000 scale — pattern recognition beats derivation.
@@ -208,12 +226,16 @@ Options that add autonomy, agents, or model calls without a stated need are usua
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The five domain names and their weights, in order.
 - The six `stop_reason` values (§02.4).
 - The "is an agent required?" test (§16.2).
 - The five-step answering loop in §0.8.
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)

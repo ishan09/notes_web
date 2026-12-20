@@ -6,6 +6,8 @@
 
 ## Exam Fast Facts
 
+*In this section*: the exam format in one line.
+
 ```
 120 minutes | 60 MCQ | 4 of 6 scenarios randomly selected
 5 domains | Scenario-based (not theoretical)
@@ -15,6 +17,8 @@
 ---
 
 ## Domain Weights (memorize this)
+
+*In this section*: the five domain weights.
 
 ```
 27% — Agentic Architecture & Orchestration  ← most important
@@ -27,6 +31,8 @@
 ---
 
 ## Domain 1: Agentic Architecture (27%)
+
+*In this section*: this domain's key facts.
 
 ### The Agent Loop
 ```
@@ -81,6 +87,8 @@ Tool success rate     → target >95%
 
 ## Domain 2: Claude Code (20%)
 
+*In this section*: this domain's key facts.
+
 ### CLAUDE.md Hierarchy
 ```
 ~/.claude/CLAUDE.md          → global (all projects)
@@ -132,6 +140,8 @@ Pipeline time < 5 min/PR
 ---
 
 ## Domain 3: Prompt Engineering (20%)
+
+*In this section*: this domain's key facts.
 
 ### Structured Output Reliability (ranked)
 ```
@@ -197,6 +207,8 @@ Tool definition → schema (hidden from user)
 ---
 
 ## Domain 4: Tool Design & MCP (18%)
+
+*In this section*: this domain's key facts.
 
 ### Tool Description Must Include
 ```
@@ -266,6 +278,8 @@ Avg tool calls/task     → minimize
 
 ## Domain 5: Context Management (15%)
 
+*In this section*: this domain's key facts.
+
 ### Context Bloat Sources
 ```
 1. Conversation history accumulation
@@ -330,6 +344,8 @@ Escalation rate      < 5%
 
 ## The 6 Scenarios (remember all)
 
+*In this section*: the six scenarios and what each tests.
+
 ```
 1. Customer Support Agent     → escalation, CRM tools, state management
 2. Code Generation Pipeline   → worktrees, test feedback, PR automation
@@ -342,6 +358,8 @@ Escalation rate      < 5%
 ---
 
 ## Most Common Exam Traps
+
+*In this section*: answers that look right but are not.
 
 ```
 TRAP: "Use a bigger model" → Almost never the answer. Fix the architecture.
@@ -369,6 +387,8 @@ TRAP: "More tokens = better output" → Token efficiency is a core principle.
 
 ## Answer Elimination Framework
 
+*In this section*: the order in which to eliminate options.
+
 When you see 4 options, eliminate in this order:
 
 1. **Eliminate** answers that add complexity without solving root cause
@@ -385,6 +405,8 @@ The correct answer usually:
 ---
 
 ## The Architect's Golden Rules
+
+*In this section*: rules that decide most questions.
 
 ```
 1. Every design decision has a trade-off. Know it.
@@ -403,6 +425,8 @@ The correct answer usually:
 
 ## Good luck. Trust your preparation.
 
+*In this section*: last advice for exam day.
+
 ```
 Read each question fully.
 Identify the constraint (cost | latency | accuracy | scale).
@@ -414,6 +438,9 @@ Move on — don't over-analyze.
 ---
 
 ## Files in this folder
+
+*In this section*: what each page in these notes covers.
+
 ```
 00-exam-overview.md         ← exam format, roadmap
 01-agentic-architecture.md  ← 27%
@@ -428,6 +455,8 @@ Move on — don't over-analyze.
 ```
 
 ## Further reading
+
+*In this section*: links to go deeper, starting with the official docs.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)

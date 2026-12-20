@@ -70,7 +70,7 @@ flowchart LR
 and the change is **blocked** if quality drops.
 
 **Scope:**
-1. A **golden set** of 100–200 cases in JSONL for one task, for example classifying support tickets or answering
+1. A **golden set** of 100–200 cases in JSONL (JSON Lines: one JSON object per line) for one task, for example classifying support tickets or answering
    from a small document set. Include hard and adversarial cases.
 2. **Graders**: code checks first (exact label, JSON valid, required citation present), then an
    [LLM judge](../ai-glossary.md#llm-as-judge) for what code cannot check, **calibrated** on ~50 human labels with

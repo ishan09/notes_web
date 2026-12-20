@@ -12,6 +12,8 @@
 
 ## 6.1 MCP fundamentals
 
+*In this section*: the integration problem MCP (Model Context Protocol) solves and its host, client and server architecture.
+
 ### 6.1.1 The problem MCP solves
 
 Before MCP, every AI application integrated every tool bespokely:
@@ -180,6 +182,8 @@ model usually never sees the raw error. (The `//` comments are for reading only;
 
 ## 6.2 MCP components (primitives) **[MCP-specific]**
 
+*In this section*: the building blocks servers and clients offer each other (tools, resources, prompts and more) and which way each flows.
+
 MCP defines primitives on both sides. Know which direction each flows.
 
 ### Server-provided primitives
@@ -267,6 +271,8 @@ them.
 
 ## 6.3 MCP tool design **[MCP-specific + Architecture]**
 
+*In this section*: what changes when tools come from MCP servers: naming across servers, discoverability and granularity.
+
 Everything from §5.2 applies — an MCP tool is a tool. The MCP-specific additions:
 
 ### 6.3.1 Naming across servers
@@ -342,6 +348,8 @@ combination server-side.** If you author MCP servers, prefer a flat schema with 
 
 ## 6.4 MCP resources **[MCP-specific]**
 
+*In this section*: resources: data the app or user picks by URI, and when to use a resource instead of a tool.
+
 ### 6.4.1 Concept
 
 A resource is **contextual data addressed by URI**, selected by the application or user rather than by the
@@ -391,6 +399,8 @@ return more than the caller is entitled to; treat all returned content as untrus
 
 ## 6.5 MCP prompts **[MCP-specific]**
 
+*In this section*: prompts: named templates a server offers and the user invokes.
+
 A prompt is a **named, parameterised message template** the server provides and the **user** invokes.
 
 ```json
@@ -416,6 +426,8 @@ architectural benefit: expertise ships with the capability.
 ---
 
 ## 6.6 MCP transports **[MCP-specific + configuration, explicitly tested]**
+
+*In this section*: the stdio and HTTP transports, configuring servers in Claude Code, environment variables, authentication and connection handling.
 
 ### 6.6.1 The transports
 
@@ -560,6 +572,8 @@ Concrete behaviours worth knowing because they show up as "why is my server flak
 
 ## 6.7 MCP security **[High-value exam area]**
 
+*In this section*: the risks of connecting third-party MCP servers, the specific attacks, and the controls in the order to apply them.
+
 ### 6.7.1 The threat model
 
 Adding an MCP server means **executing third-party code (stdio) or trusting a third-party service (HTTP) with a
@@ -636,6 +650,8 @@ control what they send you. Therefore all policy lives in the host.
 ---
 
 ## 6.8 MCP architecture patterns **[Architecture]**
+
+*In this section*: five ways to deploy MCP, from one local server to shared enterprise servers and MCP inside the Claude API.
 
 ### 6.8.1 One client / one server
 
@@ -716,6 +732,8 @@ run the MCP client yourself.
 
 ## 6.9 MCP failure modes **[Exam-relevant]**
 
+*In this section*: how MCP setups fail and how to make a server outage degrade the agent instead of breaking it.
+
 | Failure | Symptom | Handling |
 |---|---|---|
 | **Server unavailable** | Tools missing at startup | Degrade — the agent should work with the remaining tools and say what is unavailable. **[Claude Code-specific]** with tool search enabled, the failed server and its error are reported to Claude so it can tell the user |
@@ -735,6 +753,8 @@ capability produces "I can't check inventory right now" rather than a stack trac
 ---
 
 ## 6.10 MCP vs a traditional API **[Frequently tested decision]**
+
+*In this section*: how MCP compares with a plain API, and when each is the right choice.
 
 ### Similarities
 Both expose capabilities over a defined interface, need authN/Z, versioning, error handling, rate limiting, and
@@ -783,6 +803,8 @@ observability.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - MCP is an **open protocol** (JSON-RPC 2.0, stateful, capability-negotiated) — not a Claude feature.
 - Host owns permissions; one client per server; server knows nothing about the model.
 - Primitives by controller: **tools = model, resources = application, prompts = user**; plus client-side
@@ -798,6 +820,8 @@ observability.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - Host / client / server roles and the 1:1 client-server rule.
 - The controller mapping for the three server primitives.
 - The three scopes, their storage locations, and the precedence order.
@@ -807,6 +831,8 @@ observability.
 - Reconnect policy: 5 attempts (HTTP/SSE), stdio not auto-reconnected.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Thinking MCP is Claude-only.
 - Treating a tool failure as a JSON-RPC protocol error.
@@ -819,6 +845,8 @@ observability.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A team commits `.mcp.json` containing `"Authorization": "Bearer sk-live-..."`. What is wrong and what is
 the correct pattern?
@@ -958,6 +986,8 @@ General principle: **never derive an authorisation decision from a value the mod
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Model Context Protocol](https://modelcontextprotocol.io/) (official docs)
 - [MCP specification](https://modelcontextprotocol.io/specification) (specification)

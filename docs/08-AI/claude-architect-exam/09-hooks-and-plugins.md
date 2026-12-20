@@ -6,6 +6,8 @@
 
 ## PART 1 — HOOKS
 
+*In this section*: hooks: what they are, when they fire, how to configure them and what they receive and return.
+
 ### What Are Hooks?
 
 Hooks are shell commands, HTTP endpoints, [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) prompts, or [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) tool calls that execute **automatically at specific lifecycle points** in a Claude Code session. They let you:
@@ -104,6 +106,17 @@ flowchart TD
     I -->|allow| J["Wait for next prompt"]
     J --> B
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| SessionStart | Hook event when a session begins |
+| UserPromptSubmit | Fires when the user sends a prompt, before Claude sees it |
+| PreToolUse | Fires before a tool runs; can allow or deny it |
+| PostToolUse | Fires after a tool runs |
+| Stop | Fires when Claude wants to finish; a hook can block it to make Claude keep working |
+| deny / block arrows | The hook's decision sends Claude back to choose again |
 
 Read it as: `PreToolUse` is the **gate** (it can stop a call before it happens), `PostToolUse` is the **reaction** (it runs after), and `Stop` is the **exit check** (blocking it makes Claude keep working, e.g. "tests are still failing").
 
@@ -483,6 +496,8 @@ Note that agents shipped **inside a plugin** ignore `hooks` (and `mcpServers`, `
 
 ## PART 2 — PLUGINS
 
+*In this section*: plugins: what they bundle, their structure and how to build one.
+
 ### What Are Plugins?
 
 Plugins **bundle skills, agents, hooks, MCP configs, [LSP](../ai-glossary.md#lsp-language-server-protocol) (Language Server Protocol) servers, and settings** into a single shareable unit. They let teams distribute consistent Claude Code setups without manual copying.
@@ -696,6 +711,8 @@ A **marketplace** is just a catalog file (`marketplace.json`) in a repo that say
 
 ## Decision Framework: Hooks vs Skills vs Plugins
 
+*In this section*: how to choose between the options in this domain.
+
 | Need | Use |
 |---|---|
 | Run something automatically at a lifecycle point | **Hook** |
@@ -712,6 +729,8 @@ A **marketplace** is just a catalog file (`marketplace.json`) in a repo that say
 
 ## Common Mistakes
 
+*In this section*: the mistakes people make most often with these features.
+
 | Mistake | Reality |
 |---|---|
 | Putting expertise/docs in hooks | Hooks are for automation, not knowledge — use Skills for that |
@@ -724,6 +743,8 @@ A **marketplace** is just a catalog file (`marketplace.json`) in a repo that say
 ---
 
 ## Quick Reference
+
+*In this section*: the key facts on one screen.
 
 ```
 HOOKS:
@@ -749,12 +770,17 @@ PLUGINS:
 ---
 
 ## Related Topics
+
+*In this section*: what to read before and after this page.
+
 - **Previous**: `08-cheat-sheet.md`
 - **Related**: `02-claude-code-workflows.md` (seven-layer harness overview)
 - **Related**: `04-tool-design-and-mcp.md` (MCP servers used inside plugins)
 - **Related**: `01-agentic-architecture.md` (subagents as hook handlers)
 
 ## Further reading
+
+*In this section*: links to go deeper, starting with the official docs.
 
 - [Claude Code hooks](https://docs.claude.com/en/docs/claude-code/hooks) (official docs)
 - [Claude Code plugins](https://docs.claude.com/en/docs/claude-code/plugins) (official docs)

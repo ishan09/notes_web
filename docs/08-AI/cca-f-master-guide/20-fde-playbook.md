@@ -11,6 +11,8 @@
 
 ## 20.1 Problem discovery
 
+*In this section*: finding the real problem behind a requested solution: symptoms vs root causes, discovery questions and workflow mapping.
+
 ### 20.1.1 Symptom vs root cause
 
 Customers arrive with a **solution**, not a problem. "We want an AI chatbot for support" is a proposed solution.
@@ -60,6 +62,8 @@ is; **verifiable?** tells you where automation is safe.
 
 ## 20.2 Translating business problems into AI systems
 
+*In this section*: translating a business problem into an AI system, and sizing the benefit honestly.
+
 ### The translation chain
 
 ```
@@ -76,6 +80,28 @@ ARCHITECTURE          Router → RAG/tools → plan-then-execute for refunds →
        ▼
 SUCCESS METRIC        Containment rate, CSAT delta, cost per ticket, policy-violation rate (=0)
 ```
+
+```mermaid
+flowchart TB
+    BP["Business problem<br/>support costs $2M/year"] --> BR["Business requirement<br/>cut cost 30%, keep CSAT"]
+    BR --> TR["Technical requirement<br/>auto-resolve 40% of tier 1,<br/>p95 first response under 30 s"]
+    TR --> AC["AI capability<br/>classify, retrieve, look up, draft"]
+    AC --> AR["Architecture<br/>router, RAG and tools,<br/>human approval above a threshold"]
+    AR --> SM["Success metric<br/>containment, CSAT change,<br/>cost per ticket"]
+    SM -. "baseline measured first" .-> BP
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Business problem | The pain in the customer's words, with a number | [§20.1](#201-problem-discovery) |
+| Business requirement | The outcome the business will pay for | This section |
+| Technical requirement | Measurable targets an engineer can build to (SLOs, service level objectives) | Rule 1 below |
+| AI capability | The specific things the model must do | [§20.3.1](#2031-the-four-part-decomposition) |
+| Architecture | The system that delivers those capabilities | [ch. 15](./15-architecture-patterns.md) |
+| Success metric | How you will know it worked; CSAT = customer satisfaction score | Rule 2 below |
+| Dotted arrow | Measure today's number before building, so success can be proven | Rule 2 below |
 
 **Two rules that prevent most failed projects:**
 
@@ -103,6 +129,8 @@ $60K, and the project is **break-even**. Break-even arrives when *error rate × 
 ---
 
 ## 20.3 AI feasibility
+
+*In this section*: sorting each workflow step by what AI can do, the red flags, and how to have the honest conversation.
 
 ### 20.3.1 The four-part decomposition
 
@@ -146,6 +174,8 @@ That conversation builds more trust than shipping an impressive demo that gets s
 
 ## 20.4 Production readiness
 
+*In this section*: a readiness checklist to run before any AI system goes live.
+
 A checklist to run before any AI system goes live. **A "no" is not automatically a blocker — it is a decision
 that must be made explicitly and recorded.**
 
@@ -174,6 +204,8 @@ If any of these has no answer, the system is not ready — regardless of how wel
 ---
 
 ## 20.5 Architecture communication
+
+*In this section*: diagrams, trade-off explanations and decision records that communicate an architecture.
 
 ### 20.5.1 Diagrams that work
 
@@ -249,6 +281,8 @@ Set expectations in the language of the customer's own domain:
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Customers bring solutions; recover the problem. Map the workflow step by step and label judgement,
   variance and verifiability.
 - Translate business problem → measurable technical requirement → capability → architecture → metric. Every
@@ -262,6 +296,8 @@ Set expectations in the language of the customer's own domain:
 
 ## Common mistakes
 
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
+
 - Building the stated solution instead of solving the stated problem.
 - No baseline, so success is unprovable.
 - Automating the unverifiable.
@@ -270,6 +306,8 @@ Set expectations in the language of the customer's own domain:
 - Launching a generic "ask anything" assistant instead of 2–3 measurable capabilities.
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)
