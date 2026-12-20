@@ -54,6 +54,16 @@ flowchart LR
     F --> L --> A --> P
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| 1. Foundations | Machine learning and deep learning basics |
+| 2. LLM apps | Building with large language models: APIs, prompting, tool use |
+| 3. Agents | Models that plan and use tools; MCP (Model Context Protocol) |
+| 4. Production | Security, evaluation and deployment |
+| Arrows | Suggested order |
+
 If you already build software professionally, you can start at step 2 and dip back into foundations when needed.
 
 ---

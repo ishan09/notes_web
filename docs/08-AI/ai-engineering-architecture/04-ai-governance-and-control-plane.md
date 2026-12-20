@@ -189,6 +189,18 @@ flowchart LR
     OUTSCAN --> USER["Response"]
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Detect PII | Find personal data with patterns and an NER (named entity recognition) model |
+| Policy for this use case + model | Rules for what each model may see |
+| Send as-is | PII is allowed for this approved model and region |
+| Replace with tokens | Swap names and emails for placeholders like PERSON_1 |
+| Reject + explain | Refuse the request and say why |
+| Re-identify tokens | Put the real values back for the user if they may see them |
+| Scan output | Check the answer for PII or secrets before returning it |
+
 Checklist:
 - **Minimize**: don't send fields the task doesn't need.
 - **Detect** with both patterns (emails, card numbers) and [ML](../ai-glossary.md#ml-machine-learning) (Machine Learning) entity recognition (names, addresses); measure false negatives.
@@ -253,6 +265,18 @@ flowchart TB
     L4 --> L5["5. Output: block exfiltration paths<br/>(untrusted URLs/markdown images), scan output"]
     L5 --> L6["6. Monitor: log tool calls, alert on anomalies,<br/>red-team regularly"]
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| 1. Input | Mark untrusted content with tags and screen it with classifiers |
+| 2. Model | System instructions that say data is not instructions |
+| 3. Tools | Fewest permissions, allow-lists and argument checks |
+| 4. Actions | A person approves high-impact or irreversible steps |
+| 5. Output | Block ways to send data out (untrusted links, Markdown images) and scan output |
+| 6. Monitor | Log tool calls, alert on unusual behaviour, red-team regularly |
+| Order | Each layer catches what the one above misses; none is enough alone |
 
 The most important layer is **3 (limit what the agent can do)**: an injected agent with read-only access to one user's data is a minor incident; one with broad write access is a breach.
 
@@ -380,6 +404,18 @@ flowchart LR
     RV --> R
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Intake | The use case is registered in the AI inventory |
+| Risk classification | Rate data sensitivity, impact and regulatory category |
+| Design review | Choose controls and write a threat model |
+| Evaluation | Test quality, safety, bias and red-team results |
+| Approval | Sign-off, stricter for higher risk; rejection sends it back to design |
+| Production | Live, with monitoring, an incident process and human oversight |
+| Periodic review | Re-check after model changes, drift or new regulation |
+
 **Why proportional**: a low-risk internal summarizer should not wait months behind the same review as an AI that influences credit decisions. Tier the process by risk.
 
 **Roles**: an AI governance board (policy, risk appetite), system owners (accountable per AI system), security/privacy/legal reviewers, and platform teams who run the control plane.
@@ -426,12 +462,35 @@ Contrast: *an internal tool that summarizes engineering meeting notes* is minima
 
 *In this section*: questions interviewers ask about governance and guardrails, with the key points of a good answer.
 
-1. **Design an AI control plane for 50 teams.** Central gateway (auth, routing, redaction, quotas, budgets, audit), policy store, model registry and inventory, eval service for release gates, observability; low-code and custom apps all route through it.
-2. **How do you stop PII reaching a third-party model?** Minimize, detect (patterns + [NER](../ai-glossary.md#ner-named-entity-recognition) (Named Entity Recognition)), mask or block at the gateway based on data class and model, approved regions/contracts, redact logs.
-3. **How do you defend an email-reading agent against prompt injection?** Treat email content as untrusted, least-privilege tools, argument validation, human approval for sending or deleting, block exfiltration links, monitoring.
-4. **Where do you enforce "no refunds over $100"?** In the refund tool/API and in argument validation — not the prompt.
-5. **How would you prepare for the EU AI Act?** Inventory AI systems, classify by risk, apply required controls for high-risk systems (risk management, documentation, logging, human oversight), transparency notices, and keep evidence via the control plane.
-6. **Which OWASP LLM risk does an agent that deletes records after reading a malicious document illustrate?** Prompt injection leading to **excessive agency**; fix with least privilege and approvals.
+<details><summary>1. Design an AI control plane for 50 teams.</summary>
+
+A central gateway (authentication, routing, PII redaction, quotas, budgets, audit logs), a policy store, a model registry and AI inventory, an eval service that gates releases, and shared observability. Low-code and custom apps all call models through the gateway, so policy is enforced in one place. See [Control plane architecture](#control-plane-architecture).
+</details>
+
+<details><summary>2. How do you stop PII reaching a third-party model?</summary>
+
+Send only the data you need; detect PII (personally identifiable information) with patterns plus an [NER](../ai-glossary.md#ner-named-entity-recognition) (named entity recognition) model; mask or block at the gateway based on the data class and the model's approval; use approved regions and contracts; redact logs. See [PII handling](#pii-handling--engineers-how-to).
+</details>
+
+<details><summary>3. How do you defend an email-reading agent against prompt injection?</summary>
+
+Treat every email as untrusted data, give the agent the fewest tools it needs, validate tool arguments, require human approval for sending or deleting, block exfiltration paths such as untrusted links and images, and monitor tool calls. No prompt wording alone is enough. See [Prompt injection — defence in depth](#prompt-injection--defence-in-depth).
+</details>
+
+<details><summary>4. Where do you enforce "no refunds over $100"?</summary>
+
+In code: in the refund tool or API and in argument validation. A rule in the prompt can be talked around; a check in the tool cannot. See [Where each guardrail belongs](#where-each-guardrail-belongs).
+</details>
+
+<details><summary>5. How would you prepare for the EU AI Act?</summary>
+
+Inventory your AI systems, classify each by risk, and apply the controls high-risk systems need: risk management, documentation, logging, human oversight, accuracy and robustness testing. Add transparency notices where users talk to AI, and collect the evidence through the control plane. See [Frameworks and regulations](#frameworks-and-regulations).
+</details>
+
+<details><summary>6. Which OWASP LLM risk does an agent that deletes records after reading a malicious document illustrate?</summary>
+
+Prompt injection (LLM01) leading to **excessive agency** (LLM06) in the OWASP (Open Worldwide Application Security Project) Top 10 for LLM applications. Fix it with least-privilege tools, no delete permission for an agent that reads untrusted documents, and human approval for destructive actions. See [Prompt injection — defence in depth](#prompt-injection--defence-in-depth).
+</details>
 
 ---
 

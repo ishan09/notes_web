@@ -57,6 +57,16 @@ flowchart LR
     C --> D["4. Nuance<br/>trade-off · rollback ·<br/>governance"]
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| 1. Decision | State your answer first: push back, approve or block |
+| 2. Root cause or binding constraint | Why: the cause or the requirement that decides it |
+| 3. Concrete controls | Name specific patterns, not general advice |
+| 4. Nuance | Trade-offs, rollback and governance |
+| Order | Strong answers follow these four steps; markers score each |
+
 **Template for SJR answers**: *"I would [decision] because [root cause or constraint]. Before go-live I'd require [2–3 named controls], and I'd [verify or roll back] by [mechanism]."*
 
 ---

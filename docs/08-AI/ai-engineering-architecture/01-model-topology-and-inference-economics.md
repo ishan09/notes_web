@@ -259,6 +259,20 @@ flowchart LR
     MON["Metrics: tokens/s, TTFT,<br/>queue time, GPU memory"] -.-> S1
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Clients | Apps and services that send requests |
+| AI gateway | One entry point that checks who is calling, enforces quotas and picks the model |
+| Load balancer | Spreads requests across inference servers |
+| Inference server | Software that runs the model on GPUs (graphics processing units) and batches requests, e.g. vLLM |
+| Inference server replica | A second copy for more capacity and failover |
+| GPU node | The machine with the GPUs that hold the model weights |
+| Autoscaler | Adds or removes replicas based on queue length or GPU use |
+| Metrics | What to watch: tokens per second, TTFT (time to first token), queue time, GPU memory |
+| Dotted arrows | Control and monitoring, not request flow |
+
 Inference servers matter because they implement **continuous batching** (many requests share each GPU step) and efficient **KV-cache management** (e.g., vLLM's PagedAttention), which can multiply throughput compared with naive serving. Most expose an OpenAI-compatible API, so the gateway can route to them like any provider.
 
 - **Continuous batching — how it works**: a naive server waits until a whole batch finishes before starting the next, so short requests wait for long ones and the GPU idles. Continuous batching adds and removes requests from the running batch at every generation step, so the GPU stays busy.
@@ -287,6 +301,19 @@ flowchart TD
     LG -. "provider outage / 429" .-> FB["Fallback model<br/>(other provider or region)"]
     FB --> OUT
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Router | Decides which model handles a request, using rules or a small classifier |
+| Small / fast model | Cheap model for easy requests |
+| Large model | Expensive, capable model for hard requests |
+| Self-hosted open-weight model | A model you run yourself, for data that must not leave your network |
+| Validator | Code that checks the small model's answer (valid schema, high confidence) |
+| Cascade up | If the check fails, retry the request on the large model |
+| Fallback model | Another provider or region used when the main model is down or rate-limited (HTTP 429) |
+| Response | The answer returned to the caller |
 
 | Pattern | What | Why | Watch out for |
 |---|---|---|---|
@@ -386,6 +413,17 @@ flowchart LR
     DS -.->|"periodic retrain"| SC
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Small classifier | A cheap model that returns a label and how confident it is |
+| Confidence ≥ threshold? | Is the classifier sure enough to trust? |
+| Use label | Accept the classifier's answer (most traffic) |
+| Frontier LLM decides | Send unsure cases to a large language model |
+| Training data | LLM answers, checked by people, become new training examples |
+| Periodic retrain | The classifier is retrained on that data so it handles more cases itself |
+
 1. **Set the threshold from eval data**, not by guessing: pick the confidence level at which the classifier's accuracy meets the task's bar, and check overall accuracy (classifier + escalations) still passes.
 2. **Log every escalation.** Have humans check a sample of the LLM's labels and feed them back as training data, so over time the classifier handles more traffic.
 3. **Watch the escalation rate.** A rising rate means traffic has drifted (new intents, new products) — retrain or add labels.
@@ -437,6 +475,18 @@ flowchart TD
     E -- no --> DONE["Ship"]
     P -->|"Needs actions or<br/>live data"| TOOLS["Tool calling / agent"]
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| What is wrong with the current output? | Start from the failure you see, not from a favourite technique |
+| RAG | Retrieval-augmented generation: fetch the right documents at question time |
+| Better prompt | Clearer instructions, examples and structured output |
+| Still failing after good prompts + evals? | Only consider fine-tuning once prompts are measured and still fall short |
+| Fine-tune | Train the model further on your examples to change behaviour or style |
+| Tool calling / agent | Let the model call APIs for actions or live data |
+| Ship | The prompt is good enough; release it |
 
 | | Prompting | [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) | Fine-tuning |
 |---|---|---|---|
@@ -490,12 +540,35 @@ flowchart TD
 
 *In this section*: questions interviewers ask about model choice and cost, with the key points of a good answer.
 
-1. **Your LLM bill tripled after launch. What do you do?** Break down cost per feature, model and tenant; find the driver (longer contexts, agent loops, a heavy tenant); then apply routing, caching, context trimming and step limits, validated by evals.
-2. **When would you self-host an open-weight model?** Data cannot leave your environment, steady high volume makes GPUs cheaper than API pricing, or you need deep customization — and you have the team to run it.
-3. **How do you estimate monthly cost?** Requests × (input tokens × input price + output tokens × output price), adjusted for cache hit rate and batch discounts.
-4. **Prompt, RAG or fine-tune for "the bot doesn't know our latest policies"?** RAG. Knowledge problems need retrieval; fine-tuning is for behaviour.
-5. **Design for 99.9% availability across LLM providers.** Gateway with health checks, fallback to a second provider/region, per-provider prompt variants tested by evals, timeouts and circuit breakers.
-6. **How do you cut latency for a chat assistant?** Streaming, prompt caching, smaller model for simple turns, shorter outputs, parallel retrieval.
+<details><summary>1. Your LLM bill tripled after launch. What do you do?</summary>
+
+Break the cost down by feature, model and tenant before changing anything. The usual drivers are longer contexts (chat history, retrieved chunks), agent loops that make many calls, or one heavy tenant. Then fix the driver: route easy requests to a smaller model, cache stable prompt prefixes, trim context, cap agent steps, and check each change with evals so quality does not drop. See [Cost optimization playbook](#cost-optimization-playbook).
+</details>
+
+<details><summary>2. When would you self-host an open-weight model?</summary>
+
+When data must not leave your environment, when steady high volume makes rented GPUs cheaper than per-token API prices, or when you need deep customisation (fine-tuned weights, custom serving). You also need a team that can run GPU (graphics processing unit) servers 24/7. Otherwise a hosted API is cheaper and faster to ship. See [Hosted API vs self-hosted](#hosted-api-vs-self-hosted-open-weight-models).
+</details>
+
+<details><summary>3. How do you estimate monthly cost?</summary>
+
+Requests per month × (input tokens × input price + output tokens × output price), then adjust for the share of input served from the prompt cache and for work moved to the cheaper batch API. Use real token distributions from logs, not averages from a demo. See [Cost math — worked example](#cost-math--worked-example).
+</details>
+
+<details><summary>4. Prompt, RAG or fine-tune for "the bot doesn't know our latest policies"?</summary>
+
+RAG (retrieval-augmented generation). This is a missing-knowledge problem: retrieve the current policy at question time so updates show up immediately. Fine-tuning changes behaviour and style, is slow to update, and can still produce outdated facts. See [Prompt vs RAG vs fine-tuning](#prompt-vs-rag-vs-fine-tuning).
+</details>
+
+<details><summary>5. Design for 99.9% availability across LLM providers.</summary>
+
+Put a gateway in front of all model calls with health checks, timeouts and circuit breakers. Fail over to a second provider or region, with prompt variants for the fallback model that have passed your evals. Expect a cold prompt cache and different latency during failover, and test the fallback path regularly. See [Topology patterns](#topology-patterns--routing-cascades-fallback).
+</details>
+
+<details><summary>6. How do you cut latency for a chat assistant?</summary>
+
+Stream tokens so the user sees output at once; use prompt caching to cut TTFT (time to first token); send simple turns to a smaller model; ask for shorter outputs; run retrieval and tool calls in parallel. Measure p95 latency per stage to find the real bottleneck first. See [Latency — what drives it](#latency--what-drives-it).
+</details>
 
 ---
 

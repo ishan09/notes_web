@@ -54,6 +54,18 @@ flowchart TB
     KV --> OUT
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Level 5 · Precomputed answer | Answers made in advance, e.g. a nightly batch |
+| Level 3 · Response cache | Stored answers for exact or similar questions |
+| Level 4 · Retrieval + embedding cache | Stored search results and vectors |
+| Level 4 · Tool-result cache | Stored results of read-only tools that always return the same |
+| Level 1 · Provider prompt cache | The API reuses the processed prompt prefix |
+| Level 2 · Serving-engine prefix / KV cache | The same idea on your own servers (KV = key-value attention cache) |
+| miss | Not found at this level, so go to the next |
+
 | Level | What is cached | Where it lives | Saves | Main risk |
 |---|---|---|---|---|
 | **1. Provider prompt cache** | The model's processed state for a **prompt prefix** (not the answer) | Provider infrastructure | Input cost and time-to-first-token | Almost none to correctness; wasted write cost if not reused |
@@ -342,6 +354,17 @@ flowchart TD
     R -->|no| NO
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Same large prefix reused within minutes? | Will the provider's prompt cache get hits? |
+| Use provider prompt cache | Put stable content first so the prefix is identical |
+| Exact response cache | Store whole answers keyed by the exact question, with version and scope in the key |
+| False-hit cost low and measured? | Can you afford a wrong cached answer, and have you measured how often it happens? |
+| Semantic cache | Reuse answers for similar questions, with a strict similarity threshold |
+| No response cache | Call the model every time |
+
 ---
 
 ## Invalidation and Versioning
@@ -399,14 +422,45 @@ response_key = hash(
 
 *In this section*: questions interviewers ask about caching. Try to answer each using the sections above.
 
-1. Prompt caching vs response caching: what does each store, and which one can make answers wrong?
-2. Your prompt cache hit rate is zero. What are the first three things you check?
-3. When does prompt caching cost more than it saves?
-4. Compare the control you have over caching with Anthropic, OpenAI, Gemini and self-hosted vLLM.
-5. Design a response-cache key for a multi-tenant [RAG](../ai-glossary.md#rag-retrieval-augmented-generation) (Retrieval-Augmented Generation) assistant.
-6. Why should a semantic cache be off by default for financial or account questions?
-7. How do you make sure a new prompt release never serves answers cached from the old one?
-8. Which tool calls can be cached, and which never?
+<details><summary>1. Prompt caching vs response caching: what does each store, and which one can make answers wrong?</summary>
+
+A prompt cache stores the model's processed state for a repeated prompt prefix; the model still generates a fresh answer, so correctness does not change. A response cache stores whole answers and returns them without calling the model, so it can serve a stale or wrong answer (a false hit). See [Level 1](#level-1--provider-prompt-prefix-caching) and [Level 3](#level-3--response-caches-exact-and-semantic).
+</details>
+
+<details><summary>2. Your prompt cache hit rate is zero. What are the first three things you check?</summary>
+
+1) Something volatile (timestamp, request ID, user name) sits before the cache breakpoint, so the prefix is never identical. 2) The prefix is below the provider's minimum cacheable length, or the breakpoint is missing. 3) Requests arrive further apart than the cache lifetime, or come from different workspaces. Check `cache_read_input_tokens` in usage. See [Observability](#observability--proving-the-cache-works).
+</details>
+
+<details><summary>3. When does prompt caching cost more than it saves?</summary>
+
+When a prefix is used only once before it expires: you pay the write premium (about 1.25× input) with no reads. With the default lifetime it pays off from the second use; with a longer lifetime and a 2× write it needs about three uses. Low traffic and one-off prompts lose. See [When caching pays](#when-caching-pays--break-even-maths).
+</details>
+
+<details><summary>4. Compare the control you have over caching with Anthropic, OpenAI, Gemini and self-hosted vLLM.</summary>
+
+Anthropic: explicit breakpoints you place, with a choice of lifetime. OpenAI: automatic, you control only prompt ordering. Gemini: implicit caching plus explicit caches with a TTL (time to live) and storage fee. Self-hosted vLLM: full control of memory, eviction and routing. See [Provider comparison](#provider-comparison--how-much-control-you-get).
+</details>
+
+<details><summary>5. Design a response-cache key for a multi-tenant RAG assistant.</summary>
+
+Hash the normalised question together with tenant, permission scope, locale, prompt version, model ID and index version. Tenant and scope stop answers leaking across permission boundaries; versions stop old answers surviving a release. See [Invalidation and versioning](#invalidation-and-versioning).
+</details>
+
+<details><summary>6. Why should a semantic cache be off by default for financial or account questions?</summary>
+
+Two questions can be very similar in wording but need different answers ("my balance" for two different users, or two account types), and a false hit there is costly and may leak personal data. Answers also change quickly. Use exact caching of public facts only, or no response cache. See [What you must never cache](#what-you-must-never-cache).
+</details>
+
+<details><summary>7. How do you make sure a new prompt release never serves answers cached from the old one?</summary>
+
+Put the prompt version (and model and index versions) in the cache key, so a new release starts with fresh keys; old entries simply expire. See [Invalidation and versioning](#invalidation-and-versioning).
+</details>
+
+<details><summary>8. Which tool calls can be cached, and which never?</summary>
+
+Cache deterministic, read-only tools whose data changes slowly (a product catalogue, exchange rates for a few minutes), with a TTL that matches freshness. Never cache tools with side effects (payments, sending email) or per-user live data without user scope. See [Level 4](#level-4--retrieval-embedding-and-tool-caches).
+</details>
 
 ---
 

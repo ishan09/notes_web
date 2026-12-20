@@ -45,6 +45,16 @@ flowchart LR
     BUY -. "fastest, least control" .- CUSTOM
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Buy SaaS AI product | Use AI features in products you already buy |
+| Low-code / no-code | Build with visual tools, little code |
+| Managed cloud AI platform | A cloud service that bundles models, agents, knowledge bases and guardrails |
+| Custom code | Build it yourself with any model and framework |
+| fastest, least control | Left is quickest to start; right gives most control and most work |
+
 | | Buy SaaS | Low-code | Managed platform | Custom |
 |---|---|---|---|---|
 | Time to value | Days | Days–weeks | Weeks | Weeks–months |
@@ -78,6 +88,18 @@ flowchart TD
     D -- yes --> BUILD["BUILD (custom)<br/>on a platform where useful"]
     D -- no --> PLAT
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Competitive differentiator? | Does this capability make your product better than rivals? |
+| ~80% of needs | Does an existing product already do most of it? |
+| Acceptable on data, security, compliance, cost? | Can you accept the vendor's terms? |
+| BUY | Configure and integrate a product |
+| LOW-CODE | Build with governed visual tools |
+| MANAGED PLATFORM or CUSTOM | Build on a cloud AI platform, or fully custom |
+| BUILD (custom) | Write your own system, using platform parts where they help |
 
 **How to score options** (weight each 1–5 for your context):
 
@@ -217,6 +239,17 @@ flowchart LR
     D -- yes --> P4["4. Production design:<br/>gateway, ingestion pipeline,<br/>evals in CI, security review"]
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| 1. Define success | Agree the metric and gather 20–50 real test questions before building |
+| 2. Build the thinnest version | Fastest possible prototype |
+| 3. Evaluate | Score it on the test set and with a few real users |
+| Meets the bar? | Does it reach the agreed metric? |
+| Stop: document learnings | After a few failed tries, stop and record why |
+| 4. Production design | Only now design the real system: gateway, ingestion, evals in CI (continuous integration), security review |
+
 Keep these from day one even in a prototype: the evaluation set, use of the AI gateway (or at least no keys in code), synthetic or approved data only, and a named owner.
 
 **Example — the smallest useful prototype eval** (a dozen lines that turn "it feels good" into a number):
@@ -271,6 +304,21 @@ flowchart TB
     GW -.-> GOV
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Business users / Engineers | The two groups building with AI |
+| Low-code tools | Approved visual builders for simple internal workflows |
+| Bought SaaS AI features | AI inside products you buy (software as a service) |
+| Custom AI services | Code your engineers write for workflows that set you apart |
+| Central AI gateway | Single path to models for auth, routing, PII redaction, quotas, audit and cost |
+| Hosted / Self-hosted models | Models from a cloud platform or run on your own servers |
+| Shared retrieval layer | One set of permission-aware search indexes |
+| AI governance board | Group that sets policy and reviews risk |
+| DLP | Data loss prevention: tools that stop sensitive data leaving |
+| Dotted lines | Governance and oversight, not request flow |
+
 The point: whatever is bought, built or low-coded, **model access, data access and policy enforcement go through shared, governed layers**.
 
 ---
@@ -293,11 +341,30 @@ The point: whatever is bought, built or low-coded, **model access, data access a
 
 *In this section*: questions interviewers ask about platforms and build vs buy, with the key points of a good answer.
 
-1. **The business wants an internal HR assistant in 4 weeks. Build or buy?** Check if existing HR/office SaaS AI features meet most needs with acceptable data terms; if not, a managed platform with knowledge bases and guardrails; build custom only if it is strategic or needs deep integration.
-2. **When does low-code stop being the right tool?** Complex logic or state, need for tests and eval gates, high volume, business-critical reliability, or strict governance — then graduate to code.
-3. **How do you prevent shadow AI from low-code tools?** Approved tool list, SSO, environment separation, connector [DLP](../ai-glossary.md#dlp-data-loss-prevention) (Data Loss Prevention) policies, mandatory use of the AI gateway, and an inventory of bots with owners.
-4. **How do you compare [TCO](../ai-glossary.md#tco--roi-total-cost-of-ownership--return-on-investment) (Total Cost of Ownership) of build vs buy?** Three-year view: licences/usage vs engineering, hosting, model costs, evals, maintenance, on-call and opportunity cost.
-5. **Which cloud AI platform would you choose?** Usually the one where your data and identity already live; then validate model availability, guardrails, private networking and eval support.
+<details><summary>1. The business wants an internal HR assistant in 4 weeks. Build or buy?</summary>
+
+Start with buy: check whether the AI features in your HR or office software meet most needs with acceptable data terms. If not, use a managed cloud AI platform with knowledge bases and guardrails. Build custom only if the assistant is strategic or needs deep integration. Either way, define success and a test set first. See [Build vs buy — decision framework](#build-vs-buy--decision-framework).
+</details>
+
+<details><summary>2. When does low-code stop being the right tool?</summary>
+
+When the workflow has complex logic or state, needs automated tests and eval gates, runs at high volume, is business-critical, or must meet strict governance. Then move it to code, keeping the prototype's test set. See [Low-code AI](#low-code-ai--what-why-how).
+</details>
+
+<details><summary>3. How do you prevent shadow AI from low-code tools?</summary>
+
+Publish an approved tool list, require SSO (single sign-on), separate dev and prod environments, apply connector [DLP](../ai-glossary.md#dlp-data-loss-prevention) (data loss prevention) policies, force all model calls through the AI gateway, and keep an inventory of bots with named owners. See [Reference architecture](#reference-architecture--hybrid-approach).
+</details>
+
+<details><summary>4. How do you compare the TCO of build vs buy?</summary>
+
+Take a three-year view of [TCO](../ai-glossary.md#tco--roi-total-cost-of-ownership--return-on-investment) (total cost of ownership). Buy: licences or usage fees plus integration. Build: engineering, hosting, model usage, evals, maintenance, on-call and the opportunity cost of not building something else. Find the month where the two cumulative lines cross. See the 3-year TCO mini-example in [Build vs buy — decision framework](#build-vs-buy--decision-framework).
+</details>
+
+<details><summary>5. Which cloud AI platform would you choose?</summary>
+
+Usually the one where your data and identity already live, since moving data and permissions costs the most. Then check model availability, guardrails, private networking, regional hosting and eval support for your use case. See [Cloud AI platforms compared](#cloud-ai-platforms-compared).
+</details>
 
 ---
 

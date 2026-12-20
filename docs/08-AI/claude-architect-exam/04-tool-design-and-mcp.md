@@ -71,6 +71,17 @@ sequenceDiagram
     API-->>App: final answer, stop_reason end_turn
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Your app | Your code that calls the API and runs tools |
+| Claude API | The model |
+| tools list | Tool names, descriptions and input schemas sent with the request |
+| stop_reason tool_use | Claude stops and asks for a tool, with an id and the input |
+| tool_result with same id | Your app sends the tool's output back, matched by id |
+| end_turn | Claude has finished and returns the final answer |
+
 The tool call Claude returns looks like this:
 
 ```json

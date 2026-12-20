@@ -105,6 +105,17 @@ flowchart TD
     J --> B
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| SessionStart | Hook event when a session begins |
+| UserPromptSubmit | Fires when the user sends a prompt, before Claude sees it |
+| PreToolUse | Fires before a tool runs; can allow or deny it |
+| PostToolUse | Fires after a tool runs |
+| Stop | Fires when Claude wants to finish; a hook can block it to make Claude keep working |
+| deny / block arrows | The hook's decision sends Claude back to choose again |
+
 Read it as: `PreToolUse` is the **gate** (it can stop a call before it happens), `PostToolUse` is the **reaction** (it runs after), and `Stop` is the **exit check** (blocking it makes Claude keep working, e.g. "tests are still failing").
 
 ---

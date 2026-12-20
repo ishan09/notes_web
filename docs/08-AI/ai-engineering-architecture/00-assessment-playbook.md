@@ -83,6 +83,15 @@ flowchart TB
     D1 ~~~ D2 ~~~ D3 ~~~ D4 ~~~ D5 ~~~ D6
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| 1–6 boxes | The six skill areas (domains) the assessment covers |
+| Engineer: … | What an AI engineer is expected to do in that domain (hands-on building) |
+| Architect: … | What an AI architect is expected to decide in that domain (system-level design) |
+| Invisible links | Layout only; the domains have no order |
+
 | Domain | AI Engineer is asked... | AI Architect is asked... |
 |---|---|---|
 | 1. Gen AI Foundations | Which model size fits? How many tokens will this cost? | Hosted or self-hosted? One model or a routed tier of models? |
@@ -110,6 +119,18 @@ pie showData
     "Risk & Governance" : 15
     "AI Platform & Low-Code" : 10
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Modern AI Patterns (RAG, agents, evals) | Retrieval-augmented generation (RAG), agents with tools and evaluation: the largest share because most scenario questions use them |
+| Data Tooling & Automation | Parsing, chunking, embeddings and ingestion pipelines |
+| Gen AI Foundations | Tokens, context windows, model choice and cost |
+| Prompt Fluency | Writing clear prompts and structured output contracts |
+| Risk & Governance | PII (personally identifiable information), prompt injection, audit and policy |
+| AI Platform & Low-Code | Build vs buy, managed platforms and low-code tools |
+| Numbers | Suggested percentage of study time; they add up to 100 |
 
 **Why this split**: patterns and data together are almost half the weight because most production failures (bad retrieval, stale data, unevaluated changes) happen there, not in the model.
 
@@ -144,6 +165,16 @@ flowchart LR
     S3 --> S4["Stage 4<br/>Platforms & governance<br/>low-code trade-offs, security,<br/>timed drills"]
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Stage 1 Foundations & prompts | Learn token costs and how to get reliable JSON (JavaScript Object Notation) output |
+| Stage 2 Data & tooling | Turn raw documents into searchable chunks and embeddings |
+| Stage 3 RAG, agents & evals | Combine search, tool calling and measurement into working systems |
+| Stage 4 Platforms & governance | Choose platforms, secure the system, then practise under time pressure |
+| Arrows | Do the stages in order; each builds on the one before |
+
 Each stage is roughly a week if you study part-time. For each stage:
 
 1. **Read** the linked notes (what and why).
@@ -169,6 +200,16 @@ flowchart TD
     S --> G["3. Check the governance angle<br/>PII masking, audit logs,<br/>hallucination controls, human review"]
     G --> P["4. Protect pacing<br/>time-box, mark, move on"]
 ```
+
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Read the scenario | Start of every question |
+| Spot hidden constraints | Find the requirement that rules options out: latency, cost, privacy, scale, freshness or regulation |
+| Prefer the simplest fix | Try options left to right (prompt, then RAG, then tools or an agent, then fine-tuning) and move right only if the left one cannot work |
+| Check the governance angle | Make sure the answer handles PII, audit logs, made-up answers and human review |
+| Protect pacing | Do not overrun: set a time limit, mark the question and move on |
 
 Rules of thumb that eliminate wrong answers fast:
 - **Reject over-engineering.** If better prompting or retrieval solves it, fine-tuning or a multi-agent system is wrong.

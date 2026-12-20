@@ -70,10 +70,12 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 - [x] **1. Section intros and page openers (S1, S2)** on all AI Engineering & Architecture pages (00–08, 10, 12–19) and the walkthrough landing page.
   *Done when*: every H2 has an *In this section* note and every page has a "What you will be able to do" box. Suggested batches: 00–04, 05–08 and 10, 12–15, 16–19.
   *Progress*: all batches done (00–04, 05–08 and 10, 12–19, walkthrough landing); about 190 notes in total.
-- [ ] **2. Diagram label mappings (S4)** for every diagram on pages 00–08 and 10 (≈ 34 diagrams), plus CCA-F 16, quick notes 04 and 09, and `free-ai-courses.md`.
+- [x] **2. Diagram label mappings (S4)** for every diagram on pages 00–08 and 10 (≈ 34 diagrams), plus CCA-F 16, quick notes 04 and 09, and `free-ai-courses.md`.
   *Done when*: every diagram on those pages is followed by a mapping table and the Mermaid render check shows 0 bad diagrams.
-- [ ] **3. Model answers for interview questions (S9)** on pages 00–08, 10 and 12–19, each answer in `<details>`.
+  *Progress*: done; 35 mapping tables added (the CCA-F 10, CCA-F 12 and walkthrough 02 diagrams already had mappings or a bullet explanation). Render check: 14 pages, 37 diagrams, 0 bad.
+- [x] **3. Model answers for interview questions (S9)** on pages 00–08, 10 and 12–19, each answer in `<details>`.
   *Done when*: every question has a 3–6 line answer that links to the section explaining it. Add a 3–5 question self-check where a page has none.
+  *Progress*: done. Pages 01–04, 06, 07 and 10 now have one `<details>` answer per question with a link to the section (46 questions; 06, 07 and 10 had no answers before). Pages 12–18 already had a "Short answers" block. Pages 00, 05, 08 and 19 are interview-prep pages without a question section.
 - [ ] **4. Abbreviation sweep (S5)** using the table in section 2; add missing glossary entries.
   *Done when*: re-running the scan shows no unexplained real abbreviations on those pages, and the build has no broken anchors.
 
@@ -135,3 +137,4 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 | 2026-12-20 | New page 20 (user request) | Prompting techniques catalogue: 17 technique cards in five families with what / why / how / when / when not / alternatives, a symptom → technique table, cost table, "old tricks" table (prefill, budget_tokens), 4 run scripts, self-check and interview answers; 9 glossary entries. |
 | 2026-12-20 | Page 20: in-context learning (user request) | Section on what ICL is and three explanations (Stanford AI Lab Bayesian view, Min et al. demonstrations, induction heads / gradient descent), toy Bayesian script, glossary entry ICL. |
 | 2026-12-20 | Page 20: defensive prompt engineering (user request) | Sections "Defensive prompt engineering" (three attack types, six risks with real incidents mapped to existing pages, ranked defences with Mermaid, proprietary prompts and reverse prompt engineering, `prompt_defence.py` CI checks) and "Prompt catalog", from *AI Engineering* ch 5; 4 new glossary entries (Canary token, Prompt catalog, Prompt extraction, Training-data extraction). |
+| 2026-12-20 | Items 2 and 3 | 35 diagram label mappings (pages 00–08, 10, CCA-F 16, quick notes 04 and 09, free AI courses); 46 interview answers in `<details>` with section links on pages 01–04, 06, 07, 10. |

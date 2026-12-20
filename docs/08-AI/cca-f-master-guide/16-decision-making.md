@@ -101,6 +101,17 @@ flowchart TD
     C -->|No| E["(c) Full agent with<br/>step and budget caps"]
 ```
 
+**Diagram label mapping**
+
+| Label | Meaning |
+|---|---|
+| Can you draw the flowchart? | If almost every input follows a path you can write down, you don't need an agent |
+| (a) Fixed workflow | Code decides the steps; the LLM does individual steps |
+| (b) One bounded agentic step | A workflow with one open-ended step, limited in scope |
+| Irreversible actions? | Can a mistake be undone? |
+| (d) Plan-approval gate | The agent proposes a plan and a person approves it before it acts |
+| (c) Full agent with caps | The agent decides, within limits on steps and budget |
+
 > **The heuristic:** *if you can draw the flowchart, build the flowchart.* Agents are for problems where you
 > genuinely cannot.
 
