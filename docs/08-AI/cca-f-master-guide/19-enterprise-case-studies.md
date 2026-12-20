@@ -28,7 +28,7 @@ EU data residency for EU employees.
 ```
                     ┌─── SSO / IdP (groups, entitlements) ───┐
 employee ─▶ gateway ─▶ router ─▶ ┌ ACL-filtered hybrid retrieval ┐
-                                 │  vector + BM25 → reranker     │─▶ Claude Sonnet 5
+                                 │  vector + BM25 → reranker     │─▶ Claude Sonnet 5.5
                                  └───────────────────────────────┘   (+ citations)
                                                                         │
         ingestion (incremental, permission-aware) ──▶ index      guardrails → answer
@@ -48,7 +48,7 @@ employee ─▶ gateway ─▶ router ─▶ ┌ ACL-filtered hybrid retrieval �
 
 ### Components
 Connector-based incremental ingestion carrying **source ACLs** into chunk metadata; contextual chunking
-(title > section > date prepended); hybrid retrieval; cross-encoder reranker; Claude Sonnet 5 with the
+(title > section > date prepended); hybrid retrieval; cross-encoder reranker; Claude Sonnet 5.5 with the
 **[Claude-specific] citations** feature; answer-time authorisation re-check; feedback capture.
 
 ### Data flow
@@ -77,10 +77,10 @@ fallback. Model 429 ⇒ backoff, then a queued response. Conflicting documents �
 and say so.
 
 ### Cost
-Prompt caching on the system prompt and instructions; ~1.5K retrieved tokens per request; Sonnet 5. Roughly
+Prompt caching on the system prompt and instructions; ~1.5K retrieved tokens per request; Sonnet 5.5. Roughly
 15K × (2K in + 400 out) ≈ well within budget once caching lands. Cost attributed per department.
 
-*Worked numbers (list prices at the time of writing — Sonnet 5 at $2 / $10 per million input / output tokens;
+*Worked numbers (list prices at the time of writing — Sonnet 5.5 at $2 / $10 per million input / output tokens;
 check the pricing page).* 15,000 questions × 2,000 input tokens = 30M input tokens ≈ $60; 15,000 × 400 output
 tokens = 6M output tokens ≈ $60; so ~$120 per day for 15K questions (~$3.6K/month, inside the $8K budget), or under 1 cent per question, before
 caching. Note
@@ -125,7 +125,7 @@ chat ─▶ [ session store ] ─▶ intent router (Haiku, structured output)
    │        │                     │            plan → policy gate → approval?
    │        └──────────┬──────────┴──────────┬──────────┘
    │                   ▼                     ▼
-   └────────── Claude Sonnet 5 (streaming) ─▶ guardrails ─▶ reply
+   └────────── Claude Sonnet 5.5 (streaming) ─▶ guardrails ─▶ reply
                         │
                  escalate_to_human tool  ─▶ agent queue (structured handoff)
 ```
@@ -166,7 +166,7 @@ Order system down ⇒ degrade to KB answers and say the order system is unavaila
 escalate (never loop). Low confidence ⇒ escalate. Any policy-gate rejection ⇒ escalate with the reason.
 
 ### Cost
-Haiku router + Sonnet 5 main + prompt caching on the persona, policy summary and tool definitions. Compaction on
+Haiku router + Sonnet 5.5 main + prompt caching on the persona, policy summary and tool definitions. Compaction on
 long conversations. Streaming for TTFT.
 
 ### Why this architecture

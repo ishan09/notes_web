@@ -121,7 +121,8 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
   *Progress*: done with pointers, no content deleted. Canonical homes: evals → Evals deep dive (CCA-F 11.2.2 and 11.6 now point there); caching → Caching page for levels and providers, CCA-F 8.3.1 for Claude mechanics (pointers both ways); RAG → CCA-F 10 for retrieval, page 02 for ingestion operations (pointers both ways from 10.2, 10.3 and the 02 chunking section).
 - [x] **13. Section intros for the Quick Revision Notes** (10 pages): one line per H2 only, to keep them short. Spell out `DAIR`, `ACME` and the other flagged terms.
   *Progress*: done. One-line *In this section* notes on all 155 H2s across the 10 pages (shared notes for the repeated Decision framework / Failure modes / Trade-offs / Cheat sheet sections). DAIR.AI explained (item 4); ACME and 10-Q explained in quick notes 05.
-- [ ] **14. Freshness pass on Claude facts**: model IDs in CCA-F 01 (lineup table and code at 01:672) and CCA-F 14:30; prices; feature names. Check against `platform.claude.com/docs/en/about-claude/models/overview`. Repeat quarterly; this merges with item (2) in the Staff AI Engineer TODO notes.
+- [x] **14. Freshness pass on Claude facts**: model IDs in CCA-F 01 (lineup table and code at 01:672) and CCA-F 14:30; prices; feature names. Check against `platform.claude.com/docs/en/about-claude/models/overview`. Repeat quarterly; this merges with item (2) in the Staff AI Engineer TODO notes.
+  *Progress*: pass done 2026-12-20 against the live models overview and pricing pages. Lineup and price tables in CCA-F 01 and 14 were already correct (Haiku 5.5 is $0.10 / $0.50 only up to 100K-token prompts). Updated: example model IDs (CCA-F 01, 02), the CCA-F 08 long-context cost row and the CCA-F 14 worked example to Opus 5.5 / Sonnet 5.5 prices, Sonnet 5 → 5.5 in the CCA-F 19 case studies, a freshness note on the docs' "start with Opus 5.5" advice, and MCP "HTTP+SSE" → Streamable HTTP in quick notes 04. Left on purpose: `claude-haiku-4-5` in the code showing the older `budget_tokens` syntax, and `claude-opus-5` in the refusal-fallback and task-budget beta examples (the docs do not list which models those betas support). Next pass due March 2027.
 
 ---
 
@@ -157,3 +158,4 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 | 2026-12-20 | Item 11 | Option B: chapter maps and quick lookups on CCA-F 01, 07, 10; domain jump links on 25. |
 | 2026-12-20 | Item 12 | Deeper / Basics pointers between overlapping evals, caching and RAG sections. |
 | 2026-12-20 | Item 13 | Section intros on all Quick Revision Notes pages; ACME and 10-Q explained. |
+| 2026-12-20 | Item 14 | Freshness pass on model IDs, prices and MCP transport names; all 14 items in this file are now done. |

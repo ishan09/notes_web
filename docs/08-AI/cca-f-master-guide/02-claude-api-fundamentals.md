@@ -456,7 +456,7 @@ For anything long-running, persist a **structured session record**, not just a m
   "tenant_id": "acme",
   "user_id": "u_42",
   "prompt_version": "support-agent@3.2.1",
-  "model": "claude-opus-5",
+  "model": "claude-opus-5-5",
   "messages": [ ... ],
   "task_state": { "goal": "...", "completed_steps": [...], "open_questions": [...] },
   "budget": { "tokens_used": 184320, "tool_calls": 22, "usd_spent": 1.41 },

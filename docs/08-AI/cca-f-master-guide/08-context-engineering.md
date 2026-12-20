@@ -24,7 +24,7 @@ dominates** — most agent failures at step 15 are context failures, not reasoni
 Every request has a fixed budget. Spend it deliberately:
 
 ```
-┌──────────────────── 1,000,000 tokens (Opus 5 / Sonnet 5 / Fable 5) ─────────────────┐
+┌──────────────────── 1,000,000 tokens (current 5.x models) ─────────────────────────┐
 │ tools │ system │ conversation history │ retrieved context │ scratch │ output room   │
 └──────┴────────┴──────────────────────┴───────────────────┴─────────┴───────────────┘
    ~2K     ~3K        grows unboundedly       you control      agent      max_tokens
@@ -347,7 +347,7 @@ Retrieval is a context mechanism, not just a [RAG](../ai-glossary.md#rag-retriev
 
 | Cost | Detail |
 |---|---|
-| **Money** | 500K input tokens at $5 per million input tokens (Claude Opus 5 list price at the time of writing) ≈ $2.50 **per request** before caching; 1,000 such requests a day is $2,500/day |
+| **Money** | 500K input tokens at $4 per million input tokens (Claude Opus 5.5 list price at the time of writing) ≈ $2.00 **per request** before caching; 1,000 such requests a day is $2,000/day |
 | **Latency** | Input processing is parallel but not free; time-to-first-token grows with context |
 | **Accuracy** | Context dilution and lost-in-the-middle — more irrelevant material means worse attention on the relevant |
 | **Operational** | Harder to trace *why* an answer was given when 500K tokens were in scope |

@@ -184,17 +184,17 @@ length; shorter prefixes are silently not cached.
 ### 14.3.1 A worked example
 
 A support assistant: 500K requests/month, 12K-token system prompt, ~1.5K retrieved tokens, ~400-token answers,
-Opus 5 (list prices used: $5 input, $25 output, $0.50 cache read per 1M tokens; cache writes ignored because at
+Opus 5.5 (list prices used: $4 input, $20 output, $0.20 cache read per 1M tokens; cache writes ignored because at
 ~12 requests a minute the cache stays warm).
 
 | Stage | Input/req | Output/req | Monthly cost |
 |---|---|---|---|
-| Naive | 13,500 | 400 | 500K × (13.5K×$5 + 0.4K×$25)/1M ≈ **$38,750** |
-| + caching (12K cached) | 1,500 + 12,000 cached | 400 | ≈ 500K × (1.5K×$5 + 12K×$0.5 + 0.4K×$25)/1M ≈ **$11,750** |
-| + rerank to 800 retrieved tokens | 800 + 12,000 cached | 400 | ≈ 500K × (0.8K×$5 + 12K×$0.5 + 0.4K×$25)/1M ≈ **$10,000** |
-| + Sonnet 5 for 80% of traffic (routed; $2 / $10, cache read $0.20) | — | — | ≈ 0.8 × $4,000 + 0.2 × $10,000 ≈ **$5,200** |
+| Naive | 13,500 | 400 | 500K × (13.5K×$4 + 0.4K×$20)/1M ≈ **$31,000** |
+| + caching (12K cached) | 1,500 + 12,000 cached | 400 | ≈ 500K × (1.5K×$4 + 12K×$0.2 + 0.4K×$20)/1M ≈ **$8,200** |
+| + rerank to 800 retrieved tokens | 800 + 12,000 cached | 400 | ≈ 500K × (0.8K×$4 + 12K×$0.2 + 0.4K×$20)/1M ≈ **$6,800** |
+| + Sonnet 5.5 for 80% of traffic (routed; $2 / $10, cache read $0.10) | — | — | ≈ 0.8 × $3,400 + 0.2 × $6,800 ≈ **$4,080** |
 
-Caching alone removes ~70%. Note the ordering: the free changes are made first, and the model downgrade — the
+Caching alone removes about three-quarters of the cost. Note the ordering: the free changes are made first, and the model downgrade — the
 only one that trades quality — is last and applies to a routed subset.
 
 ---
@@ -433,7 +433,7 @@ docs) and Opus 5 at `effort: "max"`, non-streaming. What do you change?
    here. Place a breakpoint after the docs; keep anything volatile after it.
 3. **Lower `effort`** from `max` to `medium`. Thinking happens *before* the first visible token, so high effort
    directly inflates TTFT. `max` is for correctness-dominant batch work, not interactive chat.
-4. **Consider Sonnet 5** for the interactive path — faster per token, with an eval to confirm the quality delta
+4. **Consider Sonnet 5.5** for the interactive path — faster per token, with an eval to confirm the quality delta
    is acceptable.
 5. **Reconsider the 30K docs.** If only a fraction is relevant per question, retrieval (~2K tokens) plus caching
    of a smaller stable prefix beats a 30K prefix on both TTFT and cost.

@@ -788,7 +788,7 @@ All three are features of the single `POST /v1/messages` endpoint, not separate 
 
 ### 1.2.5 Model versioning and lifecycle
 
-- Model IDs are stable strings (`claude-opus-5`). **Do not append date suffixes** you half-remember from
+- Model IDs are stable strings (`claude-opus-5-5`). **Do not append date suffixes** you half-remember from
   training data.
 - Pin a specific model ID in production config; never let a "latest" alias change behaviour under you.
 - Treat a model upgrade as a **release**, gated by your evaluation suite (§11.7, §18.3).
@@ -820,6 +820,8 @@ All three are features of the single `POST /v1/messages` endpoint, not separate 
 **Start at Sonnet.** Measure. Move up only where evaluation shows a quality gap that matters; move down only
 where evaluation shows no gap. "Choose the cheapest model that passes your eval" is the correct posture — and
 "we chose Opus because it's the best" with no eval is the wrong answer on the exam and in review.
+
+> **Freshness note (December 2026)**: Anthropic's [models overview](https://platform.claude.com/docs/en/about-claude/models/overview) currently suggests starting with Claude Opus 5.5 when you are unsure, and Fable 5.2 only when evals at higher effort still fall short. The principle is unchanged: start from a sensible default, then keep the cheapest model that passes your eval.
 
 ### 1.3.3 Fallback, routing, and cascading — three different things
 

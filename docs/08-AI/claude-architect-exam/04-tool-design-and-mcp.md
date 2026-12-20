@@ -247,7 +247,7 @@ External Service (Database, API, File System)
 
 - **MCP Client** (Claude): Discovers and calls tools
 - **MCP Server**: Hosts tools, resources, and prompts
-- **Transport**: [stdio](../ai-glossary.md#stdio-standard-inputoutput) (local) or HTTP+[SSE](../ai-glossary.md#sse-server-sent-events) (remote)
+- **Transport**: [stdio](../ai-glossary.md#stdio-standard-inputoutput) (local) or Streamable HTTP (remote; it replaced the older HTTP+[SSE](../ai-glossary.md#sse-server-sent-events) transport)
 
 More precisely, the spec has three roles. The **host** is the application the user runs (Claude Code, Claude Desktop, your own agent). Inside it, one **client** per server keeps a connection open. The **server** exposes capabilities. The model itself never talks MCP: the host lists the server's tools to Claude as ordinary tool definitions, and when Claude returns a `tool_use`, the host's client sends the call to the server. Messages are [JSON-RPC](../ai-glossary.md#json-rpc-json-remote-procedure-call) (JSON Remote Procedure Call) 2.0, e.g. `{"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "search_docs", "arguments": {"query": "refund policy"}}}`.
 
@@ -316,10 +316,10 @@ async def handle_list_prompts():
 | Transport | Use Case | Pros | Cons |
 |---|---|---|---|
 | stdio | Local development, [CLI](../ai-glossary.md#cli-command-line-interface) (Command-Line Interface) tools | Simple, no network | Single client |
-| HTTP + SSE | Remote/cloud services | Multi-client, scalable | More complex setup |
+| Streamable HTTP (formerly HTTP + SSE) | Remote/cloud services | Multi-client, scalable | More complex setup |
 | WebSocket | Real-time bidirectional | Low latency | Complex lifecycle |
 
-**Production choice**: HTTP+SSE for multi-tenant cloud deployments; stdio for local developer tools.
+**Production choice**: Streamable HTTP for multi-tenant cloud deployments; stdio for local developer tools.
 
 **Update on transports (check the current spec)**: the MCP specification defines two standard transports. **stdio** — the host starts the server as a child process and they exchange JSON-RPC messages over stdin/stdout. **Streamable HTTP** — the server is a web endpoint that receives JSON-RPC as HTTP POSTs and may stream responses back using SSE (Server-Sent Events); it replaced the older separate "HTTP+SSE" transport in the 2025-03-26 spec revision, which clients still support for backwards compatibility. WebSocket is **not** a standard MCP transport (only a possible custom one). For remote servers the spec's authorisation model is [OAuth](../ai-glossary.md#oauth-open-authorization) (Open Authorization) 2.1. So the modern answer is: stdio for local tools, Streamable HTTP for remote/multi-client servers.
 
