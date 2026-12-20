@@ -81,6 +81,28 @@ ARCHITECTURE          Router → RAG/tools → plan-then-execute for refunds →
 SUCCESS METRIC        Containment rate, CSAT delta, cost per ticket, policy-violation rate (=0)
 ```
 
+```mermaid
+flowchart TB
+    BP["Business problem<br/>support costs $2M/year"] --> BR["Business requirement<br/>cut cost 30%, keep CSAT"]
+    BR --> TR["Technical requirement<br/>auto-resolve 40% of tier 1,<br/>p95 first response under 30 s"]
+    TR --> AC["AI capability<br/>classify, retrieve, look up, draft"]
+    AC --> AR["Architecture<br/>router, RAG and tools,<br/>human approval above a threshold"]
+    AR --> SM["Success metric<br/>containment, CSAT change,<br/>cost per ticket"]
+    SM -. "baseline measured first" .-> BP
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Business problem | The pain in the customer's words, with a number | [§20.1](#201-problem-discovery) |
+| Business requirement | The outcome the business will pay for | This section |
+| Technical requirement | Measurable targets an engineer can build to (SLOs, service level objectives) | Rule 1 below |
+| AI capability | The specific things the model must do | [§20.3.1](#2031-the-four-part-decomposition) |
+| Architecture | The system that delivers those capabilities | [ch. 15](./15-architecture-patterns.md) |
+| Success metric | How you will know it worked; CSAT = customer satisfaction score | Rule 2 below |
+| Dotted arrow | Measure today's number before building, so success can be proven | Rule 2 below |
+
 **Two rules that prevent most failed projects:**
 
 1. **Every technical requirement must be measurable before you build.** If you cannot state the metric, you

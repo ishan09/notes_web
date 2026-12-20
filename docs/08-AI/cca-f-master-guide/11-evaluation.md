@@ -54,12 +54,22 @@ one from a distribution you have not characterised.
 
 Use the cheapest method that can answer the question:
 
+```mermaid
+flowchart LR
+    A["1. Programmatic assertions<br/>valid JSON? field = X?<br/>tool Y called?"] --> B["2. Deterministic metrics<br/>exact match, F1, recall@k,<br/>latency, cost"]
+    B --> C["3. LLM-as-judge<br/>faithful to the context?<br/>right tone?"]
+    C --> D["4. Human review<br/>actually correct<br/>and useful?"]
 ```
-1. Programmatic assertions   — is the JSON valid? does the field equal X? did tool Y get called?
-2. Deterministic metrics     — exact match, F1, recall@k, latency, cost
-3. LLM-as-judge              — is this answer faithful to the context? is the tone right?
-4. Human review              — is this actually correct and useful?
-```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| 1. Programmatic assertions | Code checks with a yes/no answer (unit-style checks, code-based grading) | [ch. 17 §17.4](./17-testing.md#174-prompt-testing) |
+| 2. Deterministic metrics | Numbers computed by code against a reference (reference-based metrics) | [§11.3](#113-metrics) |
+| 3. LLM-as-judge | A model grades the output against a rubric (model-based grading) | [§11.2.2](#1122-llm-as-judge--how-to-do-it-properly) |
+| 4. Human review | Experts or users judge correctness (human evaluation, annotation) | [§11.8](#118-human-in-the-loop-evaluation) |
+| Left to right | Each step is slower, costlier and less repeatable than the one before; use the leftmost that answers the question | This section |
 
 Most teams jump to 3 and skip 1–2, which are cheaper, deterministic, and catch more real defects.
 

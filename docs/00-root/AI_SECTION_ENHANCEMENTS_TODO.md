@@ -107,13 +107,14 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 
 - [x] **9. Section intros for the CCA-F Full Study Guide** (27 chapters; S2 only, keeping the existing tags and scenario questions). Batch 5–6 chapters per PR.
   *Progress*: done. 335 *In this section* notes across chapters 00–26 and the README, each written from the section's own sub-headings and first paragraph; tags and scenario questions unchanged.
-- [ ] **10. One diagram for each CCA-F chapter that has none** (04, 05, 08, 11, 13, 14, 15, 17, 18, 19, 20), each with a "Reading this diagram" mapping. Candidates:
+- [x] **10. One diagram for each CCA-F chapter that has none** (04, 05, 08, 11, 13, 14, 15, 17, 18, 19, 20), each with a "Reading this diagram" mapping. Candidates:
   - 05: the tool-use loop.
   - 11: the eval ladder.
   - 13: a threat model with trust boundaries.
   - 14: where tokens and latency go in one request.
   - 17: the test pyramid for LLM apps.
   - 18: the deploy and rollback flow.
+  *Progress*: done. Re-check showed chapters 05, 08, 13, 14, 15, 17, 18 and 19 already had text diagrams (tool loop, context layers, trust boundaries, scalable shape, pattern architectures, test pyramid, CI/CD pipeline, case-study architectures), each with a "Reading this diagram" table. Added Mermaid diagrams with mappings where none existed: 04 (validation retry loop), 11 (eval ladder, replacing a text list) and 20 (business-to-architecture translation chain). Render check: 3 diagrams, 0 bad.
 - [ ] **11. Split or map the longest CCA-F chapters** (01, 07, 10, 25). Option A: split into sub-pages like the walkthroughs (changes URLs; remap anchors). Option B: add a "chapter map" box and a symptom → section lookup at the top. **Ask the user before choosing A.**
 - [ ] **12. De-duplicate overlapping explanations**: golden sets and judges (06 vs 09 vs CCA-F 11), caching (10 vs CCA-F 08 and 14), RAG retrieval (02 vs CCA-F 10). Keep one canonical explanation and link to it from the others with a one-line "Deeper:" pointer (as done for 06 in PR #44).
 - [ ] **13. Section intros for the Quick Revision Notes** (10 pages): one line per H2 only, to keep them short. Spell out `DAIR`, `ACME` and the other flagged terms.
@@ -149,3 +150,4 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 | 2026-12-20 | Items 6 and 7 | "Start here" landing for AI & Claude with three tracks; AI Engineering & Architecture landing with reading order and quick lookup. URLs unchanged. |
 | 2026-12-20 | Item 8 | Further reading grouped on 12–18 with Practice items; 4 docs.anthropic.com links replaced. |
 | 2026-12-20 | Item 9 | 335 section intros on all 27 CCA-F chapters and the guide README. |
+| 2026-12-20 | Item 10 | Mermaid diagrams with "Reading this diagram" tables on CCA-F 04, 11 and 20; the other listed chapters already had diagrams. |

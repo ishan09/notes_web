@@ -274,6 +274,33 @@ Constrained decoding guarantees the shape. It does **not** guarantee:
 
 ### 4.3.2 The validation retry loop, done correctly
 
+```mermaid
+flowchart TD
+    A["Call Claude with the schema"] --> B{"stop_reason?"}
+    B -- "max_tokens or refusal" --> STOP["Raise a specific error<br/>(not a validation retry)"]
+    B -- "end_turn" --> C{"Schema valid?"}
+    C -- no --> R["Repair: add the failed output<br/>and the exact error to the messages"]
+    C -- yes --> D{"Business rules pass?<br/>totals, dates, currency"}
+    D -- no --> R
+    D -- yes --> OK["Return the typed object"]
+    R --> N{"Attempts left?"}
+    N -- yes --> A
+    N -- no --> F["Fail loudly:<br/>escalate, never return a guess"]
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| stop_reason? | Structural check before parsing: was the output cut off or refused? | [§4.3.1](#431-what-can-still-go-wrong-at-level-3), [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-six-stop_reason-values) |
+| Schema valid? | JSON parses and matches the schema (belt and braces with constrained decoding) | [§4.2](#42-schema-design) |
+| Business rules pass? | Truth the schema cannot express: totals reconcile, dates plausible | Design point 5 below |
+| Repair | Send the specific error back with the failed attempt in history (also: re-ask, escalate model) | [§4.3.3](#433-repair-vs-re-ask-vs-escalate) |
+| Attempts left? | Bounded retries, usually 2–3 | Design point 1 below |
+| Fail loudly | Raise and route to a person or a fallback; never return a partial object | [§4.3.4](#434-fallback-behaviour) |
+
+The code below implements exactly this loop.
+
 ```python
 from jsonschema import validate, ValidationError
 
