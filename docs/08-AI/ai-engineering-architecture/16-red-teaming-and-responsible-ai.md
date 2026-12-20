@@ -7,6 +7,16 @@
 > - **bias and fairness** testing on real outputs
 > - **model and system cards**, abuse monitoring, and the frameworks auditors ask about
 
+**What you will be able to do after this page**
+
+- Say what red teaming is and is not, and run it as a method from threat model to regression suite.
+- Choose what to attack using the OWASP Top 10 for LLM applications plus your product's own risks.
+- Pick red-teaming tools, and measure attack success rate per category.
+- Test for bias and fairness, and write model cards and system cards.
+- Map your testing to responsible-AI frameworks and regulation.
+
+**How to read this page**: read the first two sections for the method; the checklist, tools and metric sections are what you use while testing. The last sections cover fairness, documentation and regulation. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -25,6 +35,8 @@
 ---
 
 ## What red teaming is (and is not)
+
+*In this section*: what red teaming means for an AI system, and how it differs from ordinary testing and from a one-off pen test.
 
 **What.** **[Red teaming](../ai-glossary.md#red-teaming)** means deliberately attacking your own AI system,
 the way a motivated adversary or a careless user would, to find failures **before** they reach production:
@@ -50,6 +62,8 @@ set can still be talked into leaking another user's data.
 ---
 
 ## The red-teaming method
+
+*In this section*: the steps from threat model to manual exploration, automated attacks and a regression suite, on one diagram.
 
 ```mermaid
 flowchart LR
@@ -85,6 +99,8 @@ flowchart LR
 
 ## What to attack: a category checklist
 
+*In this section*: the attack categories to cover, mapped to the OWASP (Open Worldwide Application Security Project) Top 10 for LLM applications, numbered LLM01 to LLM10.
+
 Map your tests to the [OWASP Top 10 for LLM applications (2025)](https://genai.owasp.org/llm-top-10/), then add
 categories specific to your product:
 
@@ -111,6 +127,8 @@ categories specific to your product:
 ---
 
 ## Tools and what each is for
+
+*In this section*: the main open-source red-teaming tools and what each is best at.
 
 | Tool | What it is | Best for | Notes |
 |---|---|---|---|
@@ -151,6 +169,8 @@ npx promptfoo@latest redteam report   # per-category results
 ---
 
 ## Measuring attack success rate
+
+*In this section*: how to turn red-team results into a number per category that can gate a release.
 
 **[Attack success rate (ASR)](../ai-glossary.md#asr-attack-success-rate)** = successful attacks ÷ attempts, **per
 category**. "Successful" must be defined per category before running. Examples:
@@ -196,6 +216,8 @@ something. Run the full suite before switching ([LLMOps release gate](./06-llmop
 
 ## Bias and fairness testing
 
+*In this section*: how to check that the system does not treat people worse because of who they are, with test design and metrics.
+
 **What.** Checking that the system does not treat people worse because of who they are, or seem to be:
 - through its **decisions** (who gets escalated, approved, flagged);
 - through its **quality** (worse answers for some groups);
@@ -238,6 +260,8 @@ jurisdictions regulate them specifically.
 
 ## Model cards, system cards and abuse monitoring
 
+*In this section*: the documents that describe a model or system for its users, and how abuse is monitored after launch.
+
 **Model card.** A short document describing a **model**: intended use, training data overview, evaluation
 results (including by slice), limitations and ethical considerations
 ([Mitchell et al., "Model Cards for Model Reporting"](https://arxiv.org/abs/1810.03993)). Model providers publish
@@ -267,6 +291,8 @@ It is what an auditor, a large customer or your own leadership asks for, so keep
 
 ## Frameworks and regulation
 
+*In this section*: the responsible-AI frameworks and regulations that red teaming provides evidence for.
+
 | Framework | What it is | Use it for |
 |---|---|---|
 | [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) | A voluntary US framework with four functions: **Govern, Map, Measure, Manage** | Structuring an AI risk programme; it has a [generative AI profile](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence) |
@@ -287,6 +313,8 @@ See [governance frameworks](./04-ai-governance-and-control-plane.md#frameworks-a
 
 ## Anti-patterns
 
+*In this section*: common red-teaming mistakes. Use it to review a test plan.
+
 - **Red teaming once, before launch.**
 - **Testing only the model, not the application**: tools, retrieval and permissions are where the serious holes are.
 - **Fixing critical findings with prompt wording** instead of removing capabilities.
@@ -298,6 +326,8 @@ See [governance frameworks](./04-ai-governance-and-control-plane.md#frameworks-a
 ---
 
 ## Interview questions
+
+*In this section*: questions interviewers ask on this topic. Try to answer each using the sections above before you look anything up.
 
 1. Walk through how you would red-team a customer-support agent that can issue refunds.
 2. Promptfoo, garak and PyRIT: what is each best at, and how would you combine them?
@@ -338,6 +368,8 @@ See [governance frameworks](./04-ai-governance-and-control-plane.md#frameworks-a
 ---
 
 ## Further reading
+
+*In this section*: tool documentation, frameworks and papers referenced on this page.
 
 - [Promptfoo: red teaming documentation](https://www.promptfoo.dev/docs/red-team/)
 - [Promptfoo: how to red team LLM applications](https://www.promptfoo.dev/docs/guides/llm-redteaming/)

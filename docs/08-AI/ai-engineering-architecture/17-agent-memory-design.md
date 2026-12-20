@@ -7,6 +7,16 @@
 > - shared vs per-agent memory, privacy, deletion and **memory poisoning**
 > - a working memory-tool handler, and how to evaluate memory
 
+**What you will be able to do after this page**
+
+- Explain why agents need memory, and name the types of memory and where each one should live.
+- Design the write, manage and read loop: what to remember, how to consolidate and forget, and how to recall under a token budget.
+- Show with numbers why curated memory beats resending the full history.
+- Decide between shared and per-agent memory, and protect memory from privacy leaks and poisoning.
+- Implement the Claude memory tool safely and evaluate a memory system.
+
+**How to read this page**: read the first three sections for the model of memory; the write, manage and read sections follow the loop in order. The later sections cover multi-agent, safety and implementation. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -28,6 +38,8 @@
 ---
 
 ## Why agents need memory
+
+*In this section*: why a stateless model needs memory added by your code, and what goes wrong with only the conversation history.
 
 **What.** A language model is **stateless**: it only knows what is in the current request. Its "memory" during a
 conversation is the conversation history that your code resends each turn, inside a finite
@@ -54,6 +66,8 @@ because it sounds smart**; every stored item is something that can be wrong, sta
 
 ## Types of memory and where they live
 
+*In this section*: working, episodic, semantic and procedural memory, with an example and a good store for each.
+
 | Type | What it holds | Example | Good store |
 |---|---|---|---|
 | **Working memory** | The current task: recent turns, tool results, a scratchpad | "Step 3 of 5 done; tests failing in `auth.py`" | The context window, plus a progress file for long tasks |
@@ -73,6 +87,8 @@ billing currency?"
 ---
 
 ## The write, manage, read loop
+
+*In this section*: the three-step loop that every memory design follows, on one diagram. The next three sections take one step each.
 
 Recent surveys describe agent memory as a **write → manage → read** loop coupled to the agent's actions
 ([Memory for autonomous LLM agents, arXiv 2603.07670](https://arxiv.org/abs/2603.07670)).
@@ -101,6 +117,8 @@ flowchart LR
 ---
 
 ## Writing: what to remember
+
+*In this section*: the rules for deciding which facts become memories, and which do not.
 
 **Write memories that are:**
 - **stated or confirmed by the user**, such as "I'm allergic to nuts";
@@ -164,6 +182,8 @@ def extract_memories(transcript: str) -> list[dict]:
 
 ## Managing: consolidation and forgetting
 
+*In this section*: the background jobs that merge, update and expire memories so the store stays small and correct.
+
 Memory that only grows becomes slow, expensive and wrong. Management jobs, usually run in the background:
 
 | Job | What it does | Example |
@@ -183,6 +203,8 @@ Memory that only grows becomes slow, expensive and wrong. Management jobs, usual
 ---
 
 ## Reading: recall under a token budget
+
+*In this section*: the two ways to bring memories into a request, and how to stay inside a token budget.
 
 **Two read patterns:**
 - **Always load** a small, curated profile (semantic memory) and the procedures for this task. It is cheap,
@@ -212,6 +234,8 @@ conversation)" lets the agent, and the user, check it.
 
 ## Worked example: memory vs full history
 
+*In this section*: the token and cost difference between resending 200 sessions of history and loading curated memories.
+
 **Setup.** An assistant has talked to a user in 200 past sessions of ~2,000 tokens each. Sonnet 5.5 input at an
 illustrative $2 per million tokens.
 
@@ -229,6 +253,8 @@ quality is won or lost.
 
 ## Shared vs per-agent memory
 
+*In this section*: which memories agents in a multi-agent system should share, the risks of sharing, and the controls.
+
 In multi-agent systems ([agent architecture](../cca-f-master-guide/09-agent-architecture.md#96-multi-agent-architecture-explicitly-tested-coordinatorsubagent-hub-and-spoke)):
 
 | Scope | Use for | Risks | Controls |
@@ -244,6 +270,8 @@ Avoid one big shared free-text memory that every agent can rewrite.
 ---
 
 ## Privacy, deletion and memory poisoning
+
+*In this section*: how to respect users' privacy, honour deletion and stop attackers planting false memories.
 
 **Privacy by design:**
 - **Tell users** what is remembered; give them a way to view, correct and delete it.
@@ -276,6 +304,8 @@ Add memory-poisoning cases to your [red-team suite](./16-red-teaming-and-respons
 ---
 
 ## Implementing the Claude memory tool safely
+
+*In this section*: how the Claude memory tool works and the checks your code must add around it.
 
 The [memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool) gives Claude a
 `/memories` directory. Claude sends commands (`view`, `create`, `str_replace`, `insert`, `delete`, `rename`), and
@@ -344,6 +374,8 @@ tools = [{"type": "memory_20250818", "name": "memory"}]
 
 ## Evaluating memory
 
+*In this section*: tests and metrics that show memory helps rather than hurts.
+
 | What | Test | Metric |
 |---|---|---|
 | **Recall** | State a preference in session 1; ask something that depends on it in session 5 | % of cases where it was used correctly |
@@ -362,6 +394,8 @@ approaches, then build a small suite from **your** users' real patterns.
 
 ## Anti-patterns
 
+*In this section*: common memory-design mistakes. Use it to review a design.
+
 - **Storing everything** "in case it's useful."
 - **Vector store as the only memory**, including for exact facts like account settings.
 - **No timestamps or sources**, so conflicts cannot be resolved and deletions cannot be traced.
@@ -373,6 +407,8 @@ approaches, then build a small suite from **your** users' real patterns.
 ---
 
 ## Interview questions
+
+*In this section*: questions interviewers ask on this topic. Try to answer each using the sections above before you look anything up.
 
 1. What are working, episodic, semantic and procedural memory? Where would you store each?
 2. Walk through the write–manage–read loop for a personal assistant.
@@ -416,6 +452,8 @@ approaches, then build a small suite from **your** users' real patterns.
 ---
 
 ## Further reading
+
+*In this section*: papers, surveys and documentation on agent memory.
 
 - [Memory for autonomous LLM agents: mechanisms, evaluation and emerging frontiers (survey, arXiv 2603.07670)](https://arxiv.org/abs/2603.07670)
 - [Park et al.: Generative Agents (paper)](https://arxiv.org/abs/2304.03442): memory streams with relevance, recency and importance

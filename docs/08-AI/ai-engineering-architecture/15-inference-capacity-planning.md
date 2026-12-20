@@ -7,6 +7,16 @@
 > - how to **autoscale**, fail over and pick an open-weight model
 > - when self-hosting is cheaper **per million tokens** than an API, with the maths
 
+**What you will be able to do after this page**
+
+- Explain prefill and decode, and which one a long prompt or a long answer hurts.
+- Reason about the trade-off between throughput, latency and batch size, and set latency targets users will accept.
+- Estimate how many users one GPU server can serve, and why GPU utilization is a misleading signal.
+- Load-test an inference server, and choose what to autoscale on.
+- Compare the cost per million tokens of self-hosting with a hosted API.
+
+**How to read this page**: the first three sections explain how inference performance behaves; the worked examples apply them to a real sizing question. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -26,6 +36,8 @@
 ---
 
 ## The two phases of inference: prefill and decode
+
+*In this section*: the two phases every request goes through, what limits each, and how each shows up in latency. Read it first; the rest of the page builds on it.
 
 Every request goes through two phases with very different costs:
 
@@ -49,6 +61,8 @@ size is controlled by a token budget per step (`--max-num-batched-tokens`).
 ---
 
 ## Throughput vs latency vs batch size
+
+*In this section*: why batching more requests raises total throughput but slows each request, and where the curve flattens.
 
 **The basic trade-off.** Continuous batching lets many requests share each GPU step:
 - **More requests in the batch → more total tokens per second** (throughput), because the cost of reading the
@@ -79,6 +93,8 @@ sheet.**
 
 ## Latency targets that match user experience
 
+*In this section*: example latency targets for chat, voice, agents and batch work. Use it to set a service-level objective.
+
 | Product | What users feel | Sensible SLO (example) |
 |---|---|---|
 | Chat assistant (streaming) | Time until text starts; smooth reading speed | TTFT p95 < 1 s; ITL p95 < 50 ms (≥ 20 tokens/s, faster than people read) |
@@ -92,6 +108,8 @@ handles 100 users" means nothing without "at TTFT p95 under 1 s".
 ---
 
 ## Worked example: users per GPU server
+
+*In this section*: a step-by-step estimate of how many concurrent users one server can serve within the latency target.
 
 **Setup (illustrative).** A mid-sized open model serves an internal chat assistant on one GPU server.
 - Typical request: 2,000 prompt tokens, 300 output tokens.
@@ -145,6 +163,8 @@ print(users_per_server(96, 0.5, 300, 25, 120))   # 645
 
 ## Why GPU utilization misleads
 
+*In this section*: why a busy-looking GPU does not mean spare capacity, or the reverse.
+
 - **High utilization is not the goal; meeting the SLO is.** The VMware study measured only ~37% of the GPU's
   streaming multiprocessors active at the capacity ceiling. Filling the "idle" gaps made per-token latency worse
   and broke the SLO.
@@ -163,6 +183,8 @@ second, all per server.
 ---
 
 ## Load testing: offline vs online benchmarks
+
+*In this section*: the two kinds of benchmark, what each answers, and how to run them with realistic request lengths.
 
 | Benchmark | How | Answers | Use for |
 |---|---|---|---|
@@ -196,6 +218,8 @@ Better still, replay **real traffic shapes** with a load tool such as Locust, as
 
 ## Autoscaling and failover
 
+*In this section*: which signals to scale on, and how to fail over when a server or region is lost.
+
 **What to scale on.** GPU utilization is a poor signal (see above). Scale on:
 - **requests waiting** in the server's queue;
 - **KV-cache usage**;
@@ -226,6 +250,8 @@ internal or batch use.
 
 ## Choosing an open-weight model
 
+*In this section*: the criteria for picking an open model to self-host, beyond the leaderboard score.
+
 | Criterion | Question | Why it matters |
 |---|---|---|
 | **Quality on your eval** | Does it pass your golden set, at the precision you will serve? | Public leaderboards are a starting point only; quantization changes quality |
@@ -241,6 +267,8 @@ Shortlist 2–3 models, run your eval at the serving precision, then load-test o
 ---
 
 ## Worked example: self-hosted cost per million tokens vs an API
+
+*In this section*: the cost per million tokens of the server above, compared with an API price. Use it before you argue for self-hosting.
 
 **Continuing the example above:** one GPU server at an illustrative **$2.50 per hour**. GPU prices vary widely
 by type, provider and commitment.
@@ -276,6 +304,8 @@ That is before engineers, on-call, spare servers, idle nights, upgrades and eval
 
 ## Anti-patterns
 
+*In this section*: common capacity-planning mistakes. Use it to review a sizing plan.
+
 - **Capacity numbers without a latency target.**
 - **Benchmarking with average lengths** when the long tail breaks the server.
 - **Offline throughput benchmarks used to plan interactive capacity.**
@@ -288,6 +318,8 @@ That is before engineers, on-call, spare servers, idle nights, upgrades and eval
 ---
 
 ## Interview questions
+
+*In this section*: questions interviewers ask on this topic. Try to answer each using the sections above before you look anything up.
 
 1. Explain prefill and decode. Which one does a long prompt hurt, and which one does a long answer hurt?
 2. Why does throughput flatten as batch size grows while latency keeps rising?
@@ -331,6 +363,8 @@ That is before engineers, on-call, spare servers, idle nights, upgrades and eval
 ---
 
 ## Further reading
+
+*In this section*: benchmarks, papers and documentation on inference performance.
 
 - [VMware: How many users can your LLM server really handle?](https://blogs.vmware.com/cloud-foundation/2026/04/30/how-many-users-can-your-llm-server-really-handle/): workload modelling, parameter search, profiling, non-linear scaling
 - [Impact of hyperparameters on LLM inference performance (vLLM vs Hugging Face, arXiv 2408.01050)](https://arxiv.org/abs/2408.01050)

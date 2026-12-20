@@ -2,6 +2,15 @@
 
 > **Before You Start**: [Free AI learning resources](../free-ai-courses.md#how-to-get-the-most-from-these) has a weekend-sized starter project (an "order help" agent with two tools, a guardrail and a 30-case eval). This page scales that up into **three portfolio projects that show staff-level judgement**, plus a **routine for staying current** in a field where facts change monthly.
 
+**What you will be able to do after this page**
+
+- Say what interviewers look for in a senior or staff portfolio project.
+- Build one of three projects that show judgement: an eval harness, a RAG system with feedback, or a guarded agent.
+- Present a project so a busy interviewer understands it in five minutes.
+- Keep up with AI engineering with a weekly routine, and judge new claims and releases critically.
+
+**How to read this page**: read the first section, then pick one project; you do not need all three. The last two sections are habits for after the project. Each section starts with a short *In this section* note that says what it covers. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -17,6 +26,8 @@
 ---
 
 ## What a staff-level portfolio project shows
+
+*In this section*: the evidence of judgement that separates a staff-level project from a chat-UI demo. Read it before choosing a project.
 
 Many portfolios show "I called an LLM API and built a chat UI". Interviewers for senior and staff roles look for
 **evidence of judgement**:
@@ -52,6 +63,8 @@ flowchart LR
 ---
 
 ## Project 1: an eval harness with CI gates
+
+*In this section*: a project that runs a test set on every pull request and blocks changes that lower quality, with the steps to build it.
 
 **Goal.** Any change to a prompt, model or retrieval setting runs a test set automatically on each pull request,
 and the change is **blocked** if quality drops.
@@ -139,6 +152,8 @@ agreement with humans.
 
 ## Project 2: a RAG system with an eval dashboard and feedback loop
 
+*In this section*: a project that answers questions over a document set with citations, measures retrieval and answers separately, and turns feedback into test cases.
+
 **Goal.** Answer questions over a real document set, such as a public product's documentation, with citations.
 Measure retrieval and answers separately, and turn user feedback into new test cases.
 
@@ -178,6 +193,8 @@ and the cost per 1,000 answers.
 
 ## Project 3: an agent with guardrails and a red-team suite
 
+*In this section*: a project with an agent that takes actions, made safe by design and tested by attacking it.
+
 **Goal.** An agent that takes **actions**, for example managing bookings or support tickets in a small SQLite
 database, made safe by design and tested by attacking it.
 
@@ -205,6 +222,8 @@ database, made safe by design and tested by attacking it.
 
 ## How to present a project
 
+*In this section*: the structure of a README an interviewer can read in five minutes.
+
 A README that a busy interviewer reads in five minutes:
 
 1. **Problem and user**, in two sentences.
@@ -221,6 +240,8 @@ In interviews, tell it as a STAR story (situation, task, action, result) with nu
 ---
 
 ## Staying current: a routine
+
+*In this section*: a weekly and monthly routine for keeping up with models, tools and practice without drowning in news.
 
 AI engineering changes monthly:
 - models are released and retired;
@@ -259,6 +280,8 @@ A light routine beats occasional binges.
 ---
 
 ## Judging new claims and releases
+
+*In this section*: the questions to ask before you believe a new model, benchmark or technique.
 
 When a new model, tool or technique arrives, ask:
 

@@ -12,6 +12,13 @@ prompts are a support chatbot, document Q&A, a coding agent and a voice assistan
 diagram is the easy part. What interviewers listen for is whether you **lead the trade-off discussion**: cost per
 token, latency, risk, how you would know it works, and what breaks at ten times the scale.
 
+**What you will be able to do after this page**
+
+- Run a 45-minute AI system design interview with a fixed nine-step plan.
+- Do back-of-envelope maths that turns user numbers into requests per second, tokens and dollars.
+- Say what separates a staff-level answer from a senior one.
+- Pick the design page that matches an interview prompt.
+
 **How this section is organised.** This page holds the framework, the maths and what a staff answer looks like. Each of the six designs has its own page, listed under [The six designs](#the-six-designs). Further topics are tracked in the
 [Staff AI Engineer TODO](../../../00-root/AI_STAFF_ENGINEER_TODO.md).
 
@@ -28,6 +35,8 @@ token, latency, risk, how you would know it works, and what breaks at ten times 
 ---
 
 ## The framework: a 45-minute plan
+
+*In this section*: the nine steps to walk through out loud, with the time for each. Every design page follows this order.
 
 **What.** A fixed sequence of steps you walk through out loud, so you cover everything an interviewer scores,
 in an order that lets later decisions follow from earlier ones.
@@ -78,6 +87,8 @@ one. When time is short, compress the architecture and protect the eval plan and
 
 ## Back-of-envelope maths for LLM systems
 
+*In this section*: the quick estimates interviewers expect, with formulas and a worked example.
+
 **What.** Quick estimates that turn "10 million users" into requests per second, tokens and dollars.
 
 **Why.** Cost and latency are usually what decide an LLM design, and interviewers expect you to produce them in
@@ -108,6 +119,8 @@ $ per call      = uncached input × input price + cached input × cache-read pri
 
 ## What separates a staff answer
 
+*In this section*: senior and staff answers side by side, so you can hear the difference.
+
 | Senior answer | Staff answer |
 |---|---|
 | Draws a good RAG diagram | Starts from **what a wrong answer costs** and designs the controls around it |
@@ -125,6 +138,8 @@ The leadership side of the role (AI design docs, the paved-road platform, eval c
 ---
 
 ## The six designs
+
+*In this section*: the six worked designs, each with its interview prompt and a link to its page. Pick the one closest to your interview prompt.
 
 Each design walks through all nine steps and ends with follow-up questions and answers. Each page then adds a tested worked example in Python, the variants an interviewer may switch to, common mistakes, a self-check and its own further reading (real-world write-ups, how-to guides and practice). Work through them in order the first time: later designs assume the patterns from earlier ones (routing and evals in Design 1, permission-aware retrieval in Design 2).
 
@@ -176,6 +191,8 @@ Each design walks through all nine steps and ends with follow-up questions and a
 ---
 
 ## Further reading
+
+*In this section*: the write-ups the designs draw on, grouped by topic.
 
 - [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents) — workflows vs agents; why the support copilot is a workflow
 - [Chip Huyen: Building a generative AI platform](https://huyenchip.com/2024/07/25/genai-platform.html) — the components every design here reuses: gateway, context, guardrails, cache, observability

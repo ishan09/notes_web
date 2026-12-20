@@ -6,6 +6,16 @@
 > - how to collect **feedback** from users
 > - how production traffic feeds back into **better evals and better models** (the data flywheel)
 
+**What you will be able to do after this page**
+
+- Say what offline evals cannot tell you, and which product, model and guardrail metrics to watch online.
+- Log the right event for every model interaction from day one.
+- Collect explicit and implicit feedback, and score a sample of real traffic with graders.
+- Size and run an A/B test for an LLM feature, and choose between canary, A/B, interleaving and bandits.
+- Turn production traces into new eval cases through a data flywheel, without trusting biased signals blindly.
+
+**How to read this page**: read the first three sections in order; they set up what to measure and what to log. The experiment sections (A/B, sample size, other methods) build on each other. The last sections close the loop back to offline evals. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -26,6 +36,8 @@
 ---
 
 ## Offline vs online evaluation
+
+*In this section*: what offline and online evaluation each answer, and why you need both. Read it first.
 
 **What.**
 - **Offline evaluation** runs a fixed set of test cases (a golden set) against a new prompt or model **before**
@@ -78,6 +90,8 @@ flowchart LR
 
 ## Which metrics: product, model and guardrail
 
+*In this section*: the three families of online metrics and who cares about each. Use it to choose what a launch review shows.
+
 Three families. A good launch review shows all three.
 
 | Family | What it measures | Examples | Who cares |
@@ -109,6 +123,8 @@ metric, someone will find a metric that went up and call it a win.
 ---
 
 ## Instrumentation from day one
+
+*In this section*: the event to log for every model interaction and the IDs that let you join it to feedback and outcomes later. Do this before launch; you cannot add it afterwards for past traffic.
 
 You cannot evaluate online what you did not record. Most teams discover this a week after launch.
 
@@ -149,6 +165,8 @@ Store pseudonymous user IDs, not names.
 
 ## Feedback capture: explicit and implicit
 
+*In this section*: the kinds of user feedback, from thumbs to edits and abandonment, with the strength and weakness of each.
+
 | Type | What | Strength | Weakness |
 |---|---|---|---|
 | **Explicit** | Thumbs up/down, star ratings, "was this helpful?", free-text comments | Direct statement of the user's view; reasons can be attached | **Sparse** (often 1–5% of interactions) and **biased** towards very happy or very annoyed users |
@@ -176,6 +194,8 @@ Store pseudonymous user IDs, not names.
 ---
 
 ## Online scoring: judging a sample of real traffic
+
+*In this section*: how to run graders on a sample of production interactions, and how big the sample should be.
 
 **What.** Run graders on a **sample** of real production interactions: an LLM judge, code checks and
 occasionally humans. This gives quality scores on the true traffic mix, including new kinds of input, without
@@ -237,6 +257,8 @@ def judge(question: str, context: str, answer: str) -> dict:
 
 ## A/B testing LLM features
 
+*In this section*: how a controlled experiment works for an AI feature, and the pitfalls that are specific to non-deterministic systems.
+
 **What.** An **[A/B test](../ai-glossary.md#ab-test-controlled-experiment)** (controlled experiment) splits users at random into a control group (A, the current
 version) and a treatment group (B, the new version), then compares the primary metric. Random assignment is what
 lets you say B **caused** the difference, rather than a holiday, a marketing campaign or a change in who is
@@ -270,6 +292,8 @@ using the product.
 ---
 
 ## Worked example: sample size for an A/B test
+
+*In this section*: a calculation, with code, of how many conversations you need to detect a 3-point improvement. Use it before you promise an experiment's timeline.
 
 **Question.** A support bot resolves 60% of conversations without a human. A new prompt looks better offline.
 How many conversations do we need to detect an improvement to **63%** (+3 points)?
@@ -325,6 +349,8 @@ Experimentation platforms do this for you, but you should be able to do it on a 
 
 ## Canary, A/B, interleaving and bandits
 
+*In this section*: four ways to expose a change to real users, the question each answers, and when not to use each.
+
 | Method | Question it answers | When to use | When not |
 |---|---|---|---|
 | **Canary** | "Is B broken?" (errors, latency, cost, safety) | Every release, before anything else | It does not prove B is **better**: too few users, not randomised for that purpose |
@@ -340,6 +366,8 @@ system, where you interleave the retrieved documents.
 ---
 
 ## The data flywheel
+
+*In this section*: how production use feeds back into better evals and better models, step by step.
 
 **What.** A [data flywheel](../ai-glossary.md#data-flywheel) is a loop where production use makes the system better over time:
 **traces → sampled scoring → failure analysis → new eval cases and training data → better release → more
@@ -393,6 +421,8 @@ Instagram, WhatsApp and Messenger over **15 model generations** with this kind o
 
 ## Production labels are signals, not ground truth
 
+*In this section*: why feedback, implicit signals and judge scores are biased, and how to use them anyway.
+
 Feedback, implicit signals and judge scores are **evidence**, not labels you can train or gate on blindly:
 
 - **Thumbs are biased.** Unhappy users vote more; some users click thumbs-down when they dislike the
@@ -415,6 +445,8 @@ Feedback, implicit signals and judge scores are **evidence**, not labels you can
 
 ## Anti-patterns
 
+*In this section*: common mistakes in online evaluation. Use it to review a launch plan.
+
 - **"Offline score went up, ship it."** No online check means you never learn whether users noticed.
 - **Reporting thumbs-up rate as quality.** It measures who bothers to click.
 - **Randomising per request** in a conversational product.
@@ -428,6 +460,8 @@ Feedback, implicit signals and judge scores are **evidence**, not labels you can
 ---
 
 ## Interview questions
+
+*In this section*: questions interviewers ask on this topic. Try to answer each using the sections above before you look anything up.
 
 1. Your new prompt scores 4 points higher on the golden set, but resolution rate in production did not move.
    Give three possible reasons and how you would check each.
@@ -473,6 +507,8 @@ Feedback, implicit signals and judge scores are **evidence**, not labels you can
 ---
 
 ## Further reading
+
+*In this section*: write-ups and documentation on online evaluation and experimentation.
 
 - [Statsig: LLM optimisation through online experimentation](https://statsig.com/blog/llm-optimization-online-experimentation)
 - [Kinde: Online evals and A/B tests for AI features](https://kinde.com/learn/ai-for-software-engineering/ai-devops/online-evals-ab-for-ai-features-safely-ship-prompt-changes/)

@@ -9,6 +9,16 @@
 >
 > Many latency numbers here come from vendors. Treat them as **directional** and measure your own pipeline.
 
+**What you will be able to do after this page**
+
+- Choose between a cascaded voice pipeline and a speech-to-speech model for a use case.
+- Break a one-second turn gap into a latency budget by stage, and keep tool calls inside it.
+- Design end-of-turn detection and interruption handling, and plan for phone-quality audio.
+- Decide when to send images and PDFs to a vision model and when to parse them first, and estimate the cost.
+- Evaluate voice and multimodal systems with the right metrics.
+
+**How to read this page**: the voice sections come first (architecture, latency, turn-taking, telephony), then images and PDFs. Read only the half you need. Each section starts with a short *In this section* note that says what it covers and when you need it, so you can skip safely. Abbreviations link to the [AI Glossary](../ai-glossary.md) on first use.
+
 ---
 
 ## Table of Contents
@@ -26,6 +36,8 @@
 ---
 
 ## Voice architectures
+
+*In this section*: the main ways to build a voice agent, with the strengths and weaknesses of each. Read it first if you are building for voice.
 
 | Architecture | How it works | Strengths | Weaknesses | Use when |
 |---|---|---|---|---|
@@ -62,6 +74,8 @@ speech-to-speech on a low-risk intent and compare containment, satisfaction and 
 
 ## The latency budget
 
+*In this section*: what to measure for conversational latency and how to split a one-second budget across the stages.
+
 **What to measure.** The **mouth-to-ear turn gap**: the time from when the user stops speaking to when the
 agent's reply reaches their ear. People notice gaps above roughly a second. In normal human conversation the gap
 is a few hundred milliseconds.
@@ -97,6 +111,8 @@ timestamps at every boundary: end of speech, final transcript, first token, firs
 ---
 
 ## Turn-taking and interruptions
+
+*In this section*: how the agent knows the user has finished speaking, and how it handles being interrupted.
 
 ### End-of-turn detection (endpointing)
 
@@ -159,6 +175,8 @@ sound robotic, and never promise a result before you have it.
 
 ## Telephony, audio quality and frameworks
 
+*In this section*: what changes on real phone lines, and the frameworks that handle the audio plumbing.
+
 - **Phone calls arrive narrowband.** Classic phone audio is sampled at 8 kHz, which loses detail that speech
   recognition uses. Test recognition on **real phone audio**, not studio recordings. Callers also use
   speakerphones in cars and airports, so test with noise.
@@ -176,6 +194,8 @@ sound robotic, and never promise a result before you have it.
 ---
 
 ## Images, PDFs and video
+
+*In this section*: when to send visual input to a vision-capable model and when to parse or run OCR first.
 
 ### Vision model or parsing and OCR?
 
@@ -227,6 +247,8 @@ document. Limits (request size, pages per request, images per request) are in th
 
 ## Worked example: what images and PDFs cost
 
+*In this section*: how image and PDF pages are counted in tokens, with worked numbers. Use it before you estimate a document workload.
+
 **How Claude counts image tokens (at the time of writing).**
 - The model reads images in 28 × 28-pixel patches, so an image costs about
   **⌈width ÷ 28⌉ × ⌈height ÷ 28⌉ visual tokens**.
@@ -277,6 +299,8 @@ step, and in video. **Resize before sending** to the smallest size that keeps th
 
 ## Evaluating voice and multimodal systems
 
+*In this section*: the metrics for speech recognition, latency, conversation quality and visual extraction.
+
 | What | Metric | Notes |
 |---|---|---|
 | Speech recognition | [WER](../ai-glossary.md#wer-word-error-rate) overall **and on the words that matter** (names, codes, numbers) | Slice by accent, noise level and channel (phone vs app) |
@@ -318,6 +342,8 @@ Always also **listen to real calls**: transcripts hide tone, long pauses and peo
 
 ## Anti-patterns
 
+*In this section*: common voice and multimodal mistakes. Use it to review a design.
+
 - **Measuring latency only as an average**, or only for the model.
 - **Tool calls inside the silent gap** with no acknowledgement.
 - **Not truncating interrupted replies** in the history.
@@ -329,6 +355,8 @@ Always also **listen to real calls**: transcripts hide tone, long pauses and peo
 ---
 
 ## Interview questions
+
+*In this section*: questions interviewers ask on this topic. Try to answer each using the sections above before you look anything up.
 
 1. Cascaded vs speech-to-speech: which would you choose for a bank's phone agent, and why?
 2. Break down a one-second mouth-to-ear budget by stage. Where does a tool call fit?
@@ -367,6 +395,8 @@ Always also **listen to real calls**: transcripts hide tone, long pauses and peo
 ---
 
 ## Further reading
+
+*In this section*: write-ups and documentation on voice agents and vision.
 
 - [Twilio: Core latency in AI voice agents](https://www.twilio.com/en-us/blog/developers/best-practices/guide-core-latency-ai-voice-agents): mouth-to-ear budget and per-stage benchmarks
 - [Picovoice: Voice UX, latency, turn-taking and barge-in](https://picovoice.ai/guide/voice-agents/voice-ux-latency-turn-taking/)
