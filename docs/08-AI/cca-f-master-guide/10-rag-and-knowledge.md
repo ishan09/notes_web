@@ -142,6 +142,8 @@ flowchart TB
 
 *In this section*: turning raw documents into clean text, where most RAG quality is won or lost.
 
+> **Deeper**: running ingestion in production (parsers by file type, incremental updates and deletes, permission sync, blue/green re-indexing) is in [Document parsing and ingestion architecture](../ai-engineering-architecture/02-document-parsing-and-ingestion-architecture.md). This chapter stays the reference for retrieval itself.
+
 | Source | Extraction concern |
 |---|---|
 | **Digital PDFs** | Multi-column order, tables, headers/footers, footnotes |
@@ -202,6 +204,8 @@ you avoid answering from a superseded policy (§10.10).
 ## 10.3 Chunking
 
 *In this section*: the trade-off in chunk size, practical defaults, and when overlap helps.
+
+> **Deeper**: a decision flow for picking a chunking strategy and a runnable fixed-size vs structure-aware comparison are in [Chunking — choosing a strategy](../ai-engineering-architecture/02-document-parsing-and-ingestion-architecture.md#chunking--choosing-a-strategy).
 
 ### 10.3.1 The tension
 

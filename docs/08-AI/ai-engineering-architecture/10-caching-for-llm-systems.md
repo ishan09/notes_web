@@ -82,6 +82,8 @@ flowchart TB
 
 *In this section*: how the model provider reuses the work for a repeated prompt prefix, what can be cached, and how to lay out a prompt so it hits.
 
+> **Basics**: Claude's caching mechanics (breakpoints, TTL, minimum prefix, what invalidates the cache) are explained once in [CCA-F §8.3.1](../cca-f-master-guide/08-context-engineering.md#831-prompt-caching--the-highest-leverage-optimisation); this section compares providers and design choices.
+
 **What**: when many requests start with the same tokens, the provider keeps the processed state of that **prefix** and reuses it. Examples of a shared prefix: the system prompt, tool definitions, few-shot examples, or a long document. You pay a reduced rate for cached input tokens, and time-to-first-token drops because the prefix isn't recomputed.
 
 **Why it works**: a model processes input left to right. If the first 12,000 tokens are byte-identical to an earlier request, the work for those tokens is identical too.

@@ -184,6 +184,8 @@ The model sees both the extracted text and an image of each page, so it handles 
 
 *In this section*: how to split parsed text into retrievable pieces, with a decision diagram by document type. Read it before choosing a chunk size.
 
+> **Basics**: why chunk size is a trade-off, practical defaults and overlap are explained once in [CCA-F §10.3 Chunking](../cca-f-master-guide/10-rag-and-knowledge.md#103-chunking); this section adds the decision flow and a runnable comparison.
+
 **What**: splitting parsed text into retrievable units.
 
 **Why**: chunks too large dilute relevance and waste tokens; chunks too small lose context ("it" with no referent, a table row without headers).

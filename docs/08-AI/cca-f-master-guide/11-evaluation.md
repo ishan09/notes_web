@@ -75,6 +75,8 @@ Most teams jump to 3 and skip 1–2, which are cheaper, deterministic, and catch
 
 ### 11.2.2 LLM-as-judge — how to do it properly
 
+> **Deeper**: calibrating a judge against expert labels step by step (agreement, kappa, catching FAILs, bias checks), with runnable code, is in [Evals deep dive — Step 4](../ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy). This section keeps the exam-level rules.
+
 An LLM scoring outputs against a rubric. Cheap and scalable; also biased, and a source of false confidence if
 built carelessly.
 
@@ -336,6 +338,8 @@ def check_refund_trajectory(calls: list[dict]) -> list[str]:
 ## 11.6 Building the evaluation dataset
 
 *In this section*: what goes in an eval set, where cases come from, three kinds of data leakage, and how big it should be.
+
+> **Deeper**: a worked example of building the dataset from real failures is in [Evals deep dive — Step 2](../ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-2--build-the-dataset); keeping golden sets healthy across releases is in [LLMOps — Golden sets done right](../ai-engineering-architecture/06-llmops-release-evaluation-and-observability.md#golden-sets-done-right).
 
 ### 11.6.1 Composition
 

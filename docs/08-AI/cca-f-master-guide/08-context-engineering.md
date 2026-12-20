@@ -172,6 +172,8 @@ would otherwise have to derive (and might get wrong).
 
 ### 8.3.1 Prompt caching — the highest-leverage optimisation
 
+> **Deeper**: this section covers Claude's caching mechanics. Every caching level (response, retrieval, tool, self-hosted KV cache), a provider comparison and break-even maths with a script are in [Caching for LLM systems](../ai-engineering-architecture/10-caching-for-llm-systems.md).
+
 **Mechanism.** Caching is a **prefix match**. The API hashes the rendered prefix; on a hit, the cached
 [KV cache (key-value cache)](../ai-glossary.md#kv-cache-keyvalue-cache) state — the attention keys and values the
 model already computed for those tokens — is reused instead of recomputed. Cached reads cost ~10% of the normal
