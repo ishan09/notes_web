@@ -149,7 +149,7 @@ mean what they say. Among items scored 0.8, about 80% are really positive.
 **And for LLMs?** Claude does not return a confidence score, and a number the model writes about itself
 ("confidence: 0.9") is usually poorly calibrated. Use computed signals (validation rules, agreement between
 models, retrieval scores) or a separate classifier calibrated on labelled data
-([Design 4](./11-ai-system-design-walkthroughs.md#design-4-document-extraction-pipeline)).
+([Design 4](./11-ai-system-design-walkthroughs/04-document-extraction-pipeline.md)).
 
 ---
 

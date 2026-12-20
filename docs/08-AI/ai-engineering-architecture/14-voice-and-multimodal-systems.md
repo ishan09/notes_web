@@ -1,6 +1,6 @@
 # Voice and Multimodal Systems
 
-> **Before You Start**: [Design 6, the voice assistant walkthrough](./11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre), shows a full voice system end to end: requirements, costs, architecture, failure modes. This page is the **reference** behind it:
+> **Before You Start**: [Design 6, the voice assistant walkthrough](./11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md), shows a full voice system end to end: requirements, costs, architecture, failure modes. This page is the **reference** behind it:
 > - the voice architectures and when to use each
 > - the latency budget, with published benchmark numbers
 > - turn-taking and interruptions in detail, with code
@@ -188,7 +188,7 @@ sound robotic, and never promise a result before you have it.
 | Video | Sampled frames plus the audio transcript | Long videos: detect scene changes and send only key frames |
 
 See [document parsing and ingestion](./02-document-parsing-and-ingestion-architecture.md#parsing--turning-files-into-structured-text)
-for the parsing side, and [Design 4](./11-ai-system-design-walkthroughs.md#design-4-document-extraction-pipeline)
+for the parsing side, and [Design 4](./11-ai-system-design-walkthroughs/04-document-extraction-pipeline.md)
 for an extraction pipeline that mixes both.
 
 ### Sending images and PDFs to Claude
@@ -280,7 +280,7 @@ step, and in video. **Resize before sending** to the smallest size that keeps th
 | What | Metric | Notes |
 |---|---|---|
 | Speech recognition | [WER](../ai-glossary.md#wer-word-error-rate) overall **and on the words that matter** (names, codes, numbers) | Slice by accent, noise level and channel (phone vs app) |
-| Task success | % of calls or simulated calls where the goal was met, checked in the back-end system | The primary metric; see [Design 6 eval plan](./11-ai-system-design-walkthroughs.md#step-5--eval-plan-4) |
+| Task success | % of calls or simulated calls where the goal was met, checked in the back-end system | The primary metric; see [Design 6 eval plan](./11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md#step-5--eval-plan) |
 | Latency | Mouth-to-ear gap p50 / p95, plus every stage | Track per region and per hour; providers are slower at peak |
 | Turn-taking | Users cut off; agent talking over users; time to stop after barge-in | From timestamps and transcripts |
 | Voice quality | Naturalness rated by listeners (a mean opinion score, MOS, on a 1–5 scale) | Small panels are enough to compare voices |
@@ -311,7 +311,7 @@ print(wer("my booking code is k seven x q", "my booking code is a seven x q"))  
 2. The agent handles the call.
 3. Score task success from the back-end state, and timings from the logs.
 
-The setup is described in [Design 6](./11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre).
+The setup is described in [Design 6](./11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
 Always also **listen to real calls**: transcripts hide tone, long pauses and people talking over each other.
 
 ---
@@ -362,7 +362,7 @@ Always also **listen to real calls**: transcripts hide tone, long pauses and peo
 
 **Previous:** [Fine-tuning, distillation and synthetic data](./13-fine-tuning-distillation-and-synthetic-data.md)
 
-**Related:** [Design 6: voice assistant](./11-ai-system-design-walkthroughs.md#design-6-voice-assistant-for-a-contact-centre) · [Document parsing and ingestion](./02-document-parsing-and-ingestion-architecture.md) · [Model topology: latency](./01-model-topology-and-inference-economics.md#latency--what-drives-it) · [AI glossary](../ai-glossary.md)
+**Related:** [Design 6: voice assistant](./11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md) · [Document parsing and ingestion](./02-document-parsing-and-ingestion-architecture.md) · [Model topology: latency](./01-model-topology-and-inference-economics.md#latency--what-drives-it) · [AI glossary](../ai-glossary.md)
 
 ---
 

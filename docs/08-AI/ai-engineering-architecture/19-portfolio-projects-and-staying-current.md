@@ -212,7 +212,7 @@ A README that a busy interviewer reads in five minutes:
 3. **Results table**: baseline vs final, quality, cost per task, p95 latency.
 4. **Three decisions and their trade-offs.**
 5. **Failure modes found** and the controls added.
-6. **What you would do next** at 10× scale ([system design walkthroughs](./11-ai-system-design-walkthroughs.md)).
+6. **What you would do next** at 10× scale ([system design walkthroughs](./11-ai-system-design-walkthroughs/index.md)).
 7. **How to run it**: one command, and the cost of a full eval run.
 
 In interviews, tell it as a STAR story (situation, task, action, result) with numbers
@@ -280,4 +280,4 @@ launch post.
 
 **Previous:** [Classic ML basics for AI engineers](./18-classic-ml-basics-for-ai-engineers.md)
 
-**Related:** [Free AI learning resources](../free-ai-courses.md) · [AI system design walkthroughs](./11-ai-system-design-walkthroughs.md) · [Leading AI engineering at staff level](../../06-leadership/06-leading-ai-engineering-at-staff-level.md) · [AI glossary](../ai-glossary.md)
+**Related:** [Free AI learning resources](../free-ai-courses.md) · [AI system design walkthroughs](./11-ai-system-design-walkthroughs/index.md) · [Leading AI engineering at staff level](../../06-leadership/06-leading-ai-engineering-at-staff-level.md) · [AI glossary](../ai-glossary.md)

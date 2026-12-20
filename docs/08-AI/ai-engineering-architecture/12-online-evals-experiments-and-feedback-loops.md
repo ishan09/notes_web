@@ -466,7 +466,7 @@ Feedback, implicit signals and judge scores are **evidence**, not labels you can
 
 ## Navigation
 
-**Previous:** [AI system design walkthroughs](./11-ai-system-design-walkthroughs.md)
+**Previous:** [AI system design walkthroughs](./11-ai-system-design-walkthroughs/index.md)
 
 **Related:** [Evals deep dive](./09-evals-deep-dive-tools-and-levers.md) · [LLMOps, release evaluation and observability](./06-llmops-release-evaluation-and-observability.md) · [CCA-F evaluation](../cca-f-master-guide/11-evaluation.md) · [AI glossary](../ai-glossary.md)
 

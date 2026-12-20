@@ -291,7 +291,7 @@ nothing to a general [embedding](../ai-glossary.md#embedding) model. Check the c
    distinctions.
 3. Train with a contrastive loss: pull the query towards its passage and push it away from the negatives.
 4. **Measure recall@k before and after** on a held-out set, and re-embed the corpus with the new model
-   ([migration through a dual index](./11-ai-system-design-walkthroughs.md#follow-up-questions-an-interviewer-may-ask-1)).
+   ([migration through a dual index](./11-ai-system-design-walkthroughs/02-enterprise-document-qa.md#follow-up-questions-an-interviewer-may-ask)).
 
 ```python
 # pip install sentence-transformers datasets
