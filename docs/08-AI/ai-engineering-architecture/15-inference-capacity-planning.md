@@ -831,15 +831,24 @@ flowchart TD
 
 *In this section*: benchmarks, papers and documentation on inference performance, then the provider documentation for hosted rate limits and reserved capacity.
 
+**Real-world write-ups and benchmarks**
+
 - [VMware: How many users can your LLM server really handle?](https://blogs.vmware.com/cloud-foundation/2026/04/30/how-many-users-can-your-llm-server-really-handle/): workload modelling, parameter search, profiling, non-linear scaling
 - [Impact of hyperparameters on LLM inference performance (vLLM vs Hugging Face, arXiv 2408.01050)](https://arxiv.org/abs/2408.01050)
+- [Kwon et al.: PagedAttention / vLLM (paper)](https://arxiv.org/abs/2309.06180)
+- [Hugging Face Open LLM Leaderboard](https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard): a starting point for shortlisting, not a substitute for your eval
+
+**Self-hosted serving: how-to guides**
+
 - [vLLM documentation](https://docs.vllm.ai/en/latest/)
 - [vLLM: `bench serve` benchmark CLI](https://docs.vllm.ai/en/latest/cli/bench/serve/)
-- [Kwon et al.: PagedAttention / vLLM (paper)](https://arxiv.org/abs/2309.06180)
 - [KEDA: event-driven autoscaling for Kubernetes](https://keda.sh/)
 - [KServe: model serving on Kubernetes](https://kserve.github.io/website/)
 - [vLLM: engine arguments](https://docs.vllm.ai/en/latest/configuration/engine_args.html): `gpu-memory-utilization`, `max-model-len`, `max-num-seqs`, `kv-cache-dtype`
 - [vLLM: optimization and tuning](https://docs.vllm.ai/en/latest/configuration/optimization.html): pre-emption, chunked prefill and parallelism
+
+**Hosted API limits and reserved capacity: official docs**
+
 - [Claude docs: rate limits](https://platform.claude.com/docs/en/api/rate-limits): tiers, ITPM and OTPM, cache-aware limits, ramp limits, headers
 - [Claude docs: errors](https://platform.claude.com/docs/en/api/errors): 429, 529 and retry behaviour
 - [Claude docs: batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
@@ -850,4 +859,9 @@ flowchart TD
 - [OpenAI docs: Reserved Tier](https://developers.openai.com/api/docs/guides/reserved-tier)
 - [Amazon Bedrock: Provisioned Throughput](https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html)
 - [Azure OpenAI: provisioned throughput units](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/provisioned-throughput)
-- [Hugging Face Open LLM Leaderboard](https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard): a starting point for shortlisting, not a substitute for your eval
+
+**Practice**
+
+- Re-run `gpu_memory.py` with the model, GPU and context length you plan to use, and find the concurrency limit.
+- Put your expected peak traffic into `hosted_quota.py` and see which tier and which limit (RPM, input or output tokens per minute) you hit first.
+- Run `vllm bench serve` against a small open model on one GPU, sweep the request rate, and find where p95 TTFT (time to first token) breaks your target.

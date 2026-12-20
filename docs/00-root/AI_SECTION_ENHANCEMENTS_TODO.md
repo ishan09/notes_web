@@ -100,7 +100,8 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
   *Progress*: done. `docs/08-AI/index.md` (slug `/AI`) is the category page, with the three sub-sections and three tracks.
 - [x] **7. Reading order on the AI Engineering & Architecture landing**: the sidebar mixes interview-prep pages (00, 05, 08) with topic pages, and the evals track jumps (09 → 12 → 13). Add a "Suggested order" table to the category description or to a new `index.md`. Moving files into subfolders would change URLs, so only do that if the user asks.
   *Progress*: done. `ai-engineering-architecture/index.md` (slug `/AI/ai-engineering`, same URL as before) has a four-stage reading order, the interview-prep order and a quick-lookup table. Files were not moved; sidebar order is unchanged.
-- [ ] **8. Grouped further reading (S10)** on pages 00–08, 10 and 12–19 and the CCA-F chapters. Replace the 4 `docs.anthropic.com` links (01:484, 06:538, 06:539, 10:385) with `platform.claude.com` URLs, checking each one.
+- [x] **8. Grouped further reading (S10)** on pages 00–08, 10 and 12–19 and the CCA-F chapters. Replace the 4 `docs.anthropic.com` links (01:484, 06:538, 06:539, 10:385) with `platform.claude.com` URLs, checking each one.
+  *Progress*: done. Pages 00–10 and the CCA-F chapters were already grouped. Pages 15 and 18 regrouped (write-ups / how-to / official docs / papers / practice); pages 12, 13, 14, 16 and 17 got a group label and a Practice group. The 4 old links now point to `platform.claude.com` (both URLs return 200).
 
 ### Priority 3: depth, length and freshness
 
@@ -145,3 +146,4 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 | 2026-12-20 | Item 4 | Abbreviation sweep: 7 glossary entries, ~25 first-use expansions or links. |
 | 2026-12-20 | Item 5 | Seven runnable worked examples with output on pages 01, 02, 03, 04, 06, 07 and 10. |
 | 2026-12-20 | Items 6 and 7 | "Start here" landing for AI & Claude with three tracks; AI Engineering & Architecture landing with reading order and quick lookup. URLs unchanged. |
+| 2026-12-20 | Item 8 | Further reading grouped on 12–18 with Practice items; 4 docs.anthropic.com links replaced. |

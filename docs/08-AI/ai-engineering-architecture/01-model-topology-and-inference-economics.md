@@ -646,7 +646,7 @@ Stream tokens so the user sees output at once; use prompt caching to cut TTFT (t
 - [QLoRA: Efficient Finetuning of Quantized LLMs](https://arxiv.org/abs/2305.14314) (paper)
 - [FrugalGPT: How to Use LLMs While Reducing Cost](https://arxiv.org/abs/2305.05176) (paper on cascades)
 - [RouteLLM: Learning to Route LLMs with Preference Data](https://arxiv.org/abs/2406.18665) (paper)
-- [Anthropic prompt caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching) (official docs)
+- [Claude docs: prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) (official docs)
 - [Hugging Face Text Generation Inference](https://huggingface.co/docs/text-generation-inference/index) (inference server)
 
 ### More from Anthropic, OpenAI and independent writers

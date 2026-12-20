@@ -725,8 +725,8 @@ Treat the tests as weak evidence: the same model wrote both, so they share its a
 *In this section*: standards, provider documentation and papers referenced on this page.
 
 - [OpenTelemetry — Semantic conventions for generative AI](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
-- [Anthropic — Streaming messages (tool use deltas)](https://docs.anthropic.com/en/docs/build-with-claude/streaming)
-- [Anthropic — Prompt caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)
+- [Claude docs — Streaming messages (tool use deltas)](https://platform.claude.com/docs/en/build-with-claude/streaming)
+- [Claude docs — Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
 - [Lost in the Middle: How Language Models Use Long Contexts (Liu et al.)](https://arxiv.org/abs/2307.03172)
 - [Judging LLM-as-a-Judge (Zheng et al.)](https://arxiv.org/abs/2306.05685)
 - [MLflow — Model Registry](https://mlflow.org/docs/latest/model-registry.html)

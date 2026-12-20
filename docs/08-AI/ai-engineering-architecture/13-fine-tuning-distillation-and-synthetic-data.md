@@ -469,6 +469,8 @@ makes the [decision ladder](#the-decision-ladder) even more important.
 
 *In this section*: the papers and documentation behind the methods on this page.
 
+**Papers, guides and documentation**
+
 - [Hu et al.: LoRA, low-rank adaptation of large language models (paper)](https://arxiv.org/abs/2106.09685)
 - [Dettmers et al.: QLoRA, efficient fine-tuning of quantized LLMs (paper)](https://arxiv.org/abs/2305.14314)
 - [Rafailov et al.: Direct Preference Optimization (paper)](https://arxiv.org/abs/2305.18290)
@@ -491,3 +493,8 @@ makes the [decision ladder](#the-decision-ladder) even more important.
 
 - [BigData Boutique: Fine-tuning LLMs when RAG isn't enough](https://bigdataboutique.com/blog/fine-tuning-llms-when-rag-isnt-enough): a practitioner's view of the decision
 - [Unsloth documentation](https://unsloth.ai/docs): fast, memory-efficient LoRA and QLoRA fine-tuning on a single GPU
+
+**Practice**
+
+- Run the LoRA example on a small open model with 200 of your own examples, and compare it with a few-shot prompt on a held-out set of 50.
+- Label 100 examples with the teacher-labelling script (Batch API), read 20 of the labels yourself, and count how many you would keep before training on them.

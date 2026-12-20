@@ -398,6 +398,8 @@ Always also **listen to real calls**: transcripts hide tone, long pauses and peo
 
 *In this section*: write-ups and documentation on voice agents and vision.
 
+**Papers, guides and documentation**
+
 - [Twilio: Core latency in AI voice agents](https://www.twilio.com/en-us/blog/developers/best-practices/guide-core-latency-ai-voice-agents): mouth-to-ear budget and per-stage benchmarks
 - [Picovoice: Voice UX, latency, turn-taking and barge-in](https://picovoice.ai/guide/voice-agents/voice-ux-latency-turn-taking/)
 - [Deepgram: Voice agent architecture (STT, LLM, TTS pipeline design)](https://deepgram.com/learn/voice-agent-architecture-stt-llm-tts-pipeline-design)
@@ -415,3 +417,8 @@ Always also **listen to real calls**: transcripts hide tone, long pauses and peo
 **OpenAI: useful to compare approaches**
 
 - [Realtime API guide](https://developers.openai.com/api/docs/guides/realtime): a speech-to-speech API, for comparison with cascaded pipelines
+
+**Practice**
+
+- Run the WER (word error rate) function on a transcript you make with any speech-to-text tool, and check names and numbers separately.
+- Fill in the latency budget for a voice agent you design: speech-to-text, model, text-to-speech and network, and see which part to cut first.

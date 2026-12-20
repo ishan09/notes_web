@@ -525,7 +525,7 @@ Cache deterministic, read-only tools whose data changes slowly (a product catalo
 
 *In this section*: provider and inference-engine documentation on caching.
 
-- [Anthropic — Prompt caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)
+- [Claude docs — Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
 - [OpenAI — Prompt caching](https://platform.openai.com/docs/guides/prompt-caching)
 - [Azure OpenAI — Prompt caching](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/prompt-caching)
 - [Google Gemini — Context caching](https://ai.google.dev/gemini-api/docs/caching)
