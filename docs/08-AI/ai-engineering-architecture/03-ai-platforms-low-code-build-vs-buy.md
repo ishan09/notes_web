@@ -134,6 +134,43 @@ How to read it: the platform wins *because* data/compliance is weighted 5 (say t
 
 **Build vs buy is rarely binary**: a common outcome is *buy* the commodity layer (e.g., meeting summaries in your office suite) and *build* the differentiating workflow on a platform.
 
+### Worked example: 3-year TCO and the break-even month
+
+*In this section*: the TCO mini-example above as a script, run for three seat counts, so you can see how the answer flips with scale.
+
+```python
+# tco.py: 3-year total cost of ownership, build vs buy, with the break-even month
+def buy(month, seats, per_seat=20):
+    return seats * per_seat                                   # licence per month
+
+def build(month):
+    usage = 60_000 / 12                                       # model usage, all 36 months (testing, then production)
+    if month <= 9:  return 300_000 / 9 + usage                # 2 engineers building for 9 months
+    return 225_000 / 27 + 45_000 / 27 + usage                 # 0.5 engineer running it + hosting and eval tooling
+
+def compare(seats):
+    cb = cu = 0; even = None
+    for m in range(1, 37):
+        cb += buy(m, seats); cu += build(m)
+        if even is None and m > 9 and cu <= cb: even = m
+    return cb, cu, even
+
+for seats in [1_000, 1_500, 2_000]:
+    cb, cu, even = compare(seats)
+    print(f"{seats:>5} seats: buy ${cb/1e3:,.0f}k  build ${cu/1e3:,.0f}k  "
+          f"break-even month: {even if even else 'none in 3 years'}")
+```
+
+Output:
+
+```text
+ 1000 seats: buy $720k  build $750k  break-even month: none in 3 years
+ 1500 seats: buy $1,080k  build $750k  break-even month: 14
+ 2000 seats: buy $1,440k  build $750k  break-even month: 10
+```
+
+**What it shows**: at 1,000 seats buying is cheaper over 3 years; at 1,500 seats building pays back in month 14. Build costs are front-loaded and then flat, while licence costs grow with seats, so **scale decides**. The script leaves out things that are hard to price: the risk that the build is late, the vendor's roadmap, and the opportunity cost of two engineers. Put those in the decision record next to the numbers.
+
 ---
 
 ## Low-Code AI — What, Why, How

@@ -82,7 +82,7 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 
 ### Priority 2: worked examples and navigation
 
-- [ ] **5. Runnable worked examples with output (S3, S6)** for the older pages:
+- [x] **5. Runnable worked examples with output (S3, S6)** for the older pages:
   - **01 Model topology**: a cost and latency calculator for routing and cascades (input mix → cost per 1,000 requests, p95), reusing the small-classifier example.
   - **02 Document parsing**: a chunker comparison script (fixed-size vs structure-aware) on a sample document, printing chunk boundaries.
   - **03 Build vs buy**: a 3-year TCO (Total Cost of Ownership) calculator, build vs SaaS, with a break-even month.
@@ -91,6 +91,7 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
   - **07 Data rights**: a data-classification router (PII → region-locked model, public → any).
   - **10 Caching**: a break-even calculator for prompt caching (hit rate × reuse count → savings), and a semantic-cache false-hit demo.
   *Done when*: each page has at least one script whose printed output appears on the page.
+  *Progress*: done. Scripts with real output: `routing_cost.py` (01), `chunkers.py` (02), `tco.py` (03), `policy_check.py` (04), `release_gate.py` (06), `data_router.py` (07), `cache_maths.py` (10).
 - [ ] **6. A "Start here" landing page for AI & Claude**: replace the generated index with an `index.md` that explains the three sub-sections (Full Study Guide, Quick Revision Notes, AI Engineering & Architecture) and gives three reading tracks:
   - **Learn Claude**: CCA-F Full Study Guide in order.
   - **Become a production AI engineer**: AI Engineering & Architecture pages 01, 02, 06, 09, 09-tools, 12, 13, 10, 15, 17, 16, 04, 07, 03.
@@ -140,3 +141,4 @@ Ordered by value to the reader. Each item is one PR per page group unless noted.
 | 2026-12-20 | Page 20: defensive prompt engineering (user request) | Sections "Defensive prompt engineering" (three attack types, six risks with real incidents mapped to existing pages, ranked defences with Mermaid, proprietary prompts and reverse prompt engineering, `prompt_defence.py` CI checks) and "Prompt catalog", from *AI Engineering* ch 5; 4 new glossary entries (Canary token, Prompt catalog, Prompt extraction, Training-data extraction). |
 | 2026-12-20 | Items 2 and 3 | 35 diagram label mappings (pages 00–08, 10, CCA-F 16, quick notes 04 and 09, free AI courses); 46 interview answers in `<details>` with section links on pages 01–04, 06, 07, 10. |
 | 2026-12-20 | Item 4 | Abbreviation sweep: 7 glossary entries, ~25 first-use expansions or links. |
+| 2026-12-20 | Item 5 | Seven runnable worked examples with output on pages 01, 02, 03, 04, 06, 07 and 10. |

@@ -303,6 +303,65 @@ Note that only the last line is a classic infrastructure metric. The rest are **
 
 **Replacing a rules-based system**: run the AI path **in shadow alongside the legacy system**, compare outputs on real traffic, then canary. This gives you a ground truth that a brand-new feature never has.
 
+### Worked example: manifest diff and canary decision
+
+*In this section*: a script that diffs two release manifests (and blocks an unsafe embedding change) and then applies a canary rule written before the rollout.
+
+```python
+# release_gate.py: diff two release manifests, then decide whether a canary may be promoted
+old = {"model": "model-x-2026-10-01", "prompt": "triage-system@14", "index": "policies-v7",
+       "embedding_model": "embed-3-large@2026-05", "tools": "refund_api@v3", "max_output_tokens": 800}
+new = {"model": "model-x-2026-10-01", "prompt": "triage-system@15", "index": "policies-v8",
+       "embedding_model": "embed-4@2026-11", "tools": "refund_api@v3", "max_output_tokens": 800}
+
+print("Manifest diff:")
+for k in old:
+    if old[k] != new[k]:
+        print(f"  {k:<16} {old[k]}  ->  {new[k]}")
+if old["embedding_model"] != new["embedding_model"] and old["index"] == new["index"]:
+    print("  BLOCK: embedding model changed but index name did not (vectors are not comparable)")
+
+# Canary rule, written down before the rollout: every guardrail must hold, or roll back.
+RULES = {  # metric: (direction, allowed change versus control)
+    "task_success":    ("higher_is_better", -0.01),   # may drop by at most 1 point
+    "safety_flags":    ("lower_is_better",  0.000),   # no increase allowed
+    "p95_latency_s":   ("lower_is_better",  0.30),
+    "cost_per_req_usd":("lower_is_better",  0.002),
+}
+control = {"task_success": 0.912, "safety_flags": 0.004, "p95_latency_s": 3.1, "cost_per_req_usd": 0.0210}
+canary  = {"task_success": 0.927, "safety_flags": 0.004, "p95_latency_s": 3.6, "cost_per_req_usd": 0.0215}
+
+print("\nCanary (5% of traffic, 48 h) vs control:")
+failed = []
+for m, (direction, allowed) in RULES.items():
+    delta = canary[m] - control[m]
+    ok = delta >= allowed if direction == "higher_is_better" else delta <= allowed
+    print(f"  {m:<17} control {control[m]:<7} canary {canary[m]:<7} change {delta:+.4f}  {'ok' if ok else 'FAIL'}")
+    if not ok: failed.append(m)
+print("Decision:", "PROMOTE to next stage" if not failed else f"ROLL BACK ({', '.join(failed)})")
+```
+
+Output:
+
+```text
+Manifest diff:
+  prompt           triage-system@14  ->  triage-system@15
+  index            policies-v7  ->  policies-v8
+  embedding_model  embed-3-large@2026-05  ->  embed-4@2026-11
+
+Canary (5% of traffic, 48 h) vs control:
+  task_success      control 0.912   canary 0.927   change +0.0150  ok
+  safety_flags      control 0.004   canary 0.004   change +0.0000  ok
+  p95_latency_s     control 3.1     canary 3.6     change +0.5000  FAIL
+  cost_per_req_usd  control 0.021   canary 0.0215  change +0.0005  ok
+Decision: ROLL BACK (p95_latency_s)
+```
+
+**What it shows**:
+- The diff makes the release reviewable: three parts changed, and the embedding change came with a new index name, so the check passes.
+- The canary improved task success by 1.5 points but **rolled back** because p95 latency rose by 0.5 s against an allowed 0.3 s. Guardrails are pass/fail; a better primary metric does not buy an exception.
+- The rule was fixed **before** the rollout, so nobody argues about thresholds after seeing the results. For small differences, also check statistical significance ([online evals](./12-online-evals-experiments-and-feedback-loops.md)).
+
 ---
 
 ## Production Observability

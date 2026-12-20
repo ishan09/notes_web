@@ -260,6 +260,71 @@ def contextualize(doc_text: str, chunk_text: str) -> str:
 
 Prompt caching matters here: the same long document is sent once per chunk, so caching it makes the per-chunk cost mostly the short chunk and the one-line answer.
 
+### Worked example: fixed-size vs structure-aware chunking
+
+*In this section*: a script that chunks a short refund policy both ways and checks whether the chunk holding a table row also holds its heading and table header, which is what retrieval needs.
+
+```python
+# chunkers.py: fixed-size vs structure-aware chunking on a small policy document
+DOC = """# Refund policy
+## Eligibility
+Items can be returned within 30 days of delivery. Items must be unused.
+## Refund amounts
+| Item type | Refund |
+|---|---|
+| Unopened | 100% |
+| Opened | 80% |
+## Exceptions
+Gift cards and digital downloads are not refundable."""
+
+def fixed_size(text, size=80, overlap=10):
+    chunks, start = [], 0
+    while start < len(text):
+        chunks.append(text[start:start + size])
+        start += size - overlap
+    return chunks
+
+def structure_aware(text):
+    chunks, path, cur = [], [], []
+    for line in text.split("\n"):
+        if line.startswith("#"):
+            if cur: chunks.append(" > ".join(path) + "\n" + "\n".join(cur)); cur = []
+            level = len(line) - len(line.lstrip("#"))
+            path = path[:level - 1] + [line.lstrip("# ")]
+        else:
+            cur.append(line)
+    if cur: chunks.append(" > ".join(path) + "\n" + "\n".join(cur))
+    return chunks
+
+for name, chunks in [("fixed-size (80 chars, 10 overlap)", fixed_size(DOC)), ("structure-aware", structure_aware(DOC))]:
+    print(f"== {name}: {len(chunks)} chunks")
+    for i, c in enumerate(chunks, 1):
+        print(f"  {i}. {c.replace(chr(10), ' / ')!r}")
+    # The question "how much do I get back for an opened item?" needs the 80% row AND to know it is a refund amount
+    hit = [c for c in chunks if "Opened | 80%" in c]
+    ok = bool(hit) and "Refund amounts" in hit[0] and "Item type" in hit[0]
+    print(f"  chunk with the 80% row also has its heading and table header: {ok}\n")
+```
+
+Output:
+
+```text
+== fixed-size (80 chars, 10 overlap): 4 chunks
+  1. '# Refund policy / ## Eligibility / Items can be returned within 30 days of delivery.'
+  2. ' delivery. Items must be unused. / ## Refund amounts / | Item type | Refund | / |---|-'
+  3. 'd | / |---|---| / | Unopened | 100% | / | Opened | 80% | / ## Exceptions / Gift cards and '
+  4. 'cards and digital downloads are not refundable.'
+  chunk with the 80% row also has its heading and table header: False
+
+== structure-aware: 3 chunks
+  1. 'Refund policy > Eligibility / Items can be returned within 30 days of delivery. Items must be unused.'
+  2. 'Refund policy > Refund amounts / | Item type | Refund | / |---|---| / | Unopened | 100% | / | Opened | 80% |'
+  3. 'Refund policy > Exceptions / Gift cards and digital downloads are not refundable.'
+  chunk with the 80% row also has its heading and table header: True
+```
+
+**What it shows**: fixed-size chunking cut the table away from its heading and header row, so a search for "refund for an opened item" finds a chunk that says `| Opened | 80% |` with no sign that 80% is a refund amount. The structure-aware chunker keeps each section whole and prefixes the heading path (`Refund policy > Refund amounts`), so the chunk is understandable on its own. Real documents need a size limit too: split long sections by paragraph, but never inside a table.
+
 ---
 
 ## Metadata and Enrichment

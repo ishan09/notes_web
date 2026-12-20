@@ -145,6 +145,57 @@ Because this is configuration, "block model X everywhere" or "lower this team's 
 - Streaming responses complicate output filtering — scan incrementally or buffer for high-risk use cases.
 - Logs contain sensitive prompts: encrypt, restrict access, set retention, redact before storing.
 
+### Worked example: the gateway's policy check
+
+*In this section*: a policy check that a gateway runs on every request before forwarding it: is the model approved, may it receive this class of data, and may data from this region be processed where the model runs. Each test case prints the decision and the reason.
+
+```python
+# policy_check.py: the check an AI gateway runs before forwarding a request to a model
+POLICY = {
+    "models": {   # which data classes each approved model may receive, and where it runs
+        "hosted-large-eu": {"regions": {"eu"}, "max_class": "confidential"},
+        "hosted-large-us": {"regions": {"us"}, "max_class": "internal"},
+        "self-hosted-8b":  {"regions": {"eu", "us"}, "max_class": "restricted"},
+    },
+    "class_rank": {"public": 0, "internal": 1, "confidential": 2, "restricted": 3},
+    "residency": {"eu": {"eu"}, "us": {"us", "eu"}},   # data from region X may be processed in these regions
+}
+
+def check(req):
+    m = POLICY["models"].get(req["model"])
+    if m is None:
+        return "DENY: model not on the approved list"
+    rank = POLICY["class_rank"]
+    if rank[req["data_class"]] > rank[m["max_class"]]:
+        return f"DENY: {req['data_class']} data not allowed on {req['model']} (max {m['max_class']})"
+    allowed = POLICY["residency"][req["data_region"]] & m["regions"]
+    if req["serve_region"] not in allowed:
+        return f"DENY: {req['data_region'].upper()} data may not be processed in {req['serve_region'].upper()}"
+    return "ALLOW"
+
+TESTS = [
+    {"model": "hosted-large-eu", "data_class": "confidential", "data_region": "eu", "serve_region": "eu"},
+    {"model": "hosted-large-us", "data_class": "confidential", "data_region": "us", "serve_region": "us"},
+    {"model": "hosted-large-us", "data_class": "internal",     "data_region": "eu", "serve_region": "us"},
+    {"model": "self-hosted-8b",  "data_class": "restricted",   "data_region": "eu", "serve_region": "eu"},
+    {"model": "free-chatbot",    "data_class": "public",       "data_region": "us", "serve_region": "us"},
+]
+for t in TESTS:
+    print(f"{t['model']:<16} {t['data_class']:<12} {t['data_region']}->{t['serve_region']}: {check(t)}")
+```
+
+Output:
+
+```text
+hosted-large-eu  confidential eu->eu: ALLOW
+hosted-large-us  confidential us->us: DENY: confidential data not allowed on hosted-large-us (max internal)
+hosted-large-us  internal     eu->us: DENY: EU data may not be processed in US
+self-hosted-8b   restricted   eu->eu: ALLOW
+free-chatbot     public       us->us: DENY: model not on the approved list
+```
+
+**What it shows**: the rules live in data (`POLICY`), not in each app, so changing which model may see confidential data is one reviewed change. Every DENY says **why**, which the app can show the user and the audit log can record. In production the policy comes from a policy store and the data class comes from the PII (personally identifiable information) detector described below.
+
 ---
 
 ## Where Each Guardrail Belongs

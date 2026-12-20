@@ -363,6 +363,64 @@ def classify(ticket: str) -> str:
 
 In production you would use the provider's structured-output mode to guarantee the JSON shape, and calibrate "confident" against an eval set rather than trusting the model's self-report alone.
 
+### Worked example: cost and p95 latency of four topologies
+
+*In this section*: a script that compares sending everything to a large model, everything to a small one, a router and a cascade, on 1,000 requests with real-looking prices. Change the numbers at the top to match your traffic.
+
+```python
+# routing_cost.py: cost and p95 latency per 1,000 requests for four topologies
+import random
+random.seed(7)
+PRICE = {"small": (0.10, 0.50), "large": (2.00, 10.00)}   # $ per million input / output tokens (illustrative)
+LAT   = {"small": 0.6, "large": 2.4}                       # median seconds per call (illustrative)
+IN_TOK, OUT_TOK, N = 1_500, 300, 1_000
+EASY_SHARE = 0.70          # share of traffic a small model handles well
+ROUTER_ACC = 0.95          # router sends a request to the right model 95% of the time
+CASCADE_ESCALATE = 0.20    # share of small-model answers that fail the validator and retry on large
+
+def call_cost(m): i, o = PRICE[m]; return (IN_TOK * i + OUT_TOK * o) / 1e6
+def latency(m): return LAT[m] * random.lognormvariate(0, 0.35)
+
+def run(strategy):
+    cost, lats = 0.0, []
+    for _ in range(N):
+        easy = random.random() < EASY_SHARE
+        if strategy == "all large":
+            path = ["large"]
+        elif strategy == "all small":
+            path = ["small"]
+        elif strategy == "router":
+            right = random.random() < ROUTER_ACC
+            path = ["small"] if easy == right else ["large"]
+        else:  # cascade: small first, escalate when the validator rejects it
+            path = ["small", "large"] if (not easy or random.random() < CASCADE_ESCALATE) else ["small"]
+        cost += sum(call_cost(m) for m in path)
+        lats.append(sum(latency(m) for m in path))
+    lats.sort()
+    return cost, lats[int(0.95 * N)]
+
+print(f"{'strategy':<10} {'$ per 1k req':>12} {'p95 s':>6}")
+for s in ["all large", "all small", "router", "cascade"]:
+    c, p = run(s)
+    print(f"{s:<10} {c:>12.2f} {p:>6.1f}")
+```
+
+Output:
+
+```text
+strategy   $ per 1k req  p95 s
+all large          6.00    4.2
+all small          0.30    1.0
+router             2.16    3.4
+cascade            2.99    4.4
+```
+
+**What it shows**:
+- **All small** is 20× cheaper than all large but gets the 30% hard requests wrong, so it is only an option if your evals say the small model is good enough for everything.
+- **The router** cuts cost by about two-thirds and lowers p95 latency, because easy requests never touch the large model.
+- **The cascade** costs more than the router and has the worst p95: escalated requests pay for **both** calls, one after the other. A cascade wins when you cannot predict difficulty up front but can check the answer cheaply.
+- Prices are illustrative (they match Claude Haiku 5.5 and Sonnet 5.5 at the time of writing); check the provider's pricing page.
+
 ---
 
 ## Small Classifiers — What, Why, When

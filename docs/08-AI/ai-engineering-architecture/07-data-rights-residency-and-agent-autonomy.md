@@ -201,6 +201,56 @@ Consistent placeholders (`PERSON_1` everywhere for the same person) matter: the 
 
 **Before go-live for personal-data use cases**: complete a **[DPIA](../ai-glossary.md#dpia-data-protection-impact-assessment)** (Data Protection Impact Assessment). This is a documented assessment of risks to individuals and their mitigations, and GDPR requires it for high-risk processing. Then classify data at ingestion, mirror source-system entitlements in the vector store, pin regions, and audit-log retrievals.
 
+### Worked example: a data-classification router
+
+*In this section*: a script that classifies each request (public, personal data, or special-category data such as health) and sends it to an endpoint allowed for that class and the data's region.
+
+```python
+# data_router.py: pick an allowed model endpoint from the data's classification and origin
+import re
+PATTERNS = {   # cheap first-pass detectors; production adds an NER model (e.g. Microsoft Presidio)
+    "email":   r"[\w.+-]+@[\w-]+\.[\w.]+",
+    "card":    r"\b(?:\d[ -]?){13,16}\b",
+    "phone":   r"\+?\d[\d ()-]{8,}\d",
+    "health":  r"(?i)\b(diagnos\w*|prescription|blood pressure)\b",
+}
+ROUTES = {   # data class -> where it may go, by data origin
+    "public":      {"eu": "any-region-hosted", "us": "any-region-hosted"},
+    "pii":         {"eu": "eu-hosted-model",   "us": "us-hosted-model"},
+    "special":     {"eu": "eu-self-hosted",    "us": "us-self-hosted"},   # health, biometrics: never leaves your servers
+}
+
+def classify(text):
+    found = [k for k, p in PATTERNS.items() if re.search(p, text)]
+    if "health" in found: return "special", found
+    if found: return "pii", found
+    return "public", found
+
+def route(text, origin):
+    cls, found = classify(text)
+    return cls, found, ROUTES[cls][origin]
+
+for text, origin in [
+    ("What are your opening hours in Berlin?", "eu"),
+    ("Please update my email to anna.k@example.de", "eu"),
+    ("Card 4111 1111 1111 1111 was charged twice", "us"),
+    ("My diagnosis changed; can I pause my plan?", "eu"),
+]:
+    cls, found, dest = route(text, origin)
+    print(f"{origin.upper()} | {cls:<7} {str(found):<20} -> {dest:<18} | {text}")
+```
+
+Output:
+
+```text
+EU | public  []                   -> any-region-hosted  | What are your opening hours in Berlin?
+EU | pii     ['email']            -> eu-hosted-model    | Please update my email to anna.k@example.de
+US | pii     ['card', 'phone']    -> us-hosted-model    | Card 4111 1111 1111 1111 was charged twice
+EU | special ['health']           -> eu-self-hosted     | My diagnosis changed; can I pause my plan?
+```
+
+**What it shows**: the opening-hours question can go anywhere; the email address stays in its home region; the health question never leaves your own servers. Note the card number was also flagged as a phone number: pattern detectors over-match, which is the safe direction here. In production use an NER (named entity recognition) model as well as patterns, log every routing decision, and fail **closed** (treat as the strictest class) when the detector errors.
+
 ---
 
 ## Jurisdiction-Aware Retrieval — Three Options

@@ -365,6 +365,55 @@ flowchart TD
 | Semantic cache | Reuse answers for similar questions, with a strict similarity threshold |
 | No response cache | Call the model every time |
 
+### Worked example: break-even table and a semantic-cache false hit
+
+*In this section*: a script that prints the prompt-cache saving for 1 to 100 uses of the same prefix, then shows a semantic cache returning the wrong answer to questions that look similar.
+
+```python
+# cache_maths.py: (1) prompt-cache break-even, (2) why a semantic cache can return the wrong answer
+import math, re
+from collections import Counter
+
+# 1. Cost of sending the same P-token prefix N times within the cache lifetime, in units of P input tokens
+WRITE, READ = 1.25, 0.10          # illustrative multipliers for the 5-minute cache (check current pricing)
+print("uses  no cache  with cache  saving")
+for n in [1, 2, 3, 10, 100]:
+    plain, cached = n * 1.0, WRITE + (n - 1) * READ
+    print(f"{n:>4}  {plain:>8.2f}  {cached:>10.2f}  {1 - cached / plain:>6.0%}")
+
+# 2. Semantic cache: reuse an answer when a new question is "similar enough" to a cached one
+def vec(t): return Counter(re.findall(r"[a-z']+", t.lower()))
+def cosine(a, b):
+    a, b = vec(a), vec(b); dot = sum(a[w] * b[w] for w in a)
+    return dot / (math.sqrt(sum(v * v for v in a.values())) * math.sqrt(sum(v * v for v in b.values())))
+
+cached_q, cached_a = "How do I cancel my order?", "Go to Orders > Cancel."
+THRESHOLD = 0.80
+print()
+for q in ["How can I cancel my order?", "How do I not cancel my order?", "How do I cancel my subscription?"]:
+    s = cosine(cached_q, q)
+    print(f"{s:.2f}  {'HIT -> ' + cached_a if s >= THRESHOLD else 'miss -> call the model':<32} | {q}")
+```
+
+Output:
+
+```text
+uses  no cache  with cache  saving
+   1      1.00        1.25    -25%
+   2      2.00        1.35     32%
+   3      3.00        1.45     52%
+  10     10.00        2.15     78%
+ 100    100.00       11.15     89%
+
+0.83  HIT -> Go to Orders > Cancel.    | How can I cancel my order?
+0.93  HIT -> Go to Orders > Cancel.    | How do I not cancel my order?
+0.83  HIT -> Go to Orders > Cancel.    | How do I cancel my subscription?
+```
+
+**What it shows**:
+- One use loses 25% (you pay the write premium for nothing); from the second use caching wins, and at 100 uses it saves 89%.
+- The semantic cache matched all three questions above the 0.80 threshold, but only the first should reuse the answer: "not cancel" means the opposite, and a subscription is a different flow. A word-count similarity stands in for an embedding model here; real embeddings also give high scores to negations and near-topics. That is why semantic caches need a high threshold, a measured false-hit rate and scoping, and should be off for account and money questions.
+
 ---
 
 ## Invalidation and Versioning
