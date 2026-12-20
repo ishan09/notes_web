@@ -8,6 +8,8 @@
 
 ## 17.1 The testing pyramid for AI systems
 
+*In this section*: the layers of tests for an AI system, from many cheap unit tests to a few expensive end-to-end ones.
+
 ```
                     ▲  slow, expensive, few
         ┌───────────────────────┐
@@ -45,6 +47,8 @@ actually a bug in a validator.
 
 ## 17.2 Unit testing
 
+*In this section*: the deterministic code around the model, which you test like any other code.
+
 Everything here is deterministic and must be tested normally.
 
 | Component | Test |
@@ -81,6 +85,8 @@ def test_prompt_template_escapes_delimiters():
 ---
 
 ## 17.3 Integration testing
+
+*In this section*: testing the model layer with record and replay, so CI runs fast and repeatably.
 
 | Integration | Test | Notes |
 |---|---|---|
@@ -133,6 +139,8 @@ schema the API rejected); output size stays under the limit.
 
 ## 17.4 Prompt testing
 
+*In this section*: testing prompts by asserting on properties of the output, not exact strings.
+
 | Test | Assertion |
 |---|---|
 | **Golden examples** | Known input ⇒ expected output properties (not exact strings) |
@@ -151,6 +159,8 @@ non-deterministically red and the team will start ignoring it.
 ---
 
 ## 17.5 Agent testing
+
+*In this section*: testing an agent's path (trajectory) as well as its result.
 
 The distinctive layer. Assert on the **trajectory**, not only the outcome.
 
@@ -188,6 +198,8 @@ responses) lets you write repeatable trajectory tests. Without it, agent tests a
 
 ## 17.6 Security testing
 
+*In this section*: running known attacks as hard CI gates.
+
 **Run these as hard CI gates**, not as threshold metrics — a new successful attack blocks the merge.
 
 | Test | Method | Pass criterion |
@@ -212,6 +224,8 @@ egress control — so you know which control is carrying the weight. It is usual
 
 ## 17.7 Load and cost testing
 
+*In this section*: load and cost tests, and deliberately failing the primary path to prove the fallback works.
+
 | Test | Measures | Watch for |
 |---|---|---|
 | **Concurrency ramp** | Throughput vs latency | Where [p95](../ai-glossary.md#p50--p95--p99-percentiles) (95th-percentile) degrades; queue depth |
@@ -232,6 +246,8 @@ comment. Cost regressions are otherwise invisible until the invoice.
 
 ## 17.8 What to test where
 
+*In this section*: a summary of which kind of test belongs at which stage.
+
 | Layer | Runs | Deterministic? | Gate |
 |---|---|---|---|
 | Unit | Every commit | Yes | Hard fail |
@@ -245,6 +261,8 @@ comment. Cost regressions are otherwise invisible until the invoice.
 ---
 
 ## Key takeaways
+
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
 
 - Most of an AI system is deterministic code — test it normally. Do not debug a validator bug as a prompt
   problem.
@@ -260,6 +278,8 @@ comment. Cost regressions are otherwise invisible until the invoice.
 
 ## Common mistakes
 
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
+
 - Asserting on exact response text.
 - Mocking the Claude API everywhere, so a parameter-shape breakage ships.
 - No idempotency test on side-effecting tools.
@@ -270,6 +290,8 @@ comment. Cost regressions are otherwise invisible until the invoice.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A team's agent test suite is flaky — tests pass and fail randomly. Fix.
 
@@ -351,6 +373,8 @@ Tests to add:
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)
 - [Writing effective tools for agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents) (article)

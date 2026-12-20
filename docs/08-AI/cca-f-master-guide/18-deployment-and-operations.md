@@ -8,6 +8,8 @@
 
 ## 18.1 Application deployment
 
+*In this section*: deploying an LLM application: an ordinary stateless service with three unusual properties.
+
 An [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) application is mostly an ordinary stateless service with three unusual properties:
 
 | Property | Consequence for deployment |
@@ -29,6 +31,8 @@ durable workers**, never in a serverless function with a hard timeout.
 ---
 
 ## 18.2 Configuration
+
+*In this section*: what must be changeable without a deploy, such as prompt version and model ID.
 
 | Config | Where | Notes |
 |---|---|---|
@@ -53,6 +57,8 @@ outrank it.
 ---
 
 ## 18.3 CI/CD
+
+*In this section*: the CI/CD pipeline, what triggers a full evaluation, gate design, and Claude Code in the pipeline.
 
 ### 18.3.1 The pipeline
 
@@ -119,6 +125,8 @@ commits to a branch and a **non-agentic** step opens the PR; control MCP loading
 ---
 
 ## 18.4 Production operations
+
+*In this section*: the dashboard, alerts, incident response, cost management and model changes in production.
 
 ### 18.4.1 The dashboard that matters
 
@@ -197,6 +205,8 @@ old numbers.
 
 ## 18.5 Versioning
 
+*In this section*: versioning everything that affects behaviour and recording every version in traces.
+
 Everything that affects behaviour is versioned, and every version appears in traces.
 
 | Artefact | Versioning | Rollback |
@@ -220,6 +230,8 @@ until confident. An in-place re-index is an outage.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Long-running and streaming workloads dictate topology: containers with streaming for sync; **queue + durable
   workers** for agents and batch; beware serverless execution limits.
 - **Pin model IDs.** Treat a model change as a release with an evaluation gate.
@@ -233,6 +245,8 @@ until confident. An in-place re-index is an outage.
 
 ## Common mistakes
 
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
+
 - A floating "latest" model alias in production.
 - Rollback that requires a redeploy.
 - Serverless functions for long agent runs.
@@ -244,6 +258,8 @@ until confident. An in-place re-index is an outage.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A model deprecation notice gives 90 days. Design the migration plan.
 
@@ -321,6 +337,8 @@ is a full corpus re-embedding, not a parameter change. An in-place re-index is a
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Rate limits (Claude docs)](https://docs.claude.com/en/api/rate-limits) (official docs)
 - [Errors (Claude API)](https://docs.claude.com/en/api/errors) (official docs)

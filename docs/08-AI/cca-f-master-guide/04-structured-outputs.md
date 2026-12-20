@@ -8,6 +8,8 @@
 
 ## 4.1 Fundamentals
 
+*In this section*: the gap between model text and the typed object your code needs, the three levels of "structured", and Claude's two features for it.
+
 ### 4.1.1 The problem structured output solves
 
 An [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) emits text. Your system needs a typed object. Everything between those two facts is a source of
@@ -110,6 +112,8 @@ conversation.
 ---
 
 ## 4.2 Schema design
+
+*In this section*: which JSON Schema features Claude supports, how to design an extraction schema, and how to change it without breaking callers.
 
 ### 4.2.1 **[Claude-specific]** JSON Schema subset — what is and is not supported
 
@@ -250,6 +254,8 @@ that latency every time — a real and non-obvious performance bug. Keep schemas
 
 ## 4.3 Reliability and the validation retry loop **[Officially named in D4]**
 
+*In this section*: what can still go wrong when the shape is guaranteed, and how to retry, repair or escalate.
+
 ### 4.3.1 What can still go wrong at level 3
 
 Constrained decoding guarantees the shape. It does **not** guarantee:
@@ -359,6 +365,8 @@ between a pipeline you can operate and one you cannot.
 ---
 
 ## 4.4 Structured output vs tool calls **[High-probability exam topic]**
+
+*In this section*: when to use structured output and when to use a tool call, and the old pattern to avoid.
 
 These look similar — both produce a JSON object conforming to a schema. They are architecturally different.
 
@@ -543,6 +551,8 @@ separation.
 
 ## 4.5 Production considerations
 
+*In this section*: versioning schemas, monitoring output quality, and handling errors in production.
+
 ### 4.5.1 Schema versioning
 
 ```
@@ -588,6 +598,8 @@ null overnight while every other metric looks normal.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Three levels: prompted → validated → constrained. Use constrained decoding (`output_config.format` /
   `strict: true`) **and** keep validation.
 - `strict: true` lives on the **tool definition**, requires `additionalProperties: false` and `required`.
@@ -602,6 +614,8 @@ null overnight while every other metric looks normal.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The unsupported JSON Schema keywords.
 - `strict: true` position; `additionalProperties: false` requirement.
 - Citations + `output_config.format` = 400.
@@ -609,6 +623,8 @@ null overnight while every other metric looks normal.
 - Retry ladder: repair → re-ask (higher tier) → human. Cap at ~3 model attempts.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Putting `strict` on `tool_choice`.
 - Assuming `minimum`/`maximum`/`maxLength` are enforced (they are stripped and checked client-side, or not at all).
@@ -621,6 +637,8 @@ null overnight while every other metric looks normal.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** An extraction service uses `output_config.format` with a schema containing
 `"total_cents": {"type": "integer", "minimum": 0}`. In production, negative totals appear. The schema is valid
@@ -746,6 +764,8 @@ pipeline still needs semantic evaluation.
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Tool use overview (Claude docs)](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview) (official docs)
 - [Prompt engineering overview (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview) (official docs)

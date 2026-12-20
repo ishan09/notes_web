@@ -9,6 +9,8 @@
 
 ## 2.1 Claude API architecture **[Claude-specific]**
 
+*In this section*: the single Messages endpoint, what a request and a response contain, and the lifecycle of one call.
+
 ### 2.1.1 One endpoint
 
 Almost everything you do with Claude goes through a single endpoint:
@@ -158,6 +160,8 @@ drives conversation management (§2.4), context engineering (§08), and prompt c
 
 ## 2.2 Message structure and content blocks **[Claude-specific]**
 
+*In this section*: roles, content block types and the message rules that break systems when you violate them.
+
 ### 2.2.1 Roles
 
 | Role | Who writes it | Notes |
@@ -222,6 +226,8 @@ messages.append({"role": "user", "content": tool_results})            # single m
 ---
 
 ## 2.3 System prompts **[Claude-specific + Architecture]**
+
+*In this section*: what belongs in the system prompt, how instructions are ranked, and the security points.
 
 ### 2.3.1 What the system prompt is for
 
@@ -305,6 +311,8 @@ either the last entry or followed by an `assistant` turn, and cannot be `message
 ---
 
 ## 2.4 Conversation management and `stop_reason` **[Claude-specific — explicitly tested]**
+
+*In this section*: why the API is stateless, the `stop_reason` values you must handle, and how to keep long conversations under control.
 
 ### 2.4.1 The stateless model
 
@@ -471,6 +479,8 @@ transcript: it is expensive, stale, and full of resolved detail.
 
 ## 2.5 Streaming **[Claude-specific]**
 
+*In this section*: why and how to stream responses, including tool calls, and how to handle errors mid-stream.
+
 ### 2.5.1 Why it matters
 
 Two independent reasons, and candidates usually only know the first:
@@ -541,6 +551,8 @@ Tool inputs stream as partial JSON deltas. **You cannot execute a tool from a pa
 ---
 
 ## 2.6 API reliability **[Claude-specific + Architecture]**
+
+*In this section*: error types, retries with backoff and jitter, idempotency, circuit breakers and rate limits.
 
 ### 2.6.1 Error taxonomy
 
@@ -680,6 +692,8 @@ Limits apply to requests/minute and tokens/minute (input and output tracked sepa
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - One endpoint: `POST /v1/messages`. Render order `tools → system → messages`.
 - `content` is a list of typed blocks. Always append the **whole list** back to history.
 - Six `stop_reason` values; `tool_use` is the agent loop, `pause_turn` resumes without an extra user message,
@@ -691,6 +705,8 @@ Limits apply to requests/minute and tokens/minute (input and output tracked sepa
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The six `stop_reason` values and the required harness action for each.
 - "All parallel `tool_result`s in one `user` message."
 - Compaction = summarise (`compact_20260112`); context editing = prune (`clear_tool_uses_20250919`).
@@ -698,6 +714,8 @@ Limits apply to requests/minute and tokens/minute (input and output tracked sepa
 - Batch API = 50% cost, results in any order, key by `custom_id`.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - `response.content[0].text` (breaks with thinking or tools).
 - Appending only text instead of the full content list (loses `thinking` / `compaction` / `tool_use`).
@@ -709,6 +727,8 @@ Limits apply to requests/minute and tokens/minute (input and output tracked sepa
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** An agent occasionally returns malformed JSON. Logs show `stop_reason: "max_tokens"` on exactly those
 requests. An engineer adds a JSON-repair library. Critique.
@@ -805,6 +825,8 @@ model. This is the general exam heuristic: **prefer the control that a determini
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)
 - [Streaming messages (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/streaming) (official docs)

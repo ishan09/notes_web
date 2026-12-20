@@ -12,6 +12,8 @@
 
 ## Case Study 1 — Enterprise Knowledge Assistant
 
+*In this section*: a full design for an assistant that answers employee questions from 200K internal documents: requirements, architecture, security, evaluation, failure handling, cost and alternatives.
+
 ### Requirements
 Answer employee questions from ~200K internal documents (policies, runbooks, product docs, Confluence, Google
 Drive). 8,000 employees, ~15K questions/day. Answers must be cited. Access must respect existing document
@@ -101,6 +103,8 @@ control, stale within a week. *Agentic RAG*: unnecessary for single-hop question
 
 ## Case Study 2 — Customer Support Agent **[named exam scenario]**
 
+*In this section*: a full design for a tier-1 customer support agent that looks up orders, processes returns within policy and escalates.
+
 ### Requirements
 Handle tier-1 support in chat: answer questions, look up orders, process returns within policy, escalate
 otherwise. 30K conversations/day. Must integrate with the CRM and the order system.
@@ -179,6 +183,8 @@ an [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) is h
 
 ## Case Study 3 — Software Engineering Agent **[named exam scenario]**
 
+*In this section*: a full design for an agent that turns a ticket into a tested pull request for human review.
+
 ### Requirements
 Given a ticket, produce a PR: understand the codebase, implement, write tests, and open a PR for human review.
 A 2M-line monorepo, 8 languages.
@@ -251,6 +257,8 @@ implementation run on a wrong plan. *Agent with merge rights*: unacceptable blas
 
 ## Case Study 4 — Data Analysis Agent
 
+*In this section*: a full design for a natural-language data analysis agent over a warehouse, and why it shows its SQL.
+
 ### Requirements
 Answer analytical questions over a warehouse in natural language, producing numbers and charts. 200 analysts.
 
@@ -309,6 +317,8 @@ unbounded cost and unbounded data exposure.
 ---
 
 ## Case Study 5 — Document Processing Pipeline **[named exam scenario]**
+
+*In this section*: a full design for a 50K-invoice-a-day extraction pipeline, and why it is a workflow, not an agent.
 
 ### Requirements
 Process 50K invoices/day: extract 20 fields, validate against POs, categorise to GL codes, route exceptions.
@@ -374,6 +384,8 @@ fights and double the cost. *Opus for everything*: cost target missed by an orde
 
 ## Case Study 6 — Multi-Agent Research System **[named exam scenario]**
 
+*In this section*: a full design for a multi-agent research system with a coordinator, and why multiple agents are justified here.
+
 ### Requirements
 Given a research question, search across 20+ sources, synthesise, and produce a cited report.
 
@@ -432,6 +444,8 @@ O(n²) messages, unbounded, undebuggable.
 
 ## Case Study 7 — Enterprise MCP Platform
 
+*In this section*: a design for a central platform where 40 teams expose their systems to agents through MCP, with governance and a gateway.
+
 ### Requirements
 40 teams want to expose their systems to internal AI agents. Central governance is required.
 
@@ -488,6 +502,8 @@ definitions win (§16.6). The gateway is an organisational answer to an organisa
 ---
 
 ## Case Study 8 — Agent With Write Access (the hardest case)
+
+*In this section*: the hardest case: an operations agent with write access to production, its layered controls and a rollout that works.
 
 ### Requirements
 An operations agent that can modify production configuration and data in response to requests and alerts.
@@ -553,6 +569,8 @@ near-full autonomy faster than launching autonomous and being switched off after
 
 ## Cross-case patterns
 
+*In this section*: the ideas that repeat across all eight designs.
+
 | Pattern | Appears in |
 |---|---|
 | **Plan-then-execute with a deterministic gate** | 2, 3, 8 |
@@ -570,6 +588,8 @@ near-full autonomy faster than launching autonomous and being switched off after
 guarantees; humans supply approval where the action is irreversible.*
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)

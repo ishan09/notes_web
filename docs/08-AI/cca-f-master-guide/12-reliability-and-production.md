@@ -8,6 +8,8 @@
 
 ## 12.1 Fundamentals
 
+*In this section*: what reliability means for an AI system, and the ladder of graceful degradation.
+
 ### 12.1.1 What "reliable" means for an AI system
 
 Classic definitions still apply — availability, fault tolerance, graceful degradation — but [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) systems add a
@@ -51,6 +53,8 @@ checking inventory and answers from memory is worse than one that says it cannot
 
 ## 12.2 LLM-specific reliability concerns
 
+*In this section*: the reliability problems specific to LLMs, each with its consequence and control.
+
 | Concern | Consequence | Control |
 |---|---|---|
 | **Non-determinism** | Same input, different output | Validate + retry; idempotent tools; statistical evals |
@@ -65,6 +69,8 @@ checking inventory and answers from memory is worse than one that says it cannot
 ---
 
 ## 12.3 Retry strategies
+
+*In this section*: which errors to retry, backoff with jitter, and idempotency.
 
 ### 12.3.1 Retryable vs not
 
@@ -133,6 +139,8 @@ retrying, and return the true state to the model.
 
 ## 12.4 Fallbacks
 
+*In this section*: falling back to another model, provider or answer, including Claude's refusal fallback.
+
 | Fallback | Trigger | Consideration |
 |---|---|---|
 | **Model tier** | Rate limit, outage, cost ceiling | Quality changes — evaluate the fallback path too |
@@ -191,6 +199,8 @@ traffic routed to the fallback continuously.
 
 ## 12.5 Guardrails
 
+*In this section*: checks on input and output that keep the system inside its rules.
+
 ```
         ┌──────────────┐      ┌───────┐      ┌───────────────┐
 input ─▶│ INPUT GUARD  │─────▶│ Model │─────▶│ OUTPUT GUARD  │─▶ user
@@ -237,6 +247,8 @@ policy judgement), use a small fast model, constrain it with structured output, 
 ---
 
 ## 12.6 Human-in-the-loop, confidence and escalation **[explicitly named in D5]**
+
+*In this section*: when a person must approve, approval patterns, confidence thresholds and escalation.
 
 ### 12.6.1 When a human must be in the loop
 
@@ -315,6 +327,8 @@ situation — which is how human review becomes the bottleneck that kills the pr
 
 ## 12.7 Observability
 
+*In this section*: what to record per request, tracing an agent, alerts worth acting on, and privacy in telemetry.
+
 ### 12.7.1 What to capture per request
 
 | Field | Why |
@@ -382,6 +396,8 @@ the content itself.
 
 ## 12.8 Debugging AI systems
 
+*In this section*: a step-by-step procedure for isolating why an AI system gives a wrong answer.
+
 ### 12.8.1 The isolation procedure
 
 ```
@@ -414,6 +430,8 @@ Symptom: "the answer is wrong"
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - The defining AI reliability risk is a **confidently wrong 200 response**. Detection is a design requirement.
 - Define an explicit **degradation ladder**, and make every degradation visible to the user.
 - 400s are never retryable; 429/5xx are, with backoff **and jitter**, honouring `retry-after`. Timeouts are
@@ -429,6 +447,8 @@ Symptom: "the answer is wrong"
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The retryable/non-retryable split.
 - Full-jitter backoff, and why jitter matters in a fleet.
 - The three guardrail layers and their checks.
@@ -436,6 +456,8 @@ Symptom: "the answer is wrong"
 - The debugging isolation order (stop_reason → context → retrieval → tools → prompt → model → drift).
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Retrying 400s.
 - Backoff without jitter.
@@ -448,6 +470,8 @@ Symptom: "the answer is wrong"
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** During a provider incident, an agent retries every failure 5 times with a 1s delay across 200 workers.
 The incident lasts 20 minutes; the bill for that window is 6× normal and nothing succeeds. Redesign.
@@ -574,6 +598,8 @@ appearing on a monthly invoice.
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Errors (Claude API)](https://docs.claude.com/en/api/errors) (official docs)
 - [Rate limits (Claude docs)](https://docs.claude.com/en/api/rate-limits) (official docs)

@@ -11,6 +11,8 @@
 
 ## 20.1 Problem discovery
 
+*In this section*: finding the real problem behind a requested solution: symptoms vs root causes, discovery questions and workflow mapping.
+
 ### 20.1.1 Symptom vs root cause
 
 Customers arrive with a **solution**, not a problem. "We want an AI chatbot for support" is a proposed solution.
@@ -60,6 +62,8 @@ is; **verifiable?** tells you where automation is safe.
 
 ## 20.2 Translating business problems into AI systems
 
+*In this section*: translating a business problem into an AI system, and sizing the benefit honestly.
+
 ### The translation chain
 
 ```
@@ -104,6 +108,8 @@ $60K, and the project is **break-even**. Break-even arrives when *error rate × 
 
 ## 20.3 AI feasibility
 
+*In this section*: sorting each workflow step by what AI can do, the red flags, and how to have the honest conversation.
+
 ### 20.3.1 The four-part decomposition
 
 For any workflow, sort every step into one of four buckets:
@@ -146,6 +152,8 @@ That conversation builds more trust than shipping an impressive demo that gets s
 
 ## 20.4 Production readiness
 
+*In this section*: a readiness checklist to run before any AI system goes live.
+
 A checklist to run before any AI system goes live. **A "no" is not automatically a blocker — it is a decision
 that must be made explicitly and recorded.**
 
@@ -174,6 +182,8 @@ If any of these has no answer, the system is not ready — regardless of how wel
 ---
 
 ## 20.5 Architecture communication
+
+*In this section*: diagrams, trade-off explanations and decision records that communicate an architecture.
 
 ### 20.5.1 Diagrams that work
 
@@ -249,6 +259,8 @@ Set expectations in the language of the customer's own domain:
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Customers bring solutions; recover the problem. Map the workflow step by step and label judgement,
   variance and verifiability.
 - Translate business problem → measurable technical requirement → capability → architecture → metric. Every
@@ -262,6 +274,8 @@ Set expectations in the language of the customer's own domain:
 
 ## Common mistakes
 
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
+
 - Building the stated solution instead of solving the stated problem.
 - No baseline, so success is unprovable.
 - Automating the unverifiable.
@@ -270,6 +284,8 @@ Set expectations in the language of the customer's own domain:
 - Launching a generic "ask anything" assistant instead of 2–3 measurable capabilities.
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)

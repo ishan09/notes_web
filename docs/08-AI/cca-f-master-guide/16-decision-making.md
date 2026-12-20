@@ -10,6 +10,8 @@
 
 ## 16.1 LLM vs traditional code
 
+*In this section*: which parts of a system should be a model call and which ordinary code.
+
 **Problem.** Which parts of the system should be a model call, and which should be ordinary code?
 
 **Options:** (a) deterministic code, (b) [LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model), (c) LLM with deterministic validation, (d) code with an LLM
@@ -73,6 +75,8 @@ def route(email: dict) -> str:
 
 ## 16.2 Agent vs deterministic workflow **[the single most common exam decision]**
 
+*In this section*: whether the model or your code should decide the sequence of steps, the most common exam decision.
+
 **Problem.** Should the model decide the sequence of steps?
 
 **Options:** (a) fixed workflow, LLM steps inside; (b) workflow with one bounded agentic step; (c) full agent;
@@ -125,6 +129,8 @@ flowchart. Build the workflow — two model calls (extract, categorise) and dete
 
 ## 16.3 Single agent vs multi-agent
 
+*In this section*: when work needs more than one agent.
+
 **Problem.** Does the work need more than one agent?
 
 **Options:** (a) single agent; (b) single agent + subagents for verbose subtasks; (c) coordinator + spokes;
@@ -152,6 +158,8 @@ subagents for reading (context isolation), a single main agent for the analysis.
 ---
 
 ## 16.4 RAG vs long context
+
+*In this section*: whether to retrieve or to put the whole corpus in the prompt.
 
 **Problem.** Retrieve, or put the corpus in the prompt?
 
@@ -203,6 +211,8 @@ not the justification.)
 
 ## 16.5 RAG vs fine-tuning
 
+*In this section*: whether the model needs new knowledge (RAG) or new behaviour (fine-tuning).
+
 **Problem.** Teach the model new *knowledge*, or new *behaviour*?
 
 | | RAG | Fine-tuning |
@@ -226,6 +236,8 @@ even with examples."* → consider fine-tuning, after trying structured outputs.
 ---
 
 ## 16.6 Tool vs MCP
+
+*In this section*: whether to expose a capability as a direct tool or an MCP server.
 
 **Problem.** Expose a capability as a direct tool definition, or as an [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) server?
 
@@ -251,6 +263,8 @@ duplicated across five agents that all drift.
 
 ## 16.7 One large tool vs many small tools
 
+*In this section*: the criteria for choosing, the recommended default, and the cases where the default fails.
+
 **Criteria**
 
 | Signal | Points to |
@@ -271,6 +285,8 @@ selection accuracy collapses.
 ---
 
 ## 16.8 Sequential vs parallel agents
+
+*In this section*: the criteria for choosing, the recommended default, and the cases where the default fails.
 
 **Criteria**
 
@@ -293,6 +309,8 @@ sequential (fan-in). Classic map-reduce.
 
 ## 16.9 Synchronous vs asynchronous
 
+*In this section*: the criteria for choosing, the recommended default, and the cases where the default fails.
+
 **Criteria**
 
 | Signal | Points to |
@@ -312,6 +330,8 @@ interactive feature async and destroying the UX.
 ---
 
 ## 16.10 Human approval vs autonomous execution
+
+*In this section*: the criteria for choosing, the recommended default, and the cases where the default fails.
 
 **Criteria**
 
@@ -333,6 +353,8 @@ manufactures false assurance); approving nothing (an unbounded agent with write 
 ---
 
 ## 16.11 Larger model vs smaller model
+
+*In this section*: the criteria for choosing, the recommended default, and the cases where the default fails.
 
 **Criteria**
 
@@ -359,6 +381,8 @@ A downgrade is the only lever that trades quality, so it goes last.
 
 ## 16.12 More context vs better retrieval
 
+*In this section*: the criteria for choosing, the recommended default, and the cases where the default fails.
+
 **Criteria**
 
 | Signal | Points to |
@@ -377,6 +401,8 @@ outcome that follows directly from lost-in-the-middle.
 ---
 
 ## 16.13 More agents vs simpler architecture
+
+*In this section*: the criteria for choosing, the recommended default, and the cases where the default fails.
 
 **Criteria**
 
@@ -397,6 +423,8 @@ debugging effort.
 ---
 
 ## 16.14 The universal decision procedure
+
+*In this section*: one procedure to run on any scenario question.
 
 Run this on any scenario question:
 
@@ -435,6 +463,8 @@ Run this on any scenario question:
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Every decision reduces to: *what is the constraint, what is the simplest tier that meets it, what is the blast
   radius, and how would I detect failure?*
 - Defaults worth memorising: workflow over agent; single agent over multi; long context + caching under ~50K
@@ -446,6 +476,8 @@ Run this on any scenario question:
 
 ## Common mistakes
 
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
+
 - Choosing sophistication over fit.
 - Fine-tuning to add facts.
 - Multi-agent without a named limitation.
@@ -456,6 +488,8 @@ Run this on any scenario question:
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A team must extract 15 fields from 100K contracts. Options: (a) one Opus call per contract with a large
 schema, (b) three Sonnet calls per contract (5 fields each), (c) a Haiku call plus an Opus fallback on low
@@ -594,6 +628,8 @@ the plumbing"* — customers usually want consistent insight, not a system that 
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)

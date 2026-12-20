@@ -11,6 +11,8 @@
 
 ## Pattern selection at a glance
 
+*In this section*: a short decision list that points you to the right pattern for a problem.
+
 ```
 Is the output a single transformation of the input?           → 15.1 Simple LLM app
   ...and it needs private/current knowledge?                  → 15.2 RAG
@@ -27,6 +29,8 @@ Is it a company-wide assistant over many systems?             → 15.14 Enterpri
 ---
 
 ## 15.1 Simple LLM Application
+
+*In this section*: the pattern's architecture, when to use it and when not to.
 
 **Architecture**
 
@@ -60,6 +64,8 @@ pure transformation where all needed information is in the input.
 ---
 
 ## 15.2 RAG Application
+
+*In this section*: the pattern's architecture, when to use it and when not to.
 
 **Architecture**
 
@@ -102,6 +108,8 @@ per-document access control is required.
 ---
 
 ## 15.3 Tool-Calling Application
+
+*In this section*: the pattern's architecture, when to use it and when not to.
 
 **Architecture**
 
@@ -182,6 +190,8 @@ the *sequence* is not; a small number of steps.
 
 ## 15.4 Single-Agent System
 
+*In this section*: the pattern's architecture, when to use it and when not to.
+
 **Architecture**
 
 ```
@@ -214,6 +224,8 @@ suffices.
 
 ## 15.5 Multi-Agent System (general)
 
+*In this section*: the pattern's architecture, when to use it and when not to.
+
 **Architecture:** several agents with distinct prompts, tools, permissions or models, coordinated by a topology
 (sequential, parallel, hierarchical, hub-and-spoke).
 
@@ -241,6 +253,8 @@ must respect), and why fewer hops is itself a reliability feature.
 ---
 
 ## 15.6 Supervisor / Coordinator Agent (hub-and-spoke) **[the canonical pattern]**
+
+*In this section*: the pattern's architecture, when to use it and when not to.
 
 **Architecture**
 
@@ -291,6 +305,8 @@ the whole thing fits one context.
 
 ## 15.7 Human-in-the-Loop Agent
 
+*In this section*: the pattern's architecture, when to use it and when not to.
+
 **Architecture**
 
 ```
@@ -336,6 +352,8 @@ use post-hoc audit and sampling review instead.
 
 ## 15.8 Agent + RAG (agentic RAG)
 
+*In this section*: the pattern's architecture, when to use it and when not to.
+
 **Architecture:** retrieval is exposed as a **tool** the agent may call repeatedly, with different queries,
 interleaved with other tools.
 
@@ -357,6 +375,8 @@ routing.
 
 ## 15.9 Agent + MCP
 
+*In this section*: the pattern's architecture, when to use it and when not to.
+
 **Architecture:** the agent's tools come from one or more [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) servers via the host's MCP client.
 
 **When to use:** capabilities are shared across multiple AI clients; teams own their own capabilities; you want
@@ -377,6 +397,8 @@ network (note the **[Claude-specific]** MCP connector connects from Anthropic's 
 ---
 
 ## 15.10 Multi-Agent + MCP
+
+*In this section*: the pattern's architecture, when to use it and when not to.
 
 **Architecture:** hub-and-spoke where each spoke connects to a **different subset** of MCP servers.
 
@@ -405,6 +427,8 @@ Coordinator (no MCP servers, no credentials)
 ---
 
 ## 15.11 Event-Driven Agent
+
+*In this section*: the pattern's architecture, when to use it and when not to.
 
 **Architecture**
 
@@ -449,6 +473,8 @@ produces more than, say, 5 agent actions in 10 minutes.
 ---
 
 ## 15.12 Batch AI Processing
+
+*In this section*: the pattern's architecture, when to use it and when not to.
 
 **Architecture**
 
@@ -516,6 +542,8 @@ collected for retry rather than silently dropped.
 
 ## 15.13 Real-Time AI Application
 
+*In this section*: the pattern's architecture, when to use it and when not to.
+
 **Architecture**
 
 ```
@@ -547,6 +575,8 @@ client ◀══ SSE / WebSocket ══ server ─▶ [ Claude, streaming ] ─�
 ---
 
 ## 15.14 Enterprise AI Assistant
+
+*In this section*: the pattern's architecture, when to use it and when not to.
 
 **Architecture**
 
@@ -595,6 +625,8 @@ is how these projects become unevaluable.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Patterns are chosen by **constraints**, not by sophistication. Read the stem for latency, cost, blast radius,
   determinism and compliance before choosing.
 - The ladder is: single call → RAG → tools → single agent → multi-agent. **Step up only when the current tier
@@ -607,12 +639,16 @@ is how these projects become unevaluable.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The pattern-selection tree at the top of this section.
 - Hub-and-spoke properties.
 - Each pattern's *disqualifier* — the condition that rules it out.
 - Event-driven cascade risk; batch ordering; real-time streaming failure handling.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Choosing multi-agent for a fixed pipeline.
 - Agentic RAG for single-hop Q&A.
@@ -624,6 +660,8 @@ is how these projects become unevaluable.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A logistics company wants "an AI that handles shipping exceptions": detect a delayed shipment, determine
 the cause, decide on a remedy (reroute, notify, refund), and execute. 5,000 exceptions/day. Which pattern?
@@ -744,6 +782,8 @@ does measurably well, and the positioning takes care of itself."*
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)

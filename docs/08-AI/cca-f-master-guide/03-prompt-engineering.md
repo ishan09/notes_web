@@ -8,6 +8,8 @@
 
 ## 3.1 Prompt fundamentals
 
+*In this section*: what a prompt really is, the standard structure of a Claude prompt, and the highest-leverage techniques: explicit criteria and decomposition.
+
 ### 3.1.1 What a prompt actually is **[General LLM]**
 
 A prompt is not an instruction to an interpreter. It is a **conditioning context** that shifts the model's
@@ -174,6 +176,8 @@ measure each step's accuracy on its own.
 
 ## 3.2 Instruction design
 
+*In this section*: how to write instructions the model follows: be explicit, say what to do rather than what not to do, order priorities, and put each rule in the right place.
+
 ### 3.2.1 Explicit over implicit
 
 State the behaviour you want, including the "obvious" parts. The model does not share your context.
@@ -254,6 +258,8 @@ options. The replacements:
 
 ## 3.3 Few-shot prompting **[Officially named in D4]**
 
+*In this section*: zero-, one- and few-shot prompting, how to choose and format examples, and how examples can go wrong.
+
 ### 3.3.1 Zero-, one-, and few-shot
 
 | Mode | When | Cost |
@@ -321,6 +327,8 @@ subsequent request (§08.3). Few-shot is expensive without caching and nearly fr
 ---
 
 ## 3.4 Chain-of-thought and reasoning
+
+*In this section*: why reasoning before answering helps, prompted chain of thought vs extended thinking, and when reasoning is not worth its cost.
 
 ### 3.4.1 Why reasoning helps **[General LLM]**
 
@@ -417,6 +425,8 @@ workload that is a large, invisible bill. Controls:
 
 ## 3.5 Prompt templates and lifecycle
 
+*In this section*: managing prompts as versioned code, the injection risk in template variables, and ordering prompts for caching.
+
 ### 3.5.1 Treat prompts as code
 
 ```
@@ -480,6 +490,8 @@ it is 0 across repeated calls, hunt the invalidator (§08.3).
 ---
 
 ## 3.6 Prompt injection **[Officially relevant to D4 + security]**
+
+*In this section*: why prompt injection is possible, its types, and the layered defences, with a real exfiltration chain.
 
 ### 3.6.1 The root cause
 
@@ -601,6 +613,8 @@ Note the ordering: the prompt-level control is *last*. That ordering is the exam
 
 ## 3.7 Prompt security checklist
 
+*In this section*: a checklist to run on any prompt before it ships.
+
 | Control | Question |
 |---|---|
 | **Instruction isolation** | Is untrusted content always inside a labelled delimiter block? |
@@ -618,6 +632,8 @@ Note the ordering: the prompt-level control is *last*. That ordering is the exam
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - **Explicit criteria** is the single highest-leverage prompting technique — it converts sampling into lookup and
   makes behaviour testable. It is named in the official Domain 4 objectives.
 - Structure with XML-style tags; task last; positive framing; few, prioritised rules.
@@ -631,6 +647,8 @@ Note the ordering: the prompt-level control is *last*. That ordering is the exam
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The six prompt components and why each exists.
 - Positive framing > negative constraints.
 - The seven injection types (direct, indirect, retrieved-doc, tool-output, web, document/email, agentic).
@@ -638,6 +656,8 @@ Note the ordering: the prompt-level control is *last*. That ordering is the exam
 - Cache-aware ordering: stable content before the breakpoint, volatile after.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Believing an instruction in a prompt is an enforcement mechanism.
 - Interpolating user-controlled strings into the system prompt.
@@ -649,6 +669,8 @@ Note the ordering: the prompt-level control is *last*. That ordering is the exam
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A contract-review assistant gives different risk ratings for the same contract on different runs.
 Temperature is not settable on the model in use. What is the most likely cause and the fix?
@@ -771,6 +793,8 @@ The generalisable lesson: an eval you can overfit is worse than no eval, because
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 > **Going further on this site**: the [prompting techniques catalogue](../ai-engineering-architecture/20-prompting-techniques-catalogue.md) compares every technique (zero-, one- and few-shot, role, XML, structured outputs, CoT, adaptive thinking, least-to-most, step-back, self-consistency, chaining, self-critique, tree of thoughts, grounding, ReAct, meta-prompting) as cards with the same six headings, plus a symptom → technique table.
 

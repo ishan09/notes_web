@@ -8,6 +8,8 @@
 
 ## 8.1 Fundamentals
 
+*In this section*: how context engineering differs from prompt engineering, and the budget and quality limits of a context window.
+
 ### 8.1.1 Context engineering vs prompt engineering
 
 **Prompt engineering** asks: *how do I phrase the instruction?*
@@ -75,6 +77,8 @@ it *actively degrades* the model's ability to attend to the relevant ones (§1.1
 ---
 
 ## 8.2 Context construction
+
+*In this section*: what to put in context, what to leave out, what order to use, and how to compress it.
 
 ### 8.2.1 What to include, what to exclude
 
@@ -163,6 +167,8 @@ would otherwise have to derive (and might get wrong).
 ---
 
 ## 8.3 Context management mechanisms **[Claude-specific]**
+
+*In this section*: prompt caching, compaction vs context editing vs memory, the memory tool, and retrieval.
 
 ### 8.3.1 Prompt caching — the highest-leverage optimisation
 
@@ -326,6 +332,8 @@ Retrieval is a context mechanism, not just a [RAG](../ai-glossary.md#rag-retriev
 
 ## 8.4 Long context
 
+*In this section*: what a long context window gives you, what it costs, and the lost-in-the-middle problem.
+
 ### 8.4.1 What long context buys you
 
 - Whole-document reasoning without chunking artefacts.
@@ -368,6 +376,8 @@ were 200K, and treat the extra as headroom for surprises rather than as space to
 
 ## 8.5 Context vs RAG — the decision
 
+*In this section*: when to put a document in context with caching and when to use RAG (retrieval-augmented generation).
+
 | Situation | Approach |
 |---|---|
 | Corpus < ~50K tokens and mostly relevant | **Put it in context** (cache it — it is stable) |
@@ -392,6 +402,8 @@ were 200K, and treat the extra as headroom for surprises rather than as space to
 ---
 
 ## 8.6 Agent context **[D1 + D5]**
+
+*In this section*: the layers of agent state, the handoff package between agents, error propagation and scratchpads.
 
 ### 8.6.1 The layers of agent state
 
@@ -515,6 +527,8 @@ most effective reliability technique for long-horizon agents.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Context engineering, not prompting, dominates agent reliability. Optimise **signal density**.
 - Budget every component explicitly and reserve output room.
 - Order for attention *and* cache: stable prefix first, **task last**, best evidence at the extremes.
@@ -529,6 +543,8 @@ most effective reliability technique for long-horizon agents.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - Render order `tools → system → messages`; 4 breakpoints; model-dependent minimum prefix; ~10% read (lower on
   some new models) / ~125% write for 5-minute TTL, 200% for 1-hour TTL.
 - The silent-invalidator list.
@@ -538,6 +554,8 @@ most effective reliability technique for long-horizon agents.
 - The handoff package fields.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Filling a 1M window because it exists.
 - A timestamp in the system prompt (silently kills caching).
@@ -550,6 +568,8 @@ most effective reliability technique for long-horizon agents.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A chat product's costs are 4× the projection. Every request sends a 12K-token system prompt with product
 docs and 20 few-shot examples. `cache_read_input_tokens` is always 0. Diagnose.
@@ -700,6 +720,8 @@ Fixes:
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Effective context engineering for AI agents (Anthropic)](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (article)
 - [Context windows (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/context-windows) (official docs)

@@ -15,6 +15,8 @@
 
 ## S1 — Agent vs workflow: the loan pre-qualification engine
 
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
+
 **Problem.** A lender wants to pre-qualify applicants: pull credit, verify income documents, apply lending
 rules, produce a decision with reasons.
 
@@ -55,6 +57,8 @@ Rules evaluation is free. Roughly an order of magnitude cheaper than A or C.
 ---
 
 ## S2 — Single vs multi-agent: the security audit
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** Audit a 500-repository estate for hardcoded secrets, vulnerable dependencies and insecure patterns;
 produce a prioritised report.
@@ -98,6 +102,8 @@ model where the judgement is.*
 ---
 
 ## S3 — RAG vs long context: the contract review assistant
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** Lawyers ask questions about a specific 80-page contract they have open.
 
@@ -153,6 +159,8 @@ flips to RAG. **Corpus size and relevant fraction decide this, not fashion.**
 
 ## S4 — MCP vs direct API: the internal platform decision
 
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
+
 **Problem.** A platform team is asked to expose the deployment system to AI agents. Two consumers exist today
 (a Claude Code workflow and a Slack bot); three more teams are "interested".
 
@@ -192,6 +200,8 @@ implementations to maintain.
 ---
 
 ## S5 — Tool design: the "one big tool" temptation
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** A CRM agent needs to read and update accounts, contacts, opportunities and activities — 24
 operations in total.
@@ -238,6 +248,8 @@ overlooked cost decision.
 
 ## S6 — Prompt injection: the résumé screener with a twist
 
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
+
 **Problem.** An ATS uses an agent to screen résumés and **automatically schedules interviews** with candidates
 scoring above a bar, via a calendar tool.
 
@@ -280,6 +292,8 @@ the entire risk reduction.
 ---
 
 ## S7 — Context management: the 12-hour migration agent
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** An agent migrates a service from one message broker to another across 180 files, running for hours.
 
@@ -324,6 +338,8 @@ retried indefinitely — which is what keeps the $80 cap real.
 
 ## S8 — Evaluation: the assistant that got worse without changing
 
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
+
 **Problem.** A support assistant's containment rate fell from 62% to 48% over six weeks. No deploys occurred.
 Offline evals still pass at the same score.
 
@@ -364,6 +380,8 @@ have caught this in week one, plus alerts on the escalation-reason mix and on in
 ---
 
 ## S9 — Reliability: the agent that half-finished
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** An agent that provisions cloud resources timed out mid-run. Some resources exist, some do not, and
 the state file says "in progress".
@@ -407,6 +425,8 @@ infrastructure or a full teardown.
 
 ## S10 — Security: the helpful agent and the shared mailbox
 
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
+
 **Problem.** An operations agent monitors a shared `alerts@` mailbox, diagnoses incidents, and posts findings to
 Slack. It has read access to logs, metrics and the runbook wiki.
 
@@ -449,6 +469,8 @@ be handled by rules. This is both a cost control and a noise control.
 ---
 
 ## S11 — Cost: the demo that cannot ship
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** A prototype answers questions over 3 years of Slack history. It works well. Cost per question is
 $1.40 against a target of $0.05.
@@ -494,6 +516,8 @@ depend on how the $1.40 splits between stable prefix, retrieved chunks and outpu
 
 ## S12 — Latency: the voice assistant
 
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
+
 **Problem.** A voice support assistant must respond within 800ms of the caller finishing speaking, or the pause
 feels broken.
 
@@ -536,6 +560,8 @@ patience, so optimise for TTFT above all.
 
 ## S13 — Human approval: the approval queue that became the bottleneck
 
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
+
 **Problem.** An agent proposes marketing-copy changes across a website. All changes require approval. The queue
 now has 3,000 pending items and reviewers approve in bulk without reading.
 
@@ -574,6 +600,8 @@ quality of review on the remaining 10% is the actual win.
 ---
 
 ## S14 — Multi-agent handoff: the confidence that appeared from nowhere
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** A three-stage pipeline (Extract → Enrich → Decide) outputs decisions with `confidence: 0.95`.
 Auditors find that the extraction stage frequently reports 0.5 on the same records.
@@ -614,6 +642,8 @@ all (§15, Q3): fewer stages means less compounding and less to propagate.
 ---
 
 ## S15 — Structured output: the enum that grew
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** A ticket classifier uses a 12-value enum. Product adds three new categories. After deployment, 8%
 of tickets are misclassified into the old categories, and downstream automation breaks on the new values.
@@ -657,6 +687,8 @@ answer.
 
 ## S16 — Retrieval: the query nobody could answer
 
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
+
 **Problem.** Users ask "what changed in the API last quarter?" The RAG system returns unrelated documents.
 
 **Constraints.** Changelogs, release notes and migration guides are all indexed.
@@ -696,6 +728,8 @@ matches. Recognising this class is the durable improvement.
 ---
 
 ## S17 — Claude Code: the rule that keeps being ignored
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** A team requires that all database migrations be reviewed by the data team. They put "always ask the
 data team before writing a migration" in CLAUDE.md. Agents keep writing migrations anyway.
@@ -739,6 +773,8 @@ configuration — belt and braces.
 ---
 
 ## S18 — MCP failure: the server that took the agent down
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** An internal MCP server became slow (30s per call). Agents using it began timing out entirely, and
 users saw hard errors rather than degraded service.
@@ -809,6 +845,8 @@ well as UX.
 
 ## S19 — When not to use AI at all
 
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
+
 **Problem.** A finance team wants an AI agent to reconcile bank transactions against invoices, currently 6
 hours/week of manual work.
 
@@ -854,6 +892,8 @@ correct answer on this exam.*
 ---
 
 ## S20 — The composite: an incident-response copilot
+
+*In this section*: one scenario: the problem, the decision and the reasoning behind it. Decide your own answer before reading on.
 
 **Problem.** Design an assistant that helps on-call engineers during incidents: gathers signals, suggests
 hypotheses, drafts a status update, and can execute a small set of remediations.
@@ -918,6 +958,8 @@ acceptance. Graduate individual remediation types to autonomy only where measure
 
 ## How to use this bank in the final week
 
+*In this section*: how to practise with these scenarios in the week before the exam.
+
 1. Cover the answers. Write your choice and one sentence of justification for each.
 2. Score yourself on the *reasoning*, not the letter — the exam rewards knowing why the alternatives fail.
 3. For every one you got wrong, find the section it maps to and re-read only that.
@@ -926,6 +968,8 @@ acceptance. Graduate individual remediation types to autonomy only where measure
    works.**
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)
 - [How we built our multi-agent research system (Anthropic)](https://www.anthropic.com/engineering/built-multi-agent-research-system) (article)

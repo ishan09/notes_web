@@ -9,6 +9,8 @@
 
 ## 1.1 Large language model fundamentals **[General LLM]**
 
+*In this section*: how a large language model works, from training to tokens, context, attention and sampling, at the depth an architect needs.
+
 ### 1.1.1 What an LLM actually is
 
 **Definition.** A large language model is a neural network trained to predict the next token in a sequence,
@@ -564,6 +566,8 @@ An LLM should decide **which** invoice to refund; a database transaction with a 
 
 ## 1.2 Claude model fundamentals **[Claude-specific]**
 
+*In this section*: the Claude model families and their features: adaptive thinking, documents and images, tools, streaming and versioning.
+
 ### 1.2.1 Families and positioning
 
 Anthropic ships tiers rather than a single model, and the tier names are stable even as versions advance:
@@ -770,6 +774,8 @@ All three are features of the single `POST /v1/messages` endpoint, not separate 
 ---
 
 ## 1.3 Model selection **[Architecture + Claude-specific]**
+
+*In this section*: how to choose a model, the difference between fallback, routing and cascading, and when not to use an LLM at all.
 
 ### 1.3.1 The selection axes
 
@@ -1038,6 +1044,8 @@ then hand a structured object to ordinary code.
 
 ## 1.4 LLM failure modes **[General LLM, with Claude-specific notes]**
 
+*In this section*: the ways LLMs fail, mapped from symptom to cause to fix, with the three that dominate agent scenarios.
+
 You will be asked to identify a failure mode from a symptom. Learn the mapping symptom → mechanism → mitigation.
 
 | Failure mode | Mechanism | Symptom you'd see | Primary mitigation |
@@ -1067,6 +1075,8 @@ You will be asked to identify a failure mode from a symptom. Learn the mapping s
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - An LLM is a stateless, non-deterministic, token-billed next-token predictor. Reliability lives in the harness
   around it, not in the model.
 - Output tokens cost ~5× input and dominate latency because they are generated serially.
@@ -1080,6 +1090,8 @@ You will be asked to identify a failure mode from a symptom. Learn the mapping s
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The four model tiers (Haiku, Sonnet, Opus, Fable/Mythos) and their rough price ordering — cheapest to most
   expensive in that order, output ≈ 5× input on every tier. Exact prices change; look them up rather than memorise.
 - Adaptive thinking + `effort` levels: `low | medium | high | xhigh | max`; default `high` on most models but
@@ -1088,6 +1100,8 @@ You will be asked to identify a failure mode from a symptom. Learn the mapping s
 - 1 token ≈ 4 chars ≈ 0.75 words (English prose only).
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Setting `temperature=0` on a current Claude model (400 error).
 - Using `budget_tokens` in new code.
@@ -1099,6 +1113,8 @@ You will be asked to identify a failure mode from a symptom. Learn the mapping s
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A team reports that after migrating from Opus 4.6 to Opus 5, their extraction service returns HTTP 400
 on every request. The only change was the model ID. What is the most likely cause?
@@ -1191,6 +1207,8 @@ must be evaluated.
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (paper)
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)

@@ -15,6 +15,8 @@ written for experienced software / backend / cloud engineers who are new to adva
 
 ## How this guide is labelled
 
+*In this section*: the tags used on every claim, so you know whether a fact is general LLM knowledge, Claude-specific, or architecture judgement.
+
 Throughout, every claim is tagged so you always know what kind of knowledge you are holding:
 
 | Tag | Meaning |
@@ -30,6 +32,8 @@ A recurring box, **"Why would an architect choose A instead of B?"**, appears wh
 ---
 
 ## Reading order
+
+*In this section*: the chapters in reading order, what each covers and the exam domain it maps to.
 
 | # | File | Covers | Official domain weight |
 |---|---|---|---|
@@ -65,12 +69,16 @@ A recurring box, **"Why would an architect choose A instead of B?"**, appears wh
 
 ## Companion material
 
+*In this section*: the shorter revision notes and other pages that go with this guide.
+
 The [condensed domain notes](../claude-architect-exam/00-exam-overview.md) in the sibling folder are a faster
 skim of the same five domains. Use them for final-week revision; use this guide to actually *learn* the material.
 
 ---
 
 ## A word on model IDs and API versions
+
+*In this section*: why model names, headers and prices in this guide may be out of date, and where to check the current ones.
 
 Model identifiers, beta headers, and pricing change frequently. Every concrete identifier in this guide is
 correct as of **August 2026** and is marked as *verify-before-use*. Newer models have shipped since then (at the
@@ -83,6 +91,8 @@ Streamable HTTP transport), the guide explains the current approach and flags th
 where it still bites real systems.
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Claude API overview](https://docs.claude.com/en/api/overview) (official docs)

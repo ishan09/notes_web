@@ -16,6 +16,8 @@
 
 ## Questions
 
+*In this section*: 100 practice questions grouped by domain. Answer them all before looking at the key.
+
 ### Domain 1 — Agentic Architecture & Orchestration (Q1–Q27)
 
 **Q1.** An agent's harness checks `if response.stop_reason == "tool_use"` and otherwise returns the text to the
@@ -736,6 +738,8 @@ D. Cached long context can be access-controlled per user
 
 ## Answer key
 
+*In this section*: the answers, and how to read your score.
+
 | # | A | # | A | # | A | # | A | # | A |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | B | 21 | B | 41 | B | 61 | B | 81 | B |
@@ -768,6 +772,8 @@ D. Cached long context can be access-controlled per user
 ---
 
 ## Explanations
+
+*In this section*: why each answer is right and the others are wrong.
 
 ### Domain 1 — Agentic Architecture (Q1–Q27)
 
@@ -1143,6 +1149,8 @@ retrieving less, and a shared cached prefix cannot be access-controlled per user
 
 ## After the exam
 
+*In this section*: how to turn your results into a revision plan.
+
 1. **Score by domain**, not overall. A 78% that is 95% in D4 and 55% in D1 needs very different revision from an
    even 78%.
 2. **Re-read only the sections your misses point to** — every explanation cites one.
@@ -1150,6 +1158,8 @@ retrieving less, and a shared cached prefix cannot be access-controlled per user
 4. **Then re-read §22 and §23**, which compress the reasoning into recall-speed form.
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Claude documentation: Intro](https://docs.claude.com/en/docs/intro) (official docs)
 - [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents) (article)

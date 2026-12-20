@@ -8,6 +8,8 @@
 
 ## 14.1 Token economics
 
+*In this section*: the cost equation, where the money actually goes, and the unit to measure.
+
 ### 14.1.1 The cost equation
 
 ```
@@ -71,6 +73,8 @@ cheaper. Report the distribution (p50/p95/p99), because the [p99](../ai-glossary
 
 ## 14.2 Latency
 
+*In this section*: where latency comes from, the levers ranked by effect, and sequential vs parallel calls.
+
 ### 14.2.1 The budget
 
 ```
@@ -124,6 +128,8 @@ intermediate results never round-trip through the model.
 ---
 
 ## 14.3 Cost optimisation playbook
+
+*In this section*: cost reductions in the order to apply them, with a worked example.
 
 Apply in order — the early items are free, the later ones trade quality.
 
@@ -195,6 +201,8 @@ only one that trades quality — is last and applies to a routed subset.
 
 ## 14.4 Agent cost
 
+*In this section*: why agent cost grows faster than the number of steps, and how to control it.
+
 Agent cost is **superlinear in steps**, because history is resent every step:
 
 ```
@@ -247,6 +255,8 @@ platform-enforced.
 ---
 
 ## 14.5 Scalability
+
+*In this section*: the shape of a scalable deployment and caching beyond prompt caching.
 
 ### 14.5.1 The shape
 
@@ -349,6 +359,8 @@ plus a retrieval cache captures the benefit without the correctness risk.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Output tokens cost 5× input and dominate latency; thinking tokens are billed as output.
 - Cache reads ~10%, cache writes ~125% — caching pays from the second use.
 - Optimise in order: caching → bound tool output → reduce context → bound output → right-size `effort` →
@@ -361,6 +373,8 @@ plus a retrieval cache captures the benefit without the correctness risk.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The cost equation and the four cache-related multipliers.
 - The latency lever ranking (stream → cache → shorter output → effort → model).
 - Parallel tool execution + single tool-result message.
@@ -368,6 +382,8 @@ plus a retrieval cache captures the benefit without the correctness risk.
 - Priority Tier excludes most of the newest models (Opus 5 / 5.5, Sonnet 5 / 5.5 …); fast mode has its own rate limit and switching speed invalidates the cache.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Downgrading the model before enabling caching.
 - Measuring cost per call instead of per successful task.
@@ -379,6 +395,8 @@ plus a retrieval cache captures the benefit without the correctness risk.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** An agentic coding product costs $4.20 per task against a $0.50 target. Where do you look, in order?
 
@@ -472,6 +490,8 @@ caching only after those, and only with the guards above.
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Prompt caching (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/prompt-caching) (official docs)
 - [Batch processing (Claude docs)](https://docs.claude.com/en/docs/build-with-claude/batch-processing) (official docs)

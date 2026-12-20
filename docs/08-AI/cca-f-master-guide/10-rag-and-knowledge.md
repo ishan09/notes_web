@@ -11,6 +11,8 @@
 
 ## 10.1 RAG fundamentals
 
+*In this section*: what RAG (retrieval-augmented generation) is, why it exists, and the full pipeline from ingestion to grounded answer.
+
 ### 10.1.1 What RAG is and why it exists
 
 **Retrieval-Augmented Generation**: fetch relevant information at query time and place it in the model's context
@@ -107,6 +109,8 @@ flowchart TB
 
 ## 10.2 Data ingestion
 
+*In this section*: turning raw documents into clean text, where most RAG quality is won or lost.
+
 | Source | Extraction concern |
 |---|---|
 | **Digital PDFs** | Multi-column order, tables, headers/footers, footnotes |
@@ -165,6 +169,8 @@ you avoid answering from a superseded policy (§10.10).
 ---
 
 ## 10.3 Chunking
+
+*In this section*: the trade-off in chunk size, practical defaults, and when overlap helps.
 
 ### 10.3.1 The tension
 
@@ -249,6 +255,8 @@ duplicate retrieval results (dedupe by document + position before assembling con
 
 ## 10.4 Embeddings **[Engineering knowledge]**
 
+*In this section*: what embeddings are, how similarity is measured, and how to choose an embedding model.
+
 An embedding maps text to a dense vector where semantic similarity ≈ geometric proximity. Retrieval computes
 similarity (cosine, or dot product on normalised vectors) between the query vector and chunk vectors.
 
@@ -300,6 +308,8 @@ why many vector databases ask you to normalise and then use "dot product" as the
 ---
 
 ## 10.5 Vector databases
+
+*In this section*: how vector databases find similar chunks, how keyword search (BM25) works, and how to fuse the two with RRF (reciprocal rank fusion).
 
 **What a vector DB (database) provides:** [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) (Approximate Nearest Neighbour) indexing, similarity search, metadata filtering, [hybrid search](../ai-glossary.md#hybrid-search), CRUD (create, read, update, delete) with
 consistency, and horizontal scale.
@@ -447,6 +457,8 @@ Chunks that appear high in **both** lists rise to the top, and chunks found by o
 
 ## 10.6 Retrieval
 
+*In this section*: query rewriting, the latency budget, metadata filters, and deciding whether you need keyword search or a reranker.
+
 | Knob | Guidance |
 |---|---|
 | **[top-k](../ai-glossary.md#k--top-k-and-top-n)** (how many candidates to fetch) | Retrieve ~20–50 candidates, **rerank**, keep 3–8. Retrieving more raw chunks without reranking hurts (dilution). |
@@ -576,6 +588,8 @@ flowchart TD
 
 ## 10.7 Reranking
 
+*In this section*: how a cross-encoder reranker reorders candidates, and when it is worth its latency.
+
 A **cross-encoder** scores (query, chunk) pairs jointly rather than comparing pre-computed vectors. It is far
 more accurate and far more expensive — hence the two-stage design:
 
@@ -674,6 +688,8 @@ def llm_rerank(question: str, chunks: list[str], keep: int = 5) -> list[str]:
 ---
 
 ## 10.8 Generation, grounding and citation
+
+*In this section*: assembling context, citations on Claude, and checking that the answer is supported by the sources.
 
 > **Grounding** = making the model answer from the sources you supplied, not from memory. New to the term? See
 > the [glossary entry](../ai-glossary.md#grounding) for a plain-language explanation and a before/after example.
@@ -814,6 +830,8 @@ sample in production.
 
 ## 10.9 Advanced RAG
 
+*In this section*: advanced techniques, and when agentic RAG beats a fixed retrieve-then-answer pipeline.
+
 | Pattern | Mechanism | Use when |
 |---|---|---|
 | **Parent–child** | Embed small chunks; return the parent section | Precision *and* context — a strong default |
@@ -846,6 +864,8 @@ questions need no retrieval at all (an agentic system can skip it; a classic pip
 
 ## 10.10 RAG failure modes
 
+*In this section*: how RAG fails, and why you inspect the retrieved chunks before blaming the model.
+
 | Failure | Symptom | Diagnosis | Fix |
 |---|---|---|---|
 | **Retrieval miss** | "I don't know" when the answer exists | recall@k on a golden set | Hybrid search, query rewriting, multi-query, better chunking |
@@ -865,6 +885,8 @@ majority of "the model hallucinated" reports are "retrieval returned the wrong c
 ---
 
 ## 10.11 RAG security **[High-value]**
+
+*In this section*: access-controlled retrieval, tenant isolation, sensitive data, and injection through documents.
 
 ### 10.11.1 Access-controlled retrieval
 
@@ -912,6 +934,8 @@ also hold write credentials or arbitrary network access.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - RAG is an IR system with an LLM on the end. **Most RAG failures are retrieval failures** — inspect the chunks
   first.
 - Ingestion and chunking determine the ceiling. Contextual chunking (prepend title/section/date) is the cheapest
@@ -928,6 +952,8 @@ also hold write credentials or arbitrary network access.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The pipeline: parse → chunk → embed → index; query → rewrite → hybrid retrieve → rerank → assemble → generate
   → verify.
 - top-k ~20–50 candidates → rerank → 3–8 final.
@@ -936,6 +962,8 @@ also hold write credentials or arbitrary network access.
 - Contextual chunking and the metadata field list.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Blaming the model for a retrieval failure.
 - No reranking.
@@ -948,6 +976,8 @@ also hold write credentials or arbitrary network access.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A RAG system over 50K support articles answers correctly ~60% of the time. Retrieval returns the right
 article in the top 20 about 85% of the time but in the top 3 only 55%. Where do you invest?
@@ -1095,6 +1125,8 @@ Layered response:
 </details>
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Retrieval-Augmented Generation for Knowledge-Intensive NLP (Natural Language Processing) Tasks (Lewis et al.)](https://arxiv.org/abs/2005.11401) (paper)
 - [Introducing Contextual Retrieval (Anthropic)](https://www.anthropic.com/news/contextual-retrieval) (article)

@@ -8,6 +8,8 @@
 
 ## 11.1 Why evaluation matters
 
+*In this section*: why a demo proves nothing about an LLM system, and the four things evaluation gives you.
+
 ### 11.1.1 Why a demo proves nothing
 
 | Demo | Production |
@@ -35,6 +37,8 @@ one from a distribution you have not characterised.
 ---
 
 ## 11.2 Types of evaluation
+
+*In this section*: the ladder of evaluation methods from code checks to human review, and how to use an LLM judge properly.
 
 | Type | What | Cost | Use for |
 |---|---|---|---|
@@ -148,6 +152,8 @@ humans failed are the dangerous ones: read them, tighten the rubric, and re-meas
 
 ## 11.3 Metrics
 
+*In this section*: metrics for classification and extraction, generation quality, calibration and operations.
+
 ### 11.3.1 Classification and extraction
 
 | Metric | Definition | Use when |
@@ -226,6 +232,8 @@ to the business.
 
 ## 11.4 RAG evaluation
 
+*In this section*: evaluating retrieval and generation separately so you can tell which one is broken.
+
 Evaluate the retriever and the generator **separately**, or you cannot tell which is broken.
 
 ### Retrieval
@@ -273,6 +281,8 @@ relevance (highly relevant vs partly relevant), discounting each by its rank.
 
 ## 11.5 Agent evaluation
 
+*In this section*: evaluating an agent's path (trajectory), not only its final result.
+
 Agents need **trajectory** evaluation, not just outcome evaluation. Two agents can both succeed while one took
 3 steps and the other took 19.
 
@@ -314,6 +324,8 @@ def check_refund_trajectory(calls: list[dict]) -> list[str]:
 ---
 
 ## 11.6 Building the evaluation dataset
+
+*In this section*: what goes in an eval set, where cases come from, three kinds of data leakage, and how big it should be.
 
 ### 11.6.1 Composition
 
@@ -368,6 +380,8 @@ independent percentages.
 
 ## 11.7 Regression testing and gates
 
+*In this section*: which changes need evaluation, the CI (continuous integration) gate, and progressive rollout.
+
 ### 11.7.1 What counts as a change requiring evaluation
 
 Everything that alters behaviour: **prompt** edits (including whitespace, in principle), **model** version,
@@ -415,6 +429,8 @@ compare. It catches production-distribution problems your golden set does not co
 
 ## 11.8 Human-in-the-loop evaluation
 
+*In this section*: where people still need to judge quality, and how to organise their review.
+
 - **Expert review** for domains where correctness needs judgement (medical, legal, financial).
 - **Annotation guidelines** matter more than annotators: ambiguous guidelines produce low agreement and useless
   labels.
@@ -430,6 +446,8 @@ whether experts trust the output enough to ship it unchanged.
 
 ## Key takeaways
 
+*In this section*: the chapter's main points in a few lines. Use it to check you remember the chapter, or to revise before the exam.
+
 - Behaviour is a distribution. Evaluate statistically; report confidence intervals.
 - Build the eval set **before** tuning, and keep example and eval sets disjoint.
 - Use the cheapest method that answers the question: assertions → deterministic metrics → LLM-judge → human.
@@ -443,6 +461,8 @@ whether experts trust the output enough to ship it unchanged.
 
 ## Things to memorise
 
+*In this section*: facts, names and numbers worth knowing by heart for the exam.
+
 - The evaluation ladder.
 - The RAG diagnostic matrix (retrieval × generation).
 - The agent metric list, especially termination-reason distribution.
@@ -451,6 +471,8 @@ whether experts trust the output enough to ship it unchanged.
   bias.
 
 ## Common mistakes
+
+*In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Shipping on a demo.
 - Evaluating end-to-end only, so you cannot localise a failure.
@@ -463,6 +485,8 @@ whether experts trust the output enough to ship it unchanged.
 ---
 
 ## Scenario questions
+
+*In this section*: exam-style scenarios on this chapter. Try to answer each one before you read the explanation.
 
 **Q1.** A team ships a prompt change on Friday. Monday, support tickets spike. The change "looked better" in
 manual testing. What process was missing, and what do you build?
@@ -594,6 +618,8 @@ injection actually *do*?" — and that is reduced by architecture, not by testin
 > **Going further**: for the step-by-step eval loop and which levers to turn, see [Evals deep dive — the eval loop and its levers](../ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md). For eval tools (promptfoo, DeepEval, Ragas, Inspect, Langfuse, LangSmith, Phoenix, cloud evaluators), see [Eval tools landscape](../ai-engineering-architecture/09-evals-tools-landscape.md).
 
 ## Further reading
+
+*In this section*: links to go deeper, grouped by source. Start with the official docs; the rest add other views and real-world experience.
 
 - [Define success and build evaluations (Claude docs)](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests) (official docs)
 
