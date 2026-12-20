@@ -126,7 +126,7 @@ The leadership side of the role (AI design docs, the paved-road platform, eval c
 
 ## The six designs
 
-Each design walks through all nine steps, then ends with follow-up questions and answers. Work through them in order the first time: later designs assume the patterns from earlier ones (routing and evals in Design 1, permission-aware retrieval in Design 2).
+Each design walks through all nine steps and ends with follow-up questions and answers. Each page then adds a tested worked example in Python, the variants an interviewer may switch to, common mistakes, a self-check and its own further reading (real-world write-ups, how-to guides and practice). Work through them in order the first time: later designs assume the patterns from earlier ones (routing and evals in Design 1, permission-aware retrieval in Design 2).
 
 ### Design 1: Customer-support copilot
 

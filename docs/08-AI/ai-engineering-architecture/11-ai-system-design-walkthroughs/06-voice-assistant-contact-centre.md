@@ -277,6 +277,185 @@ Do not try to fit the tool inside the budget; change what the caller hears:
 
 Then measure "silence longer than 1.5 s per call" as its own metric.
 </details>
+---
+
+## Worked example: simulating the latency budget
+
+**What.** A Monte Carlo simulation of voice-to-voice latency: it draws a random time for each stage 100,000 times and adds them up. It compares five designs: Haiku, Haiku with faster endpointing, Sonnet, a tool call before speaking, and a filler phrase while the tool runs.
+
+**Why.** The Step 3 budget table adds up **typical** values. Real latencies vary, and the requirement is stated as **p50 and p95**. Adding up each stage's p95 overstates the total, while adding up medians understates it. A simulation shows what callers actually experience, and which change moves the number most.
+
+**How.** Each stage gets an assumed median and p95, then a log-normal distribution fitted to them. Latencies are skewed to the right: mostly fast, with a long slow tail. The numbers are illustrative; replace them with your own measurements per stage.
+
+```python
+import math, random, statistics
+
+random.seed(7)
+# Each stage: (median ms, p95 ms). Illustrative; replace with your own measurements.
+STAGES = {
+    "endpointing":   (250, 400),
+    "endpoint_fast": (150, 250),   # a turn-detection model instead of a fixed silence timer
+    "stt_final":     (100, 180),
+    "ttft_haiku":    (350, 600),
+    "ttft_sonnet":   (600, 1100),
+    "tts_first":     (120, 200),
+    "network":       (100, 150),
+    "booking_tool":  (600, 2000),
+}
+FILLER_MS = 1500          # "Let me pull up your booking..." takes ~1.5 s to say
+
+def sample(stage):
+    # Log-normal: right-skewed like real latencies. sigma chosen so the p95 matches.
+    median, p95 = STAGES[stage]
+    sigma = math.log(p95 / median) / 1.645
+    return median * math.exp(random.gauss(0, sigma))
+
+def first_audio(model, endpoint="endpointing"):
+    return sum(sample(s) for s in (endpoint, "stt_final", f"ttft_{model}", "tts_first", "network"))
+
+def scenario(name, n=100_000):
+    first, silence = [], []
+    for _ in range(n):
+        if name == "Haiku, no tool":
+            first.append(first_audio("haiku"))
+        elif name == "Haiku, faster endpointing":
+            first.append(first_audio("haiku", "endpoint_fast"))
+        elif name == "Sonnet, no tool":
+            first.append(first_audio("sonnet"))
+        elif name == "Haiku, tool before speaking":
+            # Model asks for the tool, waits for it, then a second model call writes the answer.
+            first.append(first_audio("haiku") + sample("booking_tool") + sample("ttft_haiku"))
+        elif name == "Haiku, filler then tool":
+            # Speak a short filler at once; the tool and the second model call run while it plays.
+            first.append(first_audio("haiku"))
+            gap = sample("booking_tool") + sample("ttft_haiku") + sample("tts_first") - FILLER_MS
+            silence.append(max(0.0, gap))
+    q = statistics.quantiles(first, n=100)
+    row = f"{name:28} p50 {q[49]:5.0f} ms   p95 {q[94]:5.0f} ms   over 1.2 s: {sum(x > 1200 for x in first) / n:6.1%}"
+    if silence:
+        row += f"   silence after filler > 0.5 s: {sum(s > 500 for s in silence) / n:.1%}"
+    return row
+
+for s in ("Haiku, no tool", "Haiku, faster endpointing", "Sonnet, no tool", "Haiku, tool before speaking", "Haiku, filler then tool"):
+    print(scenario(s))
+p95_sum = sum(STAGES[s][1] for s in ("endpointing", "stt_final", "ttft_haiku", "tts_first", "network"))
+print(f"\nSum of the five stage p95s (Haiku): {p95_sum} ms")
+```
+
+Output:
+
+```text
+Haiku, no tool               p50   950 ms   p95  1247 ms   over 1.2 s:   7.8%
+Haiku, faster endpointing    p50   847 ms   p95  1129 ms   over 1.2 s:   2.4%
+Sonnet, no tool              p50  1201 ms   p95  1722 ms   over 1.2 s:  50.2%
+Haiku, tool before speaking  p50  1962 ms   p95  3391 ms   over 1.2 s:  99.4%
+Haiku, filler then tool      p50   949 ms   p95  1249 ms   over 1.2 s:   7.9%   silence after filler > 0.5 s: 10.8%
+
+Sum of the five stage p95s (Haiku): 1530 ms
+```
+
+**How to read it.**
+
+- **Adding up the stage p95s gives 1,530 ms, but the simulated p95 is 1,247 ms.** The stages rarely all hit their slow tail in the same turn. Budget with a simulation or with measured end-to-end numbers, not with the sum of per-stage p95s.
+- **The Haiku design misses the p50 target** (950 ms against < 800 ms), even though it meets p95 for most turns. The fastest single fix is **endpointing**: a turn-detection model instead of a fixed silence timer saves ~100 ms at the median. That still leaves ~50 ms to find, so the next levers are placing speech-to-text, the model and text-to-speech in the same region as the media server, and a shorter prompt for a lower time to first token. Or show the business the data and agree a realistic target.
+- **Sonnet misses on half of all turns.** This is the number behind "model choice is driven by latency, not price" in Step 3.
+- **A tool call before speaking breaks the budget on 99% of turns.** Speaking a filler first keeps first audio unchanged. About 11% of tool turns still have more than half a second of silence after the filler, which is the "silence longer than 1.5 s per call" metric from follow-up Q3 in another form.
+- Faster endpointing has a cost: it is more likely to cut off a caller who pauses mid-sentence, especially while reading out a booking code. Track **false cut-offs** as well as latency, as Cresta's write-up below explains.
+
+**When not to bother.** For a demo or a low-volume internal tool, measure a few dozen real calls instead. The simulation pays off when you must choose between designs before building them, or explain to the business why a target is not reachable.
+
+---
+
+## Variants an interviewer may switch to
+
+**"Callers must be able to spell booking codes, like 'X-Q-7-4-B-B'."**
+
+<details><summary>Answer</summary>
+
+- Spelled codes are where speech-to-text and endpointing fail most: pauses between letters look like the end of a turn, and "B" and "D" sound alike.
+- Extend the endpointing timeout while the agent is waiting for a code, and use a turn-detection model that knows a code is incomplete.
+- Read the code back using a spelling alphabet ("X as in X-ray") and ask the caller to confirm.
+- Offer the keypad or a text message link as a fallback after two failed attempts. Measure word error rate on codes separately (see [WER](../../ai-glossary.md#wer-word-error-rate)).
+</details>
+
+**"Now a storm cancels 300 flights, and call volume goes up 8× in an hour."**
+
+<details><summary>Answer</summary>
+
+- **Capacity:** concurrent calls jump from ~370 to ~3,000. Check the limits of every provider in the chain: telephony channels, speech-to-text sessions, model rate limits and text-to-speech streams. The weakest one sets the ceiling.
+- **Shape the load:** answer with a short recorded message for the most common question ("if your flight is cancelled, you have been rebooked; check the app") before connecting to the agent.
+- **Proactive outbound messages** (text or app notifications) with the new booking reduce inbound calls more than any amount of capacity.
+- Human queues will be full, so the agent must handle more cases end to end, and handoffs must say honestly how long the wait is.
+</details>
+
+**"Product wants to use a speech-to-speech model for more natural conversation."**
+
+<details><summary>Answer</summary>
+
+It can lower latency and sound more natural, but you lose the text in the middle: the transcript checks, the text check before speaking, and some control over tool calls. Run it as an A/B test on low-risk call types first (flight status), with the same eval suite and containment metric. Keep the cascaded pipeline for changes and rebooking until the speech-to-speech path passes the same safety checks. Design 6's follow-up Q1 covers this trade-off in more detail.
+</details>
+
+---
+
+## Common mistakes
+
+| Mistake | Why it hurts | Do this instead |
+|---|---|---|
+| Choosing the "best" model and checking latency later | Half of the turns miss the budget, and callers talk over the agent | Set the latency budget first, then pick the fastest model that passes the evals |
+| Adding per-stage p95s to make the budget | Overstates the total, so teams over-engineer or give up on a target that is reachable | Simulate, or measure end to end |
+| Calling tools in silence | A 2-second lookup sounds like a dropped call | Speak a filler first, prefetch, and run lookups in parallel |
+| Long, written-style answers | They cost more text-to-speech, take longer, and invite interruptions | One or two short sentences, then a question |
+| Storing the whole generated answer after a barge-in | The model assumes the caller heard words they never heard | Cut the history to what was actually played ([barge-in](../14-voice-and-multimodal-systems.md#interruptions-barge-in-as-a-state-machine)) |
+| No easy way to reach a human | Trapped callers are the fastest route to complaints and churn | "Agent" or 0 always works; containment is measured with repeat-call checks |
+| Testing only with clean recordings | Real calls have noise, accents and bad lines | Test with real call audio, background noise and phone-quality codecs |
+
+---
+
+## Self-check
+
+**1. Why is the simulated p95 lower than the sum of the stage p95s?**
+
+<details><summary>Answer</summary>
+
+Because the stages vary independently, so it is rare for all of them to hit their slow tail in the same turn. The sum of p95s describes a worst-case turn that almost never happens.
+</details>
+
+**2. The p50 target is missed by about 150 ms. Which change would you try first, and what would you watch?**
+
+<details><summary>Answer</summary>
+
+Faster endpointing (a turn-detection model), because it is the largest single stage and saves ~100 ms in the simulation. Watch the false cut-off rate: callers interrupted mid-sentence, especially while giving codes or numbers.
+</details>
+
+**3. A tool lookup takes 600 ms at the median and 2 s at p95. How does the design keep the caller from hearing silence?**
+
+<details><summary>Answer</summary>
+
+It speaks a short filler phrase straight away ("Let me pull up your booking"), runs the lookup and the follow-up model call while the filler plays, and prefetches likely lookups as soon as the caller is authenticated. In the simulation, that keeps first audio unchanged and leaves noticeable silence on about 11% of tool turns.
+</details>
+
+---
+
+## Further reading
+
+### Real-world write-ups
+
+- [Cisco Webex: Building voice AI that can keep up with real conversations](https://blog.webex.com/engineering/building-voice-ai-that-can-keep-up-with-real-conversations/) — a production contact-centre pipeline (voice activity detection, speech recognition, model, speech synthesis) and its turn-detection and latency engineering
+- [Cresta: Engineering for real-time voice agent latency](https://cresta.com/blog/engineering-for-real-time-voice-agent-latency) — where the milliseconds go, why semantic turn detection should sometimes respond *later* (while a caller spells something), and how first-token latency varies by model size
+- [Agentic AI Foundation: Where voice agents fail in production, part 1](https://aaif.io/blog/where-voice-agents-fail-in-production-part-1-latency-turns-and-interruptions) — voice activity detection vs endpointing vs turn detection, and interruption failures
+
+### How-to guides
+
+- [Twilio: core latency in AI voice agents](https://www.twilio.com/en-us/blog/developers/best-practices/guide-core-latency-ai-voice-agents) — measured stage latencies on real phone lines
+- [LiveKit Agents: turn detection and interruptions](https://docs.livekit.io/agents/logic/turns/) — configuring endpointing and barge-in in an open-source framework
+- [Pipecat documentation](https://docs.pipecat.ai/overview/introduction) — an open-source pipeline framework for speech-to-text, model and text-to-speech
+
+### Practice
+
+- Build a phone agent for flight status with Pipecat or LiveKit, log the time of each stage per turn, and plug your measured medians and p95s into the simulation above
+- Exercise: add a `"barge_in"` scenario to the simulation where 15% of turns are interrupted, and measure how often the agent stops speaking within 200 ms
+
+**Related:** [Voice and multimodal systems](../14-voice-and-multimodal-systems.md) · [Online evals and feedback loops](../12-online-evals-experiments-and-feedback-loops.md) · [Inference capacity planning](../15-inference-capacity-planning.md)
 
 ---
 
