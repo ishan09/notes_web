@@ -1179,7 +1179,7 @@ if __name__ == "__main__":
 
 *In this section*: how to tell that the agent loop is no longer the right shape.
 
-`create_agent` runs on **LangGraph**, a lower-level library where you draw the steps yourself. You already use its checkpointer, store and `Command`. Stay with `create_agent` while "model, tools, repeat" describes your problem. Consider LangGraph when:
+`create_agent` runs on **[LangGraph](../02-langgraph/01-graphs-and-state.md)**, a lower-level library where you draw the steps yourself. You already use its checkpointer, store and `Command`. Stay with `create_agent` while "model, tools, repeat" describes your problem. Consider LangGraph when:
 
 - some steps **must** happen in a fixed order, such as identity check, then policy check, then payment
 - branches run in parallel, and join again

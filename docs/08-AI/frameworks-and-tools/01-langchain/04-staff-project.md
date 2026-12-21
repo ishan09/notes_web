@@ -377,7 +377,7 @@ Notice the order. The part that can lose money comes first, and it contains no A
 
 **Bring these five things:** the architecture diagram, one decision page where the *simpler* option won, a table of test results across releases, one failure drill with what surprised you, and your predicted cost beside the measured cost.
 
-**Ways to extend it:** add a second team with its own tools and budget; add a second language with its own test set; move the approval flow to LangGraph and compare the two.
+**Ways to extend it:** add a second team with its own tools and budget; add a second language with its own test set; move the approval flow to LangGraph and compare the two (the [LangGraph project](../02-langgraph/04-staff-project.md) shows how).
 
 ---
 
@@ -425,6 +425,8 @@ Only one application folder and the ingestion script import it. The rules, ledge
 ## Navigation
 
 **Previous:** [LangChain 3: RAG, testing and production](./03-rag-testing-and-production.md)
+
+**Next:** [LangGraph 1: Graphs and state](../02-langgraph/01-graphs-and-state.md)
 
 **Up:** [Frameworks & Tools](../index.md)
 
