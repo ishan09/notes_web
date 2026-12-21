@@ -83,7 +83,7 @@ Every element is load-bearing:
   more conservatively, adding explicit trigger conditions gives a measurable lift in should-call rate.
 - **`input_schema`** — the argument contract. Per-property descriptions matter as much as types.
 - **`required`** — mark only genuinely required parameters.
-- **`strict: true`** — **[Claude-specific]** guarantees `tool_use.input` validates exactly. Requires
+- **`strict: true`** — **[Claude-specific]** makes `tool_use.input` match the schema whenever `stop_reason` is `tool_use`. Requires
   `additionalProperties: false` and `required`.
 
 ### 5.1.4 `tool_choice`

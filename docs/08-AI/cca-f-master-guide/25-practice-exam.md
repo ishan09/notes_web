@@ -846,7 +846,8 @@ regression immediately. Latency and spend are lagging and ambiguous. **§11.5, �
 better prompt. You would otherwise pay handoff cost, lose shared context, and compound error. **§9.7, §16.3**
 
 **Q18 — B.** Non-fork subagents start fresh: no conversation history, no output style, no parent auto memory,
-no previous skill invocations. They do load the CLAUDE.md hierarchy and preloaded skills. Forks inherit
+no previous skill invocations. They do load the CLAUDE.md hierarchy (except Explore, Plan, `web-fetch` and
+agents with `omitClaudeMd`) and preloaded skills. Forks inherit
 everything and share the cache. **§7.9.3**
 
 **Q19 — B.** Capability separation. The reader can be fully compromised and still cannot act, because it holds
@@ -890,7 +891,7 @@ decides. **§7.3.3, §7.5**
 A broad deny cannot carry allowlist exceptions — restructure the deny rule instead. **§7.5.2**
 
 **Q30 — B.** Project-root CLAUDE.md, unscoped rules and auto memory are re-injected from disk. Path-scoped
-rules and nested subdirectory CLAUDE.md files are lost until a matching file is read again. This is why
+rules and nested subdirectory CLAUDE.md files are lost until Claude next reads, writes or edits a matching file. This is why
 must-survive rules stay unscoped. **§7.3.7**
 
 **Q31 — B.** A single leading slash anchors to the **settings source**, not the filesystem root. In user
@@ -903,8 +904,8 @@ checks; `acceptEdits` auto-accepts edits; `plan` is read-only exploration. **§7
 reason. PostToolUse fires after the commit succeeded — too late. Pair with a PostToolUse lint on `Edit|Write`
 for faster feedback. Keep the hook fast: a timed-out command hook does **not** block. **§7.6**
 
-**Q34 — B.** `.claude/rules/` with `paths:` frontmatter loads instructions only when Claude reads matching
-files. A longer root CLAUDE.md makes every session pay and reduces adherence for everyone. **§7.3.5**
+**Q34 — B.** `.claude/rules/` with `paths:` frontmatter loads instructions only when Claude reads, writes or
+edits matching files. A longer root CLAUDE.md makes every session pay and reduces adherence for everyone. **§7.3.5**
 
 **Q35 — B.** Deny-by-default with an explicit allowlist, no push rights (the agent commits to a branch; a
 non-agentic step opens the PR), and OS-level enforcement via the sandbox with an egress allowlist. `bypassPermissions`
@@ -963,7 +964,7 @@ testable. A is not available on current models anyway (sampling parameters are r
 **Q49 — B.** `strict: true` is a top-level field on the tool definition, alongside `name`/`description`/
 `input_schema`, and requires `additionalProperties: false` and `required`. **§4.1.3**
 
-**Q50 — B.** Numeric constraints are outside the supported JSON Schema subset. SDKs strip them and validate
+**Q50 — B.** Numeric constraints are outside the supported JSON Schema subset. The raw API returns a 400; SDK helpers strip them and validate
 client-side; constrained decoding does not enforce them. State the bound in the property description and
 enforce it in a business-rule validator. **§4.2.1**
 

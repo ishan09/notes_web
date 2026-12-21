@@ -16,7 +16,7 @@
 | **Context window** | Max tokens per request: tools + system + history + output |
 | **Adaptive thinking** | `thinking: {type: "adaptive"}` — Claude chooses reasoning depth; replaces `budget_tokens` |
 | **Effort** | `output_config: {effort: low\|medium\|high\|xhigh\|max}`; default `high` on most models, but `medium` on Claude Opus 5.5 and Haiku 5.5 — set it explicitly |
-| **`stop_reason`** | `end_turn`, `tool_use`, `max_tokens`, `stop_sequence`, `pause_turn`, `refusal` |
+| **`stop_reason`** | `end_turn`, `tool_use`, `max_tokens`, `stop_sequence`, `pause_turn`, `refusal`; newer: `model_context_window_exceeded`, `schema_enforcement_failed` |
 | **`stop_details`** | Populated **only** when `stop_reason == "refusal"` |
 | **Content block** | Typed element of `content`: text, image, document, thinking, tool_use, tool_result, compaction |
 | **Prompt caching** | Prefix-match [KV cache](../ai-glossary.md#kv-cache-keyvalue-cache) (key-value cache) reuse; reads ~10% of base input (less on some newer models), writes ~125% for the 5-minute TTL or ~200% for the 1-hour TTL; ≤4 breakpoints; model-dependent minimum prefix (512–4,096 tokens) — shorter prefixes silently do not cache |
@@ -146,7 +146,7 @@
 
 *In this section*: a reliability checklist to run on any design.
 
-- [ ] `stop_reason` fully handled: `tool_use`, `end_turn`, `max_tokens`, `pause_turn`, `refusal`, `stop_sequence`
+- [ ] `stop_reason` fully handled: `tool_use`, `end_turn`, `max_tokens`, `pause_turn`, `refusal`, `stop_sequence`, `model_context_window_exceeded`, `schema_enforcement_failed`
 - [ ] `stop_details` read only when `stop_reason == "refusal"`
 - [ ] Full `response.content` appended to history (never reconstructed from text)
 - [ ] All parallel `tool_result`s in **one** user message; failures with `is_error: true` and a recovery message
@@ -220,7 +220,7 @@
 | CLAUDE.md as enforcement | Hook or permission rule |
 | A narrow allow beating a broad deny | Deny wins; first match; specificity irrelevant |
 | `strict` on `tool_choice` | On the tool definition |
-| `minimum`/`maxLength` enforced by the schema | Not supported — SDKs strip them; enforce in code and state the bound in descriptions (simple `pattern` regexes are supported) |
+| `minimum`/`maxLength` enforced by the schema | Not enforced — raw `minimum` returns a 400, SDK helpers strip it; enforce in code and state the bound in descriptions (simple `pattern` regexes are supported) |
 | Parsing before checking `stop_reason` | Truncation produces wrong objects |
 | Dropping a failed tool's result | Return it with `is_error: true` |
 | Splitting parallel tool results | One user message |
@@ -252,7 +252,7 @@
 2. Render order: `tools → system → messages`.
 3. `content` is a list of typed blocks; never `content[0].text`.
 4. Append the **full** `response.content` to history.
-5. Six `stop_reason` values; know the harness action for each.
+5. Eight `stop_reason` values (six core, two newer); know the harness action for each.
 6. `stop_details` only on `refusal`.
 7. `pause_turn` resumes **without** an extra user message.
 8. `max_tokens` means truncated — do not parse.

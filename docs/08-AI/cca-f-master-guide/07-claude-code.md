@@ -86,7 +86,7 @@ context it gathers**, which is why plan mode, CLAUDE.md and subagent delegation 
 | Auto memory (`MEMORY.md`) | First **200 lines or 25KB**, whichever comes first |
 | Environment info | cwd, platform, OS, git status |
 | CLAUDE.md hierarchy | Ancestor files in full; subdirectory files on demand |
-| `.claude/rules/*.md` | Unscoped rules at launch; path-scoped rules when a matching file is read |
+| `.claude/rules/*.md` | Unscoped rules at launch; path-scoped rules when Claude reads, writes or edits a matching file |
 | Skill **descriptions** | Bodies load only when invoked |
 | [MCP](../ai-glossary.md#mcp-model-context-protocol) (Model Context Protocol) tool **names** | Schemas deferred by default (tool search) |
 | Output style / `--append-system-prompt` | Into the system prompt |
@@ -132,8 +132,8 @@ Files load **broadest scope first**, so more specific instructions appear later 
   level. All discovered files are **concatenated, not overridden**.
 - Ordering is **filesystem root → cwd**, so instructions closest to where you launched are read *last*.
 - Within a directory, `CLAUDE.local.md` is appended **after** `CLAUDE.md`.
-- **Subdirectory** `CLAUDE.md` files are **not** loaded at launch — they load when Claude reads a file in that
-  subdirectory. (This is the mechanism monorepos rely on.)
+- **Subdirectory** `CLAUDE.md` files are **not** loaded at launch — they load when Claude reads, writes or edits a
+  file in that subdirectory. (This is the mechanism monorepos rely on.)
 - Managed policy CLAUDE.md **cannot be excluded** by user settings. `claudeMdExcludes` (glob patterns against
   absolute paths, merged across settings layers) skips other teams' files in a monorepo.
 - The `claudeMd` key in **managed settings** embeds managed CLAUDE.md content inline; honoured only in managed
@@ -237,7 +237,8 @@ your-project/
 ```
 
 Rules are discovered **recursively**. Rules **without** `paths:` frontmatter load at launch with the same
-priority as `.claude/CLAUDE.md`. Rules **with** `paths:` load only when Claude reads a matching file:
+priority as `.claude/CLAUDE.md`. Rules **with** `paths:` load only when Claude reads, writes or edits a
+matching file:
 
 ```markdown
 ---
@@ -251,6 +252,9 @@ paths:
 - Errors use the `ApiError` envelope; never return a bare string.
 - Add an OpenAPI comment block above each handler.
 ```
+
+**Gap to know:** changing a matching file with a shell command such as `sed -i` does *not* load the rule. Viewing one
+with `cat` or `head` does.
 
 Details worth knowing: glob patterns support brace expansion with a bounded budget (1,000 expanded patterns /
 4 MiB per rule); a `[` that cannot be read as a bracket expression makes that one pattern match nothing (escape
@@ -283,8 +287,8 @@ memory (except forks); a subagent can have its own via the `memory` field.
 | System prompt, output style | Unchanged (not in message history) |
 | **Project-root CLAUDE.md and unscoped rules** | **Re-injected from disk** |
 | Auto memory | Re-injected from disk |
-| **Rules with `paths:` frontmatter** | **Lost** until a matching file is read again |
-| **Nested CLAUDE.md in subdirectories** | **Lost** until a file there is read again |
+| **Rules with `paths:` frontmatter** | **Lost** until Claude next reads, writes or edits a matching file |
+| **Nested CLAUDE.md in subdirectories** | **Lost** until Claude next reads, writes or edits a file there |
 | Invoked skill bodies | Re-injected, capped 5,000 tokens/skill, 25,000 total, oldest dropped first |
 | Hooks | N/A — hooks are code, not context |
 
@@ -727,11 +731,19 @@ at the top of `SKILL.md`.
 ### 7.8.5 Headless mode and CI/CD **[explicitly tested]**
 
 ```bash
-claude -p "Review the diff on this PR for security issues and post findings" \
-  --output-format stream-json \
+claude --bare -p "Review the diff on this PR for security issues" \
+  --output-format json \
+  --json-schema "$(cat findings.schema.json)" \
   --allowedTools "Read,Grep,Glob,Bash(git diff *)" \
   --permission-mode dontAsk
 ```
+
+- **`--bare`** skips auto-discovery of hooks, skills, subagents, MCP servers, auto memory and CLAUDE.md. Without it,
+  `claude -p` runs the project's hooks and connects its `.mcp.json` servers with no trust prompt. It needs
+  `ANTHROPIC_API_KEY`, because it does not use a subscription login. Leave it out only when the job needs the
+  project's configuration **and** you trust the checkout.
+- **`--json-schema`** with `--output-format json` puts the result in the `structured_output` field. If the field is
+  missing, treat the run as failed, not as "no findings".
 
 Design rules for CI:
 
@@ -742,8 +754,8 @@ Design rules for CI:
 | **Scope tools to the job** | A review job needs no write tools |
 | **Treat PR titles, descriptions, and diffs as untrusted** | They are attacker-controlled on public repos |
 | **Bound cost and time** | Max turns, job timeout, budget alerts |
-| **Structured output** | `--output-format stream-json` so the pipeline can parse results |
-| **Control MCP loading** | Non-interactive sessions cannot prompt for project-scope approval |
+| **Structured output** | `--output-format json` with `--json-schema` for a result the pipeline can parse; `stream-json` for events as they happen |
+| **Control MCP loading** | Non-interactive sessions cannot prompt for approval, and without `--bare` they connect project servers anyway |
 | **Ephemeral, least-privilege credentials** | Short-lived tokens, no production access |
 
 The `system/init` event in `stream-json` reports `mcp_server_errors`, so scripts can detect a server that never
@@ -819,6 +831,10 @@ Fields worth knowing: `tools` (allowlist) / `disallowedTools` (denylist), `model
 
 **Loads:** its own system prompt (not the full Claude Code one), the delegation task message, the CLAUDE.md
 hierarchy, a git-status snapshot, preloaded skills, and a roster of sibling agents for messaging.
+
+**Exceptions:** the built-in **Explore**, **Plan** and `web-fetch` agents skip the CLAUDE.md hierarchy, and so does
+any agent with `omitClaudeMd: true` (managed policy files usually still load). If a rule must reach one of them,
+repeat it in the delegation prompt.
 
 **Does NOT load:** conversation history, output style, the main conversation's auto memory, previous skill
 invocations.
@@ -940,7 +956,7 @@ Redesign:
    cross-cutting conventions.
 2. **`.claude/rules/` with `paths:` frontmatter** per team/area (`services/payments/**`, `web/**`). These load
    only when Claude touches matching files — the mechanism designed for exactly this.
-3. **Nested `CLAUDE.md`** in each package for package-specific facts; loaded on demand when Claude reads there.
+3. **Nested `CLAUDE.md`** in each package for package-specific facts; loaded on demand when Claude works there.
 4. **Multi-step procedures → skills** (release process, migration authoring), which load only when relevant.
 5. **Must-enforce rules → hooks/permissions** (e.g. a PreToolUse hook blocking edits to `infra/` from
    non-infra work).
@@ -1000,7 +1016,8 @@ Safe design:
 - Require the **test suite to pass** as a pipeline step after the agent finishes — verification outside the
   agent, so deleting tests fails the build.
 - Control MCP explicitly via `disabledMcpjsonServers` / `--setting-sources`.
-- Emit `--output-format stream-json` and check `mcp_server_errors` in `system/init`.
+- Use `--output-format json` with `--json-schema` for the result. If the job depends on MCP servers, use `stream-json`
+  and check `mcp_server_errors` in `system/init`.
 </details>
 
 **Q4.** An engineer wants Claude to "always use our internal HTTP client instead of `fetch`" in `src/api/`, but
@@ -1011,9 +1028,9 @@ not elsewhere. Compare CLAUDE.md, a path-scoped rule, a skill, and a hook.
 - **Root CLAUDE.md** — works but is wrong scope: every session in every directory pays for it, and it will
   eventually be applied where it does not belong.
 - **Path-scoped rule** (`.claude/rules/api-client.md` with `paths: ["src/api/**/*.ts"]`) — **the right primary
-  answer.** It loads exactly when Claude reads a matching file, costs nothing otherwise, and lives with the
-  code. Caveat: it is **lost after compaction** until a matching file is read again — acceptable here because
-  reading such a file is precisely what re-triggers it.
+  answer.** It loads exactly when Claude reads, writes or edits a matching file, costs nothing otherwise, and lives with the
+  code. Caveat: it is **lost after compaction** until Claude next touches a matching file — acceptable here because
+  working on such a file is precisely what re-triggers it.
 - **Skill** — wrong shape. Skills are for multi-step procedures invoked on demand, not for a passive convention.
 - **Hook** — the right answer *if this must be enforced*: a PostToolUse hook on `Edit|Write` that greps changed
   files under `src/api/` for `fetch(` and exits 2 with a fix instruction. Better still, make the linter enforce
@@ -1031,7 +1048,7 @@ procedure.
 
 1. **`/context`** — is the file listed under memory files? If not, Claude cannot see it and everything else is
    moot.
-2. **Check for `paths:` frontmatter.** A path-scoped rule loads only when Claude reads a matching file. Verify
+2. **Check for `paths:` frontmatter.** A path-scoped rule loads only when Claude reads, writes or edits a matching file. Verify
    the globs actually match (watch bracket characters — an unescaped `[` that is not a valid bracket expression
    matches nothing).
 3. **Did the session compact?** Path-scoped rules and nested CLAUDE.md are dropped by compaction until

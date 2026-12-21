@@ -365,7 +365,7 @@ trace: session=abc123 task="fix failing test" total=42s cost=$0.31
 |---|---|---|
 | trace / session | One end-to-end record of an agent run | [§12.7.1](./12-reliability-and-production.md#1271-what-to-capture-per-request) |
 | llm.call … in / out / cache_read | A model call with input, output and cached tokens | [§12.7.1](./12-reliability-and-production.md#1271-what-to-capture-per-request), [ch. 14 §14.1.1](./14-performance-and-cost.md#1411-the-cost-equation) |
-| stop=tool_use / end_turn | Why each call stopped | [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-six-stop_reason-values) |
+| stop=tool_use / end_turn | Why each call stopped | [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-stop_reason-values) |
 | ERROR is_error=true | A tool failure returned to the model | [ch. 5 §5.6.1](./05-tool-use.md#561-the-is_error-contract) |
 
 **The span tree is the primary debugging artefact for agents.** Without it you are reading a transcript and

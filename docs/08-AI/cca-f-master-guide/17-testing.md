@@ -368,7 +368,8 @@ Tests to add:
    `is_error: true` and an informative message.
 3. A **message-history invariant check** run after every turn: every `tool_use` has a matching `tool_result`;
    assistant turns are appended as the full content list.
-4. A **`stop_reason` matrix test** covering `tool_use`, `end_turn`, `max_tokens`, `pause_turn` and `refusal`.
+4. A **`stop_reason` matrix test** covering `tool_use`, `end_turn`, `max_tokens`, `pause_turn`, `refusal`,
+   `model_context_window_exceeded` and `schema_enforcement_failed`.
 5. A live smoke test per route so parameter-shape changes surface before production.
 </details>
 
