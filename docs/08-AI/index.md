@@ -9,15 +9,15 @@ slug: /AI
 
 **What you will be able to do after this page**
 
-- Say what each of the three sub-sections is for and which one to open first.
+- Say what each of the four sub-sections is for and which one to open first.
 - Pick a reading track for your goal: learning Claude, becoming a production AI engineer, or preparing for interviews.
 - Find the glossary and free courses when you meet an unfamiliar term.
 
-**How to read this page**: read *The three sub-sections*, then pick **one** track and follow it in order. Each page in a track opens with what you will be able to do and a "How to read this page" note, and every section starts with a short *In this section* note, so you can skip what you already know.
+**How to read this page**: read *The four sub-sections*, then pick **one** track and follow it in order. Each page in a track opens with what you will be able to do and a "How to read this page" note, and every section starts with a short *In this section* note, so you can skip what you already know.
 
 ---
 
-## The three sub-sections
+## The four sub-sections
 
 *In this section*: what each part of the AI section covers, who it is for and how long it is.
 
@@ -26,6 +26,7 @@ slug: /AI
 | [CCA-F — Full Study Guide](./cca-f-master-guide/00-exam-blueprint.md) | A complete course on building with Claude: API, prompting, tools, MCP (Model Context Protocol), agents, RAG (retrieval-augmented generation), evals, security, cost. Written for the Claude Certified Architect – Foundations (CCA-F) exam but useful on its own | You want to **learn Claude properly**, in order | 27 long chapters |
 | [CCA-F — Quick Revision Notes](./claude-architect-exam/00-exam-overview.md) | The same ground, condensed to one page per domain, with scenarios and a cheat sheet | You **already studied** and want to revise before an exam or interview | 10 short pages |
 | [AI Engineering & Architecture](./ai-engineering-architecture/index.md) | Vendor-neutral production topics: model choice and cost, ingestion, evals, caching, governance, capacity, fine-tuning, voice, memory, red teaming, plus system design walkthroughs and interview drills | You want to **run AI systems in production** or prepare for AI engineer and architect interviews | 20+ pages and 6 design walkthroughs |
+| [Learn from AI Teams](./learn-from-ai-teams/index.md) | How twelve leading teams build, evaluate, deploy and scale AI: Anthropic, OpenAI, Cursor, Perplexity, Vercel, LangChain, ElevenLabs, DeepMind, Stripe, Hugging Face, Microsoft, NVIDIA. Each card links the team's own write-up and the matching technique pages here | You know the basics and want to see **how real systems are built**, or need examples for interviews | 6 topic pages |
 
 Two reference pages sit beside them: the [AI Glossary](./ai-glossary.md) (every term and abbreviation) and [Free AI Learning Resources](./free-ai-courses.md) (courses to go further).
 
