@@ -19,7 +19,7 @@ slug: /AI/ai-engineering
 
 ## Suggested reading order
 
-*In this section*: the topic pages in an order where each one builds on the ones before, grouped into four stages. The page numbers match the sidebar.
+*In this section*: the topic pages in an order where each one builds on the ones before, grouped into five stages. The page numbers match the sidebar.
 
 | Stage | Order | Page | Read it to learn |
 |---|---|---|---|
@@ -39,6 +39,8 @@ slug: /AI/ai-engineering
 | | 14 | [04 AI governance and control plane](./04-ai-governance-and-control-plane.md) | Gateways, PII (personally identifiable information), injection, audit |
 | | 15 | [07 Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md) | Lineage, residency, agent limits |
 | | 16 | [03 AI platforms, low-code and build vs buy](./03-ai-platforms-low-code-build-vs-buy.md) | Build vs buy, platforms, TCO (total cost of ownership) |
+| **5. Operations** | 17 | [22 Production runbook for AI systems](./22-production-runbook-for-ai-systems.md) | Deploying, alerting, incidents, durable workers, recovery |
+| | 18 | [23 AIOps: using AI to run IT systems](./23-aiops-using-ai-to-run-it-systems.md) | Alert grouping, log patterns, diagnosis, safe automated fixes |
 | **Background** | any time | [18 Classic ML basics](./18-classic-ml-basics-for-ai-engineers.md) | Machine learning (ML) metrics, thresholds, small models |
 
 ---
@@ -53,7 +55,7 @@ slug: /AI/ai-engineering
 | 2 | [11 AI system design walkthroughs](./11-ai-system-design-walkthroughs/index.md) | Six full designs, interview style |
 | 3 | [05 Timed scenario drills](./05-timed-scenario-drills.md) | Short scenarios under time pressure |
 | 4 | [08 Assessment question bank](./08-assessment-question-bank.md) | Questions by domain with model answers |
-| 5 | [21 Assessment scenario bank](./21-assessment-scenario-bank.md) | 18 longer cases with model answers and follow-up twists |
+| 5 | [21 Assessment scenario bank](./21-assessment-scenario-bank.md) | 26 longer cases with model answers and follow-up twists |
 | 6 | [19 Portfolio projects and staying current](./19-portfolio-projects-and-staying-current.md) | Projects to build and how to keep up |
 
 ---
@@ -68,6 +70,10 @@ slug: /AI/ai-engineering
 | Fix wrong or stale RAG (retrieval-augmented generation) answers | [06 Diagnosing wrong answers](./06-llmops-release-evaluation-and-observability.md#diagnosing-wrong-answers), [02 Freshness](./02-document-parsing-and-ingestion-architecture.md#freshness--incremental-ingestion-and-deletes) |
 | Prove a prompt change is better | [09 Evals deep dive](./09-evals-deep-dive-tools-and-levers.md), [12 Online evals](./12-online-evals-experiments-and-feedback-loops.md) |
 | Handle 429 rate-limit errors or plan GPU capacity | [15 Inference capacity planning](./15-inference-capacity-planning.md) |
+| Handle an incident in an AI system | [22 Incident runbooks](./22-production-runbook-for-ai-systems.md#five-incident-runbooks) |
+| Make a background agent survive a crash | [22 Durable agent workers](./22-production-runbook-for-ai-systems.md#durable-agent-workers) |
+| Set alerts for answer quality | [22 Service targets](./22-production-runbook-for-ai-systems.md#service-targets-and-error-budgets) |
+| Cut alert noise, or judge an AIOps product | [23 Grouping alerts](./23-aiops-using-ai-to-run-it-systems.md#grouping-alerts-from-hundreds-to-one), [23 Proving that it works](./23-aiops-using-ai-to-run-it-systems.md#proving-that-it-works) |
 | Stop prompt injection | [20 Defensive prompt engineering](./20-prompting-techniques-catalogue.md#defensive-prompt-engineering), [04 Defence in depth](./04-ai-governance-and-control-plane.md#prompt-injection--defence-in-depth) |
 | Decide whether to fine-tune | [01 Prompt vs RAG vs fine-tuning](./01-model-topology-and-inference-economics.md#prompt-vs-rag-vs-fine-tuning), [13 Fine-tuning](./13-fine-tuning-distillation-and-synthetic-data.md) |
 | Keep EU data in the EU | [07 Residency](./07-data-rights-residency-and-agent-autonomy.md#residency-applies-to-derived-data-too) |

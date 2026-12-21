@@ -1,4 +1,4 @@
-# Assessment Scenario Bank — 18 Longer Cases for Engineers and Architects
+# Assessment Scenario Bank — 26 Longer Cases for Engineers and Architects
 
 > **Before You Start**: do the [timed scenario drills](./05-timed-scenario-drills.md) first for speed. These cases are longer: each has competing pressures, real numbers and options that all sound reasonable. They cover the six domains in the [assessment playbook](./00-assessment-playbook.md) and are vendor-neutral. For Claude-specific scenarios, use the [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md).
 
@@ -42,6 +42,14 @@ All companies, prices and measurements are invented for practice.
 | 16 | [The 91% that hides a problem](#16-the-91-that-hides-a-problem) | D6 Risk and Governance | Architect | MCQ |
 | 17 | [The leak that never touched the model](#17-the-leak-that-never-touched-the-model) | D6 Risk and Governance | Engineer | MCQ |
 | 18 | [Harmful answers, live, at 16:10](#18-harmful-answers-live-at-1610) | D6 Risk and Governance | Architect | SJR |
+| 19 | [The alert that stayed quiet](#19-the-alert-that-stayed-quiet) | D5 AI Platform and Low-Code | Engineer | MCQ |
+| 20 | [The outage that spread](#20-the-outage-that-spread) | D5 AI Platform and Low-Code | Engineer | MCQ |
+| 21 | [The restore that brought people back](#21-the-restore-that-brought-people-back) | D6 Risk and Governance | Architect | SJR |
+| 22 | [Three hundred pages, one database](#22-three-hundred-pages-one-database) | D3 Data Tooling and Automation | Architect | MCQ |
+| 23 | [The restart that always works](#23-the-restart-that-always-works) | D4 Modern AI Patterns | Engineer | MCQ |
+| 24 | [The tool that scored 90%](#24-the-tool-that-scored-90) | D6 Risk and Governance | Architect | MCQ |
+| 25 | [The fallback with no room](#25-the-fallback-with-no-room) | D1 Gen AI Foundations | Architect | MCQ |
+| 26 | [Where the hour goes](#26-where-the-hour-goes) | D5 AI Platform and Low-Code | Architect | SJR |
 
 ---
 
@@ -744,6 +752,299 @@ Left for the backfill:        900 a minute
 
 ---
 
+## Operations — Running AI, and Using AI to Run Systems
+
+*In this section*: eight scenarios about what happens after launch: alerts, outages, recovery, noise and automated fixes. They cross several domains, so each one carries its own domain tag. Study the [production runbook](./22-production-runbook-for-ai-systems.md) and [AIOps](./23-aiops-using-ai-to-run-it-systems.md) first.
+
+### 19. The alert that stayed quiet
+
+**[Eng · D5 · MCQ · ~90 s]**
+
+**Situation.** An insurance assistant has a quality target: 90% of sampled answers must pass a grounding check, measured over 30 days. A checker scores about 200 answers a day, spread evenly. The team copied its paging rule from the company's payment API, which has a 99.9% target: page when the error budget burns at more than 14.4 times the normal rate over one hour. Last week a bad release made 60% of answers fail for two days. No alert fired. Customers reported it.
+
+**Constraints.** The checking budget stays about the same. On-call already complains about noise.
+
+**Your task.** Which change fixes the alert?
+
+- A. Keep the one-hour window and lower the threshold to a burn rate of 5
+- B. Use a 24-hour window at a burn rate of 2, need at least 100 checks, and open a ticket that stops releases
+- C. Raise the quality target to 99.9%, so that the standard rule has the right budget to work with
+- D. Check every answer instead of a sample, so that the existing rule has enough data to fire
+
+<details><summary>Model answer</summary>
+
+**Best: B.**
+
+**Binding constraint.** The ceiling on burn rate. With a 90% target the budget is 10%, so even if every answer fails, the burn rate is 100% ÷ 10% = 10. A threshold of 14.4 can never be reached.
+
+**Why the others lose.**
+- **A** can fire, and would have caught this incident. But one hour holds about 8 checks. A drop to 30% failing would trip it in only about 6% of hours, and in quiet hours with two checks, two failures by chance are enough to raise an alarm.
+- **C** changes the promise to suit the alert. The assistant has never been at 99.9%, so the alert would fire all the time.
+- **D** gives more data and a bigger bill, but the ceiling is still 10.
+
+**Level 4 answer.** I would replace the rule, because a burn rate above 10 is impossible at a 90% target. My rule is more than 20% failing over 24 hours, with at least 100 checks, as a ticket that also stops releases. It would have caught this release after about 5 hours. I'd add a second alert for when the checks themselves stop, treat any confirmed harmful answer as an incident without waiting for a percentage, and test the rule in CI with data that must make it fire.
+
+**Follow-up twist.** *Five hours is too slow for the business.* Do not shorten the window for all traffic. Check more answers when risk is highest: score 200 answers from the canary in its first hour, and block the rollout on that result. The daily rule stays as the safety net for slow drift.
+
+**Review:** [The trap: an alert that can never fire](./22-production-runbook-for-ai-systems.md#the-trap-an-alert-that-can-never-fire) · [Quality needs its own rule](./22-production-runbook-for-ai-systems.md#quality-needs-its-own-rule)
+
+</details>
+
+---
+
+### 20. The outage that spread
+
+**[Eng · D5 · MCQ · ~90 s]**
+
+**Situation.** A travel site's assistant runs on 12 pods. When the model is unavailable, it should show saved answers to common questions and a phone number. On Tuesday the model provider had an 18-minute outage. Within a minute all 12 pods left the load balancer, and customers saw a blank error page instead of the saved answers. The pods' readiness check sends a one-word prompt to the model. It was added so that "we only send traffic to pods that really work".
+
+**Constraints.** The provider will have outages again. The team still wants to know at once when the model fails.
+
+**Your task.** What do you change?
+
+- A. Raise the readiness failure threshold, so that pods survive an outage of up to 30 minutes
+- B. Point the readiness check at a second provider, and mark the pod ready if either one answers
+- C. Move the model check from readiness to liveness, so that failing pods restart and reconnect
+- D. Make readiness check only the pod itself, and handle provider failure with a circuit breaker and an alert
+
+<details><summary>Model answer</summary>
+
+**Best: D.**
+
+**Binding constraint.** Readiness answers one question: "should *this pod* get traffic, compared with the others?" A provider outage hits all pods in the same way, so removing them helps nobody and takes the fallback away.
+
+**Why the others lose.**
+- **A** hides the problem for short outages, and also keeps pods that really are broken in service for 30 minutes.
+- **B** lowers the chance but keeps the design fault. A network problem on your side fails both checks, and every pod leaves again. It also pays for model calls all day.
+- **C** is worse. Now the provider's outage restarts every pod again and again, cutting off any answer still in progress.
+
+**Level 4 answer.** I would limit readiness to what the pod owns, such as loaded configuration and saved answers, because the pod can still serve customers when the model is down. Provider health becomes a metric with its own alert, and a circuit breaker in the model client switches to saved answers or a second, already evaluated model. I'd prove it by blocking the provider in a test environment and checking that customers see the saved answers within a minute.
+
+**Follow-up twist.** *One pod out of twelve has an expired credential, so only its model calls fail.* Now the fault does belong to the pod. Let the pod report itself not ready after its own calls fail with a credential error while the shared metric shows the provider is healthy, and limit how many pods may do this at once.
+
+**Review:** [Five settings people get wrong](./22-production-runbook-for-ai-systems.md#five-settings-people-get-wrong) · [Runbook 1: provider outage](./22-production-runbook-for-ai-systems.md#runbook-1-provider-outage-or-rate-limits)
+
+</details>
+
+---
+
+### 21. The restore that brought people back
+
+**[Arch · D6 · SJR · ~150 s]**
+
+**Situation.** A recruitment platform lets managers search candidates with an AI assistant. At 14:00 the search index is damaged by a failed upgrade. The team restores last night's 02:00 snapshot in 20 minutes, and the assistant is ready to go live again. Then an engineer remembers that candidates can delete their profile at any time. The profile database is healthy and up to date. About 60 candidates deleted their profiles since 02:00, and 15 managers lost access to some departments. Hiring managers are waiting, and the head of product says "switch it on, we will clean up tonight".
+
+**Constraints.** Deletion requests are a legal duty. A full rebuild of the index takes five hours. The index sync normally reads changes from the profile database.
+
+**Your task.** Do you switch it on? What do you do now, and what do you change for next time?
+
+<details><summary>Model answer</summary>
+
+**Decision.** Not yet. Replay today's deletions and access changes first, which should take minutes, check them, and then switch on.
+
+**Binding constraint.** A restore undoes deletions. Going live now would show 60 people who asked to be removed, and would let 15 managers see departments they may no longer see.
+
+**Tempting but weaker answers.**
+- *Switch on and clean up tonight.* Exposure starts with the first search, and it was known in advance.
+- *Rebuild from scratch.* Correct data, but five hours of outage for a problem that a short replay solves.
+- *Only run the normal sync.* It may be enough, but many syncs copy new and changed rows and never notice a row that has gone. Check before you trust it.
+
+**Level 4 answer.** I would keep search off and tell managers it will be back shortly. The database is healthy, so I'd compare all profile IDs in the index with those in the database, remove what no longer exists, reapply current access rules, and then sync the other changes since 02:00. Before going live I'd search for several deleted candidates, and as an affected manager, and expect to find nothing. For next time, I'd check access against the live database at query time, so an old index cannot widen access, keep a deletion log outside the systems being restored, and add "replay deletions" as a required step in a recovery drill twice a year.
+
+**Follow-up twist.** *The profile database was damaged too, and was restored from the same night.* Now nothing in the system knows who left today. Only a separate record can help: the deletion log, email confirmations or request logs. Without one, keep search closed until those requests are recovered, and bring in the privacy team.
+
+**Review:** [The restore that brings back deleted data](./22-production-runbook-for-ai-systems.md#the-restore-that-brings-back-deleted-data) · [Residency applies to derived data too](./07-data-rights-residency-and-agent-autonomy.md#residency-applies-to-derived-data-too)
+
+</details>
+
+---
+
+### 22. Three hundred pages, one database
+
+**[Arch · D3 · MCQ · ~90 s]**
+
+**Situation.** A retailer runs 70 services. When the stock database failed on Sunday, on-call received 312 pages in nine minutes and needed 25 minutes to see that they had one cause. A vendor offers an AI product that "learns to correlate alerts", for $9,000 a month, and needs six months of labelled incidents. The company has 11 labelled incidents. It does have distributed tracing on every service, and alerts carry service and cluster labels.
+
+**Constraints.** The next sale is in five weeks. Real, separate failures must not be hidden.
+
+**Your task.** What do you do before the sale?
+
+- A. Buy the product now, so that it can start learning from the sale's incidents
+- B. Group alerts by service and time, then by a dependency map built from the traces, and keep every alert attached
+- C. Send all alerts to a language model every minute, and page only on its summary
+- D. Turn off alerts for all services except databases and payments until the sale is over
+
+<details><summary>Model answer</summary>
+
+**Best: B.**
+
+**Binding constraint.** Five weeks and 11 labelled incidents. A model that learns from examples has nothing to learn from, but the traces already show who depends on whom.
+
+**Why the others lose.**
+- **A** may suit them later. With 11 examples it cannot be trained or judged in time.
+- **C** puts a slow, unpredictable step in front of the pager. If the model is down or wrong, nobody is woken.
+- **D** ends the noise by ending the monitoring, just before the busiest week.
+
+**Level 4 answer.** I would group in two steps, because the needed knowledge is already in our traces. First, group by service and cluster within a short window. Then walk the dependency map, so that an alerting service with no alerting dependency below it is shown as the likely cause, with the others listed under it. No alert is deleted, only attached. I'd replay Sunday's 312 pages and all 11 past incidents, and accept it only if Sunday becomes one or two pages and no separate incident disappears. Each new incident gets labelled, so we can judge the vendor fairly next year.
+
+**Follow-up twist.** *During the replay, two unrelated failures happen at once, and both affect checkout.* The map should give two causes, with checkout listed under both. If your grouping puts each alert into exactly one incident, one of the two causes can be missed, so allow an alert to belong to several.
+
+**Review:** [Grouping alerts](./23-aiops-using-ai-to-run-it-systems.md#grouping-alerts-from-hundreds-to-one) · [Build or buy](./23-aiops-using-ai-to-run-it-systems.md#build-or-buy)
+
+</details>
+
+---
+
+### 23. The restart that always works
+
+**[Eng · D4 · MCQ · ~90 s]**
+
+**Situation.** An operations agent may restart a pod when memory passes 90%. It checks that memory is normal afterwards, and it has a 100% success record. Last month it restarted the pricing service 4 times. This month it was 61 times, and in the last week almost every 90 minutes. Each restart drops about 40 requests. No alert has fired, and the dashboard shows a healthy service. A sale with three times the traffic starts in ten days.
+
+**Constraints.** The service must stay up until the sale. Only one developer knows it well.
+
+**Your task.** What is the best next step?
+
+- A. Give the agent permission to raise the memory limit as well, so that restarts are needed less often
+- B. Switch the agent off today, so that the real problem becomes visible and gets priority
+- C. Keep the restarts for now, limit how many are allowed, and open an urgent ticket for the leak with the restart history
+- D. Let the agent read the service's code and propose a fix, since it has the most data about the problem
+
+<details><summary>Model answer</summary>
+
+**Best: C.**
+
+**Binding constraint.** The agent measures whether the *action* worked, and nobody measures whether the *problem* is going away. The trend from 4 to 61 is the signal. At three times the traffic, a leak that takes 90 minutes to fill could take about 30.
+
+**Why the others lose.**
+- **A** gives an automatic process more power to hide the same fault, and the leak fills the larger limit too.
+- **B** turns a hidden problem into an outage, ten days before the sale, with nothing ready to replace it.
+- **D** might help the developer, but it is not the next step. It skips the owner and leaves the restarts unlimited.
+
+**Level 4 answer.** I would keep the restarts as a temporary measure, because they are holding the service up, and make them visible and limited: at most 20 a day, after which a person is paged. Today I'd open an urgent ticket with the restart times and the release that came before the increase, and compare memory growth between those two versions. If the leak is not fixed three days before the sale, we roll back to the version from last month. The lasting rule is that the same automatic fix used three times in a week opens a ticket by itself.
+
+**Follow-up twist.** *Rolling back is impossible because of a database change.* Then plan the sale around the leak: run more pods, restart them one at a time on a schedule with connections drained first, and load-test that at three times the traffic. It is still temporary, so the ticket stays open.
+
+**Review:** [Automated remediation](./23-aiops-using-ai-to-run-it-systems.md#automated-remediation-earning-the-right-to-act) · [Agent autonomy envelopes](./07-data-rights-residency-and-agent-autonomy.md#agent-autonomy-envelopes)
+
+</details>
+
+---
+
+### 24. The tool that scored 90%
+
+**[Arch · D6 · MCQ · ~90 s]**
+
+**Situation.** Your team tested a root-cause assistant on 40 past incidents, and it named the right cause in 36. Management wants to roll it out to all on-call teams. You look at the test. Each incident was given to the tool as its ticket, including the final title. The tool can also search the company wiki, where the incident reviews are kept. In a two-week live trial, on-call engineers rated it useful in 3 of 14 incidents.
+
+**Constraints.** The contract must be signed or dropped in three weeks. Engineers will ignore a tool that wastes their time during an incident.
+
+**Your task.** What do you recommend?
+
+- A. Roll out now, because 36 of 40 is strong evidence and 14 live incidents are too few to judge
+- B. Drop the tool, because the live trial shows that the product does not work
+- C. Roll out to one team, and ask engineers to give the tool better descriptions of each incident
+- D. Run the 40 incidents again with data cut at the first page and no access to the reviews, then decide
+
+<details><summary>Model answer</summary>
+
+**Best: D.**
+
+**Binding constraint.** The test contained the answers. A title such as "Connection pool exhausted in checkout" is the root cause, and the reviews explain it in full. The 90% measures reading, not diagnosis.
+
+**Why the others lose.**
+- **A** trusts the leaked number over the honest one. Fourteen incidents are few, but they are the only fair evidence so far.
+- **B** may turn out right. But "rated useful" is not the same as "found the cause", and a fair test costs a few days.
+- **C** moves the work to people in the middle of an incident, and still does not say whether the tool works.
+
+**Level 4 answer.** I would not sign on this result, because the titles and reviews gave away the cause. This week I'd replay the same 40 incidents using only alerts, logs, metrics and changes from before the first page, with the reviews removed from search, plus 20 quiet periods where the right answer is "nothing is wrong". I'd agree the pass mark before running it: for example, the true cause among the first three ideas in half of the cases, and confidently wrong in fewer than one in ten. If it passes, one team uses it, read-only, for a month.
+
+**Follow-up twist.** *In the fair test it finds the cause in only 30%, but it collects the right evidence in 85% of incidents within a minute.* That can still be worth paying for. Buy or build the evidence collection, switch off the "root cause" line, and compare the price with writing those lookups yourself.
+
+**Review:** [Proving that it works](./23-aiops-using-ai-to-run-it-systems.md#proving-that-it-works) · [Diagnosing with an LLM](./23-aiops-using-ai-to-run-it-systems.md#diagnosing-with-an-llm)
+
+</details>
+
+---
+
+### 25. The fallback with no room
+
+**[Arch · D1 · MCQ · ~90 s]**
+
+**Situation.** A bank's assistant sends 900 requests a minute to its main model, at about 2,400 tokens each. A second provider is set up as fallback. It has passed the same evaluation and is approved for customer data. In a planned test, traffic moves to the second provider, and within seconds most requests fail with 429 errors. Its limit is 800,000 tokens a minute. About 40% of the requests are background document tagging that can wait a day. Customer questions carry eight retrieved passages; the evaluation shows that with three passages, at about 1,400 tokens, quality falls by only one point.
+
+**Constraints.** A higher limit takes at least four weeks. The main provider has had two outages this quarter.
+
+**Your task.** What do you put in place this week?
+
+- A. Retry failed requests with increasing delays, so that all of them get through in the end
+- B. During fallback, pause the background tagging and send customer questions with three passages
+- C. Split traffic evenly between both providers all the time, so that the second is always warm
+- D. Add a third provider, so that the load is shared when the main one is down
+
+<details><summary>Model answer</summary>
+
+**Best: B.**
+
+**Binding constraint.** Tokens per minute at the second provider:
+
+```
+All traffic:                 900 × 2,400 = 2,160,000 a minute  → limit covers 37%
+Customer questions only:     540 × 2,400 = 1,296,000           → still too much
+With three passages:         540 × 1,400 =   756,000           → fits, at about 95% of the limit
+```
+
+**Why the others lose.**
+- **A** cannot help. Demand is 2.7 times the limit for the whole outage, so retries only make the queue longer and add load.
+- **C** fails too: half of the traffic is 1,080,000 tokens a minute, which is already above the limit on a normal day.
+- **D** may be a good plan for next quarter. It needs evaluation, a contract and data approval, not a week.
+
+**Level 4 answer.** I would define a smaller "fallback mode", because the second provider can carry the important traffic but not all of it. At the gateway, fallback pauses tagging, uses three passages, and shows a help page to anything above 95% of the limit instead of letting it fail slowly. I'd ask for the higher limit today, and repeat the test at peak time next week. The rule I'd add to our checklist: a fallback counts only when its *capacity* has been tested, not just its quality.
+
+**Follow-up twist.** *The second provider's limit is 400,000 tokens, not 800,000.* Even the short version fits only about 285 of 540 questions a minute. Now you must choose who is served: for example, signed-in customers with account problems first, and saved answers or a phone line for the rest. That is a business decision, so agree it with product before the outage.
+
+**Review:** [Runbook 1: provider outage](./22-production-runbook-for-ai-systems.md#runbook-1-provider-outage-or-rate-limits) · [Hosted API capacity](./15-inference-capacity-planning.md#hosted-api-capacity-rate-limits-and-reserved-throughput)
+
+</details>
+
+---
+
+### 26. Where the hour goes
+
+**[Arch · D5 · SJR · ~150 s]**
+
+**Situation.** A logistics company has 40 incidents a month with a median length of 60 minutes: 8 to notice, 12 to reach the right team, 25 to find the cause, 10 to fix and 5 to confirm. The mean is 95 minutes. The operations director has budget for one project this quarter and likes an AI diagnosis tool that costs $6,000 a month and promises to "cut diagnosis time by 40%". An engineer suggests a dull alternative: record an owner for every service and send alerts straight to that team. She thinks it cuts "reach the right team" from 12 minutes to 3, for three weeks of work.
+
+**Constraints.** One project this quarter. The director wants a number to report. Two people work on a typical incident.
+
+**Your task.** Which project do you choose, and how do you explain it?
+
+<details><summary>Model answer</summary>
+
+**Decision.** Do the ownership work first, and test the AI tool on past incidents in the meantime.
+
+**Binding constraint.** The two savings are almost the same size, but one is far more certain and has no monthly bill.
+
+| | Saves per typical incident | Cost | Certainty |
+|---|---|---|---|
+| AI diagnosis | 40% of 25 = 10 minutes | $6,000 a month | A vendor's claim, not tested here |
+| Service ownership | 12 − 3 = 9 minutes | Three weeks, once | An estimate, easy to check on past incidents |
+
+**Tempting but weaker answers.**
+- *Buy the tool, 10 is more than 9.* The difference is smaller than the doubt in either number. A 40% cut in one phase is also only about 17% of the whole incident.
+- *Do both.* There is budget for one, and with two changes at once you could not say which one helped.
+- *Judge it by the mean.* The mean of 95 against a median of 60 shows that a few long incidents dominate. They may need something else entirely.
+
+**Level 4 answer.** I would choose ownership, because it saves about as much time for a one-off cost, and because the AI tool would need that same data to be useful. To check the estimate, I'd take the last 40 incidents and count how often the first team paged was the wrong one. I'd report the median time to reach the right team each month, and read the five longest incidents to see what they have in common. Meanwhile we replay 30 past incidents through the AI tool, with data cut at the first page, so that next quarter's decision rests on our own evidence.
+
+**Follow-up twist.** *The five longest incidents each lasted over six hours, and in all of them the cause was found within 20 minutes. The rollback failed.* Then neither project comes first. Test rollbacks and make them fast, because that is where the worst hours go.
+
+**Review:** [Measure the effect](./23-aiops-using-ai-to-run-it-systems.md#measure-the-effect) · [A rollout plan](./23-aiops-using-ai-to-run-it-systems.md#a-rollout-plan)
+
+</details>
+
+---
+
 ## Navigation
 
-**Previous:** [Assessment question bank](./08-assessment-question-bank.md) · **Related:** [Assessment playbook](./00-assessment-playbook.md) · [Timed scenario drills](./05-timed-scenario-drills.md) · [AI system design walkthroughs](./11-ai-system-design-walkthroughs/index.md)
+**Previous:** [Assessment question bank](./08-assessment-question-bank.md) · **Next:** [Production runbook for AI systems](./22-production-runbook-for-ai-systems.md) · **Related:** [Assessment playbook](./00-assessment-playbook.md) · [Timed scenario drills](./05-timed-scenario-drills.md) · [AI system design walkthroughs](./11-ai-system-design-walkthroughs/index.md)

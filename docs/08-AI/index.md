@@ -61,6 +61,8 @@ For prompting in particular, the [Prompting techniques catalogue](./ai-engineeri
 | 12 | [AI governance and control plane](./ai-engineering-architecture/04-ai-governance-and-control-plane.md) | How do 50 teams use AI safely through one gateway? |
 | 13 | [Data rights, residency and agent autonomy](./ai-engineering-architecture/07-data-rights-residency-and-agent-autonomy.md) | Where may data go, and how much may an agent do alone? |
 | 14 | [AI platforms, low-code and build vs buy](./ai-engineering-architecture/03-ai-platforms-low-code-build-vs-buy.md) | Should we build, buy or use low-code? |
+| 15 | [Production runbook for AI systems](./ai-engineering-architecture/22-production-runbook-for-ai-systems.md) | How do I deploy, alert on, repair and recover an AI service? |
+| 16 | [AIOps: using AI to run IT systems](./ai-engineering-architecture/23-aiops-using-ai-to-run-it-systems.md) | How can AI reduce alert noise and help fix incidents safely? |
 
 Optional, by need: [Voice and multimodal systems](./ai-engineering-architecture/14-voice-and-multimodal-systems.md) and [Classic ML basics](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md) (machine learning metrics and small models).
 
@@ -74,7 +76,7 @@ Optional, by need: [Voice and multimodal systems](./ai-engineering-architecture/
 2. [AI system design walkthroughs](./ai-engineering-architecture/11-ai-system-design-walkthroughs/index.md): six full designs worked through the way an interview expects.
 3. [Timed scenario drills](./ai-engineering-architecture/05-timed-scenario-drills.md): practise answering under time pressure.
 4. [Assessment question bank](./ai-engineering-architecture/08-assessment-question-bank.md): questions by domain with model answers.
-5. [Assessment scenario bank](./ai-engineering-architecture/21-assessment-scenario-bank.md): 18 longer, vendor-neutral cases, each with a twist.
+5. [Assessment scenario bank](./ai-engineering-architecture/21-assessment-scenario-bank.md): 26 longer, vendor-neutral cases, each with a twist.
 6. [Portfolio projects and staying current](./ai-engineering-architecture/19-portfolio-projects-and-staying-current.md): projects that prove the skills and how to keep up.
 
 Fill gaps from Track 2 as the drills expose them; every topic page ends with interview questions and answers.
