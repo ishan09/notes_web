@@ -1286,7 +1286,7 @@ User: How about his wife?
 
 ## 10.7 Reranking
 
-*In this section*: how a cross-encoder reranker reorders candidates, and when it is worth its latency.
+*In this section*: how a cross-encoder reranker reorders candidates, when it is worth its latency, reranking by recency, and how reranking for a model differs from reranking for a search page.
 
 A **cross-encoder** scores (query, chunk) pairs jointly rather than comparing pre-computed vectors. It is far
 more accurate and far more expensive — hence the two-stage design:
@@ -1382,6 +1382,64 @@ def llm_rerank(question: str, chunks: list[str], keep: int = 5) -> list[str]:
     ids = json.loads(r.content[0].text)["ranked_ids"]
     return [chunks[i] for i in ids if 0 <= i < len(chunks)][:keep]   # guard against bad ids
 ```
+
+#### Two more kinds of reranking
+
+*In this part*: reranking by time, so newer documents rank higher, with a runnable example; and why reranking for a model's context differs from reranking for a search results page.
+
+**1. Reranking by time (recency).** Sometimes the *newest* relevant document is the right one, even when an older one matches the words better. After retrieval, multiply each relevance score by a **decay** that shrinks with age, then re-sort.
+
+| Use it for | Why |
+|---|---|
+| News and market updates (stock analysis) | Yesterday's report beats last year's on the same topic |
+| "Chat with your email" or tickets | "What did finance say about the budget?" usually means the latest thread |
+| Policies, prices and docs with versions | The current version should win (filter out superseded versions first, §10.6.2) |
+
+**When not to**: reference material where age says nothing about correctness (laws still in force, API references, how-to guides), or when the user asks for history ("what did we decide in 2024?").
+
+```python
+"""Rerank by relevance AND recency: score x 0.5 ** (age / half-life)."""
+from datetime import date
+
+today = date(2026, 12, 20)
+results = [  # (email subject, relevance score from search, date sent)
+    ("Q3 budget approved",           0.91, date(2026, 9, 2)),
+    ("Budget: revised Q4 numbers",   0.84, date(2026, 12, 18)),
+    ("Budget kickoff meeting notes", 0.88, date(2026, 11, 5)),
+]
+
+def recency_rerank(items, half_life_days):
+    def score(item):
+        _, relevance, sent = item
+        age = (today - sent).days
+        return relevance * 0.5 ** (age / half_life_days)   # halves every half_life_days
+    return [(s, round(score((s, r, d)), 3)) for s, r, d in sorted(items, key=score, reverse=True)]
+
+print("Relevance only :", [s for s, _, _ in sorted(results, key=lambda x: -x[1])])
+print("Half-life 30 d :", recency_rerank(results, 30))
+print("Half-life 365 d:", recency_rerank(results, 365))
+```
+
+Output:
+
+```text
+Relevance only : ['Q3 budget approved', 'Budget kickoff meeting notes', 'Budget: revised Q4 numbers']
+Half-life 30 d : [('Budget: revised Q4 numbers', 0.802), ('Budget kickoff meeting notes', 0.311), ('Q3 budget approved', 0.073)]
+Half-life 365 d: [('Budget: revised Q4 numbers', 0.837), ('Budget kickoff meeting notes', 0.808), ('Q3 budget approved', 0.74)]
+```
+
+**How to read it**: on relevance alone, the three-month-old "Q3 budget approved" email ranks first. With a 30-day half-life, the email from two days ago jumps to the top and the old one drops to 0.073. Even a gentle 365-day half-life moves the newest email up, because the relevance scores were close. The **half-life is the knob**: short for news and chat, long or none for reference material. Tune it on eval questions that have a known "right" date. The additive boost in the [metadata card (§10.6.2)](#1062-metadata-card-what-why-when-how-alternatives) is a softer version of the same idea.
+
+**2. Reranking for a search page vs reranking for a model's context.**
+
+| | Search results page | Context for a model (RAG) |
+|---|---|---|
+| **Who reads the list** | A person, top to bottom | A model, all at once |
+| **What matters most** | The **exact rank**: result 1 gets far more clicks than result 5 | **Which** chunks get in. The exact order matters less, but it still matters |
+| **Why order still matters** | — | Models use the start and end of a long context better than the middle ("lost in the middle") |
+| **So you…** | Optimise top-position metrics such as [MRR](../ai-glossary.md#mrr-mean-reciprocal-rank) (mean reciprocal rank) and NDCG (normalised discounted cumulative gain) | Optimise recall@k for the chunks you keep, then **order for attention**: best chunk first, second-best last (§8.2.2) |
+
+In short: for search, get position 1 right; for RAG, get the right **set** into the context, then put the strongest evidence at the edges.
 
 ---
 
