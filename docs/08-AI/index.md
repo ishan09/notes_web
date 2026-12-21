@@ -74,6 +74,7 @@ Optional, by need: [Voice and multimodal systems](./ai-engineering-architecture/
 2. [AI system design walkthroughs](./ai-engineering-architecture/11-ai-system-design-walkthroughs/index.md): six full designs worked through the way an interview expects.
 3. [Timed scenario drills](./ai-engineering-architecture/05-timed-scenario-drills.md): practise answering under time pressure.
 4. [Assessment question bank](./ai-engineering-architecture/08-assessment-question-bank.md): questions by domain with model answers.
-5. [Portfolio projects and staying current](./ai-engineering-architecture/19-portfolio-projects-and-staying-current.md): projects that prove the skills and how to keep up.
+5. [Assessment scenario bank](./ai-engineering-architecture/21-assessment-scenario-bank.md): 18 longer, vendor-neutral cases, each with a twist.
+6. [Portfolio projects and staying current](./ai-engineering-architecture/19-portfolio-projects-and-staying-current.md): projects that prove the skills and how to keep up.
 
 Fill gaps from Track 2 as the drills expose them; every topic page ends with interview questions and answers.
