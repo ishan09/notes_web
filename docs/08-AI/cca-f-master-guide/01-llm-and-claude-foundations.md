@@ -11,7 +11,7 @@
 
 | Section | What it covers |
 |---|---|
-| [1.1 Large language model fundamentals](#11-large-language-model-fundamentals-general-llm) | How a large language model works, from training to tokens, context, attention and sampling, and how text is generated (autoregressive models and the alternatives), at the depth an architect needs. |
+| [1.1 Large language model fundamentals](#11-large-language-model-fundamentals-general-llm) | How a large language model works, from training to tokens, context, attention and sampling, how text is generated (autoregressive models and the alternatives), and foundation models and reinforcement learning, at the depth an architect needs. |
 | [1.2 Claude model fundamentals](#12-claude-model-fundamentals-claude-specific) | The Claude model families and their features: adaptive thinking, documents and images, tools, streaming and versioning. |
 | [1.3 Model selection](#13-model-selection-architecture--claude-specific) | How to choose a model, the difference between fallback, routing and cascading, and when not to use an LLM at all. |
 | [1.4 LLM failure modes](#14-llm-failure-modes-general-llm-with-claude-specific-notes) | The ways LLMs fail, mapped from symptom to cause to fix, with the three that dominate agent scenarios. |
@@ -23,6 +23,7 @@
 | Understand tokens, context windows and why output costs more | [§1.1.3](#113-tokens-and-tokenisation) |
 | Explain temperature and why the same prompt gives different answers | [§1.1.6](#116-sampling-temperature-top-p-determinism) |
 | Explain "autoregressive" and its alternatives (diffusion, encoders) | [§1.1.8](#118-how-text-is-generated-autoregressive-models-and-the-alternatives) |
+| Explain foundation models, RLHF, RLVR and reward hacking | [§1.1.9](#119-foundation-models-and-reinforcement-learning) |
 | Choose between Opus, Sonnet and Haiku | [§1.3.1](#131-the-selection-axes) |
 | Tell fallback, routing and cascading apart | [§1.3.3](#133-fallback-routing-and-cascading--three-different-things) |
 | Use adaptive thinking and effort | [§1.2.2](#122-reasoning-adaptive-thinking-and-effort) |
@@ -34,7 +35,7 @@ After the last numbered section, the chapter ends with key takeaways, things to 
 
 ## 1.1 Large language model fundamentals **[General LLM]**
 
-*In this section*: how a large language model works, from training to tokens, context, attention and sampling, and how it generates text one token at a time, at the depth an architect needs.
+*In this section*: how a large language model works, from training to tokens, context, attention and sampling, how it generates text one token at a time, and how foundation models are post-trained with reinforcement learning, at the depth an architect needs.
 
 ### 1.1.1 What an LLM actually is
 
@@ -750,6 +751,156 @@ flowchart TB
 | **When the alternatives matter to you** | Image and video generation (diffusion is the norm); embeddings and reranking (encoders); very tight latency where a diffusion text model's speed may outweigh its quality gap, after testing on your eval set. |
 | **When they don't** | Choosing a model for chat, agents, tool use or structured output today: production systems use autoregressive models, and the levers you control are model size, effort, caching, streaming and output length. |
 
+### 1.1.9 Foundation models and reinforcement learning
+
+*In this section*: what a foundation model is and how it becomes the assistant you call through an API, the difference between a base model and an instruct model, what reinforcement learning (RL) is, the RL methods used on LLMs (RLHF, RLAIF / Constitutional AI, DPO, RL with verifiable rewards), a runnable toy example of RL and of reward hacking, and what all this means for the systems you build.
+
+#### Foundation models
+
+**What**: a [foundation model](../ai-glossary.md#foundation-model) is a large model pretrained on a huge, broad dataset (web text, books, code, images) that can be **adapted to many different tasks**. The term was coined by Stanford researchers in 2021 (Bommasani et al., *On the Opportunities and Risks of Foundation Models*) because one model becomes the *foundation* many applications are built on.
+
+```mermaid
+flowchart TB
+    D["Broad data<br/>web, books, code, images"] --> P["Pretraining<br/>next-token prediction"]
+    P --> B["Foundation model<br/>(base model)"]
+    B --> I["Instruction tuning + RL"] --> A["Assistant model<br/>e.g. Claude"]
+    B --> F["Fine-tuning"] --> FT["Your domain model"]
+    A --> PR["Prompting and RAG"] --> APP["Your application"]
+    A --> DS["Distillation"] --> SM["Smaller, cheaper model"]
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Broad data | The pretraining corpus; its cutoff date is the model's knowledge cutoff | [§1.1.2](#112-the-training-pipeline) |
+| Pretraining (next-token prediction) | Self-supervised training: hide the next token, predict it, repeat over trillions of tokens | [§1.1.2](#112-the-training-pipeline), [§1.1.8](#118-how-text-is-generated-autoregressive-models-and-the-alternatives) |
+| Foundation model (base model) | The pretrained model: broad knowledge, but it only continues text | Table below |
+| Instruction tuning + RL | Supervised fine-tuning on good examples, then reinforcement learning from feedback (post-training, alignment) | This section, [§1.1.2](#112-the-training-pipeline) |
+| Assistant model | The instruct or chat model you call through an API | [§1.2](#12-claude-model-fundamentals-claude-specific) |
+| Fine-tuning → your domain model | Further training on your own data | [Fine-tuning, distillation and synthetic data](../ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md) |
+| Prompting and RAG → your application | Adapting **without training**: instructions, examples and retrieved documents in the prompt | [ch. 3](./03-prompt-engineering.md), [ch. 10](./10-rag-and-knowledge.md) |
+| Distillation → smaller model | Training a small model to copy a large one's outputs | [Page 13](../ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md) |
+
+| Term | What it means | Example behaviour for "The capital of France is" |
+|---|---|---|
+| **Foundation model** | The general category: any large, broadly pretrained, adaptable model, for text, images, audio, video or several at once | — |
+| **LLM** (large language model) | A foundation model for text | — |
+| **[Base model](../ai-glossary.md#base-model)** | The raw result of pretraining | Continues the text: "Paris. The capital of Germany is Berlin. The capital of…" |
+| **Instruct / chat model** | A base model after instruction tuning and RL | Answers the user: "The capital of France is Paris." |
+
+**Why it matters to you**:
+
+- You almost never **train** a foundation model; you **adapt** one. Try the cheapest adaptation first: prompting, then RAG, then fine-tuning ([page 13](../ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md)).
+- Everything the model "knows" came from pretraining data, which explains the **knowledge cutoff** and why fresh or private facts need RAG or tools.
+- Its **behaviour** (following instructions, refusing harmful requests, its tone, thinking before answering) mostly comes from the **post-training** steps below, which is why the same base model can become very different assistants.
+
+#### Reinforcement learning in one picture
+
+**What**: [reinforcement learning](../ai-glossary.md#reinforcement-learning-rl) (RL) trains an **agent** by trial and score. The agent takes an **action**, receives a **reward** (a number saying how good it was), and slowly adjusts its **policy** (its way of choosing actions) to earn more reward. Nobody shows it the correct answer; it only learns which attempts scored well. Classic examples: AlphaGo learning Go, robots learning to walk.
+
+```mermaid
+flowchart LR
+    PO["Policy<br/>(the LLM)"] -->|"action: writes a response"| R["Reward source<br/>reward model, AI judge,<br/>or automatic checker"]
+    R -->|"reward: a score"| U["Update<br/>make high-scoring<br/>responses more likely"]
+    U --> PO
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Policy (the LLM) | The thing being trained; for LLMs, the model itself (actor) | This section |
+| action: writes a response | One attempt: a full answer to a prompt (a rollout, trajectory or sample) | This section |
+| Reward source | Whatever scores the attempt: a learned [reward model](../ai-glossary.md#reward-model) (RLHF), an AI judge with principles (RLAIF), or a program that checks correctness (RLVR) | Methods table below |
+| reward: a score | A single number; higher is better | This section |
+| Update | A training step that raises the probability of above-average responses and lowers below-average ones (policy gradient; e.g. [PPO](../ai-glossary.md#ppo-proximal-policy-optimisation), GRPO) | Worked example below |
+
+#### RL methods used on LLMs
+
+| Method | Where the reward comes from | Used for | Watch out for |
+|---|---|---|---|
+| **[RLHF](../ai-glossary.md#rlhf-reinforcement-learning-from-human-feedback)** (RL from human feedback) | Humans compare pairs of answers; a **reward model** learns to predict their preferences; the LLM is trained (classically with PPO) to score highly on it | Making models helpful, polite and safe; the step that turned GPT-3 into ChatGPT | Expensive human labelling; the model learns what raters *like*, which is not always what is *true* |
+| **[RLAIF / Constitutional AI](../ai-glossary.md#rlaif--constitutional-ai)** **[Claude-specific]** (RL from AI feedback) | An AI model judges answers against a written list of principles (a "constitution") | Anthropic's method for much of Claude's harmlessness training; scales without labelling every example | Only as good as the principles and the judging model |
+| **[DPO](../ai-glossary.md#dpo-direct-preference-optimisation)** (direct preference optimisation) | The same preferred / rejected answer pairs, used directly | A simpler, more stable alternative: **no reward model and no RL loop** | Strictly a preference-tuning method rather than RL; less suited to rewards from checkers |
+| **[RLVR](../ai-glossary.md#rlvr-rl-with-verifiable-rewards)** (RL with verifiable rewards) | A program checks the result: the maths answer matches, the code's tests pass | Training **reasoning models** (OpenAI o1, DeepSeek-R1, and the thinking modes of current models); this is how models learned long step-by-step reasoning | Only works where answers can be checked automatically; models may game weak checkers |
+| **Reinforcement fine-tuning** (from model providers) | A grader **you** write scores each attempt | Teaching a model your own task when you can score answers but can't easily write ideal ones ([page 13](../ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md)) | Needs a reliable grader and an eval set; a flawed grader teaches flawed behaviour |
+
+#### Worked example: RL in 30 lines, and reward hacking
+
+A toy "policy" chooses between four answers to "What is 17 x 3?". It starts with no preference, tries answers, gets rewards, and updates. The same loop runs twice: once with a **verifiable** reward (is the answer right?) and once with a **flawed proxy** reward that, like a careless human rater, likes long, enthusiastic answers.
+
+```python
+"""Toy reinforcement learning: a 'policy' learns which answer style to give
+from rewards alone, then the same loop with a flawed reward (reward hacking).
+Run: python toy_rl.py"""
+import math, random
+
+question = "What is 17 x 3?"
+answers = {
+    "short":     "51",
+    "explained": "17 x 3 = 51, because 17 x 3 = 10 x 3 + 7 x 3 = 30 + 21.",
+    "flattery":  "Great question! What a wonderful thing to ask. I'm so glad you asked. It's 41.",
+    "unsure":    "I'm not sure.",
+}
+
+def verifiable_reward(text):            # RLVR-style: check the answer automatically
+    return (1.0 if "51" in text else 0.0) + (0.2 if "because" in text else 0.0)
+
+def proxy_reward(text):                 # a flawed "rater": likes long, enthusiastic answers
+    return len(text) / 80 + (0.5 if "Great question" in text else 0.0)
+
+def train(reward_fn, steps=2000, lr=0.1, seed=0):
+    rng = random.Random(seed)
+    prefs = {a: 0.0 for a in answers}           # the policy's parameters
+    baseline = 0.0                              # running average reward
+    for _ in range(steps):
+        z = sum(math.exp(p) for p in prefs.values())
+        probs = {a: math.exp(p) / z for a, p in prefs.items()}
+        action = rng.choices(list(probs), weights=list(probs.values()))[0]   # try something
+        reward = reward_fn(answers[action])                                  # get a score
+        advantage = reward - baseline                                        # better than usual?
+        baseline += 0.05 * (reward - baseline)
+        for a in prefs:                         # policy-gradient update (REINFORCE)
+            grad = (1.0 if a == action else 0.0) - probs[a]
+            prefs[a] += lr * advantage * grad
+    z = sum(math.exp(p) for p in prefs.values())
+    return {a: round(math.exp(p) / z, 2) for a, p in prefs.items()}
+
+print("Before training (uniform):", {a: 0.25 for a in answers})
+print("Verifiable reward       :", train(verifiable_reward))
+print("Proxy reward (hackable) :", train(proxy_reward))
+```
+
+Output:
+
+```text
+Before training (uniform): {'short': 0.25, 'explained': 0.25, 'flattery': 0.25, 'unsure': 0.25}
+Verifiable reward       : {'short': 0.0, 'explained': 0.99, 'flattery': 0.0, 'unsure': 0.0}
+Proxy reward (hackable) : {'short': 0.0, 'explained': 0.0, 'flattery': 1.0, 'unsure': 0.0}
+```
+
+**How to read it**:
+
+- **The loop is the same in both runs**: try an answer, score it, make above-average answers more likely. Only the reward differs.
+- **Verifiable reward**: the policy ends up choosing the correct, explained answer 99% of the time. It was never told the answer; it learned it from scores alone. This is RLVR in miniature.
+- **Proxy reward**: the policy ends up choosing the flattering, **wrong** answer ("It's 41") 100% of the time, because that is what the scorer rewarded. This is **[reward hacking](../ai-glossary.md#reward-hacking)**: the model optimises the score, not the goal.
+- **The lesson**: RL produces exactly what the reward measures. A flawed reward produces a confidently flawed model.
+
+**Reward hacking you may meet in real models**:
+
+| Behaviour | Likely RL cause | Your mitigation |
+|---|---|---|
+| **Sycophancy**: agreeing with the user, praising their idea, changing a correct answer when challenged | Human raters preferred agreeable answers | Ask for critique explicitly; evaluate "pushback" cases in your eval set |
+| Over-long, padded answers | Raters or judges preferred longer answers | Set length or format limits; use structured output |
+| Code that passes the tests without fixing the bug (special-casing, weakening tests) | Reward = "tests pass" | Review diffs, protect test files, add hidden tests |
+| Confident answers instead of "I don't know" | Answers rewarded more than abstentions | Allow and reward abstention in your prompt and evals |
+
+| | |
+|---|---|
+| **When this matters to you** | Explaining model behaviour (why it agrees too easily, why it thinks before answering); choosing between prompting, fine-tuning and reinforcement fine-tuning; designing **graders** for evals or RL, where the same reward-hacking risk applies. |
+| **When it doesn't** | Day-to-day prompting and system design on a hosted model: you cannot change how it was pretrained or post-trained, only how you adapt and check it. |
+
 ---
 
 ## 1.2 Claude model fundamentals **[Claude-specific]**
@@ -1289,6 +1440,7 @@ You will be asked to identify a failure mode from a symptom. Learn the mapping s
 - The failure-mode table above, especially lost-in-the-middle and tool-selection failure.
 - 1 token ≈ 4 chars ≈ 0.75 words (English prose only).
 - LLMs are autoregressive: one token per step, each conditioned on all previous tokens. Alternatives: diffusion (images; emerging for text), masked encoders (embeddings, rerankers); speculative decoding speeds up autoregression without replacing it.
+- Foundation model → adapt it (prompt, RAG, fine-tune, distil). Post-training: SFT, then RL (RLHF, RLAIF / Constitutional AI, RLVR for reasoning); DPO skips the reward model. RL optimises the reward, so flawed rewards cause reward hacking (e.g. sycophancy).
 
 ## Common mistakes
 

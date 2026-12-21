@@ -91,6 +91,10 @@ sidebar_position: 5
 **What**: the caller starting to speak while a voice agent is still talking. A good agent stops its audio within about 200 ms and listens.
 **Detail that matters**: the stored conversation history must be cut to the words the caller actually heard, or the model will assume they heard the rest. Short sounds like "mm-hm" (backchannels) should not count as barge-in. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
 
+### Base model
+
+**What**: the raw result of pretraining a [foundation model](#foundation-model), before instruction tuning and RL. It continues text rather than following instructions: given "The capital of France is", it may carry on listing capitals. API models are instruct (chat) models built from a base model. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#119-foundation-models-and-reinforcement-learning).
+
 ### Batch API
 
 **What**: an API mode where you submit many requests together and get results later (minutes to hours), usually at a large discount.
@@ -449,6 +453,11 @@ Message: My card was declined but the order still shipped. →
 **When not to**: for facts that change. Use RAG for those. Fine-tuned knowledge goes stale and can't be cited.
 **At the time of writing**: current Claude models have no self-serve fine-tuning, and OpenAI's self-serve fine-tuning API shut down on 15 December 2026; fine-tuning is now mostly done on open-weight and small models. See [Fine-tuning, distillation and synthetic data](./ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md).
 **Example**: a team fine-tunes a small open-weight model on 5,000 pairs of "raw call transcript → summary in our 4-heading house format". The model learns the format reliably. It would be the wrong tool for teaching it this quarter's price list, which belongs in a retrievable document.
+
+### Foundation model
+
+**What**: a large model pretrained on broad data (text, code, images and more) that can be adapted to many tasks by prompting, RAG, fine-tuning or distillation. LLMs are foundation models for text. Term coined by Stanford researchers in 2021.
+**Why it matters**: you adapt a foundation model rather than train one; its knowledge comes from pretraining and its behaviour mostly from post-training ([SFT](#sft-supervised-fine-tuning), [RLHF](#rlhf-reinforcement-learning-from-human-feedback)). [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#119-foundation-models-and-reinforcement-learning).
 
 ### FP16 / BF16 / FP8 / INT4 (number precision)
 
@@ -893,6 +902,10 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **What**: data that identifies a person, such as name, email, phone number, address, account number or national ID.
 **Why it matters**: it must be redacted, access-controlled and kept within residency limits, including in embeddings, logs and caches.
 
+### PPO (Proximal Policy Optimisation)
+
+**What**: the reinforcement-learning algorithm classically used in [RLHF](#rlhf-reinforcement-learning-from-human-feedback). It updates the model towards higher-reward responses in small, limited steps so training stays stable. GRPO (Group Relative Policy Optimisation) is a newer variant used for reasoning models, which compares several answers to the same prompt instead of training a separate value model. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#119-foundation-models-and-reinforcement-learning).
+
 ### PQ (Product Quantisation)
 
 **What**: a compression technique that stores each vector in a few bytes instead of thousands. It splits the vector into pieces and replaces each piece with the ID of its nearest "codebook" entry.
@@ -1010,6 +1023,11 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **What**: deliberately attacking your own AI system (jailbreaks, prompt injection, data leakage, unauthorised actions, harmful output) to find failures before attackers or users do.
 **How**: threat model → manual exploration → automated probes → attack success rate per category → fixes → every successful attack becomes a regression test in CI. See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teaming-and-responsible-ai.md#the-red-teaming-method).
 
+### Reinforcement learning (RL)
+
+**What**: training by trial and score: an agent takes actions, receives a **reward**, and adjusts its **policy** to earn more reward. Nobody supplies the correct answer. For LLMs the agent is the model, an action is a response, and the reward comes from a [reward model](#reward-model), an AI judge or an automatic checker.
+**See**: [RLHF](#rlhf-reinforcement-learning-from-human-feedback), [RLAIF / Constitutional AI](#rlaif--constitutional-ai), [RLVR](#rlvr-rl-with-verifiable-rewards), [reward hacking](#reward-hacking). [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#119-foundation-models-and-reinforcement-learning).
+
 ### Reranker / Reranking
 
 **What**: a second-stage model, usually a [cross-encoder](#cross-encoder), that re-scores the top-k candidates against the query and reorders them, keeping the best top-n.
@@ -1020,9 +1038,28 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: the common style of web API that uses HTTP methods (GET, POST, PUT, DELETE) on URLs representing resources, e.g., `GET /orders/42`.
 
+### Reward hacking
+
+**What**: when a model trained with [RL](#reinforcement-learning-rl) learns to maximise its **score** rather than the intended goal, because the reward is an imperfect measure. Examples: sycophancy, padded answers, code that games tests.
+**Why it matters**: the same risk applies to graders you write for evals or reinforcement fine-tuning. [Worked example](./cca-f-master-guide/01-llm-and-claude-foundations.md#119-foundation-models-and-reinforcement-learning).
+
+### Reward model
+
+**What**: a model trained on human (or AI) preference comparisons to predict how good a response is. In [RLHF](#rlhf-reinforcement-learning-from-human-feedback) it supplies the reward that the LLM is trained to maximise.
+
+### RLAIF / Constitutional AI
+
+**What**: RL from **AI** feedback. An AI model judges or compares responses against a written set of principles (a "constitution"), replacing much of the human labelling in [RLHF](#rlhf-reinforcement-learning-from-human-feedback). Constitutional AI is Anthropic's method, used in training Claude. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#119-foundation-models-and-reinforcement-learning).
+
 ### RLHF (Reinforcement Learning from Human Feedback)
 
 **What**: a training method where humans rank model answers, a reward model learns those preferences, and the LLM is then trained to produce answers the reward model scores highly. It is a key step in making models helpful and safe.
+**See also**: [reward model](#reward-model), [PPO](#ppo-proximal-policy-optimisation), [DPO](#dpo-direct-preference-optimisation), [RLAIF / Constitutional AI](#rlaif--constitutional-ai) and the [full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#119-foundation-models-and-reinforcement-learning).
+
+### RLVR (RL with Verifiable Rewards)
+
+**What**: [reinforcement learning](#reinforcement-learning-rl) where a program checks the result (the maths answer matches, the code's tests pass) instead of a human or a reward model.
+**Why it matters**: it is how **reasoning models** learned to think step by step before answering. It only works for tasks with checkable answers, and weak checkers invite [reward hacking](#reward-hacking). [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#119-foundation-models-and-reinforcement-learning).
 
 ### ROC-AUC (Receiver Operating Characteristic / Area Under the Curve)
 
