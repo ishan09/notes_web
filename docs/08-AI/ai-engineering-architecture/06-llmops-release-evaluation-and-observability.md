@@ -714,6 +714,8 @@ Treat the tests as weak evidence: the same model wrote both, so they share its a
 
 ## Navigation
 
+**Put it into practice:** [Production runbook for AI systems](./22-production-runbook-for-ai-systems.md) · [AIOps: using AI to run IT systems](./23-aiops-using-ai-to-run-it-systems.md)
+
 **Previous:** [Timed scenario drills](./05-timed-scenario-drills.md) · **Next:** [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md)
 
 **Related:** [Evals deep dive — the eval loop and its levers](./09-evals-deep-dive-tools-and-levers.md) · [CCA-F evaluation](../cca-f-master-guide/11-evaluation.md) · [Governance and control plane](./04-ai-governance-and-control-plane.md) · [Assessment question bank](./08-assessment-question-bank.md)

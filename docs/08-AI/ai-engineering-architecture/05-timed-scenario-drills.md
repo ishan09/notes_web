@@ -275,7 +275,7 @@ flowchart LR
 
 **More practice:** [Assessment question bank](./08-assessment-question-bank.md) — about 80 more questions in the real format (Conceptual, [SJR](../ai-glossary.md#sjr-situational-judgement-response) (Situational Judgement Response) and [MCQ](../ai-glossary.md#mcq-multiple-choice-question) (Multiple-Choice Question)) with model answers and the 0–4 scoring rubric.
 
-**Longer cases:** [Assessment scenario bank](./21-assessment-scenario-bank.md) — 18 vendor-neutral cases with model answers and follow-up twists.
+**Longer cases:** [Assessment scenario bank](./21-assessment-scenario-bank.md) — 26 vendor-neutral cases with model answers and follow-up twists.
 
 **Related:** [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md) · [CCA-F decision trees](../cca-f-master-guide/23-decision-trees.md)
 

@@ -126,6 +126,8 @@ commits to a branch and a **non-agentic** step opens the PR; control MCP loading
 
 ## 18.4 Production operations
 
+> **Going further:** the [production runbook for AI systems](../ai-engineering-architecture/22-production-runbook-for-ai-systems.md) has a tested version of this section, with alert rules, incident runbooks, a durable worker and a recovery drill.
+
 *In this section*: the dashboard, alerts, incident response, cost management and model changes in production.
 
 ### 18.4.1 The dashboard that matters

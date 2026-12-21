@@ -48,6 +48,11 @@ sidebar_position: 5
 **Why**: without one, each team holds its own provider keys, nobody knows total spend, and data rules are enforced only on paper.
 **Example**: an app calls the alias `chat-default@2026-10` with its own gateway key; the gateway checks its quota, routes to Claude on the Anthropic API (or the same model on a cloud platform if that is down) and records the tokens and cost against the app's team. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs/05-internal-ai-gateway.md).
 
+### AIOps (Artificial Intelligence for IT Operations)
+
+**What**: using statistics, machine learning and language models on operational data (metrics, logs, traces, alerts, changes) to detect, explain and fix problems faster.
+**Not the same as**: LLMOps (running systems that contain an LLM) or MLOps (training and running your own models). See [AIOps](./ai-engineering-architecture/23-aiops-using-ai-to-run-it-systems.md).
+
 ### ANN (Approximate Nearest Neighbour)
 
 **What**: a family of search algorithms that find the vectors **closest** to a query vector **without comparing against every vector**. "Approximate" means it may occasionally miss a true nearest neighbour in exchange for being much faster.
@@ -166,6 +171,13 @@ sidebar_position: 5
 ### CD (Continuous Delivery / Continuous Deployment)
 
 **What**: automatically releasing every change that passes CI, either to a release-ready state (delivery) or straight to production (deployment). Usually written together as **CI/CD**.
+
+### Checkpointer
+
+**What**: the part of LangGraph (and LangChain agents) that saves the state of a conversation or run after each step.
+**Why it matters**: without it, the agent forgets everything between requests and cannot pause for approval or continue after a restart.
+**How it works**: each conversation has a `thread_id`. Before a run, the saved state for that thread is loaded; after each step, the new state is stored, in memory for tests or in PostgreSQL for production.
+**Example**: a customer says "refund it" in a second message. The checkpointer has the first message, so the agent knows which order "it" is. See [LangChain agents](./frameworks-and-tools/01-langchain/02-agents-and-middleware.md).
 
 ### Chunk / Chunking
 
@@ -352,6 +364,11 @@ sidebar_position: 5
 
 **What**: a fine-tuning method that trains a model directly on pairs of preferred and rejected answers, without the separate reward model that [RLHF](#rlhf-reinforcement-learning-from-human-feedback) uses.
 
+### Durable execution
+
+**What**: saving the result of each step of a job, so that after a crash the job continues from the last saved step instead of starting again.
+**Watch out**: a step can still run twice if the crash comes just before the save, so actions on other systems need an idempotency key. See [durable agent workers](./ai-engineering-architecture/22-production-runbook-for-ai-systems.md#durable-agent-workers).
+
 ---
 
 ## E
@@ -387,6 +404,11 @@ sidebar_position: 5
 **What**: reading real outputs (start with 50–100 failures), writing a free-text note on what went wrong in each (**open coding**: no fixed categories yet), then grouping the notes into a few failure types and counting them.
 **Why it matters**: it tells you which failures are common and costly, so you build graders and fixes for those instead of a generic quality score. It is the first step of the eval loop.
 **See**: [Read failures before measuring anything](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-1--read-failures-before-measuring-anything).
+
+### Error budget / Burn rate
+
+**What**: the **error budget** is the share of failures a service target allows (a 99.5% target allows 0.5%). **Burn rate** is how fast it is being used: at 1 it lasts exactly the whole period, at 10 only a tenth of it.
+**Watch out**: burn rate cannot go above 1 ÷ (1 − target), so a threshold copied from a stricter target may never fire. See [service targets](./ai-engineering-architecture/22-production-runbook-for-ai-systems.md#service-targets-and-error-budgets).
 
 ### Eval / Evaluation
 
@@ -823,6 +845,13 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 - **Post-filter**: search first, then drop rows. Faster, but it can return fewer than `k` results, or none, and can leak through result counts.
 **Full card (what, why, when, when not, how, alternatives)**: [RAG chapter](./cca-f-master-guide/10-rag-and-knowledge.md#1062-metadata-card-what-why-when-how-alternatives).
 
+### Middleware (agent middleware)
+
+**What**: code that runs around the steps of an agent, such as before each model call or around each tool call.
+**Why it matters**: retries, limits, approvals and logging live in one place instead of inside every tool and prompt.
+**How it works**: the framework calls your hooks in a fixed order. A hook can change the request, stop the run, or replace the result. The order matters, because an outer layer sees only what the inner layer returns.
+**Example**: a fallback layer around a retry layer: the main model is tried three times, and then a second model answers. See [LangChain agents](./frameworks-and-tools/01-langchain/02-agents-and-middleware.md).
+
 ### ML (Machine Learning)
 
 **What**: building systems that learn patterns from data instead of following hand-written rules. LLMs are one kind of ML model.
@@ -845,6 +874,11 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: a retrieval metric. For each query, take 1 ÷ (the rank of the first relevant result), then average over all queries.
 **Example**: relevant result at rank 1 → 1.0, rank 2 → 0.5, rank 4 → 0.25. A higher MRR means the right answer appears nearer the top.
+
+### MTTD / MTTR (Mean Time To Detect / Resolve)
+
+**What**: MTTD is the average time from the start of a problem until it is noticed. MTTR is the average time from the start until service is normal again (some teams use the R for "repair" or "recover", so agree on one meaning).
+**Watch out**: one very long incident can decide the average, so report the median too. See [measuring the effect](./ai-engineering-architecture/23-aiops-using-ai-to-run-it-systems.md#measure-the-effect).
 
 ### Multi-query retrieval
 
@@ -1111,6 +1145,11 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **Formula**: each document gets `score = Σ 1 / (k + rank)` summed over every list it appears in, with `k` usually 60.
 **Example**: a document ranked 1st by BM25 and 3rd by vectors scores 1/61 + 1/63 ≈ 0.0323. One ranked 2nd by vectors only scores 1/62 ≈ 0.0161.
 **Why rank-based**: BM25 scores and cosine similarities are on different scales and can't be added directly. Ranks are comparable, and RRF needs no tuning.
+
+### RTO / RPO (Recovery Time / Point Objective)
+
+**What**: **RTO** is the longest time a system may be down after a disaster. **RPO** is the most recent data you may lose, measured in time.
+**Example**: RTO 1 hour and RPO 5 minutes means back within an hour, missing at most the last 5 minutes of data. See [disaster recovery](./ai-engineering-architecture/22-production-runbook-for-ai-systems.md#disaster-recovery).
 
 ### Rubric (eval rubric)
 
