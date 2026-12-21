@@ -678,6 +678,13 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 **What**: an experiment for ranking systems: results from version A and version B are mixed into one list, and clicks show which version users prefer.
 **Why**: needs far less traffic than an A/B test for search and retrieval changes, because each user compares both directly. See [Canary, A/B, interleaving and bandits](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#canary-ab-interleaving-and-bandits).
 
+### Interrupt (LangGraph)
+
+**What**: a pause inside a graph that waits for an answer from outside, usually from a person.
+**Why it matters**: a run can wait days for an approval without keeping a process alive.
+**How it works**: calling `interrupt(question)` saves the run and stops it. Later, `Command(resume=answer)` continues it. The step starts again from its first line, so any work before the pause runs twice.
+**Example**: a payment above the limit waits for a manager. The email to the manager is sent in the step *before* the pause, so it goes out once. See [persistence and interrupts](./frameworks-and-tools/02-langgraph/02-persistence-and-interrupts.md).
+
 ### IR (Information Retrieval)
 
 **What**: the field of finding relevant documents for a query. It includes search engines, ranking and relevance metrics.
@@ -1091,6 +1098,13 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **What**: deliberately attacking your own AI system (jailbreaks, prompt injection, data leakage, unauthorised actions, harmful output) to find failures before attackers or users do.
 **How**: threat model → manual exploration → automated probes → attack success rate per category → fixes → every successful attack becomes a regression test in CI. See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teaming-and-responsible-ai.md#the-red-teaming-method).
 
+### Reducer (LangGraph)
+
+**What**: the rule that combines the old value of a state key with a new one.
+**Why it matters**: when two parallel steps write the same key, the default rule, replace, raises an error.
+**How it works**: you attach a function to the key's type, such as `Annotated[list, operator.add]` to add items to a list.
+**Example**: twelve parallel checks each return one finding, and the reducer joins them into one list. See [graphs and state](./frameworks-and-tools/02-langgraph/01-graphs-and-state.md).
+
 ### Reinforcement learning (RL)
 
 **What**: training by trial and score: an agent takes actions, receives a **reward**, and adjusts its **policy** to earn more reward. Nobody supplies the correct answer. For LLMs the agent is the model, an action is a response, and the reward comes from a [reward model](#reward-model), an AI judge or an automatic checker.
@@ -1339,6 +1353,13 @@ response = client.messages.create(
 **Why it matters**: noisy work such as searching 200 files or reading long logs stays out of the main agent's context; independent sub-tasks can run in parallel; and each subagent gets only the permissions it needs.
 **In Claude Code**: subagents are defined as Markdown files with front matter (name, description, allowed tools) in `.claude/agents/`, and the main agent hands work to them when a task matches.
 **Example**: asked to "find why checkout is slow", the main agent starts three subagents: one reads database slow-query logs, one profiles the API code, one checks recent deploys. Each returns a five-line summary, and the main agent combines them, instead of holding all three investigations' raw output in one context.
+
+### Superstep (LangGraph)
+
+**What**: one round of a graph. All steps that are ready run together, and then their changes are merged.
+**Why it matters**: parallel steps cannot see each other's results, and the next round waits for the slowest one.
+**How it works**: choose the steps that are ready, run them, merge their updates, save a checkpoint, and repeat.
+**Example**: a tax step and a label step run in the same superstep, so the label cannot show the tax yet. See [graphs and state](./frameworks-and-tools/02-langgraph/01-graphs-and-state.md).
 
 ### SWE-bench
 

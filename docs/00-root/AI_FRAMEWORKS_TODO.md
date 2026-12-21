@@ -31,10 +31,10 @@ Started 2026-12-22. Companion to [`AI_STAFF_ENGINEER_TODO.md`](./AI_STAFF_ENGINE
 
 ### 2. LangGraph: `02-langgraph/`
 
-- [ ] `01-graphs-and-state.md`: state, reducers, nodes, edges, routing, loops, parallel steps
-- [ ] `02-persistence-and-interrupts.md`: checkpointers, threads, resume, what runs twice after a resume, time travel
-- [ ] `03-multi-agent-and-production.md`: subgraphs, supervisor and handoff patterns, testing, deployment, migrations of saved state
-- [ ] `04-staff-project.md`: idea: a document-review pipeline that runs for days, with people approving steps
+- [x] `01-graphs-and-state.md`: state, reducers, nodes, edges, routing, loops, parallel steps
+- [x] `02-persistence-and-interrupts.md`: checkpointers, threads, resume, what runs twice after a resume, time travel
+- [x] `03-multi-agent-and-production.md`: subgraphs, supervisor and handoff patterns, testing, deployment, migrations of saved state
+- [x] `04-staff-project.md`: Contract Desk, a review pipeline that runs for days, with people approving steps
 - **Read first:** LangGraph docs (persistence, interrupts, durable execution), release notes
 - **Link, don't repeat:** [agent architecture](../08-AI/cca-f-master-guide/09-agent-architecture.md), [durable workers](../08-AI/ai-engineering-architecture/22-production-runbook-for-ai-systems.md#durable-agent-workers)
 - **Done when:** a test kills a run half-way and it resumes without repeating a payment
@@ -94,6 +94,6 @@ Started 2026-12-22. Companion to [`AI_STAFF_ENGINEER_TODO.md`](./AI_STAFF_ENGINE
 
 ## 3. Order and why
 
-1. **LangGraph**: the LangChain pages point to it, and it is often named in job posts.
-2. **Vector databases**: needed by any RAG design round.
+1. LangChain and LangGraph: done.
+2. **Vector databases**: next, because any RAG design round needs them.
 3. **Agent SDKs**, then **gateways**, **tracing**, **LlamaIndex**, **model serving**.

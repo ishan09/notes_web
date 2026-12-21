@@ -74,6 +74,7 @@ slug: /AI/ai-engineering
 | Make a background agent survive a crash | [22 Durable agent workers](./22-production-runbook-for-ai-systems.md#durable-agent-workers) |
 | Set alerts for answer quality | [22 Service targets](./22-production-runbook-for-ai-systems.md#service-targets-and-error-budgets) |
 | Cut alert noise, or judge an AIOps product | [23 Grouping alerts](./23-aiops-using-ai-to-run-it-systems.md#grouping-alerts-from-hundreds-to-one), [23 Proving that it works](./23-aiops-using-ai-to-run-it-systems.md#proving-that-it-works) |
+| Build a workflow that waits days for approval | [LangGraph: persistence and interrupts](../frameworks-and-tools/02-langgraph/02-persistence-and-interrupts.md), [staff project: Contract Desk](../frameworks-and-tools/02-langgraph/04-staff-project.md) |
 | Build with LangChain, or choose a framework | [Frameworks & Tools](../frameworks-and-tools/index.md) |
 | Build a portfolio project that handles money safely | [Staff project: Returns Desk](../frameworks-and-tools/01-langchain/04-staff-project.md) |
 | Stop prompt injection | [20 Defensive prompt engineering](./20-prompting-techniques-catalogue.md#defensive-prompt-engineering), [04 Defence in depth](./04-ai-governance-and-control-plane.md#prompt-injection--defence-in-depth) |
