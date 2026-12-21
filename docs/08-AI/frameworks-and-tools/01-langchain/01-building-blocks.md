@@ -16,7 +16,7 @@
 
 **How to read this page**: read it in order the first time, and type in the examples. Later, use it as a how-to list. If you have time for only two sections, read [structured output](#structured-output-answers-your-code-can-use) and [tools](#tools-letting-the-model-ask-for-work).
 
-**Tested with** (December 2026): Python 3.13, `langchain` 1.7.1, `langchain-core` 1.9.6, `langchain-anthropic` 1.9.2 and `langgraph` 1.3.5. The titled examples were run against a local stand-in for the Claude API that rejects the same bad requests. They were not run against a live model, so your answers will be worded differently.
+**Tested with** (December 2026): Python 3.13, `langchain` 1.7.1, `langchain-core` 1.9.6, `langchain-anthropic` 1.9.2 and `langgraph` 1.3.5. The titled examples were run against a local stand-in for the Claude API that rejects the bad requests described on this page. They were not run against a live model, so your answers will be worded differently.
 
 ---
 
@@ -157,9 +157,7 @@ print(answer.text)                                          # the words
 print(answer.usage_metadata["output_tokens"])               # what you pay for
 print(answer.response_metadata["stop_reason"])              # why it stopped, in the provider's words
 print(answer.response_metadata["normalized_finish_reason"]) # the same, in LangChain's words
-
-assert isinstance(answer.text, str)
-assert isinstance(answer.content, list)                     # not a string!
+print(type(answer.content).__name__)                        # list or str: it depends on the reply!
 ```
 
 `invoke` returns an **`AIMessage`**. These are the fields that matter:
@@ -175,14 +173,14 @@ assert isinstance(answer.content, list)                     # not a string!
 
 ### Why `.content` surprises people
 
-Current Claude models [think before they answer](../../ai-glossary.md#extended-thinking--adaptive-thinking), so an answer has at least two parts:
+Current Claude models [think before they answer](../../ai-glossary.md#extended-thinking--adaptive-thinking), so an answer often has two parts:
 
 ```
 [{"type": "thinking", "thinking": "", "signature": "..."},
  {"type": "text", "text": "A refund policy says when ..."}]
 ```
 
-Code such as `answer.content.upper()` works with one model and crashes with the next. **Read `.text`. Keep the whole message** when you continue the conversation, because the thinking part must go back unchanged.
+For a simple question, the model may skip the thinking. Then LangChain gives you a plain string instead. So code such as `answer.content.upper()` works for one question and crashes on the next. **Read `.text`. Keep the whole message** when you continue the conversation, because the thinking part must go back unchanged.
 
 ### Check why it stopped
 
@@ -711,7 +709,7 @@ If you must keep old code alive, install `langchain-classic` and change `from la
 
 | Mistake | What happens | Fix |
 |---|---|---|
-| Reading `.content` as a string | Crashes when the model returns several parts | Read `.text` |
+| Reading `.content` as a string | Crashes whenever the model returns several parts | Read `.text` |
 | Saving only `.text` in the history | Lost thinking and tool requests, then a 400 error | Append the whole message |
 | Ignoring the stop reason | Half answers and refusals are shown as real ones | Check it on every call |
 | Leaving the default structured output method | Works with one model, fails with another | `method="json_schema"` |

@@ -15,7 +15,7 @@
 
 **How to read this page**: the first four sections build a small working agent, so read them in order. After that, each section is a recipe you can use alone. If you already have an agent, go straight to [tool errors](#when-a-tool-fails), [retries and backup models](#retries-backup-models-and-limits) and [human approval](#asking-a-person-first), which hold the traps that cost the most.
 
-The examples were run in December 2026 with Python 3.13, `langchain` 1.7.1, `langchain-core` 1.9.6, `langchain-anthropic` 1.9.2 and `langgraph` 1.3.5. They ran against a local stand-in for the Claude API that replays fixed answers and rejects bad requests, not against a live model. So the code and the requests are tested, but the quality of a real model's answers is not.
+The examples were run in December 2026 with Python 3.13, `langchain` 1.7.1, `langchain-core` 1.9.6, `langchain-anthropic` 1.9.2 and `langgraph` 1.3.5. They ran against a local stand-in for the Claude API that replays fixed answers and rejects the bad requests described here, not against a live model. So the code and the requests are tested, but the quality of a real model's answers is not.
 
 ---
 
@@ -197,7 +197,7 @@ AIMessage | Order A100 was delivered.
 **How to read it:**
 
 - `result["messages"]` is the whole conversation, including tool calls. The answer is the last message.
-- Use `.text`, not `.content`. With current Claude models, `.content` is a list that can also hold thinking blocks.
+- Use `.text`, not `.content`. `.content` can be a plain string or a list with thinking blocks, depending on the reply.
 - Each `AIMessage` is one paid model call. This question needed two.
 
 **How to write the system prompt:** say what the assistant is for, when to use which tool, and what to do when a tool refuses. Put details about one tool in that tool's docstring, where they stay with the code.
