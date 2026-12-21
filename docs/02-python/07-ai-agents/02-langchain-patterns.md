@@ -1,5 +1,7 @@
 # LangChain Patterns
 
+> **Looking for the full guide?** This page is still an outline. The complete, tested LangChain material is in [Frameworks & Tools: LangChain](../../08-AI/frameworks-and-tools/01-langchain/01-building-blocks.md).
+
 > **Before you start**: [Prerequisites to be filled]
 
 ## What is LangChain Patterns?

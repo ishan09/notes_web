@@ -74,6 +74,8 @@ slug: /AI/ai-engineering
 | Make a background agent survive a crash | [22 Durable agent workers](./22-production-runbook-for-ai-systems.md#durable-agent-workers) |
 | Set alerts for answer quality | [22 Service targets](./22-production-runbook-for-ai-systems.md#service-targets-and-error-budgets) |
 | Cut alert noise, or judge an AIOps product | [23 Grouping alerts](./23-aiops-using-ai-to-run-it-systems.md#grouping-alerts-from-hundreds-to-one), [23 Proving that it works](./23-aiops-using-ai-to-run-it-systems.md#proving-that-it-works) |
+| Build with LangChain, or choose a framework | [Frameworks & Tools](../frameworks-and-tools/index.md) |
+| Build a portfolio project that handles money safely | [Staff project: Returns Desk](../frameworks-and-tools/01-langchain/04-staff-project.md) |
 | Stop prompt injection | [20 Defensive prompt engineering](./20-prompting-techniques-catalogue.md#defensive-prompt-engineering), [04 Defence in depth](./04-ai-governance-and-control-plane.md#prompt-injection--defence-in-depth) |
 | Decide whether to fine-tune | [01 Prompt vs RAG vs fine-tuning](./01-model-topology-and-inference-economics.md#prompt-vs-rag-vs-fine-tuning), [13 Fine-tuning](./13-fine-tuning-distillation-and-synthetic-data.md) |
 | Keep EU data in the EU | [07 Residency](./07-data-rights-residency-and-agent-autonomy.md#residency-applies-to-derived-data-too) |

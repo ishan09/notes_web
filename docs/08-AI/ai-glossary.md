@@ -172,6 +172,13 @@ sidebar_position: 5
 
 **What**: automatically releasing every change that passes CI, either to a release-ready state (delivery) or straight to production (deployment). Usually written together as **CI/CD**.
 
+### Checkpointer
+
+**What**: the part of LangGraph (and LangChain agents) that saves the state of a conversation or run after each step.
+**Why it matters**: without it, the agent forgets everything between requests and cannot pause for approval or continue after a restart.
+**How it works**: each conversation has a `thread_id`. Before a run, the saved state for that thread is loaded; after each step, the new state is stored, in memory for tests or in PostgreSQL for production.
+**Example**: a customer says "refund it" in a second message. The checkpointer has the first message, so the agent knows which order "it" is. See [LangChain agents](./frameworks-and-tools/01-langchain/02-agents-and-middleware.md).
+
 ### Chunk / Chunking
 
 **What**: a chunk is a piece of a document, often a few hundred [tokens](#token), that is embedded and retrieved as one unit. Chunking is the process of splitting documents into chunks.
@@ -837,6 +844,13 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 - **Pre-filter**: apply the filter **during** the search. Correct, and always use it for permissions.
 - **Post-filter**: search first, then drop rows. Faster, but it can return fewer than `k` results, or none, and can leak through result counts.
 **Full card (what, why, when, when not, how, alternatives)**: [RAG chapter](./cca-f-master-guide/10-rag-and-knowledge.md#1062-metadata-card-what-why-when-how-alternatives).
+
+### Middleware (agent middleware)
+
+**What**: code that runs around the steps of an agent, such as before each model call or around each tool call.
+**Why it matters**: retries, limits, approvals and logging live in one place instead of inside every tool and prompt.
+**How it works**: the framework calls your hooks in a fixed order. A hook can change the request, stop the run, or replace the result. The order matters, because an outer layer sees only what the inner layer returns.
+**Example**: a fallback layer around a retry layer: the main model is tried three times, and then a second model answers. See [LangChain agents](./frameworks-and-tools/01-langchain/02-agents-and-middleware.md).
 
 ### ML (Machine Learning)
 
