@@ -78,6 +78,12 @@ sidebar_position: 5
 **Why it matters**: its cost grows roughly with the square of the input length, and relevant text competes with irrelevant text for attention — which is why long, noisy prompts are slower and less accurate ("context quality beats quantity").
 **Example**: in *"The animal didn't cross the street because it was too tired"*, attention lets *it* link to *animal* rather than *street*. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#115-attention-and-the-transformer-in-exactly-the-depth-you-need).
 
+### Autoregressive model
+
+**What**: a model that generates output **one token at a time**, each token predicted from all the tokens before it, then fed back in as input for the next step. Claude, GPT, Gemini and Llama all generate this way.
+**Why it matters**: it explains why output is slower and priced higher than input, why responses can stream, and why an early wrong token steers the rest of the answer.
+**Alternatives**: [diffusion models](#diffusion-model); speed-ups such as [speculative decoding](#speculative-decoding) keep the same loop. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#118-how-text-is-generated-autoregressive-models-and-the-alternatives).
+
 ## B
 
 ### Barge-in
@@ -292,6 +298,12 @@ sidebar_position: 5
 **What**: when observations come in groups (several conversations per user), they are not independent. The **ICC** measures how alike items in one group are; the **design effect** 1 + (m − 1) × ICC says how much bigger the sample must be, where m is the group size.
 **Example**: 5 conversations per user and ICC 0.1 → design effect 1.4 → 40% more conversations needed. See the [worked example](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#worked-example-sample-size-for-an-ab-test).
 
+### Diffusion model
+
+**What**: a generative model that starts from noise (or, for text, a fully masked sequence) and refines the **whole output at once** over a few dozen steps, instead of writing left to right.
+**Where**: almost all image and video generators; an emerging alternative for text (research and early commercial models).
+**Trade-off for text**: potentially much faster and able to revise any position, but less proven than [autoregressive models](#autoregressive-model). [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#118-how-text-is-generated-autoregressive-models-and-the-alternatives).
+
 ### Distillation
 
 **What**: training a small "student" model to imitate a large "teacher" model on one narrow task, using the teacher's checked outputs as training data.
@@ -337,6 +349,11 @@ sidebar_position: 5
 **What**: a list of numbers (a vector) that represents the meaning of a piece of text, so that similar meanings produce nearby vectors.
 **Example**: "reset my password" and "I forgot my login" produce nearby vectors even though they share no words.
 **Rules**: queries and documents must be embedded by the **same model**. Changing the model means re-embedding everything.
+
+### Encoder vs decoder models
+
+**Decoder**: an [autoregressive](#autoregressive-model) model that writes text (Claude, GPT). **Encoder**: a model that reads a whole text at once and outputs a representation of it, usually a [masked language model](#masked-language-model-mlm); used for [embeddings](#embedding), classification and [cross-encoder](#cross-encoder) reranking. Encoder–decoder models (e.g. T5) do both.
+**Why it matters**: a RAG system usually uses encoders to retrieve and rerank and a decoder to answer. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#118-how-text-is-generated-autoregressive-models-and-the-alternatives).
 
 ### Endpointing
 
@@ -735,6 +752,11 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 ## M
 
+### Masked language model (MLM)
+
+**What**: a model trained by hiding random words in a sentence and predicting them from the words on **both** sides (BERT is the classic example). It understands text well but is not built to generate it.
+**Where**: the basis of most embedding models and cross-encoder rerankers. See [encoder vs decoder](#encoder-vs-decoder-models).
+
 ### McNemar's test
 
 **What**: a statistical test for comparing two versions on the **same** test cases. It looks only at cases where they disagree: b = only the old version passed, c = only the new version passed.
@@ -794,6 +816,10 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: generate several rephrasings of the question, retrieve for each, and merge the results (often with [RRF](#rrf-reciprocal-rank-fusion)).
 **Why**: improves recall on vague or ambiguous questions, at a multiple of the retrieval cost.
+
+### Multi-token prediction
+
+**What**: training or running a model to predict the next **several** tokens at each step instead of one, to generate faster. Still [autoregressive](#autoregressive-model); often used to feed [speculative decoding](#speculative-decoding).
 
 ---
 
@@ -1114,6 +1140,11 @@ description: Write release notes from merged PRs in our house format. Use when a
 ### SOC 2 (System and Organization Controls 2)
 
 **What**: an independent audit report on a service provider's controls for security, availability, confidentiality and privacy. Enterprises usually require it from AI vendors.
+
+### Speculative decoding
+
+**What**: a speed-up for [autoregressive](#autoregressive-model) generation. A small, fast "draft" model guesses the next few tokens; the large model checks them all in one pass and keeps those it agrees with, generating the rest itself.
+**Why it matters**: often 2–3× faster with the same output distribution as the large model alone. A serving optimisation, not a different kind of model. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#118-how-text-is-generated-autoregressive-models-and-the-alternatives).
 
 ### SSE (Server-Sent Events)
 

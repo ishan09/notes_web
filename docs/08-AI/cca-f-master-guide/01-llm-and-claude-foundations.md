@@ -11,7 +11,7 @@
 
 | Section | What it covers |
 |---|---|
-| [1.1 Large language model fundamentals](#11-large-language-model-fundamentals-general-llm) | How a large language model works, from training to tokens, context, attention and sampling, at the depth an architect needs. |
+| [1.1 Large language model fundamentals](#11-large-language-model-fundamentals-general-llm) | How a large language model works, from training to tokens, context, attention and sampling, and how text is generated (autoregressive models and the alternatives), at the depth an architect needs. |
 | [1.2 Claude model fundamentals](#12-claude-model-fundamentals-claude-specific) | The Claude model families and their features: adaptive thinking, documents and images, tools, streaming and versioning. |
 | [1.3 Model selection](#13-model-selection-architecture--claude-specific) | How to choose a model, the difference between fallback, routing and cascading, and when not to use an LLM at all. |
 | [1.4 LLM failure modes](#14-llm-failure-modes-general-llm-with-claude-specific-notes) | The ways LLMs fail, mapped from symptom to cause to fix, with the three that dominate agent scenarios. |
@@ -22,6 +22,7 @@
 |---|---|
 | Understand tokens, context windows and why output costs more | [§1.1.3](#113-tokens-and-tokenisation) |
 | Explain temperature and why the same prompt gives different answers | [§1.1.6](#116-sampling-temperature-top-p-determinism) |
+| Explain "autoregressive" and its alternatives (diffusion, encoders) | [§1.1.8](#118-how-text-is-generated-autoregressive-models-and-the-alternatives) |
 | Choose between Opus, Sonnet and Haiku | [§1.3.1](#131-the-selection-axes) |
 | Tell fallback, routing and cascading apart | [§1.3.3](#133-fallback-routing-and-cascading--three-different-things) |
 | Use adaptive thinking and effort | [§1.2.2](#122-reasoning-adaptive-thinking-and-effort) |
@@ -33,7 +34,7 @@ After the last numbered section, the chapter ends with key takeaways, things to 
 
 ## 1.1 Large language model fundamentals **[General LLM]**
 
-*In this section*: how a large language model works, from training to tokens, context, attention and sampling, at the depth an architect needs.
+*In this section*: how a large language model works, from training to tokens, context, attention and sampling, and how it generates text one token at a time, at the depth an architect needs.
 
 ### 1.1.1 What an LLM actually is
 
@@ -586,6 +587,169 @@ Treat non-determinism as a **system property**, and design accordingly:
 An LLM should decide **which** invoice to refund; a database transaction with a constraint should decide
 **whether the refund is legal**.
 
+### 1.1.8 How text is generated: autoregressive models and the alternatives
+
+*In this section*: what "autoregressive" means, the generation loop step by step, a runnable toy model that shows the loop (and why looking at the whole context matters), what it costs, and the alternatives: diffusion, masked language models, and speed-ups that keep the loop.
+
+**What**: an [autoregressive model](../ai-glossary.md#autoregressive-model) produces its output **one token at a time, and each new token depends on all the tokens before it**: the prompt plus everything it has written so far. "Auto-regressive" means the model's own output is fed back in as its next input. Claude, GPT, Gemini and Llama all generate this way.
+
+```mermaid
+flowchart LR
+    P["Prompt tokens<br/>'The capital of France is'"] --> M["Model (transformer)<br/>reads ALL tokens so far"]
+    M --> D["Probabilities for<br/>every possible next token<br/>' Paris' 97%, ' Lyon' 1%, ..."]
+    D --> S["Pick one token<br/>(sampling: temperature, top-p)"]
+    S --> A["Append it:<br/>'... is Paris'"]
+    A -->|"repeat until an end token<br/>or max_tokens"| M
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Prompt tokens | Your input, split into tokens (words or word pieces) | [§1.1.3](#113-tokens-and-tokenisation) |
+| Model (transformer) reads ALL tokens so far | One forward pass over the whole sequence; attention lets every token use every earlier token | [§1.1.5](#115-attention-and-the-transformer-in-exactly-the-depth-you-need) |
+| Probabilities for every possible next token | The output distribution over the vocabulary (logits turned into probabilities by softmax) | [§1.1.6](#116-sampling-temperature-top-p-determinism) |
+| Pick one token (sampling) | Greedy (always the top token) or random draw shaped by temperature and top-p | [§1.1.6](#116-sampling-temperature-top-p-determinism) |
+| Append it | The chosen token joins the input for the next step; this feedback loop is what "autoregressive" means | This section |
+| repeat until an end token or max_tokens | Stops at an end-of-sequence token, a stop sequence, or the output limit (`stop_reason`) | [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-six-stop_reason-values) |
+
+**Why it won**:
+
+- **Training is simple and the data is free.** Take any text, hide the next word, ask the model to predict it. The whole internet becomes labelled training data with no human labelling (§1.1.2).
+- **One model, any task.** Anything you can write as text (answers, code, JSON, tool calls) is just "the next tokens".
+
+#### Worked example: a toy autoregressive model
+
+The script "trains" the simplest possible language model, which only counts which word follows which, then generates one word at a time.
+
+```python
+"""A toy autoregressive language model: count which word follows which,
+then generate one word at a time, feeding each choice back in.
+Real LLMs use a transformer over the WHOLE context, not just the last word,
+but the generation loop is the same. Run: python autoregressive_toy.py"""
+import random
+from collections import Counter, defaultdict
+
+corpus = """the capital of france is paris . the capital of italy is rome .
+paris is a city in france . rome is a city in italy .
+the river in paris is the seine .""".split()
+
+# "Training": next-word counts (a bigram model).
+follows = defaultdict(Counter)
+for prev, nxt in zip(corpus, corpus[1:]):
+    follows[prev][nxt] += 1
+
+def next_word_probs(context):
+    counts = follows[context[-1]]              # a real LLM looks at ALL of context
+    total = sum(counts.values())
+    return {w: c / total for w, c in counts.most_common()}
+
+def generate(prompt, temperature=0.0, seed=None, max_steps=8, verbose=False):
+    rng = random.Random(seed)
+    tokens = prompt.split()
+    for step in range(1, max_steps + 1):
+        probs = next_word_probs(tokens)
+        if temperature == 0:                   # greedy: always the most likely word
+            word = max(probs, key=probs.get)
+        else:                                  # sample: sharpen/flatten, then draw
+            weights = [p ** (1 / temperature) for p in probs.values()]
+            word = rng.choices(list(probs), weights=weights)[0]
+        if verbose:
+            top = ", ".join(f"{w} {p:.0%}" for w, p in list(probs.items())[:3])
+            print(f"  step {step}: P(next | ...{tokens[-1]!r}) = {top}  -> {word!r}")
+        tokens.append(word)                    # the output becomes the next input
+        if word == ".":
+            break
+    return " ".join(tokens), step
+
+print("Greedy, step by step:")
+text, steps = generate("the capital of", verbose=True)
+print(f"  result: {text!r}  ({steps} sequential steps)\n")
+print("Sampling at temperature 1.0, three seeds:")
+for seed in (1, 2, 3):
+    print(f"  seed {seed}: {generate('the capital of', temperature=1.0, seed=seed)[0]!r}")
+```
+
+Output:
+
+```text
+Greedy, step by step:
+  step 1: P(next | ...'of') = france 50%, italy 50%  -> 'france'
+  step 2: P(next | ...'france') = is 50%, . 50%  -> 'is'
+  step 3: P(next | ...'is') = a 40%, paris 20%, rome 20%  -> 'a'
+  step 4: P(next | ...'a') = city 100%  -> 'city'
+  step 5: P(next | ...'city') = in 100%  -> 'in'
+  step 6: P(next | ...'in') = france 33%, italy 33%, paris 33%  -> 'france'
+  step 7: P(next | ...'france') = is 50%, . 50%  -> 'is'
+  step 8: P(next | ...'is') = a 40%, paris 20%, rome 20%  -> 'a'
+  result: 'the capital of france is a city in france is a'  (8 sequential steps)
+
+Sampling at temperature 1.0, three seeds:
+  seed 1: 'the capital of france .'
+  seed 2: 'the capital of italy .'
+  seed 3: 'the capital of france .'
+```
+
+**How to read it**:
+
+- **The loop is real**: each step produces probabilities for the next word, picks one, appends it, and goes again. Eight words took eight **sequential** steps; step 5 cannot start before step 4 has chosen its word.
+- **Why real models look at the whole context**: this toy sees only the *last* word, so after "in" it can't remember it was talking about France and drifts into "france is a city in france is a". A transformer attends to **every** earlier token (§1.1.5), which is what keeps long answers coherent.
+- **No going back**: once "france" was chosen at step 1, everything after builds on it. A real model has the same property: an early wrong token steers the rest of the answer. Thinking first (chain of thought, adaptive thinking, §1.2.2) lets the model draft before it commits.
+- **Sampling changes the answer**: at temperature 1.0 the three seeds give two different completions from the same prompt. This is why the same prompt can produce different outputs (§1.1.6).
+
+**What autoregression costs you as an architect**:
+
+| Property | Consequence | Where it bites |
+|---|---|---|
+| One step per output token | Output is slow and is priced higher than input; long answers mean long waits | Latency budgets, cost (§1.1.4, [ch. 14](./14-performance-and-cost.md)) |
+| Output arrives in order | You can **stream** tokens as they are made, so the user sees progress early | Streaming and TTFT (time to first token) ([ch. 2](./02-claude-api-fundamentals.md)) |
+| Earlier tokens can be reused | The work for a shared prompt prefix can be cached | [Prompt caching](../ai-engineering-architecture/10-caching-for-llm-systems.md) |
+| No revision of written tokens | Early mistakes propagate | Use thinking, validation and retries (ch. 4, ch. 12) |
+| Left to right only | Hard to plan the end before the start without "thinking out loud" | Ask for a plan or outline first ([ch. 3](./03-prompt-engineering.md)) |
+
+#### The alternatives
+
+The **real alternatives** to autoregressive generation are diffusion and non-autoregressive models. The rest of the table lists related ideas that are often confused with alternatives.
+
+| Approach | How it works | Where you meet it | Trade-off |
+|---|---|---|---|
+| **[Diffusion models](../ai-glossary.md#diffusion-model)** | Start from noise (images) or a fully masked sequence (text), then refine **the whole output at once** over a few dozen denoising steps | Almost all image and video generators. For text: research models (e.g. LLaDA) and early commercial ones (e.g. Inception's Mercury; Google's experimental Gemini Diffusion) | Can be much faster for text and can revise any position. For text, still behind the best autoregressive models in quality and much less proven |
+| **Non-autoregressive generation** | Predict all output tokens in one parallel pass | Mainly machine-translation research | Very fast, but tends to repeat or drop words because tokens cannot see each other's choices |
+| **[Masked language models](../ai-glossary.md#masked-language-model-mlm) (encoders)** | Hide random words and predict them from context on **both** sides. They understand text, but are not built to write it | BERT-style models, which power most **embedding models** and **cross-encoder rerankers** | Excellent for search, classification and similarity; not for writing answers |
+| **[Speculative decoding](../ai-glossary.md#speculative-decoding)** (still autoregressive) | A small draft model guesses several tokens; the big model checks them all in one pass and keeps the ones it agrees with | Inside many inference servers ([capacity planning](../ai-engineering-architecture/15-inference-capacity-planning.md)) | Often 2–3× faster, with the **same output distribution** as the big model alone. A speed-up, not a replacement |
+| **[Multi-token prediction](../ai-glossary.md#multi-token-prediction)** (still autoregressive) | The model predicts the next few tokens at each step instead of one | Some recent open models, often to feed speculative decoding | Faster generation; reported training benefits |
+| **Other architectures, same loop** | State-space models (e.g. Mamba) or hybrids replace parts of the transformer | Some open models aimed at very long inputs | Cheaper on long context, but they **still generate token by token** |
+
+```mermaid
+flowchart TB
+    subgraph AR["Autoregressive: left to right"]
+        direction LR
+        a1["The"] --> a2["The cat"] --> a3["The cat sat"] --> a4["The cat sat down"]
+    end
+    subgraph DF["Diffusion: whole sequence, refined"]
+        direction LR
+        d1["▢ ▢ ▢ ▢"] --> d2["The ▢ sat ▢"] --> d3["The cat sat down"]
+    end
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Autoregressive: left to right | Each step adds one token to the end; four tokens take four steps (next-token prediction, causal language modelling) | This section |
+| Diffusion: whole sequence, refined | Every position is filled in parallel and improved over a few rounds (denoising; for text, masked diffusion) | Table above |
+| ▢ | A masked (not yet decided) position | Table above |
+
+**Two common mix-ups**:
+
+- **"Autoregressive" vs "transformer"**: the transformer is the *architecture*; autoregressive is *how output is produced*. Most LLMs are both, but a transformer can be used non-autoregressively (BERT, diffusion text models) and an autoregressive model need not be a transformer (Mamba).
+- **[Encoder vs decoder](../ai-glossary.md#encoder-vs-decoder-models)**: the **decoder** (an autoregressive model such as Claude) writes the answer; **encoders** (masked language models) produce embeddings and rerank. A RAG system ([ch. 10](./10-rag-and-knowledge.md)) normally uses both.
+
+| | |
+|---|---|
+| **When the alternatives matter to you** | Image and video generation (diffusion is the norm); embeddings and reranking (encoders); very tight latency where a diffusion text model's speed may outweigh its quality gap, after testing on your eval set. |
+| **When they don't** | Choosing a model for chat, agents, tool use or structured output today: production systems use autoregressive models, and the levers you control are model size, effort, caching, streaming and output length. |
+
 ---
 
 ## 1.2 Claude model fundamentals **[Claude-specific]**
@@ -1124,6 +1288,7 @@ You will be asked to identify a failure mode from a symptom. Learn the mapping s
   `medium` on Opus 5.5 and Haiku 5.5.
 - The failure-mode table above, especially lost-in-the-middle and tool-selection failure.
 - 1 token ≈ 4 chars ≈ 0.75 words (English prose only).
+- LLMs are autoregressive: one token per step, each conditioned on all previous tokens. Alternatives: diffusion (images; emerging for text), masked encoders (embeddings, rerankers); speculative decoding speeds up autoregression without replacing it.
 
 ## Common mistakes
 
