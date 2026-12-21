@@ -13,7 +13,7 @@ slug: /AI/ai-engineering
 - Follow a reading order where each page builds on the ones before it.
 - Jump straight to the page for a question you have today.
 
-**How to read this page**: the sidebar is in file order, which mixes interview-prep pages (00, 05, 08) with topic pages and puts some evals pages apart. Use the order below instead. Each page opens with what you will be able to do and how to read it, and each section starts with an *In this section* note.
+**How to read this page**: the sidebar is in file order, which mixes interview-prep pages (00, 05, 08, 21) with topic pages and puts some evals pages apart. Use the order below instead. Each page opens with what you will be able to do and how to read it, and each section starts with an *In this section* note.
 
 ---
 
@@ -53,7 +53,8 @@ slug: /AI/ai-engineering
 | 2 | [11 AI system design walkthroughs](./11-ai-system-design-walkthroughs/index.md) | Six full designs, interview style |
 | 3 | [05 Timed scenario drills](./05-timed-scenario-drills.md) | Short scenarios under time pressure |
 | 4 | [08 Assessment question bank](./08-assessment-question-bank.md) | Questions by domain with model answers |
-| 5 | [19 Portfolio projects and staying current](./19-portfolio-projects-and-staying-current.md) | Projects to build and how to keep up |
+| 5 | [21 Assessment scenario bank](./21-assessment-scenario-bank.md) | 18 longer cases with model answers and follow-up twists |
+| 6 | [19 Portfolio projects and staying current](./19-portfolio-projects-and-staying-current.md) | Projects to build and how to keep up |
 
 ---
 

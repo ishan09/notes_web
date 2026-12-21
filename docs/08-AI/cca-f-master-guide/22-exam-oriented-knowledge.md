@@ -15,7 +15,8 @@
 ### MUST KNOW
 - The **agent loop** and how `stop_reason` drives it: `tool_use` → execute and continue; `end_turn` → done;
   `max_tokens` → **truncated, do not parse**; `pause_turn` → resume **without** an extra user message;
-  `refusal` → the only value that populates `stop_details`; `stop_sequence`.
+  `refusal` → the only value that populates `stop_details`; `stop_sequence`. Newer:
+  `model_context_window_exceeded` → truncated; `schema_enforcement_failed` → discard, run no tool calls.
 - Append the **full `response.content` list** to history; return **all** `tool_result` blocks in **one** user
   message.
 - The **four-question agent test**: complexity, value, viability, cost of error.
@@ -150,7 +151,8 @@
   and `required`.
 - **Unsupported [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) Schema**: recursion, `oneOf` (use `anyOf`), `not`,
   `minimum`/`maximum`/`multipleOf`, `minLength`/`maxLength`, array constraints beyond `minItems` 0/1,
-  `additionalProperties` other than `false`. Sent raw to the API these return a 400; the Python/TypeScript SDK
+  `additionalProperties` other than `false`. Sent raw to the API these return a 400 (except
+  `minLength`/`maxLength`, which are accepted but not enforced); the Python/TypeScript SDK
   helpers strip them and validate client-side instead. **`pattern` is supported for simple regexes** (no
   backreferences, lookarounds or `\b`). Example: `{"type": "integer", "minimum": 0}` → the SDK sends
   `{"type": "integer"}`, so a `-5` can come back from the model and only your client-side check catches it.
@@ -177,7 +179,7 @@
 | Trap | Reality |
 |---|---|
 | `strict` on `tool_choice` | It belongs on the tool definition |
-| `minimum`/`maxLength` are enforced by decoding | Not supported by the API; SDKs strip them and validate client-side — enforce in code (simple `pattern` regexes *are* supported) |
+| `minimum`/`maxLength` are enforced by decoding | Not enforced: raw `minimum` returns a 400, `maxLength` is ignored, and SDK helpers strip both and validate client-side — enforce in code (simple `pattern` regexes *are* supported) |
 | Parse first, check `stop_reason` later | Truncated output parses into wrong objects |
 | Unbounded repair loops | Cost incidents |
 | Schema validity = quality | Guarantees shape, not truth |

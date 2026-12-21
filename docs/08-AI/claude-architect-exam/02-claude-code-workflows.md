@@ -35,7 +35,7 @@ Claude loads all applicable levels and merges them. **More specific usually wins
 How this actually works (worth getting exactly right for the exam):
 
 - **Nothing is "overridden" mechanically.** Claude Code concatenates every applicable file into context, broadest first, so a project instruction appears *after* a user instruction. Because the specific file is read last and is more targeted, it usually wins in practice — but if two files contradict each other, Claude may follow either. The fix for a conflict is to remove it, not to rely on order.
-- **When files load**: CLAUDE.md files in the working directory and every parent directory load at launch. A CLAUDE.md in a *subdirectory* (like `src/CLAUDE.md`) loads on demand, only when Claude reads files in that subtree — that is what keeps monorepo context lean.
+- **When files load**: CLAUDE.md files in the working directory and every parent directory load at launch. A CLAUDE.md in a *subdirectory* (like `src/CLAUDE.md`) loads on demand, only when Claude reads, writes or edits files in that subtree — that is what keeps monorepo context lean.
 - **More locations than the three above**:
 
 | Scope | Location | Shared with |

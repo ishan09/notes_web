@@ -150,7 +150,7 @@ The empty `thinking` string is normal: on current models the thinking text is om
 | cache-match prefix | Prompt caching: reuse of an identical prompt prefix | [ch. 8 §8.3.1](./08-context-engineering.md#831-prompt-caching--the-highest-leverage-optimisation), [glossary](../ai-glossary.md#prompt-caching--prefix-caching) |
 | thinking | Optional reasoning before the answer (extended / adaptive thinking) | [ch. 1 §1.2.2](./01-llm-and-claude-foundations.md#122-reasoning-adaptive-thinking-and-effort) |
 | content blocks | Typed pieces of a message: text, tool_use, tool_result, image, document | [§2.2.2](./02-claude-api-fundamentals.md#222-content-block-types) |
-| stop_reason="tool_use" | Why the model stopped — here, it wants a tool run | [§2.4.2](./02-claude-api-fundamentals.md#242-the-six-stop_reason-values) |
+| stop_reason="tool_use" | Why the model stopped — here, it wants a tool run | [§2.4.2](./02-claude-api-fundamentals.md#242-the-stop_reason-values) |
 | execute tool_use blocks / results | Your code runs the tools and returns tool_result blocks (the agentic loop) | [ch. 5 §5.1.5](./05-tool-use.md#515-the-execution-lifecycle) |
 
 The API is **stateless**. It holds nothing between calls. Every turn resends the full history. This one fact
@@ -338,7 +338,9 @@ retrieved context (per turn) ─────────────┘
 | assemble request | Rebuild the full message list for every call | [§2.4.1](./02-claude-api-fundamentals.md#241-the-stateless-model) |
 | retrieved context (per turn) | Fresh RAG results added each turn | [ch. 10 §10.8.1](./10-rag-and-knowledge.md#1081-context-assembly) |
 
-### 2.4.2 The six `stop_reason` values
+### 2.4.2 The `stop_reason` values
+
+The docs list eight. The first six are the core set that most exam material uses; the last two are newer.
 
 | `stop_reason` | Meaning | What your harness MUST do |
 |---|---|---|
@@ -348,6 +350,8 @@ retrieved context (per turn) ─────────────┘
 | `stop_sequence` | Hit a custom stop sequence | Handle per your protocol. |
 | `pause_turn` | A **server-side** tool loop hit its iteration limit (default 10) | Re-send `[user_query, assistant_response]` to resume. **Do not append "Continue."** — the API detects the trailing `server_tool_use` block. Bound with `max_continuations`. |
 | `refusal` | Safety classifier declined | `stop_details` is populated (`type`, `category`, `explanation`). Surface gracefully or use server-side fallbacks. `stop_details` is `null` for every other stop reason — **always guard before reading it**. |
+| `model_context_window_exceeded` | The response filled the model's context window (Claude 4.5 and later) | Treat as truncated, like `max_tokens`. Raising `max_tokens` will not help: shorten or compact the input. |
+| `schema_enforcement_failed` | On models **later than Claude 5.5** (such as Opus 5.6 and Sonnet 5.6), output never matched your schema | Discard the response and do **not** run its tool calls. Send the request again once; if it fails again, check that the prompt and schema agree, then send it to a person. |
 
 ```python
 def step(messages, tools):
@@ -355,6 +359,10 @@ def step(messages, tools):
                                messages=messages, tools=tools)
     if r.stop_reason == "max_tokens":
         raise Truncated("increase max_tokens or stream")
+    if r.stop_reason == "model_context_window_exceeded":
+        raise Truncated("shorten or compact the input")
+    if r.stop_reason == "schema_enforcement_failed":
+        raise NoValidOutput("discard; do not run its tool calls")
     if r.stop_reason == "refusal":
         return handle_refusal(r.stop_details)      # guard: only set on refusal
     if r.stop_reason == "pause_turn":
@@ -374,6 +382,8 @@ flowchart TD
     SR -->|pause_turn| APP["Append the paused assistant turn unchanged"]
     APP --> CALL
     SR -->|max_tokens| TR["Truncated: raise limit or stream, never parse"]
+    SR -->|model_context_window_exceeded| CW["Truncated: shorten or compact the input"]
+    SR -->|schema_enforcement_failed| SF["Discard, run no tool calls, retry once"]
     SR -->|refusal| RF["Read stop_details, degrade gracefully"]
     SR -->|end_turn or stop_sequence| DONE["Return the answer"]
 ```
@@ -385,7 +395,8 @@ flowchart TD
 | Call messages.create | One request to `POST /v1/messages` | [§2.1.2](./02-claude-api-fundamentals.md#212-the-request) |
 | Run tools … one user message | The agent loop step: execute `tool_use` blocks, answer each with a `tool_result` | [§2.2.3](./02-claude-api-fundamentals.md#223-the-rules-that-break-systems-when-violated), [ch. 5 §5.1.5](./05-tool-use.md#515-the-execution-lifecycle) |
 | Append the paused assistant turn | Resume a server-side tool loop (`pause_turn`) | this section |
-| Truncated | Output stopped at `max_tokens` | this section |
+| Truncated | Output stopped at `max_tokens`, or at the model's context window | this section |
+| Discard, run no tool calls | The output never matched your schema (models later than Claude 5.5) | [ch. 4 §4.3.1](./04-structured-outputs.md#431-what-can-still-go-wrong-at-level-3) |
 | stop_details | Refusal category and explanation | this section |
 
 **Resuming `pause_turn`, concretely.** The response is a *partial* assistant turn (for example a web search that
@@ -696,7 +707,7 @@ Limits apply to requests/minute and tokens/minute (input and output tracked sepa
 
 - One endpoint: `POST /v1/messages`. Render order `tools → system → messages`.
 - `content` is a list of typed blocks. Always append the **whole list** back to history.
-- Six `stop_reason` values; `tool_use` is the agent loop, `pause_turn` resumes without an extra user message,
+- Eight `stop_reason` values (six core, two newer); `tool_use` is the agent loop, `pause_turn` resumes without an extra user message,
   `max_tokens` means the output is truncated, `refusal` is the only one that populates `stop_details`.
 - Failed tools return `tool_result` with `is_error: true` — they are not exceptions.
 - The API is stateless: you own history, growth control, persistence and reconstruction.
@@ -707,7 +718,7 @@ Limits apply to requests/minute and tokens/minute (input and output tracked sepa
 
 *In this section*: facts, names and numbers worth knowing by heart for the exam.
 
-- The six `stop_reason` values and the required harness action for each.
+- The `stop_reason` values and the required harness action for each.
 - "All parallel `tool_result`s in one `user` message."
 - Compaction = summarise (`compact_20260112`); context editing = prune (`clear_tool_uses_20250919`).
 - SDK timeout units differ; TypeScript is milliseconds.
