@@ -21,7 +21,7 @@
 | [10.6 Retrieval](#106-retrieval) | Query rewriting (in depth, with identity resolution), the latency budget, metadata filters, and deciding whether you need keyword search or a reranker. |
 | [10.7 Reranking](#107-reranking) | How a cross-encoder reranker reorders candidates, and when it is worth its latency. |
 | [10.8 Generation, grounding and citation](#108-generation-grounding-and-citation) | Assembling context, citations on Claude, and checking that the answer is supported by the sources. |
-| [10.9 Advanced RAG](#109-advanced-rag) | Advanced techniques, and when agentic RAG beats a fixed retrieve-then-answer pipeline. |
+| [10.9 Advanced RAG](#109-advanced-rag) | Advanced techniques, graph-based retrieval and ontologies, other retrieval types (summary trees, SQL, page images, web, code), and when agentic RAG beats a fixed retrieve-then-answer pipeline. |
 | [10.10 RAG failure modes](#1010-rag-failure-modes) | How RAG fails, and why you inspect the retrieved chunks before blaming the model. |
 | [10.11 RAG security](#1011-rag-security-high-value) | Access-controlled retrieval, tenant isolation, sensitive data, and injection through documents. |
 
@@ -34,6 +34,8 @@
 | Make chunks findable by the words users actually type | [§10.3.4](#1034-chunk-augmentation-making-chunks-easier-to-find) |
 | Compare vector databases or search services | [§10.5.5](#1055-choosing-a-retrieval-solution) |
 | Rewrite follow-up questions safely | [§10.6.4](#1064-query-rewriting-in-depth) |
+| Answer multi-hop relationship questions with a knowledge graph | [§10.9.1](#1091-graph-based-retrieval-and-ontologies) |
+| Pick a retrieval type for structured data, scans, code or fresh web data | [§10.9.2](#1092-other-retrieval-types-beyond-text-chunks) |
 | Combine vector and keyword search | [§10.5.3](#1053-fusing-dense-and-keyword-results-rrf) |
 | Decide between keyword-then-vector and parallel hybrid search | [§10.5.3](#sequential-or-parallel-two-ways-to-combine-keyword-and-vector-search) |
 | Choose a vector index or library (FAISS, ScaNN, Annoy, Hnswlib) | [§10.5.4](#1054-vector-search-algorithms-and-libraries) |
@@ -1586,16 +1588,218 @@ sample in production.
 
 ## 10.9 Advanced RAG
 
-*In this section*: advanced techniques, and when agentic RAG beats a fixed retrieve-then-answer pipeline.
+*In this section*: advanced techniques, graph-based retrieval and ontologies, other retrieval types beyond text chunks, and when agentic RAG beats a fixed retrieve-then-answer pipeline.
 
 | Pattern | Mechanism | Use when |
 |---|---|---|
 | **Parent–child** | Embed small chunks; return the parent section | Precision *and* context — a strong default |
 | **Hierarchical / summary index** | Index doc summaries → then chunks within the chosen doc | Very large corpora; "which document" is the first question |
-| **Graph RAG** | Build an entity/relation graph; traverse it | Multi-hop relational questions ("which suppliers of X are in region Y") |
+| **Graph RAG** | Build an entity/relation graph; traverse it (§10.9.1) | Multi-hop relational questions ("which suppliers of X are in region Y") |
 | **Query routing** | Classify the query and pick a corpus/tool | Multiple distinct knowledge sources |
 | **Multi-hop** | Retrieve, reason, retrieve again | Questions whose answer requires an intermediate fact |
 | **Agentic RAG** | Retrieval is a *tool* the model calls iteratively | Open-ended research; the model decides what to look for next |
+
+### 10.9.1 Graph-based retrieval and ontologies
+
+*In this section*: what a knowledge graph and an ontology are, how graph-based retrieval answers questions that chunk search can't, the main graph retrieval patterns (entity traversal, text-to-query, Microsoft GraphRAG, hybrid), a runnable example with an ontology check and entity resolution, and when the cost is worth it.
+
+**What**: graph-based retrieval stores knowledge as **connected facts** instead of (or as well as) text chunks, and answers by **following the connections**. It needs two things:
+
+- A **[knowledge graph](../ai-glossary.md#knowledge-graph)** (the data): entities as **nodes** and relationships as **edges**. Each fact is a **[triple](../ai-glossary.md#triple-subjectpredicateobject)**: (subject, relationship, object), e.g. (Acme Ltd, SUPPLIES, Part X-200).
+- An **[ontology](../ai-glossary.md#ontology)** (the rules): which kinds of things exist, which relationships are allowed between which kinds, and what properties they have. It is to a knowledge graph what a schema is to a database, plus meaning.
+
+**Why**: some questions are answered by a **chain of facts spread across several documents**. "Which suppliers of parts used in Pump P9 are located in EMEA?" needs the bill of materials (which parts), the contracts (who supplies them) and the vendor register (where they are). No single chunk resembles the question, so vector or keyword search returns one piece of the chain at best. A graph follows the links, and the path it followed explains the answer.
+
+```mermaid
+flowchart LR
+    subgraph IDX["Indexing (offline)"]
+        direction TB
+        DOC[Documents and records] --> EX["LLM or rules extract<br/>entities and relationships"]
+        ONT["Ontology<br/>allowed classes and relations"] -.-> EX
+        EX --> ER["Entity resolution<br/>AcmeCorp = Acme Ltd"]
+        ER --> KG[(Knowledge graph)]
+    end
+    subgraph QRY["Query time"]
+        direction TB
+        Q[Question] --> EL["Find entities<br/>in the question"]
+        EL --> TR["Traverse 1-3 hops<br/>or run Cypher / SPARQL"]
+        TR --> FACTS["Facts and paths<br/>as text"]
+        FACTS --> LLM["LLM writes the answer<br/>citing the path"]
+    end
+    KG --> TR
+```
+
+**Reading this diagram** — each label, its other names, and where it is explained:
+
+| Label in the diagram | What it means (also called) | Explained in |
+|---|---|---|
+| Documents and records | The source content: PDFs, contracts, spreadsheets, database rows | [§10.2](#102-data-ingestion) |
+| LLM or rules extract entities and relationships | Information extraction: turning text into triples (named-entity recognition plus relation extraction) | This section |
+| Ontology (dotted line) | The schema the extractor must follow: allowed classes, relationship types and their endpoints | "The ontology" below |
+| Entity resolution | Merging different names for the same thing into one node (deduplication, entity linking) | [Glossary](../ai-glossary.md#entity-resolution) |
+| Knowledge graph | The stored graph, usually in a graph database (Neo4j, Amazon Neptune, an RDF triple store) | [Glossary](../ai-glossary.md#knowledge-graph) |
+| Find entities in the question | Entity linking at query time: "Pump P9" → node `Pump P9` | Patterns table below |
+| Traverse 1-3 hops or run Cypher / SPARQL | Follow edges from the starting nodes, or have the LLM write a graph query ([Cypher / SPARQL](../ai-glossary.md#cypher--sparql)) | Patterns table below |
+| Facts and paths as text | The retrieved subgraph, written out as sentences or triples for the prompt | Worked example below |
+| LLM writes the answer citing the path | Generation grounded in the retrieved facts | [§10.8](#108-generation-grounding-and-citation) |
+
+#### The ontology
+
+An ontology for the supplier example:
+
+| It defines | Example |
+|---|---|
+| **Classes** (kinds of things) | Supplier, Part, Product, Region |
+| **Hierarchy** ("is a") | A Pump **is a** Product; EMEA **is a** Region |
+| **Relationship types**, with allowed endpoints | SUPPLIES: Supplier → Part. USED_IN: Part → Product. LOCATED_IN: Supplier → Region |
+| **Properties** | A Part has `part_number`, `weight_kg` |
+| **Constraints** | Every Part has at least one Supplier; LOCATED_IN only points to a Region |
+
+**Related terms**:
+
+| Term | Meaning |
+|---|---|
+| **[Taxonomy](../ai-glossary.md#taxonomy)** | Only the "is a" tree (Pump → Product). An ontology adds the other relationships and the rules |
+| **RDF and OWL** | W3C standards: RDF stores facts as triples; OWL describes ontologies with classes, properties and logical rules; SPARQL queries them |
+| **Labelled property graph** | The model used by Neo4j and similar databases: nodes and edges carry labels and properties, queried with Cypher. The schema is usually lighter than a formal OWL ontology |
+| **Industry ontologies** | Ready-made vocabularies: schema.org (web content), FIBO (finance), SNOMED CT (clinical terms). Reuse one before designing your own |
+
+**Why the ontology matters for AI**: when an LLM extracts triples from documents, the ontology tells it **what to extract and what to call it**, and lets your code **reject** facts that break the rules. Without one, you get "supplies", "is_vendor_of" and "provides" as three different relationships, and AcmeCorp and Acme Ltd as two suppliers, so graph answers can't be trusted.
+
+#### Graph retrieval patterns
+
+| Pattern | How it works | Good for | Watch out for |
+|---|---|---|---|
+| **Entity lookup and traversal** | Find the entities in the question, follow their edges 1–3 hops, give the facts to the LLM as text | Multi-hop relationship questions ("suppliers of parts used in X") | Entity linking must be right; too many hops floods the context |
+| **Text-to-query** ([Cypher / SPARQL](../ai-glossary.md#cypher--sparql)) | The LLM writes a graph query from the question and the schema; the database runs it | Exact answers, counts and "all X that…" questions; results are checkable | Wrong or unsafe queries: validate, use read-only access, limit result sizes (the same rules as text-to-SQL) |
+| **[Microsoft GraphRAG](../ai-glossary.md#graph-rag)** (Edge et al., 2024) | An LLM extracts entities and relationships from every chunk; a community-detection algorithm (Leiden) groups the graph; the LLM summarises each community. **Global search** answers from community summaries; **local search** from an entity's neighbourhood | "What are the main themes across these 5,000 reports?" (whole-corpus questions) | Indexing calls an LLM on every chunk, so it can cost many times more than embedding; summaries need rebuilding as data changes |
+| **Hybrid: vector search, then graph expansion** | Vector search finds entry chunks or entities, then the graph adds their neighbours (e.g. LightRAG, HippoRAG) | Adding relationship context to ordinary RAG | Two systems to keep in sync |
+| **Document or chunk graph** | Nodes are documents or chunks; edges are links, citations, "same section", "replaces version" | Wikis, legal and standards texts, code (imports, calls); following references | Only as good as the link data |
+
+#### Worked example: chunk search vs graph traversal
+
+Three source documents, a four-line ontology, triples as an LLM might extract them (including one malformed fact and one alias), then a traversal that answers the multi-hop question.
+
+```python
+"""Chunk search vs graph traversal for a multi-hop question, with a tiny
+ontology check and entity resolution. Pure Python. Run: python graph_retrieval.py"""
+import re
+
+question = "Which suppliers of parts used in Pump P9 are located in EMEA?"
+chunks = {
+    "bom.pdf":      "Bill of materials for Pump P9: impeller X-200, seal kit S-15, housing H-3.",
+    "contract.pdf": "AcmeCorp supplies the X-200 impeller under contract C-88. "
+                    "Borealis Parts supplies seal kit S-15.",
+    "vendors.xlsx": "Vendor register: Acme Ltd - region EMEA. Borealis Parts - region APAC. "
+                    "Cobalt Castings - region EMEA.",
+}
+
+# 1. Chunk retrieval: rank chunks by words shared with the question.
+words = set(re.findall(r"[a-z0-9-]+", question.lower()))
+overlap = {c: len(words & set(re.findall(r"[a-z0-9-]+", t.lower()))) for c, t in chunks.items()}
+print("Chunk search, best chunk:", max(overlap, key=overlap.get), overlap)
+
+# 2. Ontology: allowed classes and relationship types (subject class, object class).
+ONTOLOGY = {"USED_IN": ("Part", "Product"), "SUPPLIES": ("Supplier", "Part"),
+            "LOCATED_IN": ("Supplier", "Region")}
+classes = {"Pump P9": "Product", "X-200": "Part", "S-15": "Part", "H-3": "Part",
+           "Acme Ltd": "Supplier", "Borealis Parts": "Supplier",
+           "Cobalt Castings": "Supplier", "EMEA": "Region", "APAC": "Region"}
+
+# 3. Triples as an LLM might extract them from the chunks (one is malformed).
+extracted = [("X-200", "USED_IN", "Pump P9"), ("S-15", "USED_IN", "Pump P9"),
+             ("H-3", "USED_IN", "Pump P9"), ("AcmeCorp", "SUPPLIES", "X-200"),
+             ("Borealis Parts", "SUPPLIES", "S-15"), ("Acme Ltd", "LOCATED_IN", "EMEA"),
+             ("Borealis Parts", "LOCATED_IN", "APAC"), ("Cobalt Castings", "LOCATED_IN", "EMEA"),
+             ("EMEA", "SUPPLIES", "Pump P9")]          # nonsense: a region can't supply
+
+# 4. Entity resolution: map aliases to one canonical node.
+ALIASES = {"AcmeCorp": "Acme Ltd", "ACME": "Acme Ltd"}
+graph = []
+for s, r, o in extracted:
+    s, o = ALIASES.get(s, s), ALIASES.get(o, o)
+    ok = r in ONTOLOGY and (classes.get(s), classes.get(o)) == ONTOLOGY[r]
+    if ok:
+        graph.append((s, r, o))
+    else:
+        print(f"Rejected by ontology: ({s}, {r}, {o})")
+
+# 5. Graph traversal: Product <-USED_IN- Part <-SUPPLIES- Supplier -LOCATED_IN-> Region
+def edges(rel):
+    return [(s, o) for s, r, o in graph if r == rel]
+for part, product in edges("USED_IN"):
+    if product != "Pump P9":
+        continue
+    for supplier, p in edges("SUPPLIES"):
+        if p != part:
+            continue
+        for s, region in edges("LOCATED_IN"):
+            if s == supplier:
+                verdict = "MATCH" if region == "EMEA" else "no"
+                print(f"{verdict:5} {product} <-USED_IN- {part} <-SUPPLIES- {supplier} -LOCATED_IN-> {region}")
+```
+
+Output:
+
+```text
+Chunk search, best chunk: bom.pdf {'bom.pdf': 3, 'contract.pdf': 1, 'vendors.xlsx': 2}
+Rejected by ontology: (EMEA, SUPPLIES, Pump P9)
+MATCH Pump P9 <-USED_IN- X-200 <-SUPPLIES- Acme Ltd -LOCATED_IN-> EMEA
+no    Pump P9 <-USED_IN- S-15 <-SUPPLIES- Borealis Parts -LOCATED_IN-> APAC
+```
+
+**How to read it**:
+
+- **Chunk search** picks the bill of materials (`bom.pdf`), which only lists the parts. The supplier and region facts are in two other files, so no single chunk answers the question.
+- **The ontology rejects** the malformed triple (EMEA, SUPPLIES, Pump P9): a Region can't supply anything. Without this check, bad extractions silently become "facts".
+- **Entity resolution** maps "AcmeCorp" (from the contract) to "Acme Ltd" (from the vendor register). Without it, the chain breaks at the supplier and the correct answer, Acme Ltd, is **missed**.
+- **Traversal** returns the answer **with its path**: Pump P9 ← X-200 ← Acme Ltd → EMEA. Borealis Parts is correctly excluded (APAC). Cobalt Castings is in EMEA but supplies nothing for Pump P9, so a naive "EMEA vendors" search would have wrongly included it. The housing H-3 has no supplier on record, which the graph makes visible as a data gap.
+
+#### Card: graph-based retrieval
+
+| | |
+|---|---|
+| **What** | Retrieval over entities and relationships, guided by an ontology, answering by traversal or graph queries. |
+| **Why** | Multi-hop questions, aggregation ("all", "how many"), whole-corpus themes, and answers that must show **how** they were reached. |
+| **When to use** | Supply chains, fraud rings, compliance and ownership structures, biomedical research, IT dependency maps, organisational data; whenever evals show questions failing because facts are spread across documents. |
+| **When not to** | Mostly single-fact lookups ("what is the refund policy?"): hybrid search plus a reranker is cheaper and good enough. Small corpora where everything fits in context. |
+| **How** | Start from the questions: list them, design (or reuse) a small ontology that covers them, extract with validation against it, resolve entities, then add graph retrieval as a **tool** next to hybrid search and route questions to it. Measure on multi-hop eval questions. |
+| **Costs** | Ontology design; LLM extraction over the whole corpus; extraction errors; entity resolution; keeping the graph current as documents change; running a graph database; access control on nodes and edges (§10.11). |
+| **Alternatives** | Agentic multi-hop RAG (§10.9); text-to-SQL when the data is already in tables (§10.9.2); metadata filters (§10.6.2); parent–child or hierarchical indexes. |
+
+### 10.9.2 Other retrieval types beyond text chunks
+
+*In this section*: the other ways to retrieve context besides chunk search and graphs (trees of summaries, structured data, tables, page images, multimodal content, multi-vector and learned sparse indexes, web search, code search and memory), and how to match the retrieval type to the shape of the question.
+
+**Why this matters**: "RAG" often gets read as "embed chunks, search vectors", but retrieval means **any way of fetching the right context**. Production systems usually combine several, with a router (§10.9) or an agent choosing between them.
+
+| Retrieval type | How it works | Best for | Example tools or papers |
+|---|---|---|---|
+| **Hybrid chunk search** (the default) | Dense vectors plus BM25, fused with RRF, then reranked | Most document Q&A | §10.5–10.7 |
+| **Graph-based** | Entities and relationships, traversal or graph queries | Multi-hop relationships, aggregation, themes | §10.9.1 |
+| **Tree of summaries** ([RAPTOR](../ai-glossary.md#raptor)) | Cluster chunks, summarise each cluster, cluster and summarise the summaries, and so on up; search all levels | Questions at different zoom levels: one detail vs the gist of a long report | [Sarthi et al., 2024](https://arxiv.org/abs/2401.18059) |
+| **Structured data** ([text-to-SQL](../ai-glossary.md#text-to-sql), APIs as tools) | The LLM writes a query or calls a typed tool; the database returns exact rows | Prices, balances, stock, counts: anything exact and changing | [Scenario questions](#scenario-questions), Q5: route pricing to a tool, not RAG |
+| **Tables and spreadsheets** | Keep tables whole as Markdown or JSON chunks with headers, or load into a database and query | Comparing values across rows and columns | [Parsing page](../ai-engineering-architecture/02-document-parsing-and-ingestion-architecture.md) |
+| **Page images** (visual document retrieval) | Embed **images of pages** with a vision-language model; no OCR or parsing step | Scanned PDFs, slides, charts and forms where layout carries meaning | [ColPali (Faysse et al., 2024)](https://arxiv.org/abs/2407.01449) |
+| **Multimodal** | Embed images, audio or video into the same vector space as text, or search their captions and transcripts | "Find the photo of the damaged valve", meeting recordings | CLIP-style models; [voice and multimodal page](../ai-engineering-architecture/14-voice-and-multimodal-systems.md) |
+| **Multi-vector** ([late interaction](../ai-glossary.md#colbert--late-interaction)) | Store one vector per token and match token by token at query time | Higher accuracy than one vector per chunk, cheaper than a cross-encoder | ColBERT; §10.7 alternatives |
+| **Learned sparse** | A model produces weighted keywords (including related words), searched with an inverted index | Keyword precision plus some synonym matching | SPLADE; §10.5.2 |
+| **[Web search](../ai-glossary.md#web-search-retrieval)** | Call a search engine or a hosted web search tool, then read the pages | Fresh, public information beyond the model's cutoff | Hosted web search tools (Claude's API offers one) |
+| **Code search** | Exact text search (grep), symbol and file indexes, call graphs; agents explore step by step | Codebases, where names are exact and structure matters | Coding agents often search with file tools rather than a vector index ([ch. 7](./07-claude-code.md)) |
+| **Memory retrieval** | Fetch stored facts about the user or earlier sessions | Personal assistants and long-running agents | [Agent memory design](../ai-engineering-architecture/17-agent-memory-design.md) |
+
+**Match the retrieval type to the question**:
+
+| If the question… | Use |
+|---|---|
+| Asks about a passage, policy or explanation in documents | Hybrid chunk search + reranker |
+| Follows relationships across several records ("suppliers of parts in X") | Graph traversal or a graph query |
+| Asks for the themes or gist of a large collection | GraphRAG global search or a tree of summaries |
+| Needs an exact, current number (price, balance, stock) | SQL or an API tool, never chunks |
+| Depends on layout, charts or scans | Page-image retrieval or a vision model over the page |
+| Needs information newer than your corpus or the model's cutoff | Web search |
+| Is about code | Exact and structural code search, explored by an agent |
+| Mixes several of these | A router or agentic RAG choosing among them as tools (§10.9) |
 
 ### Agentic RAG vs classic RAG — the decision
 
@@ -1715,6 +1919,7 @@ also hold write credentials or arbitrary network access.
 - top-k ~20–50 candidates → rerank → 3–8 final.
 - Query and document embeddings must use the same model; changing it means re-embedding everything.
 - Pre-filter for ACLs; post-filtering leaks.
+- Knowledge graph = triples (subject, relation, object); ontology = the allowed classes, relations and rules. Graphs answer multi-hop and aggregate questions; exact, changing numbers go to SQL or API tools, not chunks.
 - Augment chunks at ingestion (extracted terms, questions they answer, generated context); rewrite queries at search time, and return "cannot resolve" rather than guess.
 - Keyword → vector in sequence is cheap but drops documents that use another name for the term; parallel + RRF keeps both, then rerank.
 - Exact k-NN = score all, rank, take top k; ANN indexes are buckets (IVF, LSH), trees (Annoy), graphs (HNSW) or compression (PQ, int8 4×, binary 32×). Libraries: FAISS (Meta), ScaNN (Google), Annoy (Spotify), Hnswlib (HNSW).
@@ -1915,4 +2120,9 @@ Layered response:
 - [Pinecone — Hybrid search overview](https://docs.pinecone.io/guides/search/hybrid-search) — combining dense vectors with keyword (sparse) search
 - [MTEB leaderboard (Hugging Face)](https://huggingface.co/spaces/mteb/leaderboard) — compare embedding models by task and language
 - [Ragas documentation](https://docs.ragas.io/en/stable/) — RAG metrics such as faithfulness and context precision
+- [Edge et al. — From Local to Global: A Graph RAG Approach (Microsoft GraphRAG paper)](https://arxiv.org/abs/2404.16130) and the [GraphRAG documentation](https://microsoft.github.io/graphrag/) — community summaries, global and local search
+- [LightRAG (paper)](https://arxiv.org/abs/2410.05779) and [HippoRAG (paper)](https://arxiv.org/abs/2405.14831) — lighter hybrids of vector search and graph expansion
+- [RAPTOR (paper)](https://arxiv.org/abs/2401.18059) — retrieval over a tree of recursive summaries
+- [ColPali (paper)](https://arxiv.org/abs/2407.01449) — retrieving page images directly with a vision-language model
+- [Neo4j Cypher manual](https://neo4j.com/docs/cypher-manual/current/introduction/), [W3C SPARQL 1.1](https://www.w3.org/TR/sparql11-query/) and [W3C OWL 2 overview](https://www.w3.org/TR/owl2-overview/) — graph query languages and the ontology standard
 - [Liu et al. — Lost in the middle (paper)](https://arxiv.org/abs/2307.03172) — models use the start and end of long contexts better than the middle

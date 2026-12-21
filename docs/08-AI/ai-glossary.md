@@ -207,6 +207,15 @@ sidebar_position: 5
 **Why it matters**: plain agreement flatters graders that mostly say PASS. If both say PASS 80% of the time, they agree 68% of the time by luck; kappa removes that. Common reading: below 0.4 weak, 0.6–0.8 substantial, above 0.8 strong.
 **Example**: 90% agreement with 68% expected by chance gives (0.90 − 0.68) / (1 − 0.68) ≈ 0.69. See [Make the judge trustworthy](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy).
 
+### ColBERT / Late interaction
+
+**What**: a retrieval model that stores **one vector per token** instead of one per chunk, and scores a document by matching each query token with its best-matching document token ("late interaction").
+**Trade-off**: more accurate than single-vector search and cheaper than a [cross-encoder](#cross-encoder), but the index is much larger. See [other retrieval types](./cca-f-master-guide/10-rag-and-knowledge.md#1092-other-retrieval-types-beyond-text-chunks).
+
+### ColPali
+
+**What**: a retrieval model that embeds **images of document pages** with a vision-language model, so scanned PDFs, slides and charts can be searched without OCR or parsing. See [other retrieval types](./cca-f-master-guide/10-rag-and-knowledge.md#1092-other-retrieval-types-beyond-text-chunks).
+
 ### Compaction
 
 **What**: replacing the older part of a long conversation with a **summary**, so an agent can keep working after the history would otherwise overflow the [context window](#context-window).
@@ -270,6 +279,10 @@ sidebar_position: 5
 ### CSAT (Customer Satisfaction score)
 
 **What**: a business metric, usually the share of users rating an interaction as satisfactory. It is often used as an online quality signal for support assistants.
+
+### Cypher / SPARQL
+
+**What**: query languages for graphs. **Cypher** queries labelled property graphs (Neo4j and others), e.g. `MATCH (s:Supplier)-[:SUPPLIES]->(p:Part) RETURN s, p`. **SPARQL** is the W3C standard for querying RDF triple stores. LLMs can generate either from a question (text-to-query); validate and run them read-only. See [graph-based retrieval](./cca-f-master-guide/10-rag-and-knowledge.md#1091-graph-based-retrieval-and-ontologies).
 
 ---
 
@@ -363,6 +376,11 @@ sidebar_position: 5
 
 **What**: deciding that a speaker has **finished their turn**, not just paused. It usually combines a silence threshold (about 200–300 ms) with a check on whether the words so far sound complete.
 **Trade-off**: too eager and the agent cuts people off; too slow and every turn has dead air. See [Design 6](./ai-engineering-architecture/11-ai-system-design-walkthroughs/06-voice-assistant-contact-centre.md).
+
+### Entity resolution
+
+**What**: deciding that different records or names refer to the same real thing and merging them: "AcmeCorp", "ACME" and "Acme Ltd" become one node. Also called deduplication or entity linking.
+**Why it matters**: without it, a [knowledge graph](#knowledge-graph) splits one supplier into several and multi-hop answers break. [Worked example](./cca-f-master-guide/10-rag-and-knowledge.md#1091-graph-based-retrieval-and-ontologies).
 
 ### Error analysis / Open coding
 
@@ -506,6 +524,8 @@ Message: My card was declined but the order still shipped. →
 ### Graph RAG
 
 **What**: RAG over a knowledge graph of entities and relationships, so the system can answer multi-hop questions such as "which suppliers of part X are in region Y?" by following links.
+**Microsoft GraphRAG** (Edge et al., 2024) is a well-known version: an LLM extracts entities and relationships from every chunk, groups the graph into communities and summarises each, then answers whole-corpus questions from the summaries ("global search") or from an entity's neighbourhood ("local search").
+**See**: [knowledge graph](#knowledge-graph), [ontology](#ontology), [entity resolution](#entity-resolution) and the [full explanation](./cca-f-master-guide/10-rag-and-knowledge.md#1091-graph-based-retrieval-and-ontologies).
 
 ### Grounding
 
@@ -690,6 +710,11 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: a managed service that creates, stores and controls encryption keys (e.g., AWS KMS), with audit logs of every key use.
 
+### Knowledge graph
+
+**What**: data stored as **entities** (nodes) and **relationships** (edges), each fact a [triple](#triple-subjectpredicateobject) such as (Acme Ltd, SUPPLIES, Part X-200), usually following an [ontology](#ontology).
+**Why it matters**: lets a system answer multi-hop and aggregate questions by following links, with a visible path. See [Graph RAG](#graph-rag) and the [full explanation](./cca-f-master-guide/10-rag-and-knowledge.md#1091-graph-based-retrieval-and-ontologies).
+
 ### `k` / top-k and top-n
 
 **What**: **top-k** is how many candidates the first retrieval stage returns (e.g., 50). **top-n** is how many survive [reranking](#reranker--reranking) and go into the prompt (e.g., 5).
@@ -869,6 +894,11 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **What**: the single primary metric that decides an experiment, agreed **before** it starts. Guardrail metrics can veto a win but cannot create one.
 **Example**: for a support bot, resolution without a human and with no repeat contact within 7 days. See [Which metrics](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#which-metrics-product-model-and-guardrail).
 
+### Ontology
+
+**What**: the formal vocabulary and rules for a domain: the **classes** of things (Supplier, Part, Region), the **relationships** allowed between them (a Supplier SUPPLIES a Part), their properties and constraints. It is to a [knowledge graph](#knowledge-graph) what a schema is to a database, plus meaning. Standards: RDF and OWL; examples: schema.org, FIBO, SNOMED CT.
+**Why it matters for AI**: it tells an LLM what to extract from documents and lets code reject facts that break the rules. Compare [taxonomy](#taxonomy). [Full explanation](./cca-f-master-guide/10-rag-and-knowledge.md#1091-graph-based-retrieval-and-ontologies).
+
 ### OWASP (Open Worldwide Application Security Project)
 
 **What**: a non-profit known for security guidance. Its **Top 10 for LLM Applications** lists major risks such as prompt injection, sensitive information disclosure and excessive agency.
@@ -996,6 +1026,10 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: a provider limit on how fast your usage may **grow**, separate from the per-minute limits. A sudden jump in traffic gets HTTP 429 errors even while you are under your normal limits (Claude: `ramp_limit_exceeded`; OpenAI: `slow_down`).
 **How to avoid**: ramp launches, migrations and backfills gradually, and spread requests evenly. See [ramp limits](./ai-engineering-architecture/15-inference-capacity-planning.md#hosted-api-capacity-rate-limits-and-reserved-throughput).
+
+### RAPTOR
+
+**What**: Recursive Abstractive Processing for Tree-Organized Retrieval: cluster chunks, summarise each cluster, then cluster and summarise the summaries, building a tree that is searched at every level. Answers both detailed and "big picture" questions. See [other retrieval types](./cca-f-master-guide/10-rag-and-knowledge.md#1092-other-retrieval-types-beyond-text-chunks).
 
 ### Rate limits (RPM, ITPM, OTPM, TPM)
 
@@ -1298,6 +1332,10 @@ response = client.messages.create(
 
 ## T
 
+### Taxonomy
+
+**What**: a hierarchy of categories connected only by "is a" (a Pump is a Product; a Product is an Asset). An [ontology](#ontology) adds other relationship types, properties and rules on top.
+
 ### TCO / ROI (Total Cost of Ownership / Return on Investment)
 
 **What**: **TCO** is the full cost of a solution over time: licences, infrastructure, people, operations and upgrades. **ROI** is the benefit gained relative to that cost. They are used in build-vs-buy and self-host-vs-API decisions.
@@ -1313,6 +1351,11 @@ response = client.messages.create(
 
 **What**: splitting each layer of one model across several GPUs so a model too big for one GPU can run, and run faster.
 **Watch out**: every step waits for the slowest GPU, so one throttled GPU slows the whole server. See [Why GPU utilization misleads](./ai-engineering-architecture/15-inference-capacity-planning.md#why-gpu-utilization-misleads).
+
+### Text-to-SQL
+
+**What**: an LLM turns a natural-language question into a database query (SQL), which the database runs to return exact rows. The graph equivalents are text-to-Cypher and text-to-SPARQL.
+**Safety**: validate the query, use read-only credentials, apply row-level permissions in the database, and cap result sizes. See [other retrieval types](./cca-f-master-guide/10-rag-and-knowledge.md#1092-other-retrieval-types-beyond-text-chunks).
 
 ### TF-IDF (Term Frequency–Inverse Document Frequency)
 
@@ -1399,6 +1442,10 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 **What**: exploring several partial solutions as a tree (propose, score, keep the best, expand, backtrack), with a model call per node.
 **When**: offline search and planning with a reliable scorer; rarely worth its cost in production. See [tree of thoughts](./ai-engineering-architecture/20-prompting-techniques-catalogue.md#tree-of-thoughts).
 
+### Triple (subject–predicate–object)
+
+**What**: the basic unit of a [knowledge graph](#knowledge-graph): one fact written as (subject, relationship, object), e.g. (X-200, USED_IN, Pump P9).
+
 ### TTFT (Time To First Token)
 
 **What**: the delay between sending a request and receiving the first token of the response. It is dominated by processing the input (prefill).
@@ -1444,6 +1491,10 @@ The model's tool request looks like `{"type": "tool_use", "id": "toolu_01...", "
 ---
 
 ## W
+
+### Web search (retrieval)
+
+**What**: retrieving context by calling a web search engine or a hosted web search tool and reading the returned pages. Used for fresh, public information beyond the corpus or the model's knowledge cutoff. Treat page content as untrusted input (prompt injection). See [other retrieval types](./cca-f-master-guide/10-rag-and-knowledge.md#1092-other-retrieval-types-beyond-text-chunks).
 
 ### WebRTC (Web Real-Time Communication)
 
