@@ -1184,6 +1184,7 @@ Why it is built this way:
 
 - **The run ID is not a password.** The `runs` table says who owns it, and every request checks.
 - **The approver answers one specific question.** `Command(resume={id: answer})` ties the answer to the question they saw. A plain `Command(resume=answer)` would answer whatever is open now.
+- **The payment key here is the run ID.** It stops a repeated job from paying twice, but not a person who submits the same invoice twice. In production, build the key from the supplier and the supplier's own invoice number.
 - **Only one answer wins.** The `UPDATE … WHERE status = 'waiting'` lets one request through, even if two arrive together.
 - **The graph does not check who approved.** It receives `by` for the record. The HTTP layer did the check, so nothing else may call `resume`.
 

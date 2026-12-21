@@ -125,7 +125,7 @@ flowchart TB
 
 ## The core graph
 
-*In this section*: the whole flow in about a hundred lines, with its own test. The model and the signature service are passed in, so you can run it without either.
+*In this section*: the whole flow in one file, with its own tests. The model and the signature service are passed in, so you can run it without either.
 
 ```python title="contract_graph.py"
 import operator
@@ -179,17 +179,20 @@ def build(check_clause, send_for_signature, clauses, checkpointer=None):
 
     def fan_out_approvals(state: Review):
         roles = roles_needed(state["value_cents"], state["findings"])
-        asks = [Send("approve", {"contract_id": state["contract_id"], "role": role}) for role in roles]
+        about = {"contract_id": state["contract_id"], "document_hash": state["document_hash"]}
+        asks = [Send("approve", {**about, "role": role}) for role in roles]
         return asks or "decide"
 
     def approve(task):
-        answer = interrupt({"contract_id": task["contract_id"], "role": task["role"]})
-        return {"approvals": [{"role": task["role"], **answer}]}
+        answer = interrupt(task)
+        return {"approvals": [{**answer, **task}]}       # our own facts last, so an answer cannot replace them
 
     def decide(state: Review):
-        # Check again: a missing approval must never count as a yes.
-        given = {a["role"] for a in state.get("approvals", []) if a["approved"] is True}
-        ok = given >= set(roles_needed(state["value_cents"], state["findings"]))
+        # Check again. Only answers about this exact text count, and only a clear yes is a yes.
+        answers = [a for a in state.get("approvals", []) if a["document_hash"] == state["document_hash"]]
+        yes = {a["role"] for a in answers if a.get("approved") is True}
+        no = {a["role"] for a in answers if a.get("approved") is not True}
+        ok = not no and yes >= set(roles_needed(state["value_cents"], state["findings"]))
         return {"status": "approved" if ok else "changes requested"}
 
     def sign(state: Review):
@@ -220,10 +223,11 @@ if __name__ == "__main__":
 
     graph = build(fake_check, lambda key: sent.append(key), ["liability", "termination"], InMemorySaver())
 
-    def begin(contract_id, value_cents=100_000):
-        thread = {"configurable": {"thread_id": contract_id}}
+    def begin(contract_id, document_hash="abc", thread_id=None):
+        # One thread for each version of the text. A new version starts with no approvals.
+        thread = {"configurable": {"thread_id": thread_id or f"{contract_id}:{document_hash}"}}
         paused = graph.invoke(
-            {"contract_id": contract_id, "document_hash": "abc", "value_cents": value_cents}, thread, version="v2")
+            {"contract_id": contract_id, "document_hash": document_hash, "value_cents": 100_000}, thread, version="v2")
         return thread, {i.value["role"]: i.id for i in paused.interrupts}
 
     # Finance answers first. Nothing happens until legal answers too.
@@ -239,6 +243,20 @@ if __name__ == "__main__":
     answers = {waiting["finance"]: {"approved": True, "by": "s17"}, waiting["legal"]: {"approved": False, "by": "s04"}}
     assert graph.invoke(Command(resume=answers), thread)["status"] == "changes requested"
     assert sent == ["C-1:abc"]
+
+    # Version 2 of C-1: the old yes must not count, even if someone reuses the old thread by mistake.
+    for thread_id in (None, "C-1:abc"):
+        thread, waiting = begin("C-1", "def", thread_id)
+        answers = {waiting["finance"]: {"approved": True}, waiting["legal"]: {"approved": False}}
+        assert graph.invoke(Command(resume=answers), thread)["status"] == "changes requested"
+
+    # An unclear answer is a no, and an answer cannot change the role that was asked.
+    thread, waiting = begin("C-3")
+    answers = {waiting["finance"]: {"by": "s17"}, waiting["legal"]: {"approved": True, "role": "finance"}}
+    done = graph.invoke(Command(resume=answers), thread)
+    assert done["status"] == "changes requested"
+    assert sorted(a["role"] for a in done["approvals"]) == ["finance", "legal"]
+    assert sent == ["C-1:abc"]
     print("ok")
 ```
 
@@ -246,7 +264,9 @@ if __name__ == "__main__":
 
 - **`roles_needed` is plain code.** The model finds a risk and quotes the text. A rule that lawyers can read decides who must approve.
 - **The policy runs twice**: once to ask, and once in `decide`, before anything is sent. If someone adds a path that skips an approval, the second check still stops it.
-- **`a["approved"] is True`** rejects answers such as `"yes"` or a missing value. For an approval, unclear must mean no.
+- **Only `approved` set to `True` is a yes.** `"yes"` or a missing value counts as a no. For an approval, unclear must mean no.
+- **Each version of the text has its own thread, and each approval stores the document hash.** Our first draft used one thread for each contract and no hash. A reviewer found the bug: legal approved version 1 and refused version 2, and the old yes still sent version 2 for signature. The tests at the end of the file now cover this.
+- **`{**answer, **task}` puts our own facts last**, so an answer cannot change its role or its document.
 - **Each interrupt is answered by its ID**, not by order, because two people answer at different times.
 - **`check` and `approve` only return new items**, and the reducers join them. Without `operator.add`, parallel steps would fail when they write to the same key.
 
@@ -339,7 +359,7 @@ A paused run stores its state and the names of its next steps. It does not store
 | 1 | LangGraph, or a table with a status column | LangGraph, if you also want its streaming, tracing and parallel model calls | **A status column and a job queue.** Fewer parts | The flow is a straight line with one approval |
 | 2 | LangGraph or Temporal | LangGraph for a flow that is mostly model calls | Temporal: built-in timers and long experience with durable work | You already run Temporal, or most steps are not AI |
 | 3 | Fixed flow or agent | A fixed flow. The steps are known | An agent that plans its own review | Contracts differ so much that no fixed list of clauses works |
-| 4 | A new version of a contract | Start a new run | Loop back in the same run | Most contracts need many small rounds |
+| 4 | A new version of a contract | Start a new run, with its own thread | Loop back in the same run | Most contracts need many small rounds |
 | 5 | One model call for each clause, or one for all | One for each: easier to test, retry and improve | One call for all 12 | Tests show equal quality, and cost matters |
 
 **Be ready to argue for the alternative in decision 1.** Many approval flows need no graph library. This one earns it through parallel checks, two approvals in any order, and the need to continue after a crash. If you can't explain that, a reviewer will ask why you didn't use a status column.
@@ -435,6 +455,7 @@ The first two milestones contain no AI. If the flow can lose a contract, better 
 | Kill the worker during the clause checks | It continues, and finished checks are not paid for again |
 | Kill it just after writing to the outbox | The step runs again, and the key stops a second row |
 | Legal and finance answer in the same second | Both answers count. The lock makes one wait |
+| Legal approves version 1 and refuses version 2 | Version 2 is not sent. The old yes does not count |
 | The same approval is sent twice | The second one is refused with a clear message |
 | One clause check keeps failing | Its retries run out, and the contract goes to legal as "not checked". It never passes silently |
 | Nobody answers for 5 days | Reminder on day 2, manager on day 5 |
