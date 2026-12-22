@@ -41,11 +41,11 @@ Started 2026-12-22. Companion to [`AI_STAFF_ENGINEER_TODO.md`](./AI_STAFF_ENGINE
 
 ### 3. Vector databases: `03-vector-databases/`
 
-- [ ] `01-choosing-and-first-search.md`: pgvector, Qdrant, Weaviate, Milvus, Chroma, Pinecone; when PostgreSQL is enough
-- [ ] `02-pgvector-how-to.md`: schema, HNSW (Hierarchical Navigable Small World) and IVFFlat indexes, filters, hybrid search, query plans
-- [ ] `03-qdrant-how-to.md`: collections, payload filters, hybrid search, quantization, snapshots
-- [ ] `04-operations-and-benchmarks.md`: measuring recall, memory sizing, changing the embedding model, tenants, backup
-- [ ] `05-staff-project.md`: idea: search for many tenants, with permissions and a zero-downtime re-index
+- [x] `01-choosing-and-first-search.md`: pgvector, Qdrant, Weaviate, Milvus, Chroma, Pinecone; when PostgreSQL is enough
+- [x] `02-pgvector-how-to.md`: schema, HNSW (Hierarchical Navigable Small World) and IVFFlat indexes, filters, hybrid search, query plans
+- [x] `03-qdrant-how-to.md`: collections, payload filters, hybrid search, quantization, snapshots
+- [x] `04-operations-and-benchmarks.md`: measuring recall, memory sizing, changing the embedding model, tenants, backup
+- [x] `05-staff-project.md`: Tenant Search, for many tenants, with permissions and a zero-downtime re-index
 - **Read first:** pgvector README, Qdrant docs, ANN-Benchmarks
 - **Link, don't repeat:** [RAG chapter](../08-AI/cca-f-master-guide/10-rag-and-knowledge.md), [ingestion](../08-AI/ai-engineering-architecture/02-document-parsing-and-ingestion-architecture.md)
 - **Done when:** recall and latency are measured by us on one public dataset, with the script on the page
@@ -94,6 +94,6 @@ Started 2026-12-22. Companion to [`AI_STAFF_ENGINEER_TODO.md`](./AI_STAFF_ENGINE
 
 ## 3. Order and why
 
-1. LangChain and LangGraph: done.
-2. **Vector databases**: next, because any RAG design round needs them.
-3. **Agent SDKs**, then **gateways**, **tracing**, **LlamaIndex**, **model serving**.
+1. LangChain, LangGraph and vector databases: done.
+2. **Agent SDKs**: next, because many teams must choose one now.
+3. **Gateways**, **tracing**, **LlamaIndex**, **model serving**.

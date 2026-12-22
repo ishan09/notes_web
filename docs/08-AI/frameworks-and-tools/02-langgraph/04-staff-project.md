@@ -525,6 +525,8 @@ The company, so I design for it. The service tells lawyers what it checked, what
 
 **Previous:** [LangGraph 3: Multi-agent, testing and production](./03-multi-agent-and-production.md)
 
+**Next:** [Vector Databases 1: Choosing one, and your first search](../03-vector-databases/01-choosing-and-first-search.md)
+
 **Up:** [Frameworks & Tools](../index.md)
 
 **Related:** [LangChain staff project](../01-langchain/04-staff-project.md) · [Durable workers in the production runbook](../../ai-engineering-architecture/22-production-runbook-for-ai-systems.md#durable-agent-workers) · [Agent architecture](../../cca-f-master-guide/09-agent-architecture.md) · [Portfolio projects](../../ai-engineering-architecture/19-portfolio-projects-and-staying-current.md)

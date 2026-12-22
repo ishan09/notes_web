@@ -478,7 +478,7 @@ why many vector databases ask you to normalise and then use "dot product" as the
 
 ## 10.5 Vector databases
 
-*In this section*: how vector databases find similar chunks, how keyword search (BM25) works, how to fuse the two with RRF (reciprocal rank fusion), the main vector search algorithms and libraries, and how to choose a retrieval solution.
+*In this section*: how vector databases find similar chunks, how keyword search (BM25) works, how to fuse the two with RRF (reciprocal rank fusion), the main vector search algorithms and libraries, and how to choose a retrieval solution. For running code, tuning and measured results, see [Vector databases](../frameworks-and-tools/03-vector-databases/01-choosing-and-first-search.md) in Frameworks & Tools.
 
 **What a vector DB (database) provides:** [ANN](../ai-glossary.md#ann-approximate-nearest-neighbour) (Approximate Nearest Neighbour) indexing, similarity search, metadata filtering, [hybrid search](../ai-glossary.md#hybrid-search), CRUD (create, read, update, delete) with
 consistency, and horizontal scale.
