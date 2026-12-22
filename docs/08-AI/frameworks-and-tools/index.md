@@ -85,7 +85,8 @@ A framework saves you code on the first day. After that, it is one more thing to
 | Multi-step work that must survive a crash | LangGraph | The work is mostly not AI, or you already run a workflow engine: Temporal |
 | Search over your documents | PostgreSQL with [pgvector](./03-vector-databases/02-pgvector-how-to.md), if you already run PostgreSQL | Search load or filters outgrow it: a [dedicated vector database](./03-vector-databases/01-choosing-and-first-search.md#which-one-should-you-choose) |
 | Many document formats and index types | LlamaIndex | You only need one simple index: a few functions |
-| Coding or file-based agent | Claude Agent SDK | You need a different model provider |
+| Coding or file-based agent | [Claude Agent SDK](./05-agent-sdks/02-claude-agent-sdk-how-to.md) | You need a different model provider |
+| A small typed agent inside a web service | Pydantic AI, or the OpenAI Agents SDK if you only use OpenAI models: see [one task, four SDKs](./05-agent-sdks/01-one-task-four-sdks.md) | You need many ready-made connectors: LangChain |
 | Many teams sharing models and budgets | LiteLLM | You need features of a paid gateway |
 | Seeing and scoring what agents did | See the [eval tools landscape](../ai-engineering-architecture/09-evals-tools-landscape.md) | — |
 | Running an open model on a laptop | Ollama | You serve real traffic: vLLM |
@@ -104,7 +105,7 @@ Each section follows the same path: **building blocks → how-to recipes → tes
 | 2 | **LangGraph** | [1. Graphs and state](./02-langgraph/01-graphs-and-state.md) · [2. Persistence and interrupts](./02-langgraph/02-persistence-and-interrupts.md) · [3. Multi-agent, testing and production](./02-langgraph/03-multi-agent-and-production.md) · [4. Staff project](./02-langgraph/04-staff-project.md) | **Ready** |
 | 3 | **Vector databases** | [1. Choosing one, and your first search](./03-vector-databases/01-choosing-and-first-search.md) · [2. pgvector how-to](./03-vector-databases/02-pgvector-how-to.md) · [3. Qdrant how-to](./03-vector-databases/03-qdrant-how-to.md) · [4. Operations and benchmarks](./03-vector-databases/04-operations-and-benchmarks.md) · [5. Staff project](./03-vector-databases/05-staff-project.md) | **Ready** |
 | 4 | LlamaIndex | Loading, indexing and querying documents | Planned |
-| 5 | Agent SDKs | Claude Agent SDK, OpenAI Agents SDK, Pydantic AI, CrewAI compared on one task | Planned |
+| 5 | **Agent SDKs** | [1. One task, four SDKs](./05-agent-sdks/01-one-task-four-sdks.md) · [2. Claude Agent SDK how-to](./05-agent-sdks/02-claude-agent-sdk-how-to.md) · [3. Staff project](./05-agent-sdks/03-staff-project.md) | **Ready** |
 | 6 | Gateways | LiteLLM: routing, budgets, keys, fallbacks | Planned |
 | 7 | Tracing and evals in practice | LangSmith, Langfuse and Phoenix set up on one app | Planned |
 | 8 | Model serving | Ollama and vLLM | Planned |

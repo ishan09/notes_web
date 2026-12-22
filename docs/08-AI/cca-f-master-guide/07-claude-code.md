@@ -69,6 +69,8 @@ subagents, permissions, sessions, skills, commands and plugins, driven by `query
 
 Only Managed Agents supplies **both** harness *and* deployment. The other three are harness-only.
 
+To build with the Agent SDK, see the [Claude Agent SDK how-to](../frameworks-and-tools/05-agent-sdks/02-claude-agent-sdk-how-to.md).
+
 ### 7.1.2 The loop and context gathering
 
 Claude Code does not index your repository ahead of time. It **explores on demand** — `Glob` for structure,

@@ -884,6 +884,8 @@ When a measurement says so: the indexes no longer fit in memory at a reasonable 
 
 **Previous:** [Vector databases 4: Operations and benchmarks](./04-operations-and-benchmarks.md)
 
+**Next:** [Agent SDKs 1: One task, four SDKs](../05-agent-sdks/01-one-task-four-sdks.md)
+
 **Up:** [Frameworks & Tools](../index.md)
 
 **Related:** [LangGraph staff project](../02-langgraph/04-staff-project.md) · [LangChain staff project](../01-langchain/04-staff-project.md) · [RAG and knowledge](../../cca-f-master-guide/10-rag-and-knowledge.md) · [Portfolio projects](../../ai-engineering-architecture/19-portfolio-projects-and-staying-current.md)

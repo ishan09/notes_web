@@ -37,6 +37,12 @@ sidebar_position: 5
 **What**: what an agent keeps beyond the current request. **Working**: the current task, in the context window. **Episodic**: past events and conversations. **Semantic**: stable facts and preferences. **Procedural**: how-to rules and instructions.
 **Design rule**: facts in structured storage, events in a searchable archive, procedures in versioned instruction files; only a small, relevant selection goes into each prompt. See [Agent memory design](./ai-engineering-architecture/17-agent-memory-design.md).
 
+### Agent SDK
+
+**What**: a library that runs the agent loop for you: it calls the model, runs the tools that the model asks for, sends the results back and repeats. Examples: Claude Agent SDK, OpenAI Agents SDK, Pydantic AI.
+**Careful**: "agent SDK" is a kind of library, and the Claude Agent SDK is one product. The Anthropic SDK's Tool Runner is something else again.
+**See**: [one task, four SDKs](./frameworks-and-tools/05-agent-sdks/01-one-task-four-sdks.md).
+
 ### Agentic RAG
 
 **What**: RAG where retrieval is a **tool** the model can call repeatedly. It searches, reads, decides what is missing, and searches again.
@@ -219,6 +225,11 @@ sidebar_position: 5
 
 **What**: a program you use by typing commands in a terminal, e.g., Claude Code's `claude` command or `git`.
 
+### Codemod
+
+**What**: a script that changes code by fixed rules, for example renaming a function in every file.
+**Compare**: use one when every caller has the same shape. Use a coding agent when each place needs judgement.
+
 ### Cohen's kappa
 
 **What**: a number that says how much two graders (for example an LLM judge and a human expert) agree **beyond what chance alone would give**. 1 = perfect agreement, 0 = no better than chance.
@@ -321,6 +332,12 @@ sidebar_position: 5
 **What**: test cases (or their answers) that have found their way into what the system learns from or sees: prompt examples, the retrieval index, fine-tuning data, or the model's pre-training data.
 **Why it matters**: the system has effectively seen the answers, so scores look better than real-world quality. Classic symptom: great offline scores, poor production results.
 **Fix**: keep a hold-out set that is never used anywhere else, and refresh it from new production traffic. See [Build the dataset](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-2--build-the-dataset).
+
+### Deferred tool call
+
+**What**: a tool call that the model has asked for, but that waits instead of running. The run ends and is saved, and it continues after a person has decided.
+**Why it matters**: a person may need hours, and a server process should not wait that long.
+**Careful**: the chat has an open question while it waits. Decide what happens when the customer writes again. See [the shared code](./frameworks-and-tools/05-agent-sdks/01-one-task-four-sdks.md#the-shared-code).
 
 ### Deflection rate / Resolution rate
 
@@ -463,6 +480,11 @@ for block in response.content:
 
 **What**: a single score combining **precision** (how many flagged items are correct) and **recall** (how many correct items were found). It is their harmonic mean: `2 × P × R / (P + R)`.
 **When**: classification and extraction evals where both false positives and false negatives matter. TP, FP and FN stand for true positives, false positives and false negatives.
+
+### Fail open / fail closed
+
+**What**: what a system does when its safety check breaks. **Fail open** means that the action continues. **Fail closed** means that it is blocked.
+**Example**: a crashing `PreToolUse` hook in the Claude Agent SDK fails open, unless you set `on_failure="block"`. See [hooks](./frameworks-and-tools/05-agent-sdks/02-claude-agent-sdk-how-to.md#what-if-the-hook-itself-fails).
 
 ### FAISS (Facebook AI Similarity Search)
 
@@ -607,10 +629,21 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 **Example**: asked "What is clause 14.3 of our vendor contract?" without the contract in context, a model may invent a reasonable-looking clause about termination notice. With the contract retrieved and an instruction to quote it, the answer can be checked.
 **Mitigations**: ground answers in retrieved sources ([RAG](#rag-retrieval-augmented-generation)), ask for citations or direct quotes, explicitly allow "I don't know", and measure [faithfulness](#faithfulness--groundedness) in your evals.
 
+### Handoff
+
+**What**: one agent gives the whole conversation to another agent, which then answers the user. The model usually sees a handoff as a tool.
+**Compare**: with a [subagent](#subagent), the main agent stays in charge and gets only a result back.
+**See**: [OpenAI Agents SDK](./frameworks-and-tools/05-agent-sdks/01-one-task-four-sdks.md#openai-agents-sdk).
+
 ### Hard negatives
 
 **What**: training examples that **look** relevant to a query but are not, such as a passage about refunds for a different product. Used when fine-tuning embedding models and rerankers.
 **Why**: easy negatives teach little; hard ones teach the fine distinctions that fix retrieval mistakes. See [Fine-tuning embedding models](./ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md#fine-tuning-embedding-models-and-rerankers).
+
+### Harness (agent harness)
+
+**What**: the program around the model that makes it an agent: the loop, the tools, permissions and [context](#context-window) handling. Claude Code is a harness, and the Claude Agent SDK gives you that harness as a library.
+**See**: [Claude Agent SDK how-to](./frameworks-and-tools/05-agent-sdks/02-claude-agent-sdk-how-to.md).
 
 ### HELM (Holistic Evaluation of Language Models)
 
@@ -778,6 +811,12 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 ---
 
 ## L
+
+### Lease
+
+**What**: a claim on a job that ends by itself after a set time. If a worker dies, another one can take the job.
+**Careful**: the old worker may wake up later. Give each claim a higher number (a **fencing token**), and refuse writes with an old number.
+**See**: [staff project: Repo Keeper](./frameworks-and-tools/05-agent-sdks/03-staff-project.md#jobs-and-git).
 
 ### Least-to-most prompting
 
@@ -1246,6 +1285,11 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: a cache that returns a previous **answer** when a new question is *similar* (by embedding) to an earlier one.
 **Risk**: similar questions can need different answers ("EU refund policy" vs "US refund policy"). Scope it tightly and measure false hits.
+
+### Session store
+
+**What**: an adapter that copies an agent's saved conversation to shared storage, so that another server can continue it.
+**See**: [sharing sessions between machines](./frameworks-and-tools/05-agent-sdks/02-claude-agent-sdk-how-to.md#sharing-sessions-between-machines).
 
 ### SFT (Supervised Fine-Tuning)
 
