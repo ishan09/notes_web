@@ -91,6 +91,12 @@ sidebar_position: 5
 
 ## B
 
+### Backfill
+
+**What**: a job that fills in missing data for rows that already exist, such as a vector from a new embedding model for every old text.
+**Why it matters**: new rows are handled by your normal code. The millions of old ones need a job that can stop, continue, and run while people edit the same rows.
+**Example**: "find 100 chunks without a version 2 vector, embed them, repeat" can be stopped at any time without losing its place. See [changing the embedding model](./frameworks-and-tools/03-vector-databases/05-staff-project.md#changing-the-embedding-model).
+
 ### Barge-in
 
 **What**: the caller starting to speak while a voice agent is still talking. A good agent stops its audio within about 200 ms and listens.
@@ -218,6 +224,11 @@ sidebar_position: 5
 **What**: a number that says how much two graders (for example an LLM judge and a human expert) agree **beyond what chance alone would give**. 1 = perfect agreement, 0 = no better than chance.
 **Why it matters**: plain agreement flatters graders that mostly say PASS. If both say PASS 80% of the time, they agree 68% of the time by luck; kappa removes that. Common reading: below 0.4 weak, 0.6–0.8 substantial, above 0.8 strong.
 **Example**: 90% agreement with 68% expected by chance gives (0.90 − 0.68) / (1 − 0.68) ≈ 0.69. See [Make the judge trustworthy](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy).
+
+### Collection alias
+
+**What**: a second name that points to a collection in a vector database. Your code uses the alias, never the real name.
+**Why it matters**: you can build a new collection beside the old one and move all searches to it in one step, or back again. See [Qdrant how-to](./frameworks-and-tools/03-vector-databases/03-qdrant-how-to.md).
 
 ### ColBERT / Late interaction
 
@@ -415,6 +426,11 @@ sidebar_position: 5
 **What**: a repeatable test of an AI system's quality on a fixed dataset, with a defined way of grading outputs.
 **See**: [golden set](#golden-set), [LLM-as-judge](#llm-as-judge).
 **Example**: 200 real customer questions, each with the expected answer and the source document it should cite. Every prompt or model change re-runs all 200 and reports "faithfulness 0.94 → 0.91, citation accuracy 0.97 → 0.97". The drop blocks the release until someone looks at the failing cases.
+
+### Exact search (brute force)
+
+**What**: comparing the question with **every** stored vector, with no index. Also called flat search or exact [k-NN](#k-nn-k-nearest-neighbours).
+**Why it matters**: it never misses a neighbour, so it is the truth that you measure an approximate index against. For some thousands of rows it is also fast enough for production. See [do you need an index?](./frameworks-and-tools/03-vector-databases/01-choosing-and-first-search.md#do-you-need-an-index)
 
 ### Extended thinking / Adaptive thinking
 
@@ -694,6 +710,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 
 **What**: the international standard for an **AI management system**. It covers organisational processes for responsible AI: risk assessment, roles, controls, monitoring and improvement. It is certifiable, like ISO 27001 is for information security.
 
+### Iterative scan (pgvector)
+
+**What**: a way of searching an index in which PostgreSQL keeps asking for more candidates until enough rows pass the filter.
+**Why it matters**: without it, a search with a rare filter can return one row, or none, although many fit. It is on by default for [HNSW](#hnsw-hierarchical-navigable-small-world) since pgvector 1.0. See [searching with a filter](./frameworks-and-tools/03-vector-databases/02-pgvector-how-to.md#searching-with-a-filter).
+
 ### ITL (Inter-Token Latency)
 
 **What**: the time between consecutive streamed tokens in a response; also called time per output token. 50 ms ITL is 20 tokens per second, faster than people read.
@@ -940,6 +961,12 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **What**: the formal vocabulary and rules for a domain: the **classes** of things (Supplier, Part, Region), the **relationships** allowed between them (a Supplier SUPPLIES a Part), their properties and constraints. It is to a [knowledge graph](#knowledge-graph) what a schema is to a database, plus meaning. Standards: RDF and OWL; examples: schema.org, FIBO, SNOMED CT.
 **Why it matters for AI**: it tells an LLM what to extract from documents and lets code reject facts that break the rules. Compare [taxonomy](#taxonomy). [Full explanation](./cca-f-master-guide/10-rag-and-knowledge.md#1091-graph-based-retrieval-and-ontologies).
 
+### Oversampling and rescoring
+
+**What**: with compressed vectors, taking more candidates than you need (oversampling), and then putting them in order with the full vectors (rescoring).
+**Why it matters**: it wins back most of the quality that compression loses.
+**Example**: for 10 results, take the best 40 by [one-bit vectors](#binary-quantisation), then sort those 40 with the originals. See [operations and benchmarks](./frameworks-and-tools/03-vector-databases/04-operations-and-benchmarks.md).
+
 ### OWASP (Open Worldwide Application Security Project)
 
 **What**: a non-profit known for security guidance. Its **Top 10 for LLM Applications** lists major risks such as prompt injection, sensitive information disclosure and excessive agency.
@@ -1164,6 +1191,12 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: **RTO** is the longest time a system may be down after a disaster. **RPO** is the most recent data you may lose, measured in time.
 **Example**: RTO 1 hour and RPO 5 minutes means back within an hour, missing at most the last 5 minutes of data. See [disaster recovery](./ai-engineering-architecture/22-production-runbook-for-ai-systems.md#disaster-recovery).
+
+### Row-level security (RLS)
+
+**What**: a rule on a PostgreSQL table that decides which rows a login may see. The database adds it to every query.
+**Why it matters**: it is a second wall. If a developer forgets the tenant filter, the query returns nothing instead of another customer's data.
+**Careful**: superusers ignore it, and so does the table's owner unless you use `FORCE`. See [two walls](./frameworks-and-tools/03-vector-databases/05-staff-project.md#permissions-two-walls).
 
 ### Rubric (eval rubric)
 
@@ -1406,6 +1439,11 @@ response = client.messages.create(
 **Example**: for invoice extraction you want the same answer every run, so older guidance was "temperature 0". For brainstorming product names, a higher temperature gives more variety between runs.
 **Easy to remember**: *"the creativity dial"* — higher = more varied and creative; lower = more predictable, sticking to the most likely answer. Low temperature makes answers **consistent**, not more **true**: if the model's top answer is wrong, temperature 0 repeats the same wrong answer.
 **Note on Claude**: the newest Claude models no longer accept `temperature`, `top_p` or `top_k` (the API returns an error), and newer API versions reject them on all models; you steer consistency with clear instructions, examples, [structured output](#structured-output) and the effort setting instead. Many other providers' APIs and older Claude models still accept them, so check the docs for the model you use. Even at temperature 0, outputs are not guaranteed to be identical between runs. OpenAI's reasoning models (o-series, GPT-5.x/6.x reasoning) likewise reject non-default values and use `reasoning_effort` instead. [Full explanation, provider table and the levers you still have](./cca-f-master-guide/01-llm-and-claude-foundations.md#116-sampling-temperature-top-p-determinism).
+
+### Tenant / Multi-tenancy
+
+**What**: a tenant is one customer whose data must stay separate. Multi-tenancy means that many tenants share one system.
+**Why it matters**: sharing is cheaper than one system for each customer, but one forgotten filter shows one customer's data to another. See [staff project: Tenant Search](./frameworks-and-tools/03-vector-databases/05-staff-project.md).
 
 ### Tensor parallelism
 
