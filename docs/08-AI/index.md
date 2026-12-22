@@ -26,7 +26,7 @@ slug: /AI
 | [CCA-F — Full Study Guide](./cca-f-master-guide/00-exam-blueprint.md) | A complete course on building with Claude: API, prompting, tools, MCP (Model Context Protocol), agents, RAG (retrieval-augmented generation), evals, security, cost. Written for the Claude Certified Architect – Foundations (CCA-F) exam but useful on its own | You want to **learn Claude properly**, in order | 27 long chapters |
 | [CCA-F — Quick Revision Notes](./claude-architect-exam/00-exam-overview.md) | The same ground, condensed to one page per domain, with scenarios and a cheat sheet | You **already studied** and want to revise before an exam or interview | 10 short pages |
 | [AI Engineering & Architecture](./ai-engineering-architecture/index.md) | Vendor-neutral production topics: model choice and cost, ingestion, evals, caching, governance, capacity, fine-tuning, voice, memory, red teaming, plus system design walkthroughs and interview drills | You want to **run AI systems in production** or prepare for AI engineer and architect interviews | 20+ pages and 6 design walkthroughs |
-| [Frameworks & Tools](./frameworks-and-tools/index.md) | How-to guides for the libraries: building blocks, recipes, tests and a staff-level project for each. LangChain, LangGraph and vector databases are ready; others are planned | You want to **build with a framework**, or choose one | 13 long pages so far |
+| [Frameworks & Tools](./frameworks-and-tools/index.md) | How-to guides for the libraries: building blocks, recipes, tests and a staff-level project for each. LangChain, LangGraph, vector databases and agent SDKs are ready; others are planned | You want to **build with a framework**, or choose one | 16 long pages so far |
 
 Two reference pages sit beside them: the [AI Glossary](./ai-glossary.md) (every term and abbreviation) and [Free AI Learning Resources](./free-ai-courses.md) (courses to go further).
 
@@ -65,7 +65,7 @@ For prompting in particular, the [Prompting techniques catalogue](./ai-engineeri
 | 15 | [Production runbook for AI systems](./ai-engineering-architecture/22-production-runbook-for-ai-systems.md) | How do I deploy, alert on, repair and recover an AI service? |
 | 16 | [AIOps: using AI to run IT systems](./ai-engineering-architecture/23-aiops-using-ai-to-run-it-systems.md) | How can AI reduce alert noise and help fix incidents safely? |
 
-To build these ideas with a library, continue with [Frameworks & Tools](./frameworks-and-tools/index.md), starting with [LangChain](./frameworks-and-tools/01-langchain/01-building-blocks.md), then [LangGraph](./frameworks-and-tools/02-langgraph/01-graphs-and-state.md) and [vector databases](./frameworks-and-tools/03-vector-databases/01-choosing-and-first-search.md).
+To build these ideas with a library, continue with [Frameworks & Tools](./frameworks-and-tools/index.md), starting with [LangChain](./frameworks-and-tools/01-langchain/01-building-blocks.md), then [LangGraph](./frameworks-and-tools/02-langgraph/01-graphs-and-state.md), [vector databases](./frameworks-and-tools/03-vector-databases/01-choosing-and-first-search.md) and [agent SDKs](./frameworks-and-tools/05-agent-sdks/01-one-task-four-sdks.md).
 
 Optional, by need: [Voice and multimodal systems](./ai-engineering-architecture/14-voice-and-multimodal-systems.md) and [Classic ML basics](./ai-engineering-architecture/18-classic-ml-basics-for-ai-engineers.md) (machine learning metrics and small models).
 

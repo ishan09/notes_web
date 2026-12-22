@@ -193,7 +193,7 @@ should arrive on the 18th." Two model calls, one tool call — and the model, no
 |---|---|---|
 | **Manual loop** | Everything | Full control; the recommended choice when you need human-in-the-loop approval before a tool runs, custom logging, or conditional execution |
 | **[Claude-specific] Tool Runner** | Just the tool functions | Default choice for custom-tool agents you host; per-turn hooks give error interception, result modification, retries. It always runs the function Claude calls, so an approval check must live *inside* the tool function |
-| **[Claude Code-specific] Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit)** | A prompt + options | Built-in tools, subagents, hooks, permissions, sessions — you still host |
+| **[Claude Code-specific] Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit)** | A prompt + options | Built-in tools, subagents, hooks, permissions, sessions — you still host. See the [how-to](../frameworks-and-tools/05-agent-sdks/02-claude-agent-sdk-how-to.md) |
 | **[Claude-specific] Managed Agents** | Agent config | Anthropic runs the loop **and** hosts a per-session sandbox |
 
 For comparison, the order-status agent above written with the Tool Runner (a beta helper in the Python SDK): the

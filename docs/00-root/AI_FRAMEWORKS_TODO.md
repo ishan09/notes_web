@@ -60,9 +60,9 @@ Started 2026-12-22. Companion to [`AI_STAFF_ENGINEER_TODO.md`](./AI_STAFF_ENGINE
 
 ### 5. Agent SDKs: `05-agent-sdks/`
 
-- [ ] `01-one-task-four-sdks.md`: the same support agent in Claude Agent SDK, OpenAI Agents SDK, Pydantic AI and CrewAI
-- [ ] `02-claude-agent-sdk-how-to.md`: tools, permissions, hooks, subagents, sessions, hosting
-- [ ] `03-staff-project.md`: idea: a repository-maintenance agent that opens pull requests
+- [x] `01-one-task-four-sdks.md`: the same support agent in Claude Agent SDK, OpenAI Agents SDK, Pydantic AI and CrewAI
+- [x] `02-claude-agent-sdk-how-to.md`: tools, permissions, hooks, subagents, sessions, hosting
+- [x] `03-staff-project.md`: Repo Keeper, an agent that makes patches while plain code opens the pull requests
 - **Read first:** each SDK's docs and changelog
 - **Link, don't repeat:** [Claude Code](../08-AI/cca-f-master-guide/07-claude-code.md), [MCP](../08-AI/cca-f-master-guide/06-mcp.md)
 - **Done when:** the comparison uses the same tools, prompts and test cases for all four
@@ -94,6 +94,6 @@ Started 2026-12-22. Companion to [`AI_STAFF_ENGINEER_TODO.md`](./AI_STAFF_ENGINE
 
 ## 3. Order and why
 
-1. LangChain, LangGraph and vector databases: done.
-2. **Agent SDKs**: next, because many teams must choose one now.
-3. **Gateways**, **tracing**, **LlamaIndex**, **model serving**.
+1. LangChain, LangGraph, vector databases and agent SDKs: done.
+2. **Gateways**: next, because every team with more than one agent needs budgets and one place for keys.
+3. **Tracing**, **LlamaIndex**, **model serving**.

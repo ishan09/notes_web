@@ -431,7 +431,7 @@ Output:
 
 **When not to rely on this alone.** The allow-list includes `python`, which can run anything. The in-process checks are **defence in depth**. The real security boundary is the throwaway microVM with no secrets and restricted network egress (Step 4, decisions 1–3). Never treat a command allow-list as a sandbox.
 
-**Alternatives.** You rarely need to write this loop yourself. The [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) provides the loop, file and shell tools, permission rules and context compaction. Open-source agents such as [mini-SWE-agent](https://github.com/SWE-agent/mini-swe-agent) are small enough to read in an afternoon. Write your own when you need full control over the tools and the audit trail.
+**Alternatives.** You rarely need to write this loop yourself. The [Repo Keeper project](../../frameworks-and-tools/05-agent-sdks/03-staff-project.md) builds a narrow version with an SDK. The [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) provides the loop, file and shell tools, permission rules and context compaction. Open-source agents such as [mini-SWE-agent](https://github.com/SWE-agent/mini-swe-agent) are small enough to read in an afternoon. Write your own when you need full control over the tools and the audit trail.
 
 ---
 
