@@ -243,6 +243,12 @@ with pool.connection() as connection:
     connection.execute("ANALYZE items_plain")
 measure("no index, STORAGE PLAIN", searcher(table="items_plain"), truth)
 
+timed("build IVFFlat", f"CREATE INDEX items_ivf ON items USING ivfflat (embedding halfvec_cosine_ops) WITH (lists = {max(10, ROWS // 1000)})")
+print("IVFFlat size:", size("items_ivf"))
+for probes in (1, 5, 10, 20):
+    measure(f"IVFFlat probes={probes}", searcher(ivfflat__probes=probes), truth)
+timed("drop IVFFlat", "DROP INDEX items_ivf")
+
 timed("build HNSW", "CREATE INDEX items_hnsw ON items USING hnsw (embedding halfvec_cosine_ops)")
 print("HNSW size:", size("items_hnsw"))
 for ef in (10, 40, 100, 200, 400):
@@ -250,12 +256,6 @@ for ef in (10, 40, 100, 200, 400):
 measure("1% filter, no index for it", searcher("WHERE grp = 7"), truth_in_group)
 timed("index on the filter", "CREATE INDEX items_grp ON items (grp)")
 measure("1% filter, B-tree index", searcher("WHERE grp = 7"), truth_in_group)
-
-timed("drop HNSW", "DROP INDEX items_hnsw")
-timed("build IVFFlat", f"CREATE INDEX items_ivf ON items USING ivfflat (embedding halfvec_cosine_ops) WITH (lists = {max(10, ROWS // 1000)})")
-print("IVFFlat size:", size("items_ivf"))
-for probes in (1, 5, 10, 20):
-    measure(f"IVFFlat probes={probes}", searcher(ivfflat__probes=probes), truth)
 pool.close()
 ```
 
@@ -348,21 +348,21 @@ To use your own data, save your vectors as one NumPy file with length-1 rows, an
 
 | Search | Recall | p50 | p95 | Searches per second, 8 clients |
 |---|---|---|---|---|
-| No index | 1.000 | 299 ms | 494 ms | 15 |
-| No index, vectors stored inside the row | 1.000 | 52 ms | 73 ms | 60 |
-| HNSW, `ef_search` 10 | 0.816 | 3.7 ms | 6.1 ms | 2,476 |
-| HNSW, `ef_search` 40 (default) | 0.955 | 3.6 ms | 4.9 ms | 1,487 |
-| HNSW, `ef_search` 100 | 0.985 | 6.2 ms | 8.4 ms | 1,122 |
-| HNSW, `ef_search` 200 | 0.993 | 9.6 ms | 14.5 ms | 818 |
-| HNSW, `ef_search` 400 | 0.996 | 16.5 ms | 25.1 ms | 576 |
-| IVFFlat, 1 probe | 0.615 | 3.3 ms | 9.3 ms | 1,958 |
-| IVFFlat, 5 probes | 0.883 | 6.8 ms | 10.6 ms | 1,103 |
-| IVFFlat, 10 probes | 0.936 | 12.6 ms | 18.5 ms | 627 |
-| IVFFlat, 20 probes | 0.970 | 23.0 ms | 31.3 ms | 386 |
-| Filter that keeps 1%, no index for it | 1.000 | 7.6 ms | 10.8 ms | 868 |
-| The same, with a B-tree index on the filter | 1.000 | 4.3 ms | 7.9 ms | 1,331 |
+| No index | 1.000 | 322 ms | 667 ms | 12 |
+| No index, vectors stored inside the row | 1.000 | 49 ms | 73 ms | 58 |
+| HNSW, `ef_search` 10 | 0.814 | 3.0 ms | 4.9 ms | 2,812 |
+| HNSW, `ef_search` 40 (default) | 0.959 | 4.2 ms | 7.1 ms | 2,016 |
+| HNSW, `ef_search` 100 | 0.987 | 5.8 ms | 8.2 ms | 1,584 |
+| HNSW, `ef_search` 200 | 0.994 | 9.0 ms | 14.1 ms | 1,004 |
+| HNSW, `ef_search` 400 | 0.997 | 15.7 ms | 22.8 ms | 549 |
+| IVFFlat, 1 probe | 0.613 | 3.4 ms | 14.1 ms | 1,894 |
+| IVFFlat, 5 probes | 0.884 | 7.4 ms | 13.5 ms | 909 |
+| IVFFlat, 10 probes | 0.937 | 12.3 ms | 17.2 ms | 698 |
+| IVFFlat, 20 probes | 0.970 | 21.7 ms | 30.1 ms | 358 |
+| Filter that keeps 1%, no index for it | 1.000 | 7.9 ms | 11.9 ms | 870 |
+| The same, with a B-tree index on the filter | 1.000 | 4.9 ms | 9.1 ms | 1,082 |
 
-Loading took 5 seconds. Building HNSW took 182 seconds, and IVFFlat 16. Each index was 387 MB.
+Loading took 9 seconds. Building HNSW took 176 seconds, and IVFFlat 17. Each index was 387 MB.
 
 ### Qdrant
 
@@ -386,7 +386,8 @@ Loading and indexing took 39 seconds together.
 - **They do not say which database is better.** The settings with the same name do not do the same work, pgvector used 2 bytes for each number and Qdrant 4, and one laptop is not your server.
 - **The questions are other documents**, not questions typed by people. Real questions are shorter, and often harder. Expect lower recall.
 - **Everything fits in memory.** If your data doesn't, your times will be much worse.
-- **Speeds move between runs.** In our first Qdrant run, `hnsw_ef` 200 reached only 206 searches per second, less than `hnsw_ef` 400. That makes no sense, so we ran it again. The table shows the second run. Recall hardly changed. Repeat every speed test, and distrust a number that surprises you.
+- **The laptop was not idle.** Normal programs were running, and the Python clients used the same CPUs as the databases. So read searches per second as a rough lower limit.
+- **Speeds move between runs.** In our first Qdrant run, `hnsw_ef` 200 reached 206 searches per second, and in the second 560. The table shows the second run, and it still has noise: `hnsw_ef` 10 should not be slower than 40. Recall hardly changed. Repeat every speed test, and trust large differences only.
 
 ---
 
@@ -394,13 +395,13 @@ Loading and indexing took 39 seconds together.
 
 *In this section*: six lessons that should also hold on your data. Check them.
 
-**1. The last few percent are expensive.** In pgvector, going from 0.955 to 0.985 recall cost a quarter of the throughput. Going on to 0.996 halved what was left.
+**1. The last few percent are expensive.** In pgvector, going from 0.959 to 0.987 recall cost a fifth of the throughput. Going on to 0.997 cost two thirds of what was left.
 
-**2. The default is not a decision.** The default `ef_search` of 40 missed 4.5% of the true results here. That may be fine for a chat assistant that reads ten texts. It is not fine for a legal search.
+**2. The default is not a decision.** The default `ef_search` of 40 missed 4% of the true results here. That may be fine for a chat assistant that reads ten texts. It is not fine for a legal search.
 
-**3. Exact search is a real option.** With no index at all, a search took 52 ms in PostgreSQL and 11 ms in Qdrant. For a tenant with 5,000 rows, it is a small part of that.
+**3. Exact search is a real option.** With no index at all, a search took 49 ms in PostgreSQL, with the vectors stored inside the row (see lesson 4), and 11 ms in Qdrant. For a tenant with 5,000 rows, it is a small part of that.
 
-**4. Where PostgreSQL stores the vector matters.** A row is kept in a page of 8 KB. PostgreSQL moves values out of the row when the row passes about 2 KB, and a `halfvec` of 1,536 numbers needs 3 KB. An exact search must then fetch each vector from a second place. The planner also believes that the table is tiny, so it uses one process, not several. Keeping the vector in the row made exact search almost six times faster, without an index:
+**4. Where PostgreSQL stores the vector matters.** A row is kept in a page of 8 KB. PostgreSQL moves values out of the row when the row passes about 2 KB, and a `halfvec` of 1,536 numbers needs 3 KB. An exact search must then fetch each vector from a second place. The planner also believes that the table is tiny, so it uses one process, not several. Keeping the vector in the row made exact search more than six times faster, without an index:
 
 ```sql
 CREATE TABLE items (id int PRIMARY KEY, embedding halfvec(1536) STORAGE PLAIN);
@@ -412,7 +413,17 @@ VACUUM FULL items;
 
 The price: the whole row must fit in one page, so `PLAIN` works up to about 4,000 numbers in a `halfvec`. Queries that read the other columns of many rows also get slower, because the rows are bigger. Keep long texts in another table, as the [staff project](./05-staff-project.md#the-data-model) does.
 
-**5. A strong filter makes search easier, if the database uses it.** With a filter that keeps 1%, both databases compared the 990 matching rows exactly, and recall was perfect. We had planned to show pgvector losing rows here. The printed plan said `Seq Scan`: PostgreSQL had not touched the vector index. The problem is real, and [page 2](./02-pgvector-how-to.md#searching-with-a-filter) shows it, but it did not happen on this table. **Look at the plan before you explain a number.**
+**5. A filter needs its own index.** With a filter that keeps 1%, both databases compared the 990 matching rows exactly, and recall was perfect. We had planned to show pgvector losing rows here, but the printed plan said `Seq Scan`: PostgreSQL had not touched the vector index. **Look at the plan before you explain a number.**
+
+The reason was lesson 4. The table looked tiny, so reading all of it looked cheap. We tried the same filter on 20,000 rows, with both kinds of storage:
+
+| Storage | Index on the filter | Plan | Rows found of 10 |
+|---|---|---|---|
+| Default | No | Every row | 10 |
+| `PLAIN` | No | **HNSW, then the filter** | 10. With `iterative_scan = off`, **0** |
+| `PLAIN` | Yes | The filter's index, then exact | 10 |
+
+So one change of storage can change the plan of another query. If you use `PLAIN`, add a normal index on each column you filter by. [Page 2](./02-pgvector-how-to.md#searching-with-a-filter) explains the problem behind the 0.
 
 **6. Compression costs less than you would think, with long vectors.** One bit for each number, plus a second look with the full vectors, reached 0.993. This model has 1,536 numbers. With 384, you will lose more.
 
@@ -425,7 +436,7 @@ The price: the whole row must fit in one page, so `PLAIN` works up to about 4,00
 1. **Write down the target first.** For example: recall 0.98, p95 under 20 ms, 300 searches per second.
 2. **Run the sweep** on your own vectors, with your real filters and your real `LIMIT`.
 3. **Take the smallest value that reaches the recall.** Here, that is 100 for pgvector.
-4. **Check speed and load at that value.** 8.4 ms and 1,122 per second: enough.
+4. **Check speed and load at that value.** 8.2 ms and 1,584 per second: enough.
 5. **Look at the worst group, not only the average**: the smallest tenant, the rarest language, the user with the fewest permissions.
 6. **If no value is good enough**, build the index with more care (`m`, `ef_construction`, or `indexing_effort` in Qdrant). That needs a rebuild, so it comes last.
 
@@ -698,7 +709,7 @@ A new model means a new vector for **every** text. Vectors from two models canno
 
 **Until step 8, going back is one setting.** That is why you write both vectors for so long.
 
-This small version uses a second column. Two real models take turns, and somebody edits article 1 at the worst moment: after the job has read the text, and before it writes the vector.
+This small version uses a second column. It needs `articles.py` from [page 1](./01-choosing-and-first-search.md#set-up). Two real models take turns, and somebody edits article 1 at the worst moment: after the job has read the text, and before it writes the vector.
 
 ```python title="model_change.py"
 """Move a table to a new embedding model while people search and edit."""
@@ -734,7 +745,7 @@ def backfill(db, batch=5, while_waiting=lambda: None):
     while_waiting()                                                       # only for the test below
     for (id, body), vector in zip(rows, vectors):
         # If someone changed the text while the model was working, this vector is wrong. So leave the row alone.
-        db.execute("UPDATE notes SET embedding_v2 = %s WHERE id = %s AND body = %s AND embedding_v2 IS NULL",
+        db.execute("UPDATE notes SET embedding_v2 = %s WHERE id = %s AND body = %s",
                    (vector, id, body))
     return len(rows)
 
@@ -783,7 +794,7 @@ two models mixed: 11 of 12 articles find themselves
 
 **What to copy from it:**
 
-- **`AND body = %s` in the `UPDATE`.** Without it, the job writes the vector of the *old* text beside the new text. We removed it, and article 1 was wrong. No error appeared.
+- **`AND body = %s` in the `UPDATE`.** Without it, the job writes the vector of the *old* text beside the new text. We removed that check, and article 1 was wrong. No error appeared.
 - **"Which rows have no vector?" is the only progress marker.** The job can crash and continue.
 - **The column chooses the model.** `search` can't ask with one model and look in the vectors of the other.
 
@@ -792,11 +803,11 @@ two models mixed: 11 of 12 articles find themselves
 | Question | Stored vectors | Right abstracts in the top 10 |
 |---|---|---|
 | Old model | Old model | 0.86 |
-| New model | New model | 0.81 |
+| New model | New model | 0.83 |
 | Old model | New model | **0.29** |
 | New model | Old model | **0.38** |
 
-No error, no empty result, and a demo that works. Other pairs of models can give a mix that is pure chance. (The first two lines are also a reason for step 1: here, the "new" model is worse, so you should not change at all.)
+No error, no empty result, and a demo that works. We tested only this pair, so yours may be better or worse. (The first two lines also show why step 1 comes first: here, the "new" model is no better than the old one.)
 
 **A column, a table or a collection?**
 
@@ -838,13 +849,16 @@ Most products need the first two together. The [staff project](./05-staff-projec
 **A PostgreSQL dump contains the vectors, but not the index.** It only contains the command that builds the index. So a restore builds it again:
 
 ```bash
-pg_dump -Fc -t items -f items.dump "$DATABASE_URL"
+docker exec bench-pg pg_dump -U postgres -Fc -t items -f /tmp/items.dump postgres
+docker cp bench-pg:/tmp/items.dump .                    # a backup inside the same container is no backup
 
-createdb restored                                       # a new, empty database
-psql -d restored -c "CREATE EXTENSION vector"           # a dump of one table does not include this
-PGOPTIONS="-c maintenance_work_mem=1GB -c max_parallel_maintenance_workers=4" \
-  pg_restore -d restored items.dump
+docker exec bench-pg createdb -U postgres restored      # a new, empty database
+docker exec bench-pg psql -U postgres -d restored -c "CREATE EXTENSION vector"     # not in a dump of one table
+docker exec -e PGOPTIONS="-c maintenance_work_mem=1GB -c max_parallel_maintenance_workers=4" \
+  bench-pg pg_restore -U postgres -d restored /tmp/items.dump
 ```
+
+Without Docker, the same commands work with `-h` and your own user.
 
 We dumped the benchmark table in 1 minute 46 seconds. The file was 615 MB. Then we restored it twice:
 
@@ -884,7 +898,7 @@ Vector search fails quietly. The answer is `200 OK`, in good time, with ten wron
 | Index size, compared with memory | Search gets slow suddenly, not slowly | Over 80% |
 | Time and errors of the embedding model | It is part of every search | Over the target |
 
-The daily recall check needs no marked answers. It asks the same question twice:
+The daily recall check needs no marked answers. It asks the same question twice. Here it checks the `items` table, which `bench_pgvector.py` leaves behind with its HNSW index:
 
 ```python title="recall_check.py"
 """Run this every day. It repeats real questions with and without the index, and fails if they differ too much."""
@@ -928,7 +942,7 @@ if __name__ == "__main__":
 ```
 
 ```text title="Output"
-recall 0.987, worst question 0.8, too few rows: 0
+recall 0.985, worst question 0.8, too few rows: 0
 ```
 
 The average is fine, and one question found only eight of its ten rows. **Print the worst one too**, and look at it. The script returns an error code when recall is too low, so any scheduler can raise the alarm.
@@ -952,7 +966,7 @@ This check says nothing about relevance. For that, watch what people do: do they
 5. **Is something else running?** An index build, `VACUUM`, an import, a backup.
 6. **Is it simply load?** Then add capacity.
 
-**How much capacity?** Take the searches per second from your own table, at your own `ef_search`. Plan to use half. With 1,122 per second measured, plan for about 560 on that machine. The rest is for busy moments, and for the day one of two servers is down. Searches only read, so read replicas are the simple way to add more.
+**How much capacity?** Take the searches per second from your own table, at your own `ef_search`. Plan to use half. With 1,584 per second measured, plan for about 800 on that machine. The rest is for busy moments, and for the day one of two servers is down. Searches only read, so read replicas are the simple way to add more.
 
 ---
 
@@ -979,9 +993,9 @@ This check says nothing about relevance. For that, watch what people do: do they
 
 | Mistake | What happens | Do this instead |
 |---|---|---|
-| Speed without recall | The fastest setting wins, and misses 18% | Always show both |
+| Speed without recall | The fastest setting wins, and misses 19% | Always show both |
 | Testing with random vectors | Recall numbers that mean nothing | Real vectors |
-| Testing with 5,000 rows | The index is not even used, and recall is perfect | Your real size, or say what was used |
+| Testing with 5,000 rows | Qdrant did not even use its index, and recall was perfect | Your real size. Check that the index is used |
 | Testing with one client | Eight at once behave differently | Measure both |
 | One run | Noise becomes a decision | Repeat it. Explain strange numbers |
 | Recall as proof of quality | A perfect index over a weak model | Marked answers |
@@ -1014,7 +1028,7 @@ The index does its job: it finds the rows that the model puts nearest. So the pr
 
 <details><summary>Answer</summary>
 
-I set targets for recall, time and load first. Then I measure several values on our own vectors, with our filters and our limit, and compare with exact search. I take the smallest value that reaches the recall, and check that the load is fine there. I also check the smallest tenant. In my test, 40 gave 0.955, 100 gave 0.985, and 400 gave 0.996 with half the throughput of 100. I save the table, and check recall every day.
+I set targets for recall, time and load first. Then I measure several values on our own vectors, with our filters and our limit, and compare with exact search. I take the smallest value that reaches the recall, and check that the load is fine there. I also check the smallest tenant. In my test, 40 gave 0.959, 100 gave 0.987, and 400 gave 0.997 with a third of the throughput of 100. I save the table, and check recall every day.
 </details>
 
 **Q4.** Plan the memory for 10 million vectors with 1,536 numbers.
@@ -1066,4 +1080,4 @@ No. I measured it on a public set with marked answers. Vectors alone found 84% o
 - Run `measure.py` on vectors from your own project. Which `ef_search` do you need for 0.98?
 - Change the filter group in the benchmark from 1% to 25% of the rows. Read the plan. Which index does PostgreSQL use now?
 - Give the word list in `quality_pgvector.py` a third of the weight. Does hybrid search now beat vectors alone?
-- Remove `AND body = %s` from `model_change.py`, and watch the output.
+- In `model_change.py`, remove `AND body = %s` and the third parameter, `body`. Which article now has a wrong vector?

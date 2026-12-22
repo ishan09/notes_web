@@ -498,6 +498,8 @@ On our `lab` table:
 | Speed at the same recall | Better | Worse |
 | When the data changes a lot over time | Stays good | Groups get old. Rebuild it |
 
+**The size advantage disappears with long vectors.** With 1,536 numbers, the vectors fill almost the whole index, and both types took the same space in our [test on page 4](./04-operations-and-benchmarks.md#the-results). Only the short build time was left.
+
 **How many lists?** The pgvector authors suggest `rows / 1000` up to one million rows, and the square root of the rows above that. With the 1.0 default, the number of probes is the square root of `lists`.
 
 If you build it too early, PostgreSQL warns you:
@@ -718,7 +720,9 @@ Made-up vectors make these problems look worse than real ones, because in real d
 
 ## Hybrid search in one query
 
-*In this section*: join search by meaning with search by words. This is a strong reason to stay in PostgreSQL.
+*In this section*: join search by meaning with search by words. In PostgreSQL, one query can do both.
+
+> **Careful: test it before you ship it.** On a public set with marked answers, the method in this section found *fewer* right texts than vectors alone: 76% against 84%. The words half was too weak. With BM25 ranking, hybrid search was the best, with 88%. See [page 4](./04-operations-and-benchmarks.md#are-the-results-useful). It helps most with codes, names and exact words.
 
 Vectors are good at meaning and weak at exact codes, names and numbers. Full-text search is the opposite. [Hybrid search](../../ai-glossary.md#hybrid-search) runs both and joins the two lists. **RRF** ([Reciprocal Rank Fusion](../../ai-glossary.md#rrf-reciprocal-rank-fusion)) is a simple way to join them: each list gives a row `1 / (60 + place)` points, and you add the points.
 
@@ -821,13 +825,13 @@ WHERE search @@ query
 ORDER BY ts_rank_cd(search, query) DESC;
 ```
 
-Now article 8 is found, next to article 1, which contains only "get". The vector half helps to put them in order. This short trick is fine for simple questions. It has not been made for questions with quotes or minus signs.
+Now article 8 is found, next to article 1, which contains only "get". The vector half helps to put them in order. This short trick is fine for simple questions, but its ranking is weak on long ones, so measure it. It has not been made for questions with quotes or minus signs.
 
 **2. Codes are cut up in a surprising way.** PostgreSQL reads `E-4021` as `e` followed by `-4021`, a negative number. Searching for `E-4021` works, because the question is cut in the same way. Searching for `4021` finds **nothing**. If people search for codes, take them out with a regular expression when you load the text, and store them in their own column with a normal index.
 
 **3. The language matters.** `'english'` turns "refunds" into "refund" and drops "the". For German text it does the wrong thing. Store the language with each document and use the matching configuration, or use `'simple'`, which changes nothing except upper case.
 
-**4. The ranking is not [BM25](../../ai-glossary.md#bm25-best-matching-25).** `ts_rank_cd` does not know that a rare word matters more than a common one. If your tests show weak word results, look at an extension that adds BM25, or at a search engine.
+**4. The ranking is not [BM25](../../ai-glossary.md#bm25-best-matching-25).** `ts_rank_cd` does not know that a rare word matters more than a common one. In our test on page 4, this was the difference between a hybrid search that hurt and one that helped. If your tests show the same, look at an extension that adds BM25, or at a search engine.
 
 The next step after joining is usually a reranker, which reads the best 20 to 50 texts again, more carefully. See [reranking in the RAG chapter](../../cca-f-master-guide/10-rag-and-knowledge.md#107-reranking).
 
