@@ -91,6 +91,7 @@ flowchart LR
 | Tracing and AI observability | Common | [Production observability](./06-llmops-release-evaluation-and-observability.md#production-observability) |
 | Prompt injection, tool policy layer, least privilege | Very common | [Injection defence](./04-ai-governance-and-control-plane.md#prompt-injection--defence-in-depth), [privilege separation](./07-data-rights-residency-and-agent-autonomy.md#privilege-separation-for-untrusted-content) |
 | [PII](../ai-glossary.md#pii-personally-identifiable-information) (Personally Identifiable Information), residency, access-controlled retrieval | Very common | [PII handling](./04-ai-governance-and-control-plane.md#pii-handling--engineers-how-to), [residency](./07-data-rights-residency-and-agent-autonomy.md#residency-applies-to-derived-data-too) |
+| Alerts, incidents, durable jobs and recovery | Not counted; added for production depth | [Production runbook](./22-production-runbook-for-ai-systems.md), [AIOps](./23-aiops-using-ai-to-run-it-systems.md) |
 | Audit trails | Common | [Audit logging](./04-ai-governance-and-control-plane.md#audit-logging-and-observability), [regulatory artefacts](./07-data-rights-residency-and-agent-autonomy.md#regulatory-artefacts--what-each-one-is-for) |
 | Training-data licensing and lineage | Occasional | [Lineage as code](./07-data-rights-residency-and-agent-autonomy.md#training-data-lineage-as-code) |
 | Autonomy limits and risk-calibrated settings | Occasional | [Autonomy envelopes](./07-data-rights-residency-and-agent-autonomy.md#agent-autonomy-envelopes) |
@@ -840,7 +841,7 @@ flowchart LR
 
 **Previous:** [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md) · **Next:** [Evals deep dive — the eval loop and its levers](./09-evals-deep-dive-tools-and-levers.md)
 
-**Related:** [Assessment playbook](./00-assessment-playbook.md) · [Timed scenario drills](./05-timed-scenario-drills.md) · [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md)
+**Related:** [Assessment scenario bank](./21-assessment-scenario-bank.md) · [Assessment playbook](./00-assessment-playbook.md) · [Timed scenario drills](./05-timed-scenario-drills.md) · [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md)
 
 ---
 

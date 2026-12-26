@@ -37,6 +37,12 @@ sidebar_position: 5
 **What**: what an agent keeps beyond the current request. **Working**: the current task, in the context window. **Episodic**: past events and conversations. **Semantic**: stable facts and preferences. **Procedural**: how-to rules and instructions.
 **Design rule**: facts in structured storage, events in a searchable archive, procedures in versioned instruction files; only a small, relevant selection goes into each prompt. See [Agent memory design](./ai-engineering-architecture/17-agent-memory-design.md).
 
+### Agent SDK
+
+**What**: a library that runs the agent loop for you: it calls the model, runs the tools that the model asks for, sends the results back and repeats. Examples: Claude Agent SDK, OpenAI Agents SDK, Pydantic AI.
+**Careful**: "agent SDK" is a kind of library, and the Claude Agent SDK is one product. The Anthropic SDK's Tool Runner is something else again.
+**See**: [one task, four SDKs](./frameworks-and-tools/05-agent-sdks/01-one-task-four-sdks.md).
+
 ### Agentic RAG
 
 **What**: RAG where retrieval is a **tool** the model can call repeatedly. It searches, reads, decides what is missing, and searches again.
@@ -47,6 +53,11 @@ sidebar_position: 5
 **What**: a proxy that every model call in a company goes through. It sits between apps and model providers and handles the shared concerns: per-app keys, quotas, routing and failover, sensitive-data scanning, logging and cost attribution.
 **Why**: without one, each team holds its own provider keys, nobody knows total spend, and data rules are enforced only on paper.
 **Example**: an app calls the alias `chat-default@2026-10` with its own gateway key; the gateway checks its quota, routes to Claude on the Anthropic API (or the same model on a cloud platform if that is down) and records the tokens and cost against the app's team. See [Design 5](./ai-engineering-architecture/11-ai-system-design-walkthroughs/05-internal-ai-gateway.md).
+
+### AIOps (Artificial Intelligence for IT Operations)
+
+**What**: using statistics, machine learning and language models on operational data (metrics, logs, traces, alerts, changes) to detect, explain and fix problems faster.
+**Not the same as**: LLMOps (running systems that contain an LLM) or MLOps (training and running your own models). See [AIOps](./ai-engineering-architecture/23-aiops-using-ai-to-run-it-systems.md).
 
 ### ANN (Approximate Nearest Neighbour)
 
@@ -85,6 +96,12 @@ sidebar_position: 5
 **Alternatives**: [diffusion models](#diffusion-model); speed-ups such as [speculative decoding](#speculative-decoding) keep the same loop. [Full explanation](./cca-f-master-guide/01-llm-and-claude-foundations.md#118-how-text-is-generated-autoregressive-models-and-the-alternatives).
 
 ## B
+
+### Backfill
+
+**What**: a job that fills in missing data for rows that already exist, such as a vector from a new embedding model for every old text.
+**Why it matters**: new rows are handled by your normal code. The millions of old ones need a job that can stop, continue, and run while people edit the same rows.
+**Example**: "find 100 chunks without a version 2 vector, embed them, repeat" can be stopped at any time without losing its place. See [changing the embedding model](./frameworks-and-tools/03-vector-databases/05-staff-project.md#changing-the-embedding-model).
 
 ### Barge-in
 
@@ -167,6 +184,13 @@ sidebar_position: 5
 
 **What**: automatically releasing every change that passes CI, either to a release-ready state (delivery) or straight to production (deployment). Usually written together as **CI/CD**.
 
+### Checkpointer
+
+**What**: the part of LangGraph (and LangChain agents) that saves the state of a conversation or run after each step.
+**Why it matters**: without it, the agent forgets everything between requests and cannot pause for approval or continue after a restart.
+**How it works**: each conversation has a `thread_id`. Before a run, the saved state for that thread is loaded; after each step, the new state is stored, in memory for tests or in PostgreSQL for production.
+**Example**: a customer says "refund it" in a second message. The checkpointer has the first message, so the agent knows which order "it" is. See [LangChain agents](./frameworks-and-tools/01-langchain/02-agents-and-middleware.md).
+
 ### Chunk / Chunking
 
 **What**: a chunk is a piece of a document, often a few hundred [tokens](#token), that is embedded and retrieved as one unit. Chunking is the process of splitting documents into chunks.
@@ -201,11 +225,21 @@ sidebar_position: 5
 
 **What**: a program you use by typing commands in a terminal, e.g., Claude Code's `claude` command or `git`.
 
+### Codemod
+
+**What**: a script that changes code by fixed rules, for example renaming a function in every file.
+**Compare**: use one when every caller has the same shape. Use a coding agent when each place needs judgement.
+
 ### Cohen's kappa
 
 **What**: a number that says how much two graders (for example an LLM judge and a human expert) agree **beyond what chance alone would give**. 1 = perfect agreement, 0 = no better than chance.
 **Why it matters**: plain agreement flatters graders that mostly say PASS. If both say PASS 80% of the time, they agree 68% of the time by luck; kappa removes that. Common reading: below 0.4 weak, 0.6–0.8 substantial, above 0.8 strong.
 **Example**: 90% agreement with 68% expected by chance gives (0.90 − 0.68) / (1 − 0.68) ≈ 0.69. See [Make the judge trustworthy](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-4--make-the-judge-trustworthy).
+
+### Collection alias
+
+**What**: a second name that points to a collection in a vector database. Your code uses the alias, never the real name.
+**Why it matters**: you can build a new collection beside the old one and move all searches to it in one step, or back again. See [Qdrant how-to](./frameworks-and-tools/03-vector-databases/03-qdrant-how-to.md).
 
 ### ColBERT / Late interaction
 
@@ -299,6 +333,12 @@ sidebar_position: 5
 **Why it matters**: the system has effectively seen the answers, so scores look better than real-world quality. Classic symptom: great offline scores, poor production results.
 **Fix**: keep a hold-out set that is never used anywhere else, and refresh it from new production traffic. See [Build the dataset](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-2--build-the-dataset).
 
+### Deferred tool call
+
+**What**: a tool call that the model has asked for, but that waits instead of running. The run ends and is saved, and it continues after a person has decided.
+**Why it matters**: a person may need hours, and a server process should not wait that long.
+**Careful**: the chat has an open question while it waits. Decide what happens when the customer writes again. See [the shared code](./frameworks-and-tools/05-agent-sdks/01-one-task-four-sdks.md#the-shared-code).
+
 ### Deflection rate / Resolution rate
 
 **What**: the share of support conversations an AI assistant resolves **without a human**. A trustworthy version counts a conversation as resolved only if there is no handoff, no new ticket and no reopen within a set window (for example 7 days); otherwise "the user gave up" looks like success.
@@ -352,6 +392,11 @@ sidebar_position: 5
 
 **What**: a fine-tuning method that trains a model directly on pairs of preferred and rejected answers, without the separate reward model that [RLHF](#rlhf-reinforcement-learning-from-human-feedback) uses.
 
+### Durable execution
+
+**What**: saving the result of each step of a job, so that after a crash the job continues from the last saved step instead of starting again.
+**Watch out**: a step can still run twice if the crash comes just before the save, so actions on other systems need an idempotency key. See [durable agent workers](./ai-engineering-architecture/22-production-runbook-for-ai-systems.md#durable-agent-workers).
+
 ---
 
 ## E
@@ -388,11 +433,21 @@ sidebar_position: 5
 **Why it matters**: it tells you which failures are common and costly, so you build graders and fixes for those instead of a generic quality score. It is the first step of the eval loop.
 **See**: [Read failures before measuring anything](./ai-engineering-architecture/09-evals-deep-dive-tools-and-levers.md#step-1--read-failures-before-measuring-anything).
 
+### Error budget / Burn rate
+
+**What**: the **error budget** is the share of failures a service target allows (a 99.5% target allows 0.5%). **Burn rate** is how fast it is being used: at 1 it lasts exactly the whole period, at 10 only a tenth of it.
+**Watch out**: burn rate cannot go above 1 ÷ (1 − target), so a threshold copied from a stricter target may never fire. See [service targets](./ai-engineering-architecture/22-production-runbook-for-ai-systems.md#service-targets-and-error-budgets).
+
 ### Eval / Evaluation
 
 **What**: a repeatable test of an AI system's quality on a fixed dataset, with a defined way of grading outputs.
 **See**: [golden set](#golden-set), [LLM-as-judge](#llm-as-judge).
 **Example**: 200 real customer questions, each with the expected answer and the source document it should cite. Every prompt or model change re-runs all 200 and reports "faithfulness 0.94 → 0.91, citation accuracy 0.97 → 0.97". The drop blocks the release until someone looks at the failing cases.
+
+### Exact search (brute force)
+
+**What**: comparing the question with **every** stored vector, with no index. Also called flat search or exact [k-NN](#k-nn-k-nearest-neighbours).
+**Why it matters**: it never misses a neighbour, so it is the truth that you measure an approximate index against. For some thousands of rows it is also fast enough for production. See [do you need an index?](./frameworks-and-tools/03-vector-databases/01-choosing-and-first-search.md#do-you-need-an-index)
 
 ### Extended thinking / Adaptive thinking
 
@@ -425,6 +480,11 @@ for block in response.content:
 
 **What**: a single score combining **precision** (how many flagged items are correct) and **recall** (how many correct items were found). It is their harmonic mean: `2 × P × R / (P + R)`.
 **When**: classification and extraction evals where both false positives and false negatives matter. TP, FP and FN stand for true positives, false positives and false negatives.
+
+### Fail open / fail closed
+
+**What**: what a system does when its safety check breaks. **Fail open** means that the action continues. **Fail closed** means that it is blocked.
+**Example**: a crashing `PreToolUse` hook in the Claude Agent SDK fails open, unless you set `on_failure="block"`. See [hooks](./frameworks-and-tools/05-agent-sdks/02-claude-agent-sdk-how-to.md#what-if-the-hook-itself-fails).
 
 ### FAISS (Facebook AI Similarity Search)
 
@@ -569,10 +629,21 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 **Example**: asked "What is clause 14.3 of our vendor contract?" without the contract in context, a model may invent a reasonable-looking clause about termination notice. With the contract retrieved and an instruction to quote it, the answer can be checked.
 **Mitigations**: ground answers in retrieved sources ([RAG](#rag-retrieval-augmented-generation)), ask for citations or direct quotes, explicitly allow "I don't know", and measure [faithfulness](#faithfulness--groundedness) in your evals.
 
+### Handoff
+
+**What**: one agent gives the whole conversation to another agent, which then answers the user. The model usually sees a handoff as a tool.
+**Compare**: with a [subagent](#subagent), the main agent stays in charge and gets only a result back.
+**See**: [OpenAI Agents SDK](./frameworks-and-tools/05-agent-sdks/01-one-task-four-sdks.md#openai-agents-sdk).
+
 ### Hard negatives
 
 **What**: training examples that **look** relevant to a query but are not, such as a passage about refunds for a different product. Used when fine-tuning embedding models and rerankers.
 **Why**: easy negatives teach little; hard ones teach the fine distinctions that fix retrieval mistakes. See [Fine-tuning embedding models](./ai-engineering-architecture/13-fine-tuning-distillation-and-synthetic-data.md#fine-tuning-embedding-models-and-rerankers).
+
+### Harness (agent harness)
+
+**What**: the program around the model that makes it an agent: the loop, the tools, permissions and [context](#context-window) handling. Claude Code is a harness, and the Claude Agent SDK gives you that harness as a library.
+**See**: [Claude Agent SDK how-to](./frameworks-and-tools/05-agent-sdks/02-claude-agent-sdk-how-to.md).
 
 ### HELM (Holistic Evaluation of Language Models)
 
@@ -656,6 +727,13 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 **What**: an experiment for ranking systems: results from version A and version B are mixed into one list, and clicks show which version users prefer.
 **Why**: needs far less traffic than an A/B test for search and retrieval changes, because each user compares both directly. See [Canary, A/B, interleaving and bandits](./ai-engineering-architecture/12-online-evals-experiments-and-feedback-loops.md#canary-ab-interleaving-and-bandits).
 
+### Interrupt (LangGraph)
+
+**What**: a pause inside a graph that waits for an answer from outside, usually from a person.
+**Why it matters**: a run can wait days for an approval without keeping a process alive.
+**How it works**: calling `interrupt(question)` saves the run and stops it. Later, `Command(resume=answer)` continues it. The step starts again from its first line, so any work before the pause runs twice.
+**Example**: a payment above the limit waits for a manager. The email to the manager is sent in the step *before* the pause, so it goes out once. See [persistence and interrupts](./frameworks-and-tools/02-langgraph/02-persistence-and-interrupts.md).
+
 ### IR (Information Retrieval)
 
 **What**: the field of finding relevant documents for a query. It includes search engines, ranking and relevance metrics.
@@ -664,6 +742,11 @@ Grounded:    <policy>Refunds are accepted within 14 days of delivery, unused ite
 ### ISO/IEC 42001
 
 **What**: the international standard for an **AI management system**. It covers organisational processes for responsible AI: risk assessment, roles, controls, monitoring and improvement. It is certifiable, like ISO 27001 is for information security.
+
+### Iterative scan (pgvector)
+
+**What**: a way of searching an index in which PostgreSQL keeps asking for more candidates until enough rows pass the filter.
+**Why it matters**: without it, a search with a rare filter can return one row, or none, although many fit. It is on by default for [HNSW](#hnsw-hierarchical-navigable-small-world) since pgvector 1.0. See [searching with a filter](./frameworks-and-tools/03-vector-databases/02-pgvector-how-to.md#searching-with-a-filter).
 
 ### ITL (Inter-Token Latency)
 
@@ -728,6 +811,12 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 ---
 
 ## L
+
+### Lease
+
+**What**: a claim on a job that ends by itself after a set time. If a worker dies, another one can take the job.
+**Careful**: the old worker may wake up later. Give each claim a higher number (a **fencing token**), and refuse writes with an old number.
+**See**: [staff project: Repo Keeper](./frameworks-and-tools/05-agent-sdks/03-staff-project.md#jobs-and-git).
 
 ### Least-to-most prompting
 
@@ -823,6 +912,13 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 - **Post-filter**: search first, then drop rows. Faster, but it can return fewer than `k` results, or none, and can leak through result counts.
 **Full card (what, why, when, when not, how, alternatives)**: [RAG chapter](./cca-f-master-guide/10-rag-and-knowledge.md#1062-metadata-card-what-why-when-how-alternatives).
 
+### Middleware (agent middleware)
+
+**What**: code that runs around the steps of an agent, such as before each model call or around each tool call.
+**Why it matters**: retries, limits, approvals and logging live in one place instead of inside every tool and prompt.
+**How it works**: the framework calls your hooks in a fixed order. A hook can change the request, stop the run, or replace the result. The order matters, because an outer layer sees only what the inner layer returns.
+**Example**: a fallback layer around a retry layer: the main model is tried three times, and then a second model answers. See [LangChain agents](./frameworks-and-tools/01-langchain/02-agents-and-middleware.md).
+
 ### ML (Machine Learning)
 
 **What**: building systems that learn patterns from data instead of following hand-written rules. LLMs are one kind of ML model.
@@ -845,6 +941,11 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: a retrieval metric. For each query, take 1 ÷ (the rank of the first relevant result), then average over all queries.
 **Example**: relevant result at rank 1 → 1.0, rank 2 → 0.5, rank 4 → 0.25. A higher MRR means the right answer appears nearer the top.
+
+### MTTD / MTTR (Mean Time To Detect / Resolve)
+
+**What**: MTTD is the average time from the start of a problem until it is noticed. MTTR is the average time from the start until service is normal again (some teams use the R for "repair" or "recover", so agree on one meaning).
+**Watch out**: one very long incident can decide the average, so report the median too. See [measuring the effect](./ai-engineering-architecture/23-aiops-using-ai-to-run-it-systems.md#measure-the-effect).
 
 ### Multi-query retrieval
 
@@ -898,6 +999,12 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: the formal vocabulary and rules for a domain: the **classes** of things (Supplier, Part, Region), the **relationships** allowed between them (a Supplier SUPPLIES a Part), their properties and constraints. It is to a [knowledge graph](#knowledge-graph) what a schema is to a database, plus meaning. Standards: RDF and OWL; examples: schema.org, FIBO, SNOMED CT.
 **Why it matters for AI**: it tells an LLM what to extract from documents and lets code reject facts that break the rules. Compare [taxonomy](#taxonomy). [Full explanation](./cca-f-master-guide/10-rag-and-knowledge.md#1091-graph-based-retrieval-and-ontologies).
+
+### Oversampling and rescoring
+
+**What**: with compressed vectors, taking more candidates than you need (oversampling), and then putting them in order with the full vectors (rescoring).
+**Why it matters**: it wins back most of the quality that compression loses.
+**Example**: for 10 results, take the best 40 by [one-bit vectors](#binary-quantisation), then sort those 40 with the originals. See [operations and benchmarks](./frameworks-and-tools/03-vector-databases/04-operations-and-benchmarks.md).
 
 ### OWASP (Open Worldwide Application Security Project)
 
@@ -1057,6 +1164,13 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **What**: deliberately attacking your own AI system (jailbreaks, prompt injection, data leakage, unauthorised actions, harmful output) to find failures before attackers or users do.
 **How**: threat model → manual exploration → automated probes → attack success rate per category → fixes → every successful attack becomes a regression test in CI. See [Red teaming and responsible AI](./ai-engineering-architecture/16-red-teaming-and-responsible-ai.md#the-red-teaming-method).
 
+### Reducer (LangGraph)
+
+**What**: the rule that combines the old value of a state key with a new one.
+**Why it matters**: when two parallel steps write the same key, the default rule, replace, raises an error.
+**How it works**: you attach a function to the key's type, such as `Annotated[list, operator.add]` to add items to a list.
+**Example**: twelve parallel checks each return one finding, and the reducer joins them into one list. See [graphs and state](./frameworks-and-tools/02-langgraph/01-graphs-and-state.md).
+
 ### Reinforcement learning (RL)
 
 **What**: training by trial and score: an agent takes actions, receives a **reward**, and adjusts its **policy** to earn more reward. Nobody supplies the correct answer. For LLMs the agent is the model, an action is a response, and the reward comes from a [reward model](#reward-model), an AI judge or an automatic checker.
@@ -1112,6 +1226,17 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 **Example**: a document ranked 1st by BM25 and 3rd by vectors scores 1/61 + 1/63 ≈ 0.0323. One ranked 2nd by vectors only scores 1/62 ≈ 0.0161.
 **Why rank-based**: BM25 scores and cosine similarities are on different scales and can't be added directly. Ranks are comparable, and RRF needs no tuning.
 
+### RTO / RPO (Recovery Time / Point Objective)
+
+**What**: **RTO** is the longest time a system may be down after a disaster. **RPO** is the most recent data you may lose, measured in time.
+**Example**: RTO 1 hour and RPO 5 minutes means back within an hour, missing at most the last 5 minutes of data. See [disaster recovery](./ai-engineering-architecture/22-production-runbook-for-ai-systems.md#disaster-recovery).
+
+### Row-level security (RLS)
+
+**What**: a rule on a PostgreSQL table that decides which rows a login may see. The database adds it to every query.
+**Why it matters**: it is a second wall. If a developer forgets the tenant filter, the query returns nothing instead of another customer's data.
+**Careful**: superusers ignore it, and so does the table's owner unless you use `FORCE`. See [two walls](./frameworks-and-tools/03-vector-databases/05-staff-project.md#permissions-two-walls).
+
 ### Rubric (eval rubric)
 
 **What**: the written criteria a grader (usually an LLM judge or a human) uses to decide PASS or FAIL.
@@ -1160,6 +1285,11 @@ See [Defensive prompt engineering](./ai-engineering-architecture/20-prompting-te
 
 **What**: a cache that returns a previous **answer** when a new question is *similar* (by embedding) to an earlier one.
 **Risk**: similar questions can need different answers ("EU refund policy" vs "US refund policy"). Scope it tightly and measure false hits.
+
+### Session store
+
+**What**: an adapter that copies an agent's saved conversation to shared storage, so that another server can continue it.
+**See**: [sharing sessions between machines](./frameworks-and-tools/05-agent-sdks/02-claude-agent-sdk-how-to.md#sharing-sessions-between-machines).
 
 ### SFT (Supervised Fine-Tuning)
 
@@ -1301,6 +1431,13 @@ response = client.messages.create(
 **In Claude Code**: subagents are defined as Markdown files with front matter (name, description, allowed tools) in `.claude/agents/`, and the main agent hands work to them when a task matches.
 **Example**: asked to "find why checkout is slow", the main agent starts three subagents: one reads database slow-query logs, one profiles the API code, one checks recent deploys. Each returns a five-line summary, and the main agent combines them, instead of holding all three investigations' raw output in one context.
 
+### Superstep (LangGraph)
+
+**What**: one round of a graph. All steps that are ready run together, and then their changes are merged.
+**Why it matters**: parallel steps cannot see each other's results, and the next round waits for the slowest one.
+**How it works**: choose the steps that are ready, run them, merge their updates, save a checkpoint, and repeat.
+**Example**: a tax step and a label step run in the same superstep, so the label cannot show the tax yet. See [graphs and state](./frameworks-and-tools/02-langgraph/01-graphs-and-state.md).
+
 ### SWE-bench
 
 **What**: a public benchmark of real GitHub issues from open-source Python projects. The agent gets the issue and the code from before the fix, and is scored by whether the tests from the real fix pass.
@@ -1346,6 +1483,11 @@ response = client.messages.create(
 **Example**: for invoice extraction you want the same answer every run, so older guidance was "temperature 0". For brainstorming product names, a higher temperature gives more variety between runs.
 **Easy to remember**: *"the creativity dial"* — higher = more varied and creative; lower = more predictable, sticking to the most likely answer. Low temperature makes answers **consistent**, not more **true**: if the model's top answer is wrong, temperature 0 repeats the same wrong answer.
 **Note on Claude**: the newest Claude models no longer accept `temperature`, `top_p` or `top_k` (the API returns an error), and newer API versions reject them on all models; you steer consistency with clear instructions, examples, [structured output](#structured-output) and the effort setting instead. Many other providers' APIs and older Claude models still accept them, so check the docs for the model you use. Even at temperature 0, outputs are not guaranteed to be identical between runs. OpenAI's reasoning models (o-series, GPT-5.x/6.x reasoning) likewise reject non-default values and use `reasoning_effort` instead. [Full explanation, provider table and the levers you still have](./cca-f-master-guide/01-llm-and-claude-foundations.md#116-sampling-temperature-top-p-determinism).
+
+### Tenant / Multi-tenancy
+
+**What**: a tenant is one customer whose data must stay separate. Multi-tenancy means that many tenants share one system.
+**Why it matters**: sharing is cheaper than one system for each customer, but one forgotten filter shows one customer's data to another. See [staff project: Tenant Search](./frameworks-and-tools/03-vector-databases/05-staff-project.md).
 
 ### Tensor parallelism
 

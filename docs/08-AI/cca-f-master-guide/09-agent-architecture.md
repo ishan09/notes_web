@@ -98,8 +98,10 @@ def agent_loop(goal: str, tools, max_steps=20, budget=Budget(tokens=200_000, usd
         budget.add(r.usage)
 
         # ---- stop_reason drives everything ----
-        if r.stop_reason == "max_tokens":
+        if r.stop_reason in ("max_tokens", "model_context_window_exceeded"):
             return terminate("truncated", state)          # output incomplete — do NOT parse
+        if r.stop_reason == "schema_enforcement_failed":
+            return terminate("no_valid_output", state)    # discard; do NOT run its tool calls
         if r.stop_reason == "refusal":
             return terminate("refused", state, r.stop_details)
         if r.stop_reason == "pause_turn":
@@ -138,6 +140,8 @@ with an explicit terminal reason.
 | `pause_turn` | A long server-side tool turn paused | Append the assistant content and call again, **without** a new user message |
 | `stop_sequence` | A custom stop string was produced | Handle as your protocol defines |
 | `refusal` | The model declined for safety reasons | Read `stop_details`, stop or route elsewhere; do not retry blindly |
+| `model_context_window_exceeded` | The response filled the context window | Treat as truncated; compact or shorten the input before trying again |
+| `schema_enforcement_failed` | Output never matched your schema (models later than Claude 5.5) | Discard it, run none of its tool calls, retry once, then escalate |
 
 **The same loop, stripped to something you can actually run.** One toy tool, the real
 `anthropic` SDK, and only the essential branches:
@@ -189,7 +193,7 @@ should arrive on the 18th." Two model calls, one tool call — and the model, no
 |---|---|---|
 | **Manual loop** | Everything | Full control; the recommended choice when you need human-in-the-loop approval before a tool runs, custom logging, or conditional execution |
 | **[Claude-specific] Tool Runner** | Just the tool functions | Default choice for custom-tool agents you host; per-turn hooks give error interception, result modification, retries. It always runs the function Claude calls, so an approval check must live *inside* the tool function |
-| **[Claude Code-specific] Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit)** | A prompt + options | Built-in tools, subagents, hooks, permissions, sessions — you still host |
+| **[Claude Code-specific] Agent [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit)** | A prompt + options | Built-in tools, subagents, hooks, permissions, sessions — you still host. See the [how-to](../frameworks-and-tools/05-agent-sdks/02-claude-agent-sdk-how-to.md) |
 | **[Claude-specific] Managed Agents** | Agent config | Anthropic runs the loop **and** hosts a per-session sandbox |
 
 For comparison, the order-status agent above written with the Tool Runner (a beta helper in the Python SDK): the

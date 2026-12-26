@@ -11,7 +11,7 @@ per unit of study time.
 
 ### Domain 1 — Agentic Architecture & Orchestration (27%)
 - [ ] ★ Agent definition; the four-question test (complexity, value, viability, cost of error)
-- [ ] ★ The agent loop and all six `stop_reason` values with the required harness action
+- [ ] ★ The agent loop and all the `stop_reason` values (six core, two newer) with the required harness action
 - [ ] ★ When **not** to build an agent — "if you can draw the flowchart, build the flowchart"
 - [ ] Agent state layers; externalised task state; session resumption from state, not transcript
 - [ ] Planning strategies: direct, plan-then-execute, dynamic, hierarchical
@@ -125,12 +125,12 @@ Assumes you have already read the guide once. Each day is ~3 hours; adjust propo
 | Time | Activity |
 |---|---|
 | 45 min | Re-read §09.1–09.5 (agent definition, loop, state, planning, single-agent) |
-| 30 min | Write the agent loop from memory, including all six `stop_reason` branches. Diff against §9.2.1 |
+| 30 min | Write the agent loop from memory, including the `stop_reason` branches. Diff against §9.2.1 |
 | 45 min | §16.1, §16.2 ([LLM](../ai-glossary.md#llm-large-language-model) (Large Language Model) vs code; agent vs workflow). Do the scenarios |
 | 30 min | Scenario bank S1, S19 (agent vs workflow; when not to use AI) |
 | 30 min | Practice exam Q1–Q13; read every explanation |
 
-**End-of-day test:** state the four-question agent test, all six `stop_reason` actions, and three situations
+**End-of-day test:** state the four-question agent test, the `stop_reason` actions, and three situations
 where a workflow beats an agent.
 
 ### Day 2 — Domain 1, part 2 (multi-agent) — 27%
@@ -139,7 +139,7 @@ where a workflow beats an agent.
 | 45 min | §09.6–09.11 (multi-agent, trade-offs, orchestration, termination, failure modes) |
 | 30 min | Draw hub-and-spoke from memory with handoff and result schemas |
 | 45 min | §15 architecture patterns — for each, recall the *disqualifier* |
-| 30 min | Scenario bank S2, S7, S14 |
+| 30 min | Scenario bank S2, S7, S14, S29 |
 | 30 min | Practice exam Q14–Q27 |
 
 **End-of-day test:** name the four legitimate multi-agent reasons; explain why hub-and-spoke beats
@@ -152,7 +152,8 @@ peer-to-peer; compute 0.95⁵ and say what to do about it.
 | 30 min | Reproduce the CLAUDE.md scope table and the **compaction survival table** from memory |
 | 30 min | Write five permission rules and predict the outcome of a deny/allow conflict |
 | 30 min | Write a PreToolUse hook that blocks a dangerous command (exit 2 + JSON reason) |
-| 30 min | Practice exam Q28–Q47; scenario S17 |
+| 30 min | Practice exam Q28–Q47 |
+| 25 min | Scenario bank S17, S21–S24 |
 
 **End-of-day test:** explain why CLAUDE.md cannot enforce a rule; state the precedence order; say what survives
 `/compact`.
@@ -182,7 +183,8 @@ allowing.
 | 45 min | §04 (structured outputs) |
 | 30 min | Write a production extraction schema from memory, with confidence and unresolved fields |
 | 30 min | Write the validation retry loop from memory; check the seven design points |
-| 30 min | Practice exam Q48–Q67; scenario S15 |
+| 30 min | Practice exam Q48–Q67 |
+| 25 min | Scenario bank S15, S25–S28 |
 
 **End-of-day test:** list the unsupported JSON Schema keywords; explain structured output vs tool call; state
 where `strict` goes.
@@ -206,7 +208,7 @@ give the MCP-vs-direct-tool decision rule.
 | 40 min | §12 (reliability) |
 | 25 min | §13 (security) — focus on the defence ranking and capability separation |
 | 20 min | §14 (cost) — the optimisation order |
-| 30 min | Practice exam Q86–Q100; scenarios S10, S11, S12 |
+| 30 min | Practice exam Q86–Q100; scenarios S10, S11, S12, S30 |
 
 **End-of-day test:** distinguish compaction / context editing / memory; run the silent-invalidator audit from
 memory; rank injection defences.
@@ -221,7 +223,7 @@ memory; rank injection defences.
 | 15 min | Memorise §24.9 items 1–15 and 86–100 |
 
 **Final self-test — answer all ten out loud:**
-1. The six `stop_reason` values and the harness action for each.
+1. The `stop_reason` values (six core, two newer) and the harness action for each.
 2. Four legitimate reasons for multi-agent.
 3. Permission rule precedence, and why specificity does not matter.
 4. What survives `/compact` in Claude Code.

@@ -123,8 +123,9 @@ place because scenario questions assume you know them:
 The blueprint's own wording surfaces a handful of specifics that this guide covers and that you should be able
 to answer instantly:
 
-- **`stop_reason` drives the agentic loop** (D1). Know all six values (`end_turn`, `tool_use`, `max_tokens`,
-  `stop_sequence`, `pause_turn`, `refusal`) and what your harness must do for each — e.g. `tool_use` means "run
+- **`stop_reason` drives the agentic loop** (D1). Know the six core values (`end_turn`, `tool_use`,
+  `max_tokens`, `stop_sequence`, `pause_turn`, `refusal`) and the two newer ones
+  (`model_context_window_exceeded`, `schema_enforcement_failed`) and what your harness must do for each — e.g. `tool_use` means "run
   the tools and call again", `max_tokens` means "the output is cut off, do not parse it". → §02.4, §09.2
 - **Structural `isError` / `is_error` flags** (D2). Know that a failed tool returns a `tool_result` *with*
   `is_error: true` — you do not drop the block, and you do not raise to the user. → §05.6
@@ -229,7 +230,7 @@ Options that add autonomy, agents, or model calls without a stated need are usua
 *In this section*: facts, names and numbers worth knowing by heart for the exam.
 
 - The five domain names and their weights, in order.
-- The six `stop_reason` values (§02.4).
+- The `stop_reason` values: six core, two newer (§02.4).
 - The "is an agent required?" test (§16.2).
 - The five-step answering loop in §0.8.
 

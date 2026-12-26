@@ -24,7 +24,9 @@ returned as a string, handle a hallucinated extra field, and handle a truncated 
 a distinct failure mode that will occur at scale.
 
 **Structured output moves the guarantee from your parser into the decoder.** The model is constrained at
-generation time so it *cannot* emit tokens that violate the schema.
+generation time so it *cannot* emit tokens that violate the schema. (This describes Claude 5.5 and earlier. On later
+models, such as Opus 5.6 and Sonnet 5.6, a response can instead end with `stop_reason:
+"schema_enforcement_failed"` and no valid output — see §4.3.1.)
 
 *How that works (constrained decoding):* the API compiles your JSON Schema into a grammar. At every generation
 step, before a token is sampled, tokens that would break the grammar are masked out. If the schema says the next
@@ -38,7 +40,7 @@ guaranteed but the content is not.
 |---|---|---|---|
 | **1. Prompted JSON** | "Respond with JSON matching…" | None | Prose wrapper, fences, drift, invalid JSON |
 | **2. Validated JSON** | Prompted + JSON Schema validation + retry | Eventually valid, or you fail loudly | Wasted calls; latency spikes; retry loops |
-| **3. Constrained decoding** | `output_config.format` / `strict: true` | **Structurally guaranteed** | Semantic errors only (valid shape, wrong values); truncation; refusal |
+| **3. Constrained decoding** | `output_config.format` / `strict: true` | **Structurally guaranteed** when the response finishes normally | Semantic errors (valid shape, wrong values); truncation; refusal; on models later than Claude 5.5, `schema_enforcement_failed` |
 
 **Always aim for level 3 where supported, and keep level-2 validation anyway.** Level 3 guarantees *shape*, not
 *truth*. A schema cannot tell you the extracted invoice total is wrong.
@@ -127,22 +129,23 @@ conversation.
 - Array `minItems` of 0 or 1 only
 - `additionalProperties: false` — **required on every object**
 
-**Not supported**
+**Not supported** (sent raw to the API, these return a 400 unless noted)
 
 - **Recursive schemas** (a tree of arbitrary depth)
 - `oneOf` (use `anyOf`) and `not`
 - **Numeric constraints**: `minimum`, `maximum`, `multipleOf`
-- **String length constraints**: `minLength`, `maxLength`
+- **String length constraints**: `minLength`, `maxLength` (accepted by the API but **not enforced**)
 - **Array constraints** beyond `minItems` 0/1 (no `maxItems`, no larger `minItems`)
 - External `$ref` URLs
 - `additionalProperties` set to anything other than `false`
 
-There are also **complexity limits** per request, summed across all strict tools and output schemas: at the
-time of writing, at most 20 strict tools, 24 optional (non-`required`) parameters, and 16 parameters that use
+There are also **complexity limits** per request, summed across all strict tools and output schemas. On **Claude 5.5
+and earlier**: at most 20 strict tools, 24 optional (non-`required`) parameters, and 16 parameters that use
 union types (`anyOf` or a type array such as `["string", "null"]`). Bigger schemas fail with
 `400 Schema is too complex for compilation`. Making fields `required` (with `null` allowed) keeps you under the
 optional-parameter limit, but every nullable type array counts as a union — so nullable-everything schemas hit
-the 16-union limit quickly.
+the 16-union limit quickly. On **later models** the only explicit limit is 256 strict tools; the internal limit on
+compiled size still applies to every model.
 
 The Python and TypeScript SDKs quietly help: they **strip unsupported constraints** from the schema sent to the
 API and **validate them client-side** instead. This is convenient and dangerous — it means `maximum: 100` in
@@ -166,9 +169,11 @@ post-validator for anything more complex (complex regexes can be rejected with a
 
 **Two output quirks the docs call out:**
 
-- **Property order:** output keeps your schema's order, except that *required* properties come first, then
-  optional ones. If order matters, make everything required.
-- **Enum capitalisation is not guaranteed:** with `"enum": ["Conversation topic 1", ...]` the model may return
+- **Property order:** on Claude 5.5 and earlier, output follows your schema's order. An optional property can be
+  skipped, and the model cannot go back to it, so its value is lost even when the input had one. Make everything
+  `required` (with `null` allowed), or list optional properties last. On later models, read values by key: an
+  optional property can appear anywhere.
+- **Enum capitalisation is not guaranteed** on Claude 5.5 and earlier (later models match exactly): with `"enum": ["Conversation topic 1", ...]` the model may return
   `"Conversation Topic 1"`. Prefer lowercase, single-word enum values (`"shipping_delay"`), and compare
   case-insensitively.
 
@@ -247,8 +252,10 @@ Schemas are contracts with downstream consumers. Same rules as any API:
 
 **[Claude-specific] cost note:** a new schema incurs a **one-time compilation cost** on first use, then the
 compiled grammar is cached for 24 hours from last use. If you generate schemas dynamically per request, you pay
-that latency every time — a real and non-obvious performance bug. Keep schemas static and versioned. (Changing only
-`name` or `description` text does not invalidate the compiled grammar; changing the structure does.)
+that latency every time — a real and non-obvious performance bug. Keep schemas static and versioned. (On
+Claude 5.5 and earlier, changing only `description` text does not invalidate the compiled grammar; changing the
+structure does. On later models **any** change recompiles, including a `description`, and sending many different
+schemas can return a 429 `schema_compilation_rate_limit_exceeded`.)
 
 ---
 
@@ -258,12 +265,13 @@ that latency every time — a real and non-obvious performance bug. Keep schemas
 
 ### 4.3.1 What can still go wrong at level 3
 
-Constrained decoding guarantees the shape. It does **not** guarantee:
+Constrained decoding guarantees the shape of a response that finishes normally. These can still go wrong:
 
 | Failure | Cause | Detection |
 |---|---|---|
 | **Truncation** | `stop_reason == "max_tokens"` — output cut mid-object | Check `stop_reason` **before** parsing |
 | **Refusal** | `stop_reason == "refusal"` — output may not match the schema at all | Check `stop_reason`; read `stop_details` |
+| **Schema never matched** (models later than Claude 5.5) | `stop_reason == "schema_enforcement_failed"` — HTTP 200, billed, content empty or cut short | Discard it, run none of its tool calls, retry once, then check the prompt against the schema or send it to a person |
 | **Semantically wrong values** | Valid types, wrong content (total ≠ sum of line items) | Business-rule validation in code |
 | **Empty / degenerate** | All nulls because the document was unreadable | Confidence + `unresolved_fields` checks |
 | **Constraint violations the schema can't express** | `maximum`, complex regexes, cross-field rules | Client-side validation |
@@ -292,7 +300,7 @@ flowchart TD
 
 | Label in the diagram | What it means (also called) | Explained in |
 |---|---|---|
-| stop_reason? | Structural check before parsing: was the output cut off or refused? | [§4.3.1](#431-what-can-still-go-wrong-at-level-3), [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-six-stop_reason-values) |
+| stop_reason? | Structural check before parsing: was the output cut off or refused? | [§4.3.1](#431-what-can-still-go-wrong-at-level-3), [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-stop_reason-values) |
 | Schema valid? | JSON parses and matches the schema (belt and braces with constrained decoding) | [§4.2](#42-schema-design) |
 | Business rules pass? | Truth the schema cannot express: totals reconcile, dates plausible | Design point 5 below |
 | Repair | Send the specific error back with the failed attempt in history (also: re-ask, escalate model) | [§4.3.3](#433-repair-vs-re-ask-vs-escalate) |
@@ -321,6 +329,8 @@ def extract(document: str) -> Invoice:
             raise TruncatedOutput("increase max_tokens / split the document")
         if r.stop_reason == "refusal":
             raise Refused(r.stop_details)
+        if r.stop_reason != "end_turn":            # e.g. schema_enforcement_failed: nothing to repair
+            raise NoValidOutput(r.stop_reason)
 
         raw = "".join(b.text for b in r.content if b.type == "text")
 
@@ -409,7 +419,7 @@ These look similar — both produce a JSON object conforming to a schema. They a
 
 #### In plain words: output_config.format vs strict: true
 
-Both give you **guaranteed-valid JSON**, but at **two different points** in a response:
+Both give you **schema-valid JSON** when the response finishes normally, but at **two different points** in a response:
 
 - **`output_config.format`** shapes **what the model tells you** — its final answer. You find the JSON in the
   `text` block (or `.parsed_output` with `client.messages.parse()`).
@@ -417,7 +427,7 @@ Both give you **guaranteed-valid JSON**, but at **two different points** in a re
   You find the JSON in `tool_use.input`.
 
 Both use **constrained decoding**: while the model writes, any token that would break the schema is blocked. So
-it is a guarantee, not a "please return JSON" request in the prompt.
+it is enforcement, not a "please return JSON" request in the prompt.
 
 ```python
 # 1) The final answer must match a schema
@@ -551,14 +561,14 @@ while True:
         messages.append({"role": "assistant", "content": r.content})
         messages.append({"role": "user", "content": run_tools(r.content)})   # tool_result blocks
         continue
-    if r.stop_reason != "end_turn":                           # max_tokens or refusal: no valid JSON
+    if r.stop_reason != "end_turn":                           # max_tokens, refusal, …: no valid JSON
         raise RuntimeError(f"Unfinished response: {r.stop_reason}")
     summary = json.loads(next(b.text for b in r.content if b.type == "text"))
     break
 ```
 
 Check `stop_reason` **before** parsing: the schema guarantee only covers a response that finished normally — a
-`max_tokens` cut-off or a `refusal` can still leave you without valid JSON.
+`max_tokens` cut-off, a `refusal` or a `schema_enforcement_failed` can still leave you without valid JSON.
 
 Why split into two phases anyway? It gives you a clean place to enforce grounding checks (reject an answer whose
 IDs never appeared in a tool result), lets you run the formatting step on a cheaper model, and keeps the gathering
@@ -635,7 +645,8 @@ null overnight while every other metric looks normal.
 - The supported JSON Schema subset excludes **recursion, numeric constraints and string-length constraints**,
   and supports only **simple** `pattern` regexes — enforce the rest in code and state them in property
   descriptions.
-- Check `stop_reason` **before** parsing. Truncation and refusal are not schema errors.
+- Check `stop_reason` **before** parsing. Truncation, refusal and `schema_enforcement_failed` cannot be repaired
+  by feeding back a validation error.
 - Validation retry loops must be **bounded**, must feed back the **specific** error, and must **fail loudly**.
 - Structured output = the answer. Tool call = a request to act. The forced-fake-tool trick is legacy.
 
@@ -654,7 +665,8 @@ null overnight while every other metric looks normal.
 *In this section*: the mistakes people make most often on this topic, in the exam and in real systems, with the fix for each.
 
 - Putting `strict` on `tool_choice`.
-- Assuming `minimum`/`maximum`/`maxLength` are enforced (they are stripped and checked client-side, or not at all).
+- Assuming `minimum`/`maximum`/`maxLength` are enforced (raw `minimum`/`maximum` returns a 400,
+  `maxLength` is accepted but ignored, and SDK helpers strip them and check client-side).
 - Parsing before checking `stop_reason`.
 - Unbounded repair loops.
 - Returning a repaired-but-wrong object instead of failing.
@@ -673,8 +685,8 @@ JSON Schema. Explain.
 
 <details><summary>Answer</summary>
 
-`minimum` is **not in the supported subset**. Depending on the [SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit), it is either stripped before the request and
-validated client-side, or ignored — either way it is *not* enforced by constrained decoding, so the model can
+`minimum` is **not in the supported subset**. Sent raw, it makes the API return a 400. This request succeeded, so an
+[SDK](../ai-glossary.md#sdk-software-development-kit) (Software Development Kit) helper must have removed it from the schema first. It is *not* enforced by constrained decoding, so the model can
 generate a negative integer. If your code validates with the raw schema you would see a validation error; if it
 trusts the API guarantee, the negative value flows straight through.
 
@@ -734,7 +746,7 @@ DLQ) → per-record budget → DLQ + alert. Costs become bounded and predictable
 
 **(b), decisively.** An `enum` is enforced by constrained decoding — the model *cannot* emit
 `"enterprise plan"`, so the failure class is eliminated at the source rather than papered over. (One documented
-caveat: capitalisation of enum values is not guaranteed, so `"Pro"` for `"pro"` can still occur — compare
+caveat: on Claude 5.5 and earlier, capitalisation of enum values is not guaranteed, so `"Pro"` for `"pro"` can still occur — compare
 case-insensitively, which is a safe exact mapping, unlike fuzzy matching.) It also improves accuracy: the enum is
 visible to the model and narrows the decision.
 

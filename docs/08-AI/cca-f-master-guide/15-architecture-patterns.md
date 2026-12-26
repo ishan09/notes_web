@@ -127,7 +127,7 @@ request ─▶ [ Claude + tools ] ──tool_use──▶ [ guardrail wrapper ] 
 | Claude + tools | The model with tool definitions | [ch. 5 §5.1.3](./05-tool-use.md#513-tool-definition-anatomy) |
 | guardrail wrapper | Your code that validates, authorises and executes each call (execution wrapper) | [ch. 5 §5.4.1](./05-tool-use.md#541-the-execution-wrapper) |
 | tool_result (is_error?) | Result or failure returned to the model | [ch. 5 §5.6.1](./05-tool-use.md#561-the-is_error-contract) |
-| loop while stop_reason == "tool_use" | The agentic loop | [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-six-stop_reason-values), [ch. 9 §9.2.1](./09-agent-architecture.md#921-the-cycle) |
+| loop while stop_reason == "tool_use" | The agentic loop | [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-stop_reason-values), [ch. 9 §9.2.1](./09-agent-architecture.md#921-the-cycle) |
 
 **Components:** tool registry with [JSON](../ai-glossary.md#json-javascript-object-notation) (JavaScript Object Notation) schemas, the execution wrapper (validate → authorise → timeout →
 idempotency → truncate/redact → audit), the loop with `stop_reason` handling, bounded iterations.

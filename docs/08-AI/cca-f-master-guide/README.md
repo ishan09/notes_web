@@ -58,7 +58,7 @@ A recurring box, **"Why would an architect choose A instead of B?"**, appears wh
 | 18 | [Deployment & operations](./18-deployment-and-operations.md) | Config, CI/CD, versioning, incident response | Cross-cutting |
 | 19 | [Enterprise case studies](./19-enterprise-case-studies.md) | 8 end-to-end architectures | **D1 + D3** |
 | 20 | [FDE playbook](./20-fde-playbook.md) | Discovery, feasibility, production readiness, communication | Role knowledge |
-| 21 | [Scenario bank](./21-scenario-bank.md) | 20 hard scenario questions with full reasoning | All |
+| 21 | [Scenario bank](./21-scenario-bank.md) | 30 hard scenario questions with full reasoning, indexed by domain | All |
 | 22 | [Exam-oriented knowledge](./22-exam-oriented-knowledge.md) | Must/Should/Nice to know, traps, heuristics per domain | All |
 | 23 | [Decision trees](./23-decision-trees.md) | 15 compact decision trees | All |
 | 24 | [Master cheat sheet](./24-master-cheatsheet.md) | Definitions, trade-off matrix, checklists | All |

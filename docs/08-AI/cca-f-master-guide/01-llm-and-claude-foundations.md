@@ -612,7 +612,7 @@ flowchart LR
 | Probabilities for every possible next token | The output distribution over the vocabulary (logits turned into probabilities by softmax) | [§1.1.6](#116-sampling-temperature-top-p-determinism) |
 | Pick one token (sampling) | Greedy (always the top token) or random draw shaped by temperature and top-p | [§1.1.6](#116-sampling-temperature-top-p-determinism) |
 | Append it | The chosen token joins the input for the next step; this feedback loop is what "autoregressive" means | This section |
-| repeat until an end token or max_tokens | Stops at an end-of-sequence token, a stop sequence, or the output limit (`stop_reason`) | [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-six-stop_reason-values) |
+| repeat until an end token or max_tokens | Stops at an end-of-sequence token, a stop sequence, or the output limit (`stop_reason`) | [ch. 2 §2.4.2](./02-claude-api-fundamentals.md#242-the-stop_reason-values) |
 
 **Why it won**:
 

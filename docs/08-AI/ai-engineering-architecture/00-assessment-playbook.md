@@ -150,7 +150,7 @@ pie showData
 | 6. Risk & Governance | [LLM security](../cca-f-master-guide/13-security.md) | [Governance and control plane](./04-ai-governance-and-control-plane.md), [secure coding at scale](../../12-security/01-secure-coding-standards-at-scale.md) |
 | LLMOps (cuts across 1, 4 and 5) | [CCA-F evaluation](../cca-f-master-guide/11-evaluation.md) | [LLMOps — release, evaluation and observability](./06-llmops-release-evaluation-and-observability.md) |
 | Data rights and autonomy (cuts across 3 and 6) | [LLM security](../cca-f-master-guide/13-security.md) | [Data rights, residency and agent autonomy](./07-data-rights-residency-and-agent-autonomy.md) |
-| Practice | [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md) | [Timed scenario drills](./05-timed-scenario-drills.md), [assessment question bank](./08-assessment-question-bank.md) |
+| Practice | [CCA-F scenario bank](../cca-f-master-guide/21-scenario-bank.md) | [Timed scenario drills](./05-timed-scenario-drills.md), [assessment question bank](./08-assessment-question-bank.md), [assessment scenario bank](./21-assessment-scenario-bank.md) |
 
 ---
 
